@@ -25,6 +25,7 @@ class OrganizationAppEntry extends HookConsumerWidget {
     final signIn = ref.watch(organizationSignInProvider)!;
     useListenable(signIn);
     final joining = useState(false);
+    final starting = useRef(false);
     final joinFailed = useState<_JoinFailure?>(null);
     // Set by a tap, so restoring a saved session never joins on its own.
     final joinRequested = useRef(false);
@@ -170,9 +171,25 @@ class OrganizationAppEntry extends HookConsumerWidget {
           unawaited(join());
           return;
         }
+        if (starting.value) return;
+        starting.value = true;
         joinRequested.value = true;
         joinFailed.value = null;
-        unawaited(signIn.signIn());
+        unawaited(() async {
+          // A device without any key will recover the organization's backup:
+          // ask for that step-up in this first login, not a second one.
+          var forRecovery = false;
+          try {
+            forRecovery = await deviceNeedsOrganizationRecovery(
+              ref.read(selfHostedEntryProvider),
+            );
+          } catch (_) {
+            // Plain sign-in; recovery steps up on its own if needed.
+          }
+          starting.value = false;
+          if (!context.mounted) return;
+          await signIn.signIn(forRecovery: forRecovery);
+        }());
       },
     );
   }

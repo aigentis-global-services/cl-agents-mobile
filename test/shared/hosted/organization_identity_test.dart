@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:buzz/shared/hosted/builderlab_account.dart';
 import 'package:buzz/shared/hosted/organization_identity.dart';
+import 'package:buzz/shared/hosted/self_hosted_entry.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -147,5 +148,27 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  group('deviceNeedsOrganizationRecovery', () {
+    test('is true on a device with no saved identity', () async {
+      expect(await deviceNeedsOrganizationRecovery(SelfHostedEntry()), isTrue);
+    });
+
+    test('is false when a community holds a key', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        'buzz_communities': jsonEncode([
+          {'name': 'Org', 'nsec': keys.nsec, 'pubkey': keys.public},
+        ]),
+      });
+      expect(await deviceNeedsOrganizationRecovery(SelfHostedEntry()), isFalse);
+    });
+
+    test('is false when the inventory cannot be read', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        'buzz_communities': 'not json',
+      });
+      expect(await deviceNeedsOrganizationRecovery(SelfHostedEntry()), isFalse);
+    });
   });
 }
