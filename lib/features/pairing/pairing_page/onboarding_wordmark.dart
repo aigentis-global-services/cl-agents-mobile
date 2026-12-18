@@ -20,7 +20,7 @@ class OnboardingWordmark extends StatelessWidget {
         child: Image.asset(
           dark
               ? 'assets/images/colmenis-wordmark-reversed.png'
-              : 'assets/images/buzz-wordmark.png',
+              : 'assets/images/colmenis-wordmark.png',
           fit: BoxFit.contain,
           filterQuality: FilterQuality.medium,
         ),

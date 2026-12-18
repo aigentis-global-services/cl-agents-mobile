@@ -26,7 +26,7 @@ void main() {
   ) async {
     final image = await showWordmark(tester, dark: false);
 
-    expect(assetName(image), 'assets/images/buzz-wordmark.png');
+    expect(assetName(image), 'assets/images/colmenis-wordmark.png');
     expect(image.color, isNull);
     expect(image.colorBlendMode, isNull);
     expect(find.bySemanticsLabel('Colmenis'), findsOneWidget);
