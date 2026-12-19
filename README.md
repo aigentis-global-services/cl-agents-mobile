@@ -1,6 +1,6 @@
-# Buzz Mobile
+# Colmenis Mobile
 
-Flutter mobile client for Buzz.
+Flutter mobile client for Colmenis.
 
 See [VISION_MOBILE.md](../VISION_MOBILE.md) for intended behavior and
 architecture.
@@ -13,9 +13,9 @@ Builderlab. Set all three or none:
 
 ```bash
 flutter run \
-  --dart-define=BUZZ_DISTRIBUTION=internal \
-  --dart-define=BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.ai \
-  --dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.ai
+  --dart-define=COLMENIS_DISTRIBUTION=internal \
+  --dart-define=COLMENIS_BUILDERLAB_URL=https://builderlab.colmenis.ai \
+  --dart-define=COLMENIS_BUILDERLAB_RELAYS=relay.colmenis.ai
 ```
 
 **Colmenis (aiGentis) builds.** Only the `internal` build is used. The defines
@@ -29,21 +29,21 @@ just mobile-build-android-colmenis prod      # unsigned debug APK, prod defines
 flutter build ipa --dart-define-from-file=config/colmenis/prod.json
 ```
 
-The app id and sign-in callback scheme are `com.colmenis.buzz.mobile`
-(`com.colmenis.buzz.dev.mobile` for debug builds on iOS). BuilderLab must allow
-`com.colmenis.buzz.mobile:/auth/callback` as the `returnTo` target.
+The app id and sign-in callback scheme are `com.colmenis.mobile`
+(`com.colmenis.dev.mobile` for debug builds on iOS). BuilderLab must allow
+`com.colmenis.mobile:/auth/callback` as the `returnTo` target.
 
-- `BUZZ_DISTRIBUTION`: `public` or `internal`. See the
+- `COLMENIS_DISTRIBUTION`: `public` or `internal`. See the
   [public build](../CONTEXT.md#public-build) and
   [internal build](../CONTEXT.md#internal-build), and
   [ADR 0001](../docs/adr/0001-internal-and-public-mobile-builds.md).
-- `BUZZ_BUILDERLAB_URL`: the build's Builderlab HTTPS origin. Sign-in opens
+- `COLMENIS_BUILDERLAB_URL`: the build's Builderlab HTTPS origin. Sign-in opens
   only an exact allow-list, enforced natively on iOS
-  (`ios/Runner/BuzzBrowserAuthBridge.swift`) and Android
+  (`ios/Runner/ColmenisBrowserAuthBridge.swift`) and Android
   (`BrowserAuthPlugin.kt`): `builderlab.colmenis.ai` in every build, plus
   `builderlab.dev.colmenis.ai` and `builderlab.colmenis.localhost` in Debug
   builds only. The native browser bridge refuses any other origin.
-- `BUZZ_BUILDERLAB_RELAYS`: comma-separated DNS domains whose relays use that
+- `COLMENIS_BUILDERLAB_RELAYS`: comma-separated DNS domains whose relays use that
   Builderlab's session. Entries match the domain itself and its subdomains,
   case-insensitively. Use DNS names, not URLs or wildcards.
 
@@ -53,25 +53,25 @@ restoration. QR/code pairing, community links and invites use Nostr-only entry.
 Saved account keys and sessions are retained for a later enabled build.
 
 A public build signs in with Builderlab's web account setup, and requires it for
-communities under `BUZZ_BUILDERLAB_RELAYS`, which also places new communities
+communities under `COLMENIS_BUILDERLAB_RELAYS`, which also places new communities
 under the first domain. QR pairing and other communities stay available.
 
 An internal build offers one **Sign in** action that goes to the organization's
 single sign-on and then joins the community at its
-`BUZZ_BUILDERLAB_RELAYS` host. It has no QR pairing, community switching or
+`COLMENIS_BUILDERLAB_RELAYS` host. It has no QR pairing, community switching or
 community creation, refuses links to other relays, and hides communities on
 other relays that an earlier build saved, keeping their keys.
 
-An internal build takes exactly one `BUZZ_BUILDERLAB_RELAYS` entry, its
+An internal build takes exactly one `COLMENIS_BUILDERLAB_RELAYS` entry, its
 organization's relay host. It matches that exact host, not a domain, and the
 relay always receives its Builderlab session's relay assertions.
 
 ## Agent creation links
 
-`buzz://agent/new?card=<id>` opens the Agents page and an editable, pre-filled
+`colmenis://agent/new?card=<id>` opens the Agents page and an editable, pre-filled
 Create agent form for the active community. Opening a link never creates an
 agent. A Builderlab agent card's QR leads to its share page
-(`app.builderlab.xyz/a/<id>`), whose **Add to Buzz** button opens this link.
+(`app.builderlab.xyz/a/<id>`), whose **Add to Colmenis** button opens this link.
 
 The app fetches `<avatars CDN>/<id>/agent.json` from the CDN for this build's
 Builderlab environment (`HostedEnvironment.avatarsCdnOrigin`), never from a
@@ -116,8 +116,8 @@ is `lib/features/agents/agent_creation_draft.dart`.
 
 ## Hosted relay authentication
 
-`--dart-define=BUZZ_HOSTED_RELAY_AUTH=true` enables Builderlab relay assertions
-and reconnect sign-in for a public build's `BUZZ_BUILDERLAB_RELAYS`. It
+`--dart-define=COLMENIS_HOSTED_RELAY_AUTH=true` enables Builderlab relay assertions
+and reconnect sign-in for a public build's `COLMENIS_BUILDERLAB_RELAYS`. It
 defaults off: configure backend assertion issuance before enabling mobile
 authentication, and enable relay enforcement last.
 
@@ -127,7 +127,7 @@ Use the Flutter SDK pinned by the repository. Activate Hermit from the repo
 root before resolving packages or running any Flutter command:
 
 ```bash
-cd /path/to/buzz
+cd /path/to/colmenis
 . ./bin/activate-hermit
 ./bin/just mobile-install
 ```
@@ -160,10 +160,10 @@ use a build machine with a matching default Xcode when validating either
 Xcode 26 or Xcode 27.
 
 The native cryptography dependency is pinned upstream C source in
-`ios/BuzzPushKit/Sources/CSecp256k1`; it requires no Swift build-plugin approval.
+`ios/ColmenisPushKit/Sources/CSecp256k1`; it requires no Swift build-plugin approval.
 GitHub's mobile CI currently uses the Xcode default of its `macos-latest`
 runner. The internal release toolchain is configured separately in
-[buzz-releases](https://github.com/squareup/buzz-releases).
+[colmenis-releases](https://github.com/squareup/colmenis-releases).
 
 ## Run
 
@@ -172,16 +172,16 @@ runner. The internal release toolchain is configured separately in
 just mobile-dev
 
 # Direct (uses the app's configured community; apply worktree overrides first):
-cd mobile && flutter run --dart-define=BUZZ_PUSH_GATEWAY_URL=https://push.example
+cd mobile && flutter run --dart-define=COLMENIS_PUSH_GATEWAY_URL=https://push.example
 ```
 
 ### Worktree-aware debug identity
 
 Debug builds produced from a git worktree get a unique app identifier keyed
 to the **worktree directory name**
-(`com.colmenis.buzz.dev.mobile.<slug>` on iOS,
-`com.colmenis.buzz.mobile.<slug>` on Android) plus a display-only branch label
-in the app name (`Buzz (my-branch)`, or a short SHA when the worktree is
+(`com.colmenis.dev.mobile.<slug>` on iOS,
+`com.colmenis.mobile.<slug>` on Android) plus a display-only branch label
+in the app name (`Colmenis (my-branch)`, or a short SHA when the worktree is
 detached). Because the identifier follows the directory rather than the
 branch, one worktree keeps exactly one installed app — and its login state —
 across branch switches, and builds from multiple worktrees install side by
@@ -203,39 +203,39 @@ over the generated worktree values by creating the gitignored
 `mobile/android/AppOverrides.properties`:
 
 ```properties
-appName=Buzz Pairing
+appName=Colmenis Pairing
 applicationIdSuffix=.device_pairing_e2e1
 ```
 
 These values are consumed by the debug build type only. The standard
 `just mobile-build-android` command can still be used; regenerating
 `worktree.properties` does not overwrite `AppOverrides.properties`. Release
-and profile builds keep the production `Buzz` name and application ID.
+and profile builds keep the production `Colmenis` name and application ID.
 
 For direct Xcode / Android Studio / `flutter run` development, run
 `./scripts/mobile-worktree-overrides.sh` from the repo root once per branch
 switch to refresh the display label (the install identity never changes);
 the persisted files are then picked up by any subsequent build. In the main
 checkout the script is a no-op that removes stale override files, restoring
-the plain `Buzz` identity. To enable push in direct Xcode builds and Runner tests, supply a
-`BUZZ_PUSH_GATEWAY_URL` build setting in the gitignored
+the plain `Colmenis` identity. To enable push in direct Xcode builds and Runner tests, supply a
+`COLMENIS_PUSH_GATEWAY_URL` build setting in the gitignored
 `mobile/ios/Flutter/AppOverrides.xcconfig`; the build phase validates and
 passes it through as a Flutter Dart define. Since `//` begins an xcconfig
-comment, spell the origin as `BUZZ_PUSH_GATEWAY_URL = https:/$()/push.example`.
+comment, spell the origin as `COLMENIS_PUSH_GATEWAY_URL = https:/$()/push.example`.
 
-For an Android debug build that must remain installed alongside other Buzz
+For an Android debug build that must remain installed alongside other Colmenis
 worktree builds, set an explicit launcher name and package suffix when invoking
 the generator or a recipe that invokes it:
 
 ```bash
-BUZZ_PUSH_GATEWAY_URL="https://push.example" \
-BUZZ_ANDROID_DEBUG_APP_NAME="Buzz Huddles" \
-BUZZ_ANDROID_DEBUG_ID_SUFFIX=".huddles_829c" \
+COLMENIS_PUSH_GATEWAY_URL="https://push.example" \
+COLMENIS_ANDROID_DEBUG_APP_NAME="Colmenis Huddles" \
+COLMENIS_ANDROID_DEBUG_ID_SUFFIX=".huddles_829c" \
 ./bin/just mobile-build-android
 ```
 
 This example produces the debug-only package
-`com.colmenis.buzz.mobile.huddles_829c` with the launcher label `Buzz Huddles`.
+`com.colmenis.mobile.huddles_829c` with the launcher label `Colmenis Huddles`.
 The suffix must start with a dot followed by a lowercase letter and may contain
 only lowercase letters, digits, and underscores. Release and profile builds
 ignore these overrides and retain the production package and name.
@@ -250,7 +250,7 @@ installs are never touched.
 Every iOS artifact builds and embeds the Notification Service Extension and
 native push bridge. Runtime activation is fail-closed and scoped to the current
 relay. After authenticated connectivity and a fully valid NIP-11 `buzz-push-v1` push
-descriptor, Buzz independently requests display permission and registers with
+descriptor, Colmenis independently requests display permission and registers with
 APNs. Display denial or request failure does not gate the device token, gateway
 enrollment, or lease publication, so a later user opt-in can display pushes
 without rebuilding transport authority. An absent, malformed, or unreachable
@@ -260,8 +260,8 @@ Mobile builds without a gateway origin succeed with push unavailable. To enable
 push, supply the gateway origin explicitly:
 
 ```bash
-flutter build ios --dart-define=BUZZ_PUSH_GATEWAY_URL=https://push.example
-flutter build apk --dart-define=BUZZ_PUSH_GATEWAY_URL=https://push.example
+flutter build ios --dart-define=COLMENIS_PUSH_GATEWAY_URL=https://push.example
+flutter build apk --dart-define=COLMENIS_PUSH_GATEWAY_URL=https://push.example
 ```
 
 The iOS and Android build gates validate any supplied define, rejecting empty or
@@ -276,7 +276,7 @@ expire under their original gateway's lease policy. Current-gateway response
 loss is still retried from the exact journaled request.
 
 Relay rollout remains an explicit deployment opt-in. Only deployments with
-`BUZZ_PUSH_ENABLED=true` advertise the descriptor and process push. See
+`COLMENIS_PUSH_ENABLED=true` advertise the descriptor and process push. See
 `docs/push-gateway-deployment.md` for the canonical gateway profile contract,
 manual physical-device proof, measurements, and rollback procedure.
 
@@ -284,18 +284,18 @@ For local physical-device development, override the identity and sandbox
 environments in the gitignored `mobile/ios/Flutter/AppOverrides.xcconfig`:
 
 ```xcconfig
-BUNDLE_IDENTIFIER = com.example.buzz.mobile
-BUZZ_DEVELOPMENT_TEAM = YOUR_TEAM_ID
-BUZZ_IOS_PUSH_ENVIRONMENT = development
-BUZZ_APP_ATTEST_ENVIRONMENT = development
-BUZZ_PUSH_GATEWAY_URL = https:/$()/push.example
+BUNDLE_IDENTIFIER = com.example.colmenis.mobile
+COLMENIS_DEVELOPMENT_TEAM = YOUR_TEAM_ID
+COLMENIS_IOS_PUSH_ENVIRONMENT = development
+COLMENIS_APP_ATTEST_ENVIRONMENT = development
+COLMENIS_PUSH_GATEWAY_URL = https:/$()/push.example
 ```
 
 Use your personal bundle ID and team above. Provision both the parent and its
 `.NotificationService` extension. Configure an isolated gateway with the matching
 App Attest application ID, APNs topic and sandbox certificate. Development
 attestation requires the explicit `personal-dev-app-attest` gateway build feature
-and `BUZZ_PUSH_APP_ATTEST_ENVIRONMENT=development`; ordinary gateway builds accept
+and `COLMENIS_PUSH_APP_ATTEST_ENVIRONMENT=development`; ordinary gateway builds accept
 production attestation only. See `docs/push-gateway-deployment.md`.
 Validate distributed builds separately using a signed release candidate and
 its matching gateway configuration.
@@ -335,18 +335,18 @@ many small logic tests. See
 Android release builds fail unless all upload-key inputs are supplied through the
 environment:
 
-- `BUZZ_ANDROID_UPLOAD_KEYSTORE_PATH`: path to a CI-vended keystore file
-- `BUZZ_ANDROID_UPLOAD_KEYSTORE_PASSWORD`
-- `BUZZ_ANDROID_UPLOAD_KEY_ALIAS`
-- `BUZZ_ANDROID_UPLOAD_KEY_PASSWORD`
+- `COLMENIS_ANDROID_UPLOAD_KEYSTORE_PATH`: path to a CI-vended keystore file
+- `COLMENIS_ANDROID_UPLOAD_KEYSTORE_PASSWORD`
+- `COLMENIS_ANDROID_UPLOAD_KEY_ALIAS`
+- `COLMENIS_ANDROID_UPLOAD_KEY_PASSWORD`
 
 The keystore path must be absolute, and the keystore must remain outside the
 repository. Development and debug builds do not require these variables.
 
 Release pipelines that sign through the central APK Signer service instead of
-a local upload keystore must set `BUZZ_ANDROID_RELEASE_SIGNING=external`. That
+a local upload keystore must set `COLMENIS_ANDROID_RELEASE_SIGNING=external`. That
 mode produces an unsigned release bundle and refuses to run if any
-`BUZZ_ANDROID_UPLOAD_*` value is also set.
+`COLMENIS_ANDROID_UPLOAD_*` value is also set.
 
 ## Architecture
 

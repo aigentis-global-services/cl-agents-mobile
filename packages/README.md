@@ -32,4 +32,4 @@ packages/<name>/
 
 ## Packages
 
-- `buzz_secp256k1`: bitcoin-core/libsecp256k1 (BIP-340 Schnorr, ECDH).
+- `colmenis_secp256k1`: bitcoin-core/libsecp256k1 (BIP-340 Schnorr, ECDH).
