@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../../shared/theme/theme.dart';
-import '../../../shared/theme/buzz_icons.dart';
+import '../../../shared/theme/colmenis_icons.dart';
 import '../../../shared/widgets/collapsible_section_body.dart';
 import '../../../shared/widgets/collapsible_sliver_body.dart';
 
@@ -63,7 +63,7 @@ class MeSection extends HookWidget {
                       : sectionExpandDuration,
                   curve: sectionExpandCurve,
                   child: Icon(
-                    BuzzIcons.chevronDown,
+                    ColmenisIcons.chevronDown,
                     size: 14,
                     color: navigationAccessoryForeground(context),
                   ),

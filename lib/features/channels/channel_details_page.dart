@@ -254,7 +254,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
       return () => scrollController.removeListener(updateCollapsedTitle);
     }, [scrollController, displayName]);
 
-    Future<void> openMembers() => showBuzzModalBottomSheet<void>(
+    Future<void> openMembers() => showColmenisModalBottomSheet<void>(
       context: context,
       title: 'Members',
       isScrollControlled: true,
@@ -352,16 +352,20 @@ class ChannelDetailsPage extends HookConsumerWidget {
         groups: [
           SheetActionSection(
             children: [
-              action(isStarred ? 'Unstar' : 'Star', BuzzIcons.star, toggleStar),
+              action(
+                isStarred ? 'Unstar' : 'Star',
+                ColmenisIcons.star,
+                toggleStar,
+              ),
               action(
                 isMuted ? 'Unmute' : 'Mute',
-                isMuted ? BuzzIcons.bell : BuzzIcons.bellOff,
+                isMuted ? ColmenisIcons.bell : ColmenisIcons.bellOff,
                 toggleMute,
               ),
               if (!resolvedChannel.isDm)
                 action(
                   'Edit',
-                  BuzzIcons.pencil,
+                  ColmenisIcons.pencil,
                   canEdit ? openManageChannel : null,
                 ),
             ],
@@ -370,11 +374,15 @@ class ChannelDetailsPage extends HookConsumerWidget {
             SheetActionSection(
               children: [
                 if (canAddMembers)
-                  action('Add members', BuzzIcons.plus, openAddMembers),
+                  action('Add members', ColmenisIcons.plus, openAddMembers),
                 if (membersAsync.isLoading && members.isEmpty)
-                  action('Loading members…', BuzzIcons.loaderCircle, null)
+                  action('Loading members…', ColmenisIcons.loaderCircle, null)
                 else if (membersAsync.hasError && members.isEmpty)
-                  action('Members unavailable', BuzzIcons.triangleAlert, null)
+                  action(
+                    'Members unavailable',
+                    ColmenisIcons.triangleAlert,
+                    null,
+                  )
                 else ...[
                   for (final member in previewMembers)
                     _ChannelMemberPreviewRow(
@@ -390,7 +398,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                       isArchived: isArchived(member),
                     ),
                   if (memberCount > _channelMemberPreviewLimit)
-                    action('See all', BuzzIcons.users, openMembers),
+                    action('See all', ColmenisIcons.users, openMembers),
                 ],
               ],
             ),
@@ -399,7 +407,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
               if (!personalChat)
                 action(
                   'Move to section…',
-                  BuzzIcons.folderInput,
+                  ColmenisIcons.folderInput,
                   () => _showMoveSectionSheet(
                     context,
                     ref,
@@ -409,7 +417,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 ),
               action(
                 'Copy channel name',
-                BuzzIcons.copy,
+                ColmenisIcons.copy,
                 () => copyToClipboard(
                   context,
                   resolvedChannel.name,
@@ -418,7 +426,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
               ),
               action(
                 'Copy channel ID',
-                BuzzIcons.hash,
+                ColmenisIcons.hash,
                 () => copyToClipboard(
                   context,
                   resolvedChannel.id,
@@ -432,13 +440,13 @@ class ChannelDetailsPage extends HookConsumerWidget {
               if (canJoin)
                 action(
                   isJoining.value ? 'Joining channel…' : 'Join channel',
-                  BuzzIcons.logIn,
+                  ColmenisIcons.logIn,
                   isJoining.value ? null : joinChannel,
                 ),
               if (resolvedChannel.isMember && !resolvedChannel.isArchived)
                 action(
                   'Leave channel',
-                  BuzzIcons.logOut,
+                  ColmenisIcons.logOut,
                   () => _confirmAndRun(
                     context,
                     ref,
@@ -452,18 +460,22 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   destructive: true,
                 ),
               if (lifecycleCapabilitiesLoading)
-                action('Loading channel actions…', BuzzIcons.loaderCircle, null)
+                action(
+                  'Loading channel actions…',
+                  ColmenisIcons.loaderCircle,
+                  null,
+                )
               else if (lifecycleCapabilitiesUnavailable)
                 action(
                   'Channel actions unavailable',
-                  BuzzIcons.triangleAlert,
+                  ColmenisIcons.triangleAlert,
                   null,
                 )
               else ...[
                 if (canArchive)
                   action(
                     'Archive channel',
-                    BuzzIcons.archive,
+                    ColmenisIcons.archive,
                     () => _confirmAndRun(
                       context,
                       ref,
@@ -478,7 +490,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 if (canUnarchive)
                   action(
                     'Unarchive channel',
-                    BuzzIcons.archiveRestore,
+                    ColmenisIcons.archiveRestore,
                     () => _confirmAndRun(
                       context,
                       ref,
@@ -493,7 +505,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 if (canDelete)
                   action(
                     'Delete channel',
-                    BuzzIcons.trash2,
+                    ColmenisIcons.trash2,
                     () => _confirmAndRun(
                       context,
                       ref,
@@ -564,7 +576,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: BuzzActionTile(
+                  child: ColmenisActionTile(
                     key: const ValueKey('channel-details-star-action'),
                     icon: null,
                     iconWidget: TablerStarIcon(
@@ -579,9 +591,9 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 ),
                 const SizedBox(width: Grid.xxs),
                 Expanded(
-                  child: BuzzActionTile(
+                  child: ColmenisActionTile(
                     key: const ValueKey('channel-details-mute-action'),
-                    icon: isMuted ? BuzzIcons.bell : BuzzIcons.bellOff,
+                    icon: isMuted ? ColmenisIcons.bell : ColmenisIcons.bellOff,
                     iconColor: isMuted ? context.colors.primary : null,
                     label: isMuted ? 'Unmute' : 'Mute',
                     onTap: toggleMute,
@@ -590,9 +602,9 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 if (!resolvedChannel.isDm) ...[
                   const SizedBox(width: Grid.xxs),
                   Expanded(
-                    child: BuzzActionTile(
+                    child: ColmenisActionTile(
                       key: const ValueKey('channel-details-edit-action'),
-                      icon: BuzzIcons.pencil,
+                      icon: ColmenisIcons.pencil,
                       label: 'Edit',
                       isEnabled: canEdit,
                       onTap: openManageChannel,
@@ -621,7 +633,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      BuzzIcons.plus,
+                      ColmenisIcons.plus,
                       color: context.colors.onSurfaceVariant,
                     ),
                   ),
@@ -635,16 +647,16 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 ),
               if (membersAsync.isLoading && members.isEmpty)
                 const AppListRow(
-                  icon: BuzzIcons.loaderCircle,
+                  icon: ColmenisIcons.loaderCircle,
                   title: 'Loading members…',
-                  trailing: BuzzLoadingIndicator(
+                  trailing: ColmenisLoadingIndicator(
                     size: 20,
                     semanticLabel: 'Loading members',
                   ),
                 )
               else if (membersAsync.hasError && members.isEmpty)
                 const AppListRow(
-                  icon: BuzzIcons.triangleAlert,
+                  icon: ColmenisIcons.triangleAlert,
                   title: 'Members unavailable',
                 )
               else ...[
@@ -679,7 +691,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
           children: [
             if (!personalChat)
               AppListRow(
-                icon: BuzzIcons.folderInput,
+                icon: ColmenisIcons.folderInput,
                 title: 'Move to section…',
                 trailing: const _ChannelDetailsChevron(),
                 onTap: () async {
@@ -692,7 +704,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 },
               ),
             AppListRow(
-              icon: BuzzIcons.copy,
+              icon: ColmenisIcons.copy,
               title: 'Copy channel name',
               onTap: () {
                 copyToClipboard(
@@ -703,7 +715,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
               },
             ),
             AppListRow(
-              icon: BuzzIcons.hash,
+              icon: ColmenisIcons.hash,
               title: 'Copy channel ID',
               onTap: () {
                 copyToClipboard(
@@ -728,13 +740,13 @@ class ChannelDetailsPage extends HookConsumerWidget {
             children: [
               if (canJoin)
                 AppListRow(
-                  icon: BuzzIcons.logIn,
+                  icon: ColmenisIcons.logIn,
                   title: isJoining.value ? 'Joining channel…' : 'Join channel',
                   onTap: isJoining.value ? null : joinChannel,
                 ),
               if (resolvedChannel.isMember && !resolvedChannel.isArchived)
                 AppListRow(
-                  icon: BuzzIcons.logOut,
+                  icon: ColmenisIcons.logOut,
                   title: 'Leave channel',
                   titleColor: context.colors.error,
                   onTap: () => _confirmAndRun(
@@ -750,22 +762,22 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 ),
               if (lifecycleCapabilitiesLoading)
                 const AppListRow(
-                  icon: BuzzIcons.loaderCircle,
+                  icon: ColmenisIcons.loaderCircle,
                   title: 'Loading channel actions…',
-                  trailing: BuzzLoadingIndicator(
+                  trailing: ColmenisLoadingIndicator(
                     size: 20,
                     semanticLabel: 'Loading channel actions',
                   ),
                 )
               else if (lifecycleCapabilitiesUnavailable)
                 const AppListRow(
-                  icon: BuzzIcons.triangleAlert,
+                  icon: ColmenisIcons.triangleAlert,
                   title: 'Channel actions unavailable',
                 )
               else ...[
                 if (canArchive)
                   AppListRow(
-                    icon: BuzzIcons.archive,
+                    icon: ColmenisIcons.archive,
                     title: 'Archive channel',
                     onTap: () => _confirmAndRun(
                       context,
@@ -780,7 +792,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   ),
                 if (canUnarchive)
                   AppListRow(
-                    icon: BuzzIcons.archiveRestore,
+                    icon: ColmenisIcons.archiveRestore,
                     title: 'Unarchive channel',
                     onTap: () => _confirmAndRun(
                       context,
@@ -795,7 +807,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   ),
                 if (canDelete)
                   AppListRow(
-                    icon: BuzzIcons.trash2,
+                    icon: ColmenisIcons.trash2,
                     title: 'Delete channel',
                     titleColor: context.colors.error,
                     onTap: () => _confirmAndRun(
@@ -1021,9 +1033,9 @@ String _channelMemberRoleLabel(String role) {
 }
 
 IconData _channelDetailsIcon(Channel channel) {
-  if (channel.isPrivate) return BuzzIcons.lock;
-  if (channel.isForum) return BuzzIcons.messageSquareText;
-  return BuzzIcons.hash;
+  if (channel.isPrivate) return ColmenisIcons.lock;
+  if (channel.isForum) return ColmenisIcons.messageSquareText;
+  return ColmenisIcons.hash;
 }
 
 class _ChannelDetailsChevron extends StatelessWidget {
@@ -1031,7 +1043,7 @@ class _ChannelDetailsChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Icon(
-    BuzzIcons.chevronRight,
+    ColmenisIcons.chevronRight,
     size: 18,
     color: context.colors.onSurfaceVariant,
   );

@@ -311,7 +311,7 @@ class _DirectoryFileSystem implements FileSystem {
   }
 }
 
-const _appGroupChannel = MethodChannel('buzz/app_group');
+const _appGroupChannel = MethodChannel('colmenis/app_group');
 
 /// The directory community caches live under: the shared app group's caches
 /// on iOS, so app extensions can read them, and the app's cache directory

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
 final relayInformationClientProvider = Provider<http.Client>((ref) {
   final client = newAppHttpClient();

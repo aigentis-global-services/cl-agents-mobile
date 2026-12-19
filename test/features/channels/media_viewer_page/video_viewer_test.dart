@@ -37,9 +37,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:buzz/features/channels/media_viewer_page.dart';
-import 'package:buzz/shared/relay/media_auth.dart';
-import 'package:buzz/shared/relay/media_image.dart';
+import 'package:colmenis/features/channels/media_viewer_page.dart';
+import 'package:colmenis/shared/relay/media_auth.dart';
+import 'package:colmenis/shared/relay/media_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -373,7 +373,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    // The viewer's async delete of its downloaded buzz-video-* file never
+    // The viewer's async delete of its downloaded colmenis-video-* file never
     // completes under FakeAsync, so give each test its own temp dir and
     // remove it synchronously.
     final temporaryDirectory = Directory(
@@ -533,7 +533,7 @@ void main() {
     );
 
     // Wait for the body-cancellation signal rather than a fixed sleep.
-    // disableAnimations: true stops BuzzLoadingIndicator from repeating so
+    // disableAnimations: true stops ColmenisLoadingIndicator from repeating so
     // pumpAndSettle converges once the error state is set.
     // With drain(), cancelledCompleter never completes and this times out.
     await tester.runAsync(

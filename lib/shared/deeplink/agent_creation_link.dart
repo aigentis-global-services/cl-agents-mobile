@@ -1,13 +1,13 @@
 part of 'deep_link.dart';
 
-/// `buzz://agent/new?card=<id>`: open an editable agent draft for a published
+/// `colmenis://agent/new?card=<id>`: open an editable agent draft for a published
 /// Builderlab agent card. The QR on a card leads to its share page, whose
-/// "Add to Buzz" button opens this link. Opening it never creates an agent.
+/// "Add to Colmenis" button opens this link. Opening it never creates an agent.
 ///
 /// The link carries only the card id. The draft itself comes from the card's
 /// `agent.json` on this build's avatars CDN, so instructions can be any length
 /// while the printed QR stays small.
-class AgentCreationDeepLink extends BuzzDeepLink {
+class AgentCreationDeepLink extends ColmenisDeepLink {
   /// Creates a link for the published card [cardId].
   const AgentCreationDeepLink(this.cardId);
 
@@ -25,9 +25,9 @@ class AgentCreationDeepLink extends BuzzDeepLink {
   String toString() => 'AgentCreationDeepLink($cardId)';
 }
 
-/// Parses `buzz://agent/new?card=<id>`; anything else is not this link.
+/// Parses `colmenis://agent/new?card=<id>`; anything else is not this link.
 AgentCreationDeepLink? parseAgentCreationDeepLink(Uri uri) {
-  if (uri.scheme != 'buzz' ||
+  if (!isDeepLinkScheme(uri.scheme) ||
       uri.host != 'agent' ||
       uri.path != '/new' ||
       uri.hasPort ||

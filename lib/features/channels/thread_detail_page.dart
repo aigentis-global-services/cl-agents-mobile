@@ -1,5 +1,5 @@
 import 'message_author_visibility.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'message_swipe_reply.dart';
 import '../../shared/widgets/ios_scroll_to_top.dart';
 import 'message_footer_layout.dart';
@@ -15,7 +15,7 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../shared/identity_names/identity_names_provider.dart';

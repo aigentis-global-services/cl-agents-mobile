@@ -1,11 +1,11 @@
-import 'package:buzz/shared/hosted/known_community_sync_provider.dart';
+import 'package:colmenis/shared/hosted/known_community_sync_provider.dart';
 import 'dart:async';
 
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/known_communities_provider.dart';
-import 'package:buzz/shared/hosted/known_community_sync.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/known_communities_provider.dart';
+import 'package:colmenis/shared/hosted/known_community_sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -74,7 +74,7 @@ void main() {
         return;
       }
       await container.pump();
-      expect(account.requested, ['/v1/buzz/known-communities/list']);
+      expect(account.requested, ['/v1/colmenis/known-communities/list']);
       account.subject.value = 'second';
       await container.pump();
       final current = await container.read(knownCommunitiesProvider.future);

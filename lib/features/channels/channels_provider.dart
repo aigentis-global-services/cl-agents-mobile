@@ -38,8 +38,8 @@ const _unreadCatchUpLimit = 1000;
 
 /// Relay requests one channel-history batch keeps in flight at most.
 const _historyRequestConcurrency = 4;
-const _participatedRootIdsPrefix = 'buzz-thread-participation.v1';
-const _authoredRootIdsPrefix = 'buzz-thread-authored.v1';
+const _participatedRootIdsPrefix = 'colmenis-thread-participation.v1';
+const _authoredRootIdsPrefix = 'colmenis-thread-authored.v1';
 
 /// Loads the user's channel list from the relay over WebSocket.
 ///

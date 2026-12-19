@@ -4,7 +4,7 @@ import 'package:nostr/nostr.dart' as nostr;
 
 import '../deeplink/deep_link.dart';
 import 'hosted_environment.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 
 /// The owner supplies keys only inside this callback, after authenticating and
 /// resolving identity. Neither this service nor its result retains a secret.
@@ -88,6 +88,6 @@ class WebConnectBindingService {
     if (boundPubkey.toLowerCase() != signed.pubkey.toLowerCase()) {
       throw const FormatException('Verified identity does not match');
     }
-    return HostedEnvironment.origin.resolve('/buzz');
+    return HostedEnvironment.origin.resolve(nostrIdentityCallbackPath);
   }
 }

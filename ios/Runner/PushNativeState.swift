@@ -1,9 +1,9 @@
-import BuzzPushKit
+import ColmenisPushKit
 import Foundation
 import Security
 import UserNotifications
 
-final class BuzzOneShotCompletion {
+final class ColmenisOneShotCompletion {
   private let lock = NSLock()
   private var completion: (() -> Void)?
 
@@ -20,19 +20,19 @@ final class BuzzOneShotCompletion {
   }
 }
 
-enum BuzzPushNotificationResponseCoordinator {
+enum ColmenisPushNotificationResponseCoordinator {
   static func handle(
     actionIdentifier: String,
     userInfo: [AnyHashable: Any],
-    onTarget: (BuzzPushNavigationTarget) -> Void,
+    onTarget: (ColmenisPushNavigationTarget) -> Void,
     forwardToFlutter: (@escaping () -> Void) -> Void,
     completion: @escaping () -> Void
   ) {
-    let completionGate = BuzzOneShotCompletion(completion)
+    let completionGate = ColmenisOneShotCompletion(completion)
     defer { completionGate.call() }
 
     if actionIdentifier == UNNotificationDefaultActionIdentifier,
-      let target = BuzzPushNavigationTarget.decodeIfPresent(from: userInfo)
+      let target = ColmenisPushNavigationTarget.decodeIfPresent(from: userInfo)
     {
       onTarget(target)
     }
@@ -40,8 +40,8 @@ enum BuzzPushNotificationResponseCoordinator {
   }
 }
 
-enum BuzzPushKeychain {
-  static let service = "buzz.push.nse.signing"
+enum ColmenisPushKeychain {
+  static let service = "colmenis.push.nse.signing"
 
   static func replace(signingKeys: [String: String], accessGroup: String?) throws {
     var query = baseQuery(accessGroup: accessGroup)
@@ -79,12 +79,12 @@ enum BuzzPushKeychain {
   /// Replaces a shared account session, the organization's unless `account` names the hosted
   /// one. Device-only, like the app's own copy.
   static func replace(
-    organizationSession: BuzzOrganizationSession?, accessGroup: String?,
-    account: String = BuzzOrganizationSession.keychainAccount
+    organizationSession: ColmenisOrganizationSession?, accessGroup: String?,
+    account: String = ColmenisOrganizationSession.keychainAccount
   ) throws {
     var query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: BuzzOrganizationSession.keychainService,
+      kSecAttrService as String: ColmenisOrganizationSession.keychainService,
       kSecAttrAccount as String: account,
     ]
     if let accessGroup, !accessGroup.isEmpty {

@@ -213,7 +213,7 @@ class IosMessageCreateButton extends HookConsumerWidget {
       width: width,
       height: height,
       child: UiKitView(
-        viewType: 'buzz/navigation_glass',
+        viewType: 'colmenis/navigation_glass',
         gestureRecognizers: {
           if (eagerGestures)
             Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
@@ -241,7 +241,7 @@ class IosMessageCreateButton extends HookConsumerWidget {
         },
         creationParamsCodec: const StandardMessageCodec(),
         onPlatformViewCreated: (id) =>
-            channel.value = MethodChannel('buzz/navigation_glass/$id'),
+            channel.value = MethodChannel('colmenis/navigation_glass/$id'),
       ),
     );
   }

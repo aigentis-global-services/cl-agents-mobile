@@ -17,7 +17,7 @@ Future<bool> showNsecImportSheet(
   required Future<void> Function(String nsec) onImport,
   String? mismatchMessage,
 }) async =>
-    await showBuzzModalBottomSheet<bool>(
+    await showColmenisModalBottomSheet<bool>(
       context: context,
       title: 'Import identity',
       isScrollControlled: true,

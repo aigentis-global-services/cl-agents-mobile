@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-const _appGroupChannel = MethodChannel('buzz/app_group');
+const _appGroupChannel = MethodChannel('colmenis/app_group');
 
-/// The conversation identifier Buzz donates to iOS for share suggestions.
+/// The conversation identifier Colmenis donates to iOS for share suggestions.
 ///
 /// iOS hands it back to the share extension when the person picks that
 /// suggestion. It carries the real device-local community ID and channel ID
-/// and must match `BuzzPushPresentationIdentity.conversation` in BuzzPushKit.
+/// and must match `ColmenisPushPresentationIdentity.conversation` in ColmenisPushKit.
 String shareConversationIdentifier({
   required String communityId,
   required String channelId,
@@ -33,7 +33,7 @@ class PendingShare {
   final String id;
 
   /// The suggested conversation the person picked, or null for the plain
-  /// Buzz icon, which starts a new Solo chat.
+  /// Colmenis icon, which starts a new Solo chat.
   final ShareTarget? target;
 
   /// Shared URLs and text, in share-sheet order.

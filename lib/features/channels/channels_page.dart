@@ -1,6 +1,6 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'channel_unread.dart';
 import '../../shared/widgets/collapsible_section_body.dart';
 import '../../shared/widgets/collapsible_sliver_body.dart';
@@ -34,7 +34,7 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/auth/auth.dart';
 import '../../shared/community/community_icon_provider.dart';
@@ -53,9 +53,9 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/anchored_popover_menu.dart';
 import '../../shared/widgets/bee_refresh_indicator.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
-import '../../shared/widgets/buzz_setting_menu.dart';
-import '../../shared/widgets/buzz_titled_sheet_layout.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
+import '../../shared/widgets/colmenis_setting_menu.dart';
+import '../../shared/widgets/colmenis_titled_sheet_layout.dart';
 import '../../shared/widgets/ios_glass_navigation_action.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
 import '../../shared/widgets/ios_message_create_button.dart';
@@ -537,7 +537,7 @@ class ChannelsPage extends HookConsumerWidget {
       final bounded =
           defaultTargetPlatform == TargetPlatform.iOS &&
           window.size.shortestSide >= 600;
-      showBuzzModalBottomSheet<void>(
+      showColmenisModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
         useDuoFullWidth: !bounded,
@@ -605,7 +605,7 @@ class ChannelsPage extends HookConsumerWidget {
         }
         return;
       }
-      final channel = await showBuzzModalBottomSheet<Channel>(
+      final channel = await showColmenisModalBottomSheet<Channel>(
         context: context,
         showCloseButton: false,
         constraints: _quickActionSheetConstraints(context),
@@ -622,7 +622,7 @@ class ChannelsPage extends HookConsumerWidget {
     }
 
     Future<void> openCreateMenu() async {
-      final action = await showBuzzModalBottomSheet<_QuickAction>(
+      final action = await showColmenisModalBottomSheet<_QuickAction>(
         context: context,
         title: 'Create',
         builder: (sheetContext) => Padding(
@@ -630,13 +630,13 @@ class ChannelsPage extends HookConsumerWidget {
           child: SheetActionSection(
             children: [
               ListTile(
-                leading: const Icon(BuzzIcons.hash),
+                leading: const Icon(ColmenisIcons.hash),
                 title: const Text('New channel'),
                 onTap: () =>
                     Navigator.pop(sheetContext, _QuickAction.createChannel),
               ),
               ListTile(
-                leading: const Icon(BuzzIcons.messageSquare),
+                leading: const Icon(ColmenisIcons.messageSquare),
                 title: const Text('New DM'),
                 onTap: () => Navigator.pop(sheetContext, _QuickAction.newDm),
               ),
@@ -725,14 +725,14 @@ class ChannelsPage extends HookConsumerWidget {
                       label: 'Search',
                       symbol: 'magnifyingglass',
                       sharesBackground: false,
-                      icon: BuzzIcons.search300,
+                      icon: ColmenisIcons.search300,
                       onPressed: onSearch,
                     ),
                   IosNavigationAction(
                     label: 'Create',
                     symbol: 'plus',
                     sharesBackground: false,
-                    icon: BuzzIcons.plus,
+                    icon: ColmenisIcons.plus,
                     children: [
                       IosNavigationAction(
                         label: 'New channel',
@@ -749,9 +749,9 @@ class ChannelsPage extends HookConsumerWidget {
                   ),
                 ],
           horizontalInset: _kTopSectionInset,
-          // Let the full Buzz gradient show at rest. Once the list begins to
+          // Let the full Colmenis gradient show at rest. Once the list begins to
           // move beneath this row, build up blur over the first 64dp of scroll
-          // without adding the usual white frosted wash. The Buzz list is
+          // without adding the usual white frosted wash. The Colmenis list is
           // transparent, so the blurred pixels remain a continuation of the
           // pinned gradient instead of turning into a white header.
           frosted:

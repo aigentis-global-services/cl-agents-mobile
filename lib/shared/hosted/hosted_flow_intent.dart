@@ -1,7 +1,7 @@
 part of 'hosted_flow.dart';
 
 /// The browser sign-in intent that carries [target] through authentication.
-Map<String, String> _encode(BuzzDeepLink target) {
+Map<String, String> _encode(ColmenisDeepLink target) {
   if (target is HostedCreateCommunity) {
     return {'type': 'create', 'name': target.name};
   }
@@ -19,7 +19,7 @@ Map<String, String> _encode(BuzzDeepLink target) {
 }
 
 /// The deep link a browser sign-in intent carried, or null if it's invalid.
-BuzzDeepLink? _decode(Map<String, String> intent) {
+ColmenisDeepLink? _decode(Map<String, String> intent) {
   if (intent['type'] == 'create') {
     final name = intent['name'];
     return name != null && HostedCreateCommunity.validName(name)
@@ -37,7 +37,7 @@ BuzzDeepLink? _decode(Map<String, String> intent) {
     'invite' => 'join',
     _ => '',
   };
-  return parseBuzzDeepLink(
-    Uri(scheme: 'buzz', host: host, queryParameters: fields),
+  return parseColmenisDeepLink(
+    Uri(scheme: deepLinkScheme, host: host, queryParameters: fields),
   );
 }

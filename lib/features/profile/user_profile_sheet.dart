@@ -9,10 +9,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/animated_avatar.dart';
-import '../../shared/widgets/buzz_toast.dart';
+import '../../shared/widgets/colmenis_toast.dart';
 import '../../shared/identity_names/identity_names.dart';
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/relay/relay.dart';
@@ -21,9 +21,9 @@ import '../../shared/utils/string_utils.dart';
 import '../../shared/widgets/avatar_shape.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/agent_artwork_panel.dart';
-import '../../shared/widgets/buzz_sheet_header.dart';
+import '../../shared/widgets/colmenis_sheet_header.dart';
 import '../../shared/verified_profiles/verified_profile_directory.dart';
-import '../../shared/widgets/buzz_action_tile.dart';
+import '../../shared/widgets/colmenis_action_tile.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/progressive_animated_avatar.dart';
 import '../channels/channel.dart';
@@ -47,7 +47,7 @@ Future<void> showUserProfileSheet(
   ProviderListenable<IdentityNames>? names,
   WidgetBuilder? contextualActions,
 }) async {
-  final channel = await showBuzzModalBottomSheet<Channel>(
+  final channel = await showColmenisModalBottomSheet<Channel>(
     context: context,
     isScrollControlled: true,
     showDragHandle: false,
@@ -193,7 +193,7 @@ class UserProfileSheet extends HookConsumerWidget {
       if (!context.mounted) return;
       final generation = ++copyGeneration.value;
       copied.value = true;
-      showBuzzToast(context, 'Public key copied', kind: ToastKind.success);
+      showColmenisToast(context, 'Public key copied', kind: ToastKind.success);
       unawaited(
         Future<void>.delayed(const Duration(seconds: 2), () {
           if (context.mounted && copyGeneration.value == generation) {
@@ -479,8 +479,8 @@ class UserProfileSheet extends HookConsumerWidget {
                                                   ),
                                           child: Icon(
                                             copied.value
-                                                ? BuzzIcons.check
-                                                : BuzzIcons.copy,
+                                                ? ColmenisIcons.check
+                                                : ColmenisIcons.copy,
                                             key: ValueKey(copied.value),
                                             size: 18,
                                           ),
@@ -501,10 +501,10 @@ class UserProfileSheet extends HookConsumerWidget {
                         children: [
                           if (pk != currentPubkey) ...[
                             Expanded(
-                              child: BuzzActionTile(
+                              child: ColmenisActionTile(
                                 icon: isOpeningDirectMessage.value
                                     ? null
-                                    : BuzzIcons.messageSquare,
+                                    : ColmenisIcons.messageSquare,
                                 label: isOpeningDirectMessage.value
                                     ? 'Opening…'
                                     : 'Message',
@@ -516,10 +516,10 @@ class UserProfileSheet extends HookConsumerWidget {
                             const SizedBox(width: Grid.twelve),
                           ],
                           Expanded(
-                            child: BuzzActionTile(
+                            child: ColmenisActionTile(
                               icon: copied.value
-                                  ? BuzzIcons.check
-                                  : BuzzIcons.key,
+                                  ? ColmenisIcons.check
+                                  : ColmenisIcons.key,
                               label: copied.value
                                   ? 'Copied'
                                   : 'Copy public key',
@@ -552,7 +552,7 @@ class UserProfileSheet extends HookConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BuzzSheetHeader(leading: headerLeading),
+            ColmenisSheetHeader(leading: headerLeading),
             Flexible(child: SafeArea(top: false, child: content)),
           ],
         ),

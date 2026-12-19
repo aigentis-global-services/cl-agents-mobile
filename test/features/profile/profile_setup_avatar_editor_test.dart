@@ -1,8 +1,8 @@
-import 'package:buzz/features/profile/profile_setup_avatar_editor.dart';
-import 'package:buzz/features/profile/profile_setup_empty_avatar.dart';
-import 'package:buzz/features/profile/profile_avatar_draft.dart';
-import 'package:buzz/shared/emoji/emoji_avatar.dart';
-import 'package:buzz/features/profile/profile_avatar_editor.dart';
+import 'package:colmenis/features/profile/profile_setup_avatar_editor.dart';
+import 'package:colmenis/features/profile/profile_setup_empty_avatar.dart';
+import 'package:colmenis/features/profile/profile_avatar_draft.dart';
+import 'package:colmenis/shared/emoji/emoji_avatar.dart';
+import 'package:colmenis/features/profile/profile_avatar_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +13,7 @@ void main() {
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('buzz/profile_avatar_sheet'),
+          const MethodChannel('colmenis/profile_avatar_sheet'),
           (_) async => null,
         );
   });
@@ -134,7 +134,7 @@ void main() {
       );
       Future<void> send(String method) =>
           tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-            'buzz/profile_avatar_sheet',
+            'colmenis/profile_avatar_sheet',
             const StandardMethodCodec().encodeMethodCall(MethodCall(method)),
             (_) {},
           );
@@ -240,7 +240,7 @@ void main() {
         expect(find.text('Profile photo'), findsNothing);
         // UIKit owns the buttons; exercise the same channel as its Done action.
         await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-          'buzz/profile_avatar_sheet',
+          'colmenis/profile_avatar_sheet',
           const StandardMethodCodec().encodeMethodCall(
             const MethodCall('reveal', {
               'x': 290.0,
@@ -358,7 +358,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         // Empty native previews start 15% smaller, then reach editor size.
         await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-          'buzz/profile_avatar_sheet',
+          'colmenis/profile_avatar_sheet',
           const StandardMethodCodec().encodeMethodCall(
             const MethodCall('reveal', {
               'x': 306.5,
@@ -383,7 +383,7 @@ void main() {
         var hideCompleted = false;
         final hiding = tester.binding.defaultBinaryMessenger
             .handlePlatformMessage(
-              'buzz/profile_avatar_sheet',
+              'colmenis/profile_avatar_sheet',
               const StandardMethodCodec().encodeMethodCall(
                 const MethodCall('hide', {
                   'x': 290.0,
@@ -404,7 +404,7 @@ void main() {
         expect(hideCompleted, isTrue);
         await hiding;
         await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-          'buzz/profile_avatar_sheet',
+          'colmenis/profile_avatar_sheet',
           const StandardMethodCodec().encodeMethodCall(
             const MethodCall('reveal'),
           ),
@@ -413,7 +413,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
         await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-          'buzz/profile_avatar_sheet',
+          'colmenis/profile_avatar_sheet',
           const StandardMethodCodec().encodeMethodCall(
             const MethodCall('done'),
           ),

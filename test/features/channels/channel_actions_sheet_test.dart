@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_actions_sheet.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_storage.dart';
-import 'package:buzz/features/channels/manage_channel_sheet.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/buzz_action_tile.dart';
-import 'package:buzz/shared/widgets/app_list_card.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_actions_sheet.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_storage.dart';
+import 'package:colmenis/features/channels/manage_channel_sheet.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/colmenis_action_tile.dart';
+import 'package:colmenis/shared/widgets/app_list_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -152,14 +152,17 @@ void main() {
         tester.view.viewPadding = tester.view.padding;
         addTearDown(tester.view.reset);
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        const bridge = MethodChannel('buzz/channel_actions_sheet');
+        const bridge = MethodChannel('colmenis/channel_actions_sheet');
         final clipboard = <String>[];
         // Copy feedback creates the app's native toast composition layer.
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.platform_views,
           (call) async {
             if (call.method == 'create') {
-              expect((call.arguments as Map)['viewType'], 'buzz/toast_layer');
+              expect(
+                (call.arguments as Map)['viewType'],
+                'colmenis/toast_layer',
+              );
             }
             return null;
           },
@@ -265,7 +268,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(BuzzActionTile), findsNWidgets(soloDetails ? 3 : 2));
+        expect(
+          find.byType(ColmenisActionTile),
+          findsNWidgets(soloDetails ? 3 : 2),
+        );
         expect(find.byType(AppListCard), findsWidgets);
         if (soloDetails) {
           expect(
@@ -606,7 +612,7 @@ void main() {
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      const bridge = MethodChannel('buzz/profile_text_editor');
+      const bridge = MethodChannel('colmenis/profile_text_editor');
       final presentations = <Map<Object?, Object?>>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(bridge, (call) async {
@@ -674,7 +680,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final canvas = Completer<ChannelCanvas>();
-    const bridge = MethodChannel('buzz/profile_text_editor');
+    const bridge = MethodChannel('colmenis/profile_text_editor');
     final opened = <(bool, Object?)>[];
     var saved = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -733,7 +739,7 @@ void main() {
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    const bridge = MethodChannel('buzz/profile_text_editor');
+    const bridge = MethodChannel('colmenis/profile_text_editor');
     final canvasPresentations = <Map<Object?, Object?>>[];
     final channelPresentations = <Map<Object?, Object?>>[];
     final updates = <(String?, String?)>[];
@@ -883,7 +889,7 @@ void main() {
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      const bridge = MethodChannel('buzz/profile_text_editor');
+      const bridge = MethodChannel('colmenis/profile_text_editor');
       final presentations = <(String, Map<Object?, Object?>)>[];
       final attempts = <String>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../theme/theme.dart';
-import '../theme/buzz_icons.dart';
+import '../theme/colmenis_icons.dart';
 import 'navigation_button_surface.dart';
 import 'agent_navigation_icon.dart';
 
@@ -121,7 +121,7 @@ class _NewLabel extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: const [
-      Icon(BuzzIcons.plus, size: 24),
+      Icon(ColmenisIcons.plus, size: 24),
       SizedBox(width: Grid.xxs),
       Text('New'),
     ],
@@ -326,7 +326,8 @@ class _CreateMenuRoute extends PopupRoute<int> {
                                                               .symbol) {
                                                             '' => null,
                                                             'checkmark' =>
-                                                              BuzzIcons.check,
+                                                              ColmenisIcons
+                                                                  .check,
                                                             'star' =>
                                                               Icons.star_border,
                                                             'info.circle' =>
@@ -336,32 +337,38 @@ class _CreateMenuRoute extends PopupRoute<int> {
                                                               Icons
                                                                   .desktop_windows_outlined,
                                                             'square.and.pencil' =>
-                                                              BuzzIcons.edit,
+                                                              ColmenisIcons
+                                                                  .edit,
                                                             'workspace' =>
-                                                              BuzzIcons
+                                                              ColmenisIcons
                                                                   .workspace,
                                                             'folder.badge.plus' =>
-                                                              BuzzIcons
+                                                              ColmenisIcons
                                                                   .folderPlus,
                                                             'bubble.left' =>
-                                                              BuzzIcons
+                                                              ColmenisIcons
                                                                   .messageSquare,
                                                             'number' =>
-                                                              BuzzIcons.hash,
+                                                              ColmenisIcons
+                                                                  .hash,
                                                             'arrow.left.arrow.right' =>
-                                                              BuzzIcons
+                                                              ColmenisIcons
                                                                   .arrowLeftRight,
                                                             'person.badge.plus' =>
-                                                              BuzzIcons
+                                                              ColmenisIcons
                                                                   .userPlus,
                                                             'circle.lefthalf.filled' =>
-                                                              BuzzIcons.sunMoon,
+                                                              ColmenisIcons
+                                                                  .sunMoon,
                                                             'person.2' =>
-                                                              BuzzIcons.users,
+                                                              ColmenisIcons
+                                                                  .users,
                                                             'gearshape' =>
-                                                              BuzzIcons
+                                                              ColmenisIcons
                                                                   .settings,
-                                                            _ => BuzzIcons.plus,
+                                                            _ =>
+                                                              ColmenisIcons
+                                                                  .plus,
                                                           }, size: 22),
                                                     const SizedBox(
                                                       width: Grid.sm,

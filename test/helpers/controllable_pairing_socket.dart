@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:nostr/nostr.dart' as nostr;
-import 'package:buzz/features/pairing/pairing_crypto.dart';
-import 'package:buzz/features/pairing/pairing_socket.dart';
-import 'package:buzz/shared/crypto/ecdh.dart';
-import 'package:buzz/shared/crypto/nip44.dart';
+import 'package:colmenis/features/pairing/pairing_crypto.dart';
+import 'package:colmenis/features/pairing/pairing_socket.dart';
+import 'package:colmenis/shared/crypto/ecdh.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
 
 class ControllablePairingSocket extends PairingSocket {
   final String ephemeralPrivkey;

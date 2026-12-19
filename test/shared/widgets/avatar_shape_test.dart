@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:buzz/shared/widgets/avatar_shape.dart';
+import 'package:colmenis/shared/widgets/avatar_shape.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 

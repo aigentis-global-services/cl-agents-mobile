@@ -45,7 +45,7 @@ class StickyDateHeader extends StatelessWidget {
     super.key,
   });
 
-  static const _iosViewType = 'buzz/sticky_date_glass';
+  static const _iosViewType = 'colmenis/sticky_date_glass';
   static const _minimumIosGlassHeight = 28.0;
 
   /// Height used by the surface and the next-day push-off calculation.

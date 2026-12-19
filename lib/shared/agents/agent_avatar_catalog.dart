@@ -1,152 +1,152 @@
-/// Avatar artwork shared with the desktop catalog, including Buzzies.
+/// Avatar artwork shared with the desktop catalog, including Bees.
 const agentAvatarCatalog = <({String name, String url})>[
   (
-    name: 'Buzzies 1',
+    name: 'Bees 1',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-1.png',
   ),
   (
-    name: 'Buzzies 2',
+    name: 'Bees 2',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-2.png',
   ),
   (
-    name: 'Buzzies 3',
+    name: 'Bees 3',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-3.png',
   ),
   (
-    name: 'Buzzies 4',
+    name: 'Bees 4',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-4.png',
   ),
   (
-    name: 'Buzzies 5',
+    name: 'Bees 5',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-5.png',
   ),
   (
-    name: 'Buzzies 6',
+    name: 'Bees 6',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-6.png',
   ),
   (
-    name: 'Buzzies 7',
+    name: 'Bees 7',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-7.png',
   ),
   (
-    name: 'Buzzies 8',
+    name: 'Bees 8',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-8.png',
   ),
   (
-    name: 'Buzzies 9',
+    name: 'Bees 9',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-9.png',
   ),
   (
-    name: 'Buzzies 10',
+    name: 'Bees 10',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-10.png',
   ),
   (
-    name: 'Buzzies 11',
+    name: 'Bees 11',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-11.png',
   ),
   (
-    name: 'Buzzies 12',
+    name: 'Bees 12',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-12.png',
   ),
   (
-    name: 'Buzzies 13',
+    name: 'Bees 13',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-13.png',
   ),
   (
-    name: 'Buzzies 14',
+    name: 'Bees 14',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-14.png',
   ),
   (
-    name: 'Buzzies 15',
+    name: 'Bees 15',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-15.png',
   ),
   (
-    name: 'Buzzies 16',
+    name: 'Bees 16',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-16.png',
   ),
   (
-    name: 'Buzzies 17',
+    name: 'Bees 17',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-17.png',
   ),
   (
-    name: 'Buzzies 18',
+    name: 'Bees 18',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-18.png',
   ),
   (
-    name: 'Buzzies 19',
+    name: 'Bees 19',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-19.png',
   ),
   (
-    name: 'Buzzies 20',
+    name: 'Bees 20',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-20.png',
   ),
   (
-    name: 'Buzzies 21',
+    name: 'Bees 21',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-21.png',
   ),
   (
-    name: 'Buzzies 22',
+    name: 'Bees 22',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-22.png',
   ),
   (
-    name: 'Buzzies 23',
+    name: 'Bees 23',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-23.png',
   ),
   (
-    name: 'Buzzies 24',
+    name: 'Bees 24',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-24.png',
   ),
   (
-    name: 'Buzzies 25',
+    name: 'Bees 25',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-25.png',
   ),
   (
-    name: 'Buzzies 26',
+    name: 'Bees 26',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-26.png',
   ),
   (
-    name: 'Buzzies 27',
+    name: 'Bees 27',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-27.png',
   ),
   (
-    name: 'Buzzies 28',
+    name: 'Bees 28',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-28.png',
   ),
   (
-    name: 'Buzzies 32',
+    name: 'Bees 32',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-32.png',
   ),
   (
-    name: 'Buzzies 33',
+    name: 'Bees 33',
     url:
         'https://dwwgwmfqqjotj.cloudfront.net/avatars/20261030T174937230Z/poster/buzzies/buzzies-33.png',
   ),
@@ -399,7 +399,7 @@ const agentAvatarCatalog = <({String name, String url})>[
 
 /// Character collections in desktop display order.
 enum AgentAvatarPack {
-  buzzies('Buzzies'),
+  bees('Bees'),
   fuzzies('Fuzzies'),
   gloopies('Gloopies'),
   figgies('Figgies');

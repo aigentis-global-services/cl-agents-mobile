@@ -5,7 +5,7 @@ import '../../shared/hosted/device_identity_source.dart';
 import '../../shared/hosted/saved_identity_profile.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/utils/string_utils.dart';
 import '../../shared/widgets/avatar_image.dart';
 
@@ -80,7 +80,7 @@ class SavedIdentityCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: Grid.xxs),
-            const Icon(BuzzIcons.chevronRight, size: 20),
+            const Icon(ColmenisIcons.chevronRight, size: 20),
           ],
         ),
       ),

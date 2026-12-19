@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/relay/read_state_snapshot.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/relay/read_state_snapshot.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:fake_async/fake_async.dart';

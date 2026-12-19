@@ -10,7 +10,7 @@ final class NativeCommunityEntryCoordinator: NSObject, UIAdaptivePresentationCon
   private var session: Int?
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "buzz/community_entry", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "colmenis/community_entry", binaryMessenger: messenger)
     super.init()
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return }

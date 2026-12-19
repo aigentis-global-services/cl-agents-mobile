@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/buzz_icons.dart';
+import '../theme/colmenis_icons.dart';
 import 'ios_glass_navigation_button.dart';
 import 'avatar_editor_options.dart';
 import 'avatar_editor_option_button.dart';
@@ -29,7 +29,7 @@ class AvatarImageSourceControls extends StatelessWidget {
           options: [
             _ImageSourceOption(
               key: const ValueKey('image-source-camera'),
-              icon: BuzzIcons.camera,
+              icon: ColmenisIcons.camera,
               iosIcon: IosGlassNavigationIcon.camera,
               label: 'Camera',
               onTap: isPicking ? null : onCamera,
@@ -37,7 +37,7 @@ class AvatarImageSourceControls extends StatelessWidget {
             ),
             _ImageSourceOption(
               key: const ValueKey('image-source-library'),
-              icon: BuzzIcons.images,
+              icon: ColmenisIcons.images,
               iosIcon: IosGlassNavigationIcon.photoLibrary,
               label: 'Photo Library',
               onTap: isPicking ? null : onLibrary,

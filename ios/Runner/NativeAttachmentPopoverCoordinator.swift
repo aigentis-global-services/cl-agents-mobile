@@ -79,7 +79,7 @@ final class NativeAttachmentPopoverCoordinator: NSObject {
     parentViewController: UIViewController?
   ) {
     channel = FlutterMethodChannel(
-      name: "buzz/native_attachment_popover",
+      name: "colmenis/native_attachment_popover",
       binaryMessenger: messenger
     )
     self.parentViewController = parentViewController

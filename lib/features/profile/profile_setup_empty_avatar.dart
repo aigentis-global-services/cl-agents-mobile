@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/theme/colmenis_icons.dart';
 
 /// Matches the native setup avatar, using the same 220-point preview bounds.
 class ProfileSetupEmptyAvatar extends StatelessWidget {
@@ -18,7 +18,7 @@ class ProfileSetupEmptyAvatar extends StatelessWidget {
         ),
         child: Center(
           child: Icon(
-            BuzzIcons.plus,
+            ColmenisIcons.plus,
             size: 40,
             color: CupertinoDynamicColor.resolve(
               CupertinoColors.label,

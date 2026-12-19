@@ -120,8 +120,8 @@ class _SasVerificationView extends HookConsumerWidget {
         if (showProtection) ...[
           Icon(
             biometricLabel == 'Use Face ID'
-                ? BuzzIcons.scanFace
-                : BuzzIcons.fingerprint,
+                ? ColmenisIcons.scanFace
+                : ColmenisIcons.fingerprint,
             size: 64,
             color: context._onboardingInk,
           ),
@@ -144,7 +144,11 @@ class _SasVerificationView extends HookConsumerWidget {
               ),
             ),
         ] else if (codeAccepted.value) ...[
-          Icon(BuzzIcons.shieldCheck, size: 64, color: context._onboardingInk),
+          Icon(
+            ColmenisIcons.shieldCheck,
+            size: 64,
+            color: context._onboardingInk,
+          ),
           const SizedBox(height: Grid.sm),
           if (!fullScreen)
             Text('Code confirmed', style: OnboardingTypography.title),
@@ -207,7 +211,7 @@ class _SasVerificationView extends HookConsumerWidget {
         ? Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              BuzzLoadingIndicator(
+              ColmenisLoadingIndicator(
                 size: 24,
                 color: context._onboardingInk,
                 semanticLabel: 'Connecting',

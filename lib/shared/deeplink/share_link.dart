@@ -5,8 +5,8 @@ part of 'deep_link.dart';
 ///
 /// The extension opens a scheme equal to its own build's bundle identifier,
 /// so a share always returns to the build it came from. Every build also
-/// registers `buzz://`, which other links keep using.
-class ShareDeepLink extends BuzzDeepLink {
+/// registers `colmenis://`, which other links keep using.
+class ShareDeepLink extends ColmenisDeepLink {
   /// Creates a link for the pending share [shareId].
   const ShareDeepLink(this.shareId);
 

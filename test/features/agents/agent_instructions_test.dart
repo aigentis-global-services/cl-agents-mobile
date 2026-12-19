@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:buzz/shared/relay/relay_author_provider.dart';
+import 'package:colmenis/shared/relay/relay_author_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:buzz/features/agents/agent_instructions.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/agents/agent_instructions.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uuid/uuid.dart';
 

@@ -12,25 +12,25 @@ import 'timeline_message.dart';
 import 'unread_badge/is_high_priority_event.dart';
 
 /// How long a row must stay readable ([isReadableRow]) before it counts as
-/// read. This is the same dwell the web and desktop app (`buzz-app`) uses.
+/// read. This is the same dwell the web and desktop app (`colmenis-app`) uses.
 const readingDwell = Duration(milliseconds: 300);
 
-/// The read marks to write after a reading dwell, following `buzz-app`'s
+/// The read marks to write after a reading dwell, following `colmenis-app`'s
 /// rules (its `docs/unread.md`):
 ///
 /// - When the newest message is at the bottom, a channel writes
 ///   `activity:<channel>` and a thread writes `thread-activity:<root>`. These
 ///   catch-up marks read ordinary messages and that thread's replies. They do
 ///   not read mentions, broadcasts or DMs.
-/// - Unlike `buzz-app`, the newest message itself is read at the live bottom,
+/// - Unlike `colmenis-app`, the newest message itself is read at the live bottom,
 ///   in a thread too, so one taller than the screen is read at its end.
 ///   Mentions above it are read only on their own, never by reaching the
 ///   bottom.
 /// - Each readable message (see [isReadableRow]) gets its own `msg:` mark
 ///   unless its own mark, the channel mark, or (for an ordinary top-level
 ///   message) `activity:` already reads it. A thread mark never counts here: a reply finds its
-///   thread only while the root is loaded, so `buzz-app` keeps reply marks.
-///   Unlike `buzz-app`, the message a link opened is readable once any part
+///   thread only while the root is loaded, so `colmenis-app` keeps reply marks.
+///   Unlike `colmenis-app`, the message a link opened is readable once any part
 ///   of it shows, since a phone often cannot fit a long one.
 /// - Automatic reading never writes the channel mark. Only an explicit
 ///   Mark read does that.

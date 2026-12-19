@@ -100,7 +100,7 @@ class HostedIdentityService {
       return _result(local, bound, subject);
     }
 
-    final status = await account.post('/v1/buzz/nsec-backups/status', {});
+    final status = await account.post('/v1/colmenis/nsec-backups/status', {});
     _sameAccount(subject);
     checkCurrent();
     final listed = status['backup_nostr_pubkeys'];
@@ -244,7 +244,10 @@ class HostedIdentityService {
           : _result(generated, bound, subject, generated: generatedNow);
     }
 
-    final recovered = await account.post('/v1/buzz/nsec-backups/recovery', {});
+    final recovered = await account.post(
+      '/v1/colmenis/nsec-backups/recovery',
+      {},
+    );
     _sameAccount(subject);
     final candidates = openRecoveredBackups(recovered);
     if (candidates == null) {
@@ -343,7 +346,7 @@ class HostedIdentityService {
     _sameAccount(subject);
     if (current['error'] != null) throw AccountFailure.invalidResponse;
     if (current['identity'] != null) return false;
-    final status = await account.post('/v1/buzz/nsec-backups/status', {});
+    final status = await account.post('/v1/colmenis/nsec-backups/status', {});
     _sameAccount(subject);
     final listed = status['backup_nostr_pubkeys'];
     if (status['error'] != null || listed is! List) {
@@ -411,7 +414,7 @@ class HostedIdentityService {
 /// A recovered backup's key, derived from its secret, and its backup id.
 typedef RecoveredBackup = ({nostr.Keys keys, String backupId});
 
-/// Validates an `/v1/buzz/nsec-backups/recovery` response, keyed by the public
+/// Validates an `/v1/colmenis/nsec-backups/recovery` response, keyed by the public
 /// key derived from each secret, never by the advertised one. Null when any
 /// backup failed to open; throws [AccountFailure.invalidResponse] when the
 /// response is malformed, so nothing is stored from a partial result.

@@ -13,7 +13,7 @@ final class NativeAddMembersSheetCoordinator: NSObject, UIAdaptivePresentationCo
   private var afterClose: [() -> Void]?
 
   init(messenger: FlutterBinaryMessenger, parentViewController: UIViewController?) {
-    channel = FlutterMethodChannel(name: "buzz/add_members_sheet", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "colmenis/add_members_sheet", binaryMessenger: messenger)
     parent = parentViewController
     super.init()
     channel.setMethodCallHandler { [weak self] call, result in

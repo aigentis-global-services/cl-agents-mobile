@@ -112,7 +112,7 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
     Widget buildGalleryBody() {
       if (recentSnapshot.connectionState != ConnectionState.done) {
         return const Center(
-          child: BuzzLoadingIndicator(
+          child: ColmenisLoadingIndicator(
             size: 44,
             semanticLabel: 'Loading recent photos',
           ),
@@ -120,7 +120,7 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
       }
       if (recentSnapshot.hasError) {
         return const _PhotoGalleryMessage(
-          icon: BuzzIcons.images,
+          icon: ColmenisIcons.images,
           title: 'Recent photos aren’t available',
           message: 'Use All photos to choose with the system photo picker.',
         );
@@ -129,7 +129,7 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
       final photos = recentSnapshot.data ?? const <RecentPhoto>[];
       if (photos.isEmpty) {
         return const _PhotoGalleryMessage(
-          icon: BuzzIcons.images,
+          icon: ColmenisIcons.images,
           title: 'No recent photos',
           message: 'Use All photos to browse your photo library.',
         );
@@ -187,7 +187,7 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                         : () => _runComposerAction(onBack),
                     tooltip: 'Back to attachment options',
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(BuzzIcons.arrowLeft, size: 24),
+                    icon: const Icon(ColmenisIcons.arrowLeft, size: 24),
                   ),
                 const SizedBox(width: Grid.quarter),
                 Expanded(
@@ -248,12 +248,12 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                             () => unawaited(choosePhotos()),
                           ),
                     icon: isResolving.value
-                        ? BuzzLoadingIndicator(
+                        ? ColmenisLoadingIndicator(
                             size: 22,
                             color: context.colors.primary,
                             semanticLabel: 'Opening all photos',
                           )
-                        : const Icon(BuzzIcons.images, size: 18),
+                        : const Icon(ColmenisIcons.images, size: 18),
                     label: Text(actionLabel),
                   )
                 : FilledButton.icon(
@@ -264,12 +264,12 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                             () => unawaited(choosePhotos()),
                           ),
                     icon: isResolving.value
-                        ? const BuzzLoadingIndicator(
+                        ? const ColmenisLoadingIndicator(
                             size: 22,
                             color: Colors.white,
                             semanticLabel: 'Preparing selected photos',
                           )
-                        : const Icon(BuzzIcons.plus, size: 18),
+                        : const Icon(ColmenisIcons.plus, size: 18),
                     label: Text(actionLabel),
                   ),
           ),
@@ -321,7 +321,7 @@ class _RecentPhotoTile extends StatelessWidget {
               const Positioned(
                 left: Grid.half,
                 bottom: Grid.half,
-                child: Icon(BuzzIcons.video, color: Colors.white, size: 20),
+                child: Icon(ColmenisIcons.video, color: Colors.white, size: 20),
               ),
             AnimatedContainer(
               duration: reducedMotion

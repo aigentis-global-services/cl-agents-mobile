@@ -1,6 +1,6 @@
 {
-  "BUZZ_DISTRIBUTION": "internal",
-  "BUZZ_BUILDERLAB_URL": "https://builderlab.colmenis.ai",
-  "BUZZ_BUILDERLAB_RELAYS": "relay.colmenis.ai",
-  "BUZZ_PUSH_GATEWAY_URL": "https://push.colmenis.ai"
+  "COLMENIS_DISTRIBUTION": "internal",
+  "COLMENIS_BUILDERLAB_URL": "https://builderlab.colmenis.ai",
+  "COLMENIS_BUILDERLAB_RELAYS": "relay.colmenis.ai",
+  "COLMENIS_PUSH_GATEWAY_URL": "https://push.colmenis.ai"
 }

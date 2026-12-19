@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,12 +10,12 @@ void main() {
 
   test('subscribes to and mutes UUIDv5 starter channels', () {
     const starter = 'fee88e92-da9f-5958-a910-48db3264ad38';
-    final subscriptions = buildDesiredBuzzPushSubscriptions(
+    final subscriptions = buildDesiredColmenisPushSubscriptions(
       myPubkey: me,
       channelIds: [starter, channelA],
     );
     expect(subscriptions.last.filter.hTags, [channelA, starter]);
-    final muted = buildDesiredBuzzPushSubscriptions(
+    final muted = buildDesiredColmenisPushSubscriptions(
       myPubkey: me,
       channelIds: [starter, channelA],
       mutedChannelIds: [starter],
@@ -23,7 +23,7 @@ void main() {
     expect(muted.last.filter.hTags, [channelA]);
     expect(muted.first.ignore.last.hTags, [starter]);
     expect(
-      BuzzPushSubscription.fromJson(muted.first.toJson()).toJson(),
+      ColmenisPushSubscription.fromJson(muted.first.toJson()).toJson(),
       muted.first.toJson(),
     );
   });
@@ -36,8 +36,8 @@ void main() {
       '00000000-0000-0000-0000-000000000000',
       'ffffffff-ffff-ffff-ffff-ffffffffffff',
     ]) {
-      final filter = BuzzPushFilter(kinds: [9], hTags: [channel]);
-      expect(BuzzPushFilter.fromJson(filter.toJson()).hTags, [channel]);
+      final filter = ColmenisPushFilter(kinds: [9], hTags: [channel]);
+      expect(ColmenisPushFilter.fromJson(filter.toJson()).hTags, [channel]);
     }
     for (final channel in [
       '',
@@ -51,7 +51,7 @@ void main() {
       'a' * 129,
     ]) {
       expect(
-        () => BuzzPushFilter(kinds: [9], hTags: [channel]),
+        () => ColmenisPushFilter(kinds: [9], hTags: [channel]),
         throwsFormatException,
         reason: channel,
       );
@@ -61,19 +61,19 @@ void main() {
   test(
     'desired subscription state round-trips with an accepted-state seam',
     () {
-      final subscriptions = buildDesiredBuzzPushSubscriptions(
+      final subscriptions = buildDesiredColmenisPushSubscriptions(
         myPubkey: me,
         channelIds: [channelB, channelA],
       );
-      final state = BuzzPushLeaseSubscriptionState.desired(
+      final state = ColmenisPushLeaseSubscriptionState.desired(
         desired: subscriptions,
       );
 
-      final decoded = BuzzPushLeaseSubscriptionState.fromJson(
+      final decoded = ColmenisPushLeaseSubscriptionState.fromJson(
         jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>,
       );
 
-      expect(decoded.authority, BuzzPushLeaseSubscriptionAuthority.desired);
+      expect(decoded.authority, ColmenisPushLeaseSubscriptionAuthority.desired);
       expect(decoded.accepted, isNull);
       expect(decoded.toJson(), state.toJson());
       expect(decoded.authoritative, hasLength(2));
@@ -82,10 +82,12 @@ void main() {
   );
 
   test('accepted authority requires observed accepted subscriptions', () {
-    final subscription = buildDesiredBuzzPushSubscriptions(myPubkey: me).single;
+    final subscription = buildDesiredColmenisPushSubscriptions(
+      myPubkey: me,
+    ).single;
 
     expect(
-      () => BuzzPushLeaseSubscriptionState.fromJson({
+      () => ColmenisPushLeaseSubscriptionState.fromJson({
         'authority': 'accepted',
         'desired': [subscription.toJson()],
       }),
@@ -94,26 +96,30 @@ void main() {
   });
 
   test('persists accepted and reserved relay lease generations', () {
-    final subscription = buildDesiredBuzzPushSubscriptions(myPubkey: me).single;
+    final subscription = buildDesiredColmenisPushSubscriptions(
+      myPubkey: me,
+    ).single;
     final state =
-        BuzzPushLeaseSubscriptionState.desired(desired: [subscription])
+        ColmenisPushLeaseSubscriptionState.desired(desired: [subscription])
             .withAccepted(subscriptions: [subscription], generation: 9)
             .withReservedGeneration(10);
 
-    final decoded = BuzzPushLeaseSubscriptionState.fromJson(state.toJson());
+    final decoded = ColmenisPushLeaseSubscriptionState.fromJson(state.toJson());
     expect(decoded.acceptedGeneration, 9);
     expect(decoded.generationCursor, 10);
     expect(decoded.toJson(), state.toJson());
   });
 
   test('a retry reserves beyond a committed but unrecorded generation', () {
-    final subscription = buildDesiredBuzzPushSubscriptions(myPubkey: me).single;
-    final accepted = BuzzPushLeaseSubscriptionState.desired(
+    final subscription = buildDesiredColmenisPushSubscriptions(
+      myPubkey: me,
+    ).single;
+    final accepted = ColmenisPushLeaseSubscriptionState.desired(
       desired: [subscription],
     ).withAccepted(subscriptions: [subscription], generation: 4);
     final committed = accepted.withReservedGeneration(5);
 
-    final recovered = BuzzPushLeaseSubscriptionState.fromJson(
+    final recovered = ColmenisPushLeaseSubscriptionState.fromJson(
       committed.toJson(),
     ).withReservedGeneration(6);
 
@@ -122,24 +128,24 @@ void main() {
   });
 
   test('builds aligned self and unmuted channel subscriptions', () {
-    final subscriptions = buildDesiredBuzzPushSubscriptions(
+    final subscriptions = buildDesiredColmenisPushSubscriptions(
       myPubkey: me.toUpperCase(),
       channelIds: [channelB, channelA],
       mutedChannelIds: [channelB, '123e4567-e89b-42d3-a456-426614174099'],
     );
 
     expect(subscriptions, hasLength(2));
-    expect(subscriptions.first.filter.kinds, buzzPushSelfDirectedKinds);
+    expect(subscriptions.first.filter.kinds, colmenisPushSelfDirectedKinds);
     expect(subscriptions.first.filter.kinds, isNot(contains(7)));
     expect(subscriptions.first.filter.pTags, [me]);
-    expect(subscriptions.last.filter.kinds, buzzPushChannelKinds);
+    expect(subscriptions.last.filter.kinds, colmenisPushChannelKinds);
     expect(subscriptions.last.filter.hTags, [channelA]);
     expect(subscriptions.first.ignore, hasLength(2));
-    expect(subscriptions.first.ignore.first.kinds, buzzPushRenderableKinds);
+    expect(subscriptions.first.ignore.first.kinds, colmenisPushRenderableKinds);
     expect(subscriptions.first.ignore.last.hTags, [channelB]);
     expect(
       subscriptions.first.suppress?.pTagsMax,
-      buzzPushHellthreadParticipantLimit,
+      colmenisPushHellthreadParticipantLimit,
     );
   });
 
@@ -147,7 +153,7 @@ void main() {
     // Starter channels use UUIDv5 IDs; muting one must not break push setup.
     const starterChannel = 'fee88e92-da9f-5958-a910-48db3264ad38';
 
-    final subscriptions = buildDesiredBuzzPushSubscriptions(
+    final subscriptions = buildDesiredColmenisPushSubscriptions(
       myPubkey: me,
       channelIds: [channelA],
       mutedChannelIds: [starterChannel, 'not-a-channel'],
@@ -164,7 +170,7 @@ void main() {
         '00000000-0000-4000-8000-${i.toString().padLeft(12, '0')}',
     ]..shuffle();
 
-    final subscriptions = buildDesiredBuzzPushSubscriptions(
+    final subscriptions = buildDesiredColmenisPushSubscriptions(
       myPubkey: me,
       channelIds: channels,
     );
@@ -179,12 +185,12 @@ void main() {
   });
 
   test('rejects malformed and unsupported subscription fields', () {
-    final valid = buildDesiredBuzzPushSubscriptions(
+    final valid = buildDesiredColmenisPushSubscriptions(
       myPubkey: me,
     ).single.toJson();
 
     expect(
-      () => buildDesiredBuzzPushSubscriptions(
+      () => buildDesiredColmenisPushSubscriptions(
         myPubkey: me,
         channelIds: const ['not-a-channel'],
       ),
@@ -192,11 +198,11 @@ void main() {
     );
 
     expect(
-      () => BuzzPushSubscription.fromJson({...valid, 'unexpected': true}),
+      () => ColmenisPushSubscription.fromJson({...valid, 'unexpected': true}),
       throwsFormatException,
     );
     expect(
-      () => BuzzPushSubscription.fromJson({
+      () => ColmenisPushSubscription.fromJson({
         'filter': {
           'kinds': [7],
           '#p': [me],
@@ -206,7 +212,7 @@ void main() {
       throwsFormatException,
     );
     expect(
-      () => BuzzPushSubscription.fromJson({
+      () => ColmenisPushSubscription.fromJson({
         'filter': {
           'kinds': [9],
           '#p': ['not-a-pubkey'],

@@ -11,8 +11,8 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
-import '../../shared/widgets/buzz_navigation_metrics.dart';
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/widgets/colmenis_navigation_metrics.dart';
+import '../../shared/theme/colmenis_icons.dart';
 
 /// Confirmed deletion for the signed-in owner's remote agents only.
 class DeleteAgentAction extends HookConsumerWidget {
@@ -109,7 +109,7 @@ class DeleteAgentAction extends HookConsumerWidget {
           AppListRow(
             onTap: controller.busy ? null : remove,
             titleColor: context.colors.error,
-            icon: BuzzIcons.trash2,
+            icon: ColmenisIcons.trash2,
             title: deleting.value ? 'Deleting…' : 'Delete agent',
           ),
         ],
@@ -121,18 +121,18 @@ class DeleteAgentAction extends HookConsumerWidget {
         semanticLabel: 'Delete agent',
         onPressed: controller.busy ? null : remove,
         isBusy: controller.busy,
-        width: buzzNavigationActionSize,
-        height: buzzNavigationActionSize,
+        width: colmenisNavigationActionSize,
+        height: colmenisNavigationActionSize,
         foregroundColor: context.colors.error,
       );
     }
     return SizedBox.square(
-      dimension: buzzNavigationActionSize,
+      dimension: colmenisNavigationActionSize,
       child: IconButton(
         tooltip: 'Delete agent',
         onPressed: controller.busy ? null : remove,
         color: context.colors.error,
-        icon: const Icon(BuzzIcons.trash2),
+        icon: const Icon(ColmenisIcons.trash2),
       ),
     );
   }

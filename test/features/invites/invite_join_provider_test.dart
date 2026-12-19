@@ -1,4 +1,4 @@
-import 'package:buzz/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
 import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -11,11 +11,11 @@ import 'package:http/testing.dart' as http_testing;
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:pointycastle/digests/sha256.dart';
 
-import 'package:buzz/app.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/invites/invite_join_provider.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
+import 'package:colmenis/app.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/invites/invite_join_provider.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
 
 import '../../shared/community/community_storage_test.dart';
 
@@ -1121,7 +1121,7 @@ void main() {
       expect((await storage.loadAll()).single.pubkey, claimedPubkey);
       expect(
         (await secure.readAll()).keys.where(
-          (key) => key.startsWith('buzz_pending_invite_'),
+          (key) => key.startsWith('colmenis_pending_invite_'),
         ),
         isEmpty,
       );

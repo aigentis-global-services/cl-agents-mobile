@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:buzz/shared/widgets/text_editor.dart';
+import 'package:colmenis/shared/widgets/text_editor.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import 'package:duo_kit/duo_kit.dart';
-import 'package:buzz/shared/widgets/frosted_scaffold.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/modal_presentation.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/frosted_scaffold.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/modal_presentation.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,7 +131,7 @@ void main() {
           appBar: const FrostedAppBar(title: Text('Channel settings')),
           body: Center(
             child: TextButton(
-              onPressed: () => showBuzzModalBottomSheet<void>(
+              onPressed: () => showColmenisModalBottomSheet<void>(
                 context: context,
                 title: 'Channel actions',
                 builder: (_) => const SizedBox(
@@ -250,7 +250,7 @@ void main() {
       );
       expect(close, findsOneWidget);
       expect(
-        find.byKey(const ValueKey('buzz-sheet-ios-glass-close')),
+        find.byKey(const ValueKey('colmenis-sheet-ios-glass-close')),
         findsNothing,
       );
       expect(tester.getRect(close).center.dx, greaterThan(875));
@@ -261,7 +261,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('detail-surface')), findsOneWidget);
       expect(controller.selectedId, 'settings');
-      const nativeEditor = MethodChannel('buzz/profile_text_editor');
+      const nativeEditor = MethodChannel('colmenis/profile_text_editor');
       final nativeTitles = <String>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         nativeEditor,

@@ -17,7 +17,7 @@ void _activityTabJourneys(
       await tester.runAsync(() async {
         for (final font in {
           'Inter': 'assets/fonts/InterVariable.ttf',
-          'BuzzTabler': 'assets/fonts/TablerIcons.ttf',
+          'ColmenisTabler': 'assets/fonts/TablerIcons.ttf',
         }.entries) {
           await (FontLoader(
             font.key,

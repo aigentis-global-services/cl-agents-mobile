@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/channels/message_content.dart';
-import 'package:buzz/features/channels/message_gallery_frame.dart';
-import 'package:buzz/features/channels/message_skeleton_body.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/media_loading_placeholder.dart';
+import 'package:colmenis/features/channels/message_content.dart';
+import 'package:colmenis/features/channels/message_gallery_frame.dart';
+import 'package:colmenis/features/channels/message_skeleton_body.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/media_loading_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

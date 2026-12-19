@@ -31,7 +31,7 @@ final pushSubscriptionSyncProvider = FutureProvider.autoDispose<void>((
       return;
     }
 
-    final subscriptions = desiredBuzzPushSubscriptions(
+    final subscriptions = desiredColmenisPushSubscriptions(
       community: active,
       channels: channels,
       mutedChannelIds: [
@@ -49,14 +49,14 @@ final pushSubscriptionSyncProvider = FutureProvider.autoDispose<void>((
   }
 }, retry: pushSetupRetry);
 
-List<BuzzPushSubscription>? desiredBuzzPushSubscriptions({
+List<ColmenisPushSubscription>? desiredColmenisPushSubscriptions({
   required Community community,
   required Iterable<Channel> channels,
   required Iterable<String> mutedChannelIds,
 }) {
   final pubkey = community.pubkey ?? pubkeyFromNsec(community.nsec);
   if (pubkey == null || pubkey.isEmpty) return null;
-  return buildDesiredBuzzPushSubscriptions(
+  return buildDesiredColmenisPushSubscriptions(
     myPubkey: pubkey,
     channelIds: [
       // Activity surfaces channel-wide traffic only for joined DM channels.

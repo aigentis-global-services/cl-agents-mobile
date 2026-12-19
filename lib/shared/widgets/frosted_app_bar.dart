@@ -6,10 +6,10 @@ import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../theme/theme.dart';
-import 'buzz_navigation_metrics.dart';
+import 'colmenis_navigation_metrics.dart';
 import 'directional_transition_scope.dart';
 import 'frosted_scroll_under_scope.dart';
 import 'ios_glass_navigation_button.dart';
@@ -19,7 +19,7 @@ import 'navigation_backdrop.dart';
 export 'ios_navigation_bar.dart' show IosNavigationAction;
 
 /// Minimum height of the frosted app bar content area below the safe area.
-const _kBarContentMinHeight = buzzNavigationRowHeight;
+const _kBarContentMinHeight = colmenisNavigationRowHeight;
 
 TextStyle _effectiveTitleStyle(BuildContext context, TextStyle? titleStyle) {
   final baseStyle =
@@ -454,7 +454,7 @@ class FrostedAppBar extends StatelessWidget {
                       child: IconButton(
                         onPressed: () => Navigator.of(context).pop(),
                         color: effectiveIconColor,
-                        icon: const Icon(BuzzIcons.chevronLeft),
+                        icon: const Icon(ColmenisIcons.chevronLeft),
                         tooltip: 'Back',
                       ),
                     )
@@ -723,11 +723,11 @@ IosNavigationAction? _nativeAction(Widget? widget) {
   }
   if (widget is IconButton) {
     final icon = widget.icon is Icon ? (widget.icon as Icon).icon : null;
-    final symbol = icon == BuzzIcons.x
+    final symbol = icon == ColmenisIcons.x
         ? 'xmark'
-        : icon == BuzzIcons.chevronLeft || icon == BuzzIcons.arrowLeft
+        : icon == ColmenisIcons.chevronLeft || icon == ColmenisIcons.arrowLeft
         ? 'chevron.backward'
-        : icon == BuzzIcons.users
+        : icon == ColmenisIcons.users
         ? 'person.2'
         : 'ellipsis';
     return IosNavigationAction(

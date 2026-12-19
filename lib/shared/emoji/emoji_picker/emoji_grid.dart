@@ -238,7 +238,7 @@ class _EmojiSearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     if (entries.isEmpty && customEmoji.isEmpty) {
       return _EmojiEmptyState(
-        icon: BuzzIcons.searchX,
+        icon: ColmenisIcons.searchX,
         message: 'No emoji found.',
       );
     }

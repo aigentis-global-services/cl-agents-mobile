@@ -1,10 +1,10 @@
-import 'package:buzz/shared/widgets/buzz_agent_icon.dart';
-import 'package:buzz/features/channels/local_send_bubble_surface.dart';
+import 'package:colmenis/shared/widgets/colmenis_agent_icon.dart';
+import 'package:colmenis/features/channels/local_send_bubble_surface.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/testing.dart';
-import 'package:buzz/shared/widgets/media_loading_placeholder.dart';
-import 'package:buzz/shared/widgets/skeleton.dart';
+import 'package:colmenis/shared/widgets/media_loading_placeholder.dart';
+import 'package:colmenis/shared/widgets/skeleton.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart'
@@ -12,7 +12,7 @@ import 'package:flutter/rendering.dart'
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:buzz/shared/widgets/page_indicator.dart';
+import 'package:colmenis/shared/widgets/page_indicator.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,25 +21,25 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart' as audio;
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:nostr/nostr.dart' as nostr;
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/message_content.dart';
-import 'package:buzz/features/channels/message_long_press_region.dart';
-import 'package:buzz/features/channels/message_content/edited_marker.dart';
-import 'package:buzz/features/channels/media_viewer_page.dart';
-import 'package:buzz/features/channels/voice_note_attachment.dart';
-import 'package:buzz/features/channels/voice_note_waveform.dart';
-import 'package:buzz/features/channels/voice_note_recording.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/emoji/emoji_only.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/buzz_loading_indicator.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/message_content.dart';
+import 'package:colmenis/features/channels/message_long_press_region.dart';
+import 'package:colmenis/features/channels/message_content/edited_marker.dart';
+import 'package:colmenis/features/channels/media_viewer_page.dart';
+import 'package:colmenis/features/channels/voice_note_attachment.dart';
+import 'package:colmenis/features/channels/voice_note_waveform.dart';
+import 'package:colmenis/features/channels/voice_note_recording.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/emoji/emoji_only.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/colmenis_loading_indicator.dart';
 
 import '../../helpers/message_link_finders.dart';
 
@@ -601,10 +601,10 @@ void main() {
         // escapes.
         ('\uE0A0\uE0A1 \uE0A0 \\@Alice', '\uE0A0\uE0A1 \uE0A0 @Alice'),
         (r'**bold \#x** \[not math\](y)', '[not math](y)'),
-        (r'[\#buzz-mobile](https://example.com/x)', '#buzz-mobile'),
+        (r'[\#colmenis-mobile](https://example.com/x)', '#colmenis-mobile'),
         (
-          r'[\#buzz-mobile](buzz://channel/9f18f3c6-b5e5-453d-b36d-65487913be0b)',
-          '#buzz-mobile',
+          r'[\#colmenis-mobile](colmenis://channel/9f18f3c6-b5e5-453d-b36d-65487913be0b)',
+          '#colmenis-mobile',
         ),
         ('```\nx \\# y\n```', r'x \# y'),
         (r'code `a\#b`', r'a\#b'),
@@ -626,7 +626,10 @@ void main() {
         ('~~a\nb \\#c~~', 'b #c'),
         // A bare link's trailing backslash stays outside the link.
         (r'see https://example.com/a\', 'see '),
-        (r'in buzz://channel/9f18f3c6-b5e5-453d-b36d-65487913be0b.\', r'.\'),
+        (
+          r'in colmenis://channel/9f18f3c6-b5e5-453d-b36d-65487913be0b.\',
+          r'.\',
+        ),
         (r'*https://example.com/a\**', '*'),
         (r'see \<https://example.com/b>', 'see <'),
         (r'see \https://example.com/c', r'see \'),
@@ -1341,20 +1344,22 @@ void main() {
       testWidgets('renders markdown link', (tester) async {
         await tester.pumpWidget(
           _testable(
-            const MessageContent(content: 'Check [Buzz](https://example.com)'),
+            const MessageContent(
+              content: 'Check [Colmenis](https://example.com)',
+            ),
           ),
         );
 
         final allText = _allRichText(tester);
-        expect(allText, contains('Buzz'));
+        expect(allText, contains('Colmenis'));
         // Should not show raw markdown syntax.
-        expect(allText, isNot(contains('[Buzz]')));
+        expect(allText, isNot(contains('[Colmenis]')));
         expect(allText, isNot(contains('(https://example.com)')));
       });
 
-      testWidgets('renders and routes a buzz message link', (tester) async {
+      testWidgets('renders and routes a colmenis message link', (tester) async {
         const url =
-            'buzz://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&thread=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+            'colmenis://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&thread=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: '[Open message]($url)')),
@@ -1379,16 +1384,18 @@ void main() {
         );
       });
 
-      testWidgets('renders and routes bare Buzz message links', (tester) async {
+      testWidgets('renders and routes bare Colmenis message links', (
+        tester,
+      ) async {
         const url =
-            'buzz://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+            'colmenis://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: 'See $url now')),
         );
 
-        expect(find.byKey(ValueKey('buzz-link-chip:$url')), findsOneWidget);
-        await tester.tap(find.byKey(ValueKey('buzz-link-chip:$url')));
+        expect(find.byKey(ValueKey('colmenis-link-chip:$url')), findsOneWidget);
+        await tester.tap(find.byKey(ValueKey('colmenis-link-chip:$url')));
         await tester.pump();
 
         final container = ProviderScope.containerOf(
@@ -1404,19 +1411,22 @@ void main() {
         );
       });
 
-      testWidgets('keeps Markdown delimiters outside bare Buzz links', (
+      testWidgets('keeps Markdown delimiters outside bare Colmenis links', (
         tester,
       ) async {
         const url =
-            'buzz://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+            'colmenis://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: '**$url**. and _${url}_')),
         );
 
-        expect(find.byKey(ValueKey('buzz-link-chip:$url')), findsNWidgets(2));
+        expect(
+          find.byKey(ValueKey('colmenis-link-chip:$url')),
+          findsNWidgets(2),
+        );
 
-        await tester.tap(find.byKey(ValueKey('buzz-link-chip:$url')).first);
+        await tester.tap(find.byKey(ValueKey('colmenis-link-chip:$url')).first);
         await tester.pump();
         final container = ProviderScope.containerOf(
           tester.element(find.byType(MessageContent)),
@@ -1435,7 +1445,7 @@ void main() {
         tester,
       ) async {
         const url =
-            'buzz://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+            'colmenis://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
         await tester.pumpWidget(
           _testable(
@@ -1447,12 +1457,15 @@ void main() {
           ),
         );
 
-        expect(find.byKey(ValueKey('buzz-link-chip:$url')), findsNWidgets(4));
+        expect(
+          find.byKey(ValueKey('colmenis-link-chip:$url')),
+          findsNWidgets(4),
+        );
         final container = ProviderScope.containerOf(
           tester.element(find.byType(MessageContent)),
         );
         for (final link
-            in find.byKey(ValueKey('buzz-link-chip:$url')).evaluate()) {
+            in find.byKey(ValueKey('colmenis-link-chip:$url')).evaluate()) {
           await tester.tap(find.byWidget(link.widget));
           await tester.pump();
           expect(
@@ -1467,13 +1480,13 @@ void main() {
         }
       });
 
-      testWidgets('excludes sentence punctuation from bare Buzz links', (
+      testWidgets('excludes sentence punctuation from bare Colmenis links', (
         tester,
       ) async {
         const messageUrl =
-            'buzz://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+            'colmenis://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
         const joinUrl =
-            'buzz://join?relay=wss%3A%2F%2Frelay.example.com&code=invite-1';
+            'colmenis://join?relay=wss%3A%2F%2Frelay.example.com&code=invite-1';
 
         await tester.pumpWidget(
           _testable(
@@ -1482,14 +1495,16 @@ void main() {
         );
 
         expect(
-          find.byKey(ValueKey('buzz-link-chip:$messageUrl')),
+          find.byKey(ValueKey('colmenis-link-chip:$messageUrl')),
           findsOneWidget,
         );
         expect(findLinkParagraph(joinUrl), findsOneWidget);
         // The message link is a chip; the join link is text in the sentence.
         expect(_allRichText(tester), contains('See \u{FFFC}. Then $joinUrl!'));
 
-        await tester.tap(find.byKey(ValueKey('buzz-link-chip:$messageUrl')));
+        await tester.tap(
+          find.byKey(ValueKey('colmenis-link-chip:$messageUrl')),
+        );
         await tester.pump();
         final container = ProviderScope.containerOf(
           tester.element(find.byType(MessageContent)),
@@ -1515,18 +1530,18 @@ void main() {
         );
       });
 
-      testWidgets('renders and routes autolinked Buzz thread links', (
+      testWidgets('renders and routes autolinked Colmenis thread links', (
         tester,
       ) async {
         const url =
-            'buzz://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&thread=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+            'colmenis://message?channel=580ca78b-9dae-46f3-8854-bd671853ba32&id=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&thread=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: '<$url>')),
         );
 
-        expect(find.byKey(ValueKey('buzz-link-chip:$url')), findsOneWidget);
-        await tester.tap(find.byKey(ValueKey('buzz-link-chip:$url')));
+        expect(find.byKey(ValueKey('colmenis-link-chip:$url')), findsOneWidget);
+        await tester.tap(find.byKey(ValueKey('colmenis-link-chip:$url')));
         await tester.pump();
 
         final container = ProviderScope.containerOf(
@@ -1544,9 +1559,11 @@ void main() {
         );
       });
 
-      testWidgets('renders and routes bare Buzz join links', (tester) async {
+      testWidgets('renders and routes bare Colmenis join links', (
+        tester,
+      ) async {
         const url =
-            'buzz://join?relay=wss%3A%2F%2Frelay.example.com&code=invite-1';
+            'colmenis://join?relay=wss%3A%2F%2Frelay.example.com&code=invite-1';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: 'Join with $url')),
@@ -1568,15 +1585,17 @@ void main() {
         );
       });
 
-      testWidgets('renders and routes bare Buzz channel links', (tester) async {
-        const url = 'buzz://channel/580ca78b-9dae-46f3-8854-bd671853ba32';
+      testWidgets('renders and routes bare Colmenis channel links', (
+        tester,
+      ) async {
+        const url = 'colmenis://channel/580ca78b-9dae-46f3-8854-bd671853ba32';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: 'See $url now')),
         );
 
-        expect(find.byKey(ValueKey('buzz-link-chip:$url')), findsOneWidget);
-        await tester.tap(find.byKey(ValueKey('buzz-link-chip:$url')));
+        expect(find.byKey(ValueKey('colmenis-link-chip:$url')), findsOneWidget);
+        await tester.tap(find.byKey(ValueKey('colmenis-link-chip:$url')));
         await tester.pump();
 
         final container = ProviderScope.containerOf(
@@ -1590,10 +1609,10 @@ void main() {
         );
       });
 
-      testWidgets('renders and routes labeled Buzz channel links', (
+      testWidgets('renders and routes labeled Colmenis channel links', (
         tester,
       ) async {
-        const url = 'buzz://channel/580ca78b-9dae-46f3-8854-bd671853ba32';
+        const url = 'colmenis://channel/580ca78b-9dae-46f3-8854-bd671853ba32';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: '[Open channel]($url)')),
@@ -1613,11 +1632,11 @@ void main() {
         );
       });
 
-      testWidgets('routes rendered Buzz channel links through callback', (
+      testWidgets('routes rendered Colmenis channel links through callback', (
         tester,
       ) async {
         const channelId = '580ca78b-9dae-46f3-8854-bd671853ba32';
-        const url = 'buzz://channel/$channelId';
+        const url = 'colmenis://channel/$channelId';
         String? tappedChannelId;
 
         await tester.pumpWidget(
@@ -1639,16 +1658,16 @@ void main() {
         expect(container.read(pendingDeepLinkProvider), isNull);
       });
 
-      testWidgets('renders and routes autolinked Buzz channel links', (
+      testWidgets('renders and routes autolinked Colmenis channel links', (
         tester,
       ) async {
-        const url = 'buzz://channel/580ca78b-9dae-46f3-8854-bd671853ba32';
+        const url = 'colmenis://channel/580ca78b-9dae-46f3-8854-bd671853ba32';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: '<$url>')),
         );
 
-        await tester.tap(find.byKey(ValueKey('buzz-link-chip:$url')));
+        await tester.tap(find.byKey(ValueKey('colmenis-link-chip:$url')));
         await tester.pump();
 
         final container = ProviderScope.containerOf(
@@ -1662,11 +1681,11 @@ void main() {
         );
       });
 
-      testWidgets('leaves malformed Buzz channel forms as plain text', (
+      testWidgets('leaves malformed Colmenis channel forms as plain text', (
         tester,
       ) async {
         const url =
-            'buzz://channel?channel=580ca78b-9dae-46f3-8854-bd671853ba32';
+            'colmenis://channel?channel=580ca78b-9dae-46f3-8854-bd671853ba32';
 
         await tester.pumpWidget(
           _testable(const MessageContent(content: 'See $url now')),
@@ -1809,7 +1828,7 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('uses the shared Buzz loader while a voice note loads', (
+      testWidgets('uses the shared Colmenis loader while a voice note loads', (
         tester,
       ) async {
         const url = 'https://example.com/media/loading-voice-note.mp4';
@@ -1851,11 +1870,11 @@ void main() {
           isNull,
         );
         expect(find.text('0:03'), findsOneWidget);
-        expect(find.byType(BuzzLoadingIndicator), findsOneWidget);
-        final spinner = find.byType(BuzzLoadingIndicator);
+        expect(find.byType(ColmenisLoadingIndicator), findsOneWidget);
+        final spinner = find.byType(ColmenisLoadingIndicator);
         expect(tester.getSize(spinner), const Size.square(18));
         expect(
-          tester.widget<BuzzLoadingIndicator>(spinner).color,
+          tester.widget<ColmenisLoadingIndicator>(spinner).color,
           tester.element(spinner).colors.onSecondaryContainer,
         );
 
@@ -2703,7 +2722,7 @@ Photos
         await tester.pumpAndSettle();
         final views = tester.widgetList<UiKitView>(find.byType(UiKitView));
         final pagination = views.singleWhere(
-          (view) => view.viewType == 'buzz/theme_pagination_glass',
+          (view) => view.viewType == 'colmenis/theme_pagination_glass',
         );
         final params = pagination.creationParams! as Map<String, Object>;
         expect(params['accessibilityLabel'], 'Image');
@@ -2712,7 +2731,7 @@ Photos
         expect(params['count'], 2);
         expect(params['selected'], 0);
         final buttons = views.where(
-          (view) => view.viewType == 'buzz/navigation_glass',
+          (view) => view.viewType == 'colmenis/navigation_glass',
         );
         expect(
           buttons.map(
@@ -3078,7 +3097,7 @@ Photos
           ),
           findsOneWidget,
         );
-        expect(find.byIcon(BuzzIcons.play), findsOneWidget);
+        expect(find.byIcon(ColmenisIcons.play), findsOneWidget);
       });
 
       testWidgets(
@@ -3281,17 +3300,17 @@ Photos
       });
     });
 
-    group('Buzz permalink chips', () {
-      testWidgets('keeps authored Buzz labels as ordinary links', (
+    group('Colmenis permalink chips', () {
+      testWidgets('keeps authored Colmenis labels as ordinary links', (
         tester,
       ) async {
         final owner = 'ab' * 32;
         final id = 'cd' * 32;
         const channelId = '580ca78b-9dae-46f3-8854-bd671853ba32';
         final links = {
-          'Open message': 'buzz://message?channel=$channelId&id=$id',
-          'Open channel': 'buzz://channel/$channelId',
-          'Release candidate': 'buzz://pr?id=$id&owner=$owner&d=buzz',
+          'Open message': 'colmenis://message?channel=$channelId&id=$id',
+          'Open channel': 'colmenis://channel/$channelId',
+          'Release candidate': 'colmenis://pr?id=$id&owner=$owner&d=colmenis',
         };
 
         await tester.pumpWidget(
@@ -3307,7 +3326,7 @@ Photos
 
         for (final entry in links.entries) {
           expect(
-            find.byKey(ValueKey('buzz-link-chip:${entry.value}')),
+            find.byKey(ValueKey('colmenis-link-chip:${entry.value}')),
             findsNothing,
           );
           // Repository links have no tap, so they stay a widget with a hold.
@@ -3320,14 +3339,14 @@ Photos
         }
       });
 
-      testWidgets('preserves formatting in authored Buzz labels', (
+      testWidgets('preserves formatting in authored Colmenis labels', (
         tester,
       ) async {
         const channelId = '580ca78b-9dae-46f3-8854-bd671853ba32';
         await tester.pumpWidget(
           _testable(
             const MessageContent(
-              content: '[**design discussion**](buzz://channel/$channelId)',
+              content: '[**design discussion**](colmenis://channel/$channelId)',
             ),
           ),
         );
@@ -3343,11 +3362,11 @@ Photos
           final id = 'cd' * 32;
           const channelId = '580ca78b-9dae-46f3-8854-bd671853ba32';
           final urls = [
-            'buzz://message?channel=$channelId&id=$id',
-            'buzz://channel/$channelId',
-            'buzz://repo?owner=$owner&d=buzz',
-            'buzz://pr?id=$id&owner=$owner&d=buzz',
-            'buzz://issue?id=$id&owner=$owner&d=buzz',
+            'colmenis://message?channel=$channelId&id=$id',
+            'colmenis://channel/$channelId',
+            'colmenis://repo?owner=$owner&d=colmenis',
+            'colmenis://pr?id=$id&owner=$owner&d=colmenis',
+            'colmenis://issue?id=$id&owner=$owner&d=colmenis',
           ];
           await tester.pumpWidget(
             _testable(
@@ -3360,17 +3379,20 @@ Photos
           await tester.pump();
 
           for (final url in urls) {
-            expect(find.byKey(ValueKey('buzz-link-chip:$url')), findsOneWidget);
+            expect(
+              find.byKey(ValueKey('colmenis-link-chip:$url')),
+              findsOneWidget,
+            );
           }
           expect(find.text('engineering · cdcdcdcd'), findsOneWidget);
           expect(find.text('engineering'), findsOneWidget);
-          expect(find.text('buzz'), findsOneWidget);
-          expect(find.text('buzz · cdcdcdcd'), findsNWidgets(2));
-          expect(find.byIcon(BuzzIcons.messageSquare), findsOneWidget);
-          expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
-          expect(find.byIcon(BuzzIcons.folderGit2), findsOneWidget);
-          expect(find.byIcon(BuzzIcons.gitPullRequest), findsOneWidget);
-          expect(find.byIcon(BuzzIcons.circleDot), findsOneWidget);
+          expect(find.text('colmenis'), findsOneWidget);
+          expect(find.text('colmenis · cdcdcdcd'), findsNWidgets(2));
+          expect(find.byIcon(ColmenisIcons.messageSquare), findsOneWidget);
+          expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
+          expect(find.byIcon(ColmenisIcons.folderGit2), findsOneWidget);
+          expect(find.byIcon(ColmenisIcons.gitPullRequest), findsOneWidget);
+          expect(find.byIcon(ColmenisIcons.circleDot), findsOneWidget);
           expect(
             find.bySemanticsLabel(
               'Open message cdcdcdcd in channel engineering',
@@ -3378,7 +3400,9 @@ Photos
             findsOneWidget,
           );
           expect(
-            find.bySemanticsLabel('Pull request cdcdcdcd in repository buzz'),
+            find.bySemanticsLabel(
+              'Pull request cdcdcdcd in repository colmenis',
+            ),
             findsOneWidget,
           );
           // Repo, PR and issue chips have no destination, so a hold offers
@@ -3398,7 +3422,9 @@ Photos
                 .setMockMethodCallHandler(SystemChannels.platform, null),
           );
           for (final url in urls.skip(2)) {
-            await tester.longPress(find.byKey(ValueKey('buzz-link-chip:$url')));
+            await tester.longPress(
+              find.byKey(ValueKey('colmenis-link-chip:$url')),
+            );
             await tester.pumpAndSettle();
             expect(find.text(url), findsOneWidget, reason: url);
             expect(find.text('Share link'), findsOneWidget, reason: url);
@@ -3415,8 +3441,8 @@ Photos
       ) async {
         final id = 'cd' * 32;
         const channelId = '580ca78b-9dae-46f3-8854-bd671853ba32';
-        final messageUrl = 'buzz://message?channel=$channelId&id=$id';
-        const channelUrl = 'buzz://channel/$channelId';
+        final messageUrl = 'colmenis://message?channel=$channelId&id=$id';
+        const channelUrl = 'colmenis://channel/$channelId';
 
         await tester.pumpWidget(
           _testable(MessageContent(content: '$messageUrl $channelUrl')),
@@ -3459,7 +3485,7 @@ Photos
           ),
         );
 
-        expect(find.byType(BuzzAgentIcon), findsOneWidget);
+        expect(find.byType(ColmenisAgentIcon), findsOneWidget);
         expect(find.text('@'), findsNothing);
         expect(find.text('Helper Bot'), findsOneWidget);
       });
@@ -3477,7 +3503,7 @@ Photos
           ),
         );
 
-        expect(find.byType(BuzzAgentIcon), findsOneWidget);
+        expect(find.byType(ColmenisAgentIcon), findsOneWidget);
         expect(find.text('Helper Bot'), findsOneWidget);
         expect(_allRichText(tester), isNot(contains('Bot Bot')));
       });
@@ -3612,7 +3638,7 @@ Photos
           ),
         );
 
-        expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
+        expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
         expect(find.text('general'), findsOneWidget);
         expect(find.text('#general'), findsNothing);
       });
@@ -3631,7 +3657,7 @@ Photos
           ),
         );
 
-        expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
+        expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
         expect(
           find.textContaining('is busy', findRichText: true),
           findsWidgets,
@@ -3708,7 +3734,7 @@ Photos
           ),
         );
 
-        expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
+        expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
         expect(find.text('general'), findsOneWidget);
         expect(_allRichText(tester), contains('Took over #8700 from'));
       });
@@ -3722,7 +3748,7 @@ Photos
           ),
         );
 
-        expect(find.byIcon(BuzzIcons.hash), findsNothing);
+        expect(find.byIcon(ColmenisIcons.hash), findsNothing);
         expect(_allRichText(tester), contains('Check #unknown'));
       });
 
@@ -3738,7 +3764,7 @@ Photos
           ),
         );
 
-        expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
+        expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
         expect(find.text('general'), findsOneWidget);
         expect(_allRichText(tester), contains("'s pinned plan"));
       });
@@ -3760,7 +3786,7 @@ Photos
       });
     });
 
-    // Regression: https://github.com/block/buzz/issues/6124
+    // Regression: upstream issue #6124
     //
     // gpt_markdown renders a link's label by recursing with
     // `MarkdownScope.linkLabel`. A token component that claims the label
@@ -3784,7 +3810,7 @@ Photos
         );
 
         expect(_findRich('#2959'), findsOneWidget);
-        expect(find.byIcon(BuzzIcons.hash), findsNothing);
+        expect(find.byIcon(ColmenisIcons.hash), findsNothing);
         expect(_hasNestedPlaceholder(tester), isFalse);
       });
 
@@ -3836,7 +3862,7 @@ Photos
 
         // Excluding the link-label scope must not disable the components
         // everywhere else: the bare tokens keep their pills.
-        expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
+        expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
         expect(find.text('@'), findsOneWidget);
         expect(find.text('Alice'), findsOneWidget);
         expect(_findRich('#2959'), findsOneWidget);

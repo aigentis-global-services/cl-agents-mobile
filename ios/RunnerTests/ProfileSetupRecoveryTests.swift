@@ -2,7 +2,7 @@ import Flutter
 import UIKit
 import XCTest
 
-@testable import Buzz
+@testable import Colmenis
 
 final class ProfileSetupRecoveryTests: XCTestCase {
   @MainActor
@@ -45,7 +45,7 @@ final class ProfileSetupRecoveryTests: XCTestCase {
       configuration: ["text": "", "emoji": "", "duration": 0,
                       "expiresAt": expiration.timeIntervalSince1970,
                       "hasExistingStatus": true],
-      onChooseEmoji: { $0(":buzz:") },
+      onChooseEmoji: { $0(":colmenis:") },
       onCancel: { cancelled = true }, onSet: { values.append($0) })
     let navigation = UINavigationController(rootViewController: editor)
     navigation.loadViewIfNeeded()
@@ -73,10 +73,10 @@ final class ProfileSetupRecoveryTests: XCTestCase {
     let emojiCell = editor.tableView(editor.tableView, cellForRowAt: IndexPath(row: 1, section: 0))
     let chooseEmoji = try XCTUnwrap(descendants(emojiCell).compactMap { $0 as? UIButton }.first { $0.title(for: .normal) == "Choose emoji" })
     chooseEmoji.sendActions(for: .touchUpInside)
-    XCTAssertEqual(editor.emojiField.text, ":buzz:")
+    XCTAssertEqual(editor.emojiField.text, ":colmenis:")
     UIApplication.shared.sendAction(try XCTUnwrap(submit.action), to: submit.target, from: submit, for: nil)
     XCTAssertEqual(values.last?["text"] as? String, "In a meeting")
-    XCTAssertEqual(values.last?["emoji"] as? String, ":buzz:")
+    XCTAssertEqual(values.last?["emoji"] as? String, ":colmenis:")
     XCTAssertEqual(try XCTUnwrap(values.last?["expiresAt"] as? Double), expiration.timeIntervalSince1970, accuracy: 1)
     editor.tableView(editor.tableView, didSelectRowAt: IndexPath(row: 0, section: 3))
     XCTAssertEqual(values.last?["clear"] as? Bool, true)

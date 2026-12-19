@@ -9,7 +9,7 @@ final class NativeCreateChannelSheetCoordinator: NSObject, UIAdaptivePresentatio
   private var pending: FlutterResult?
 
   init(messenger: FlutterBinaryMessenger, parentViewController: UIViewController?) {
-    channel = FlutterMethodChannel(name: "buzz/create_channel_sheet", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "colmenis/create_channel_sheet", binaryMessenger: messenger)
     parent = parentViewController
     super.init()
     channel.setMethodCallHandler { [weak self] call, result in

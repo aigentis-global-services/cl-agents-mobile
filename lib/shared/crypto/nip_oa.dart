@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import '../relay/nostr_models.dart';
 

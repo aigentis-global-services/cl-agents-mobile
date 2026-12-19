@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/widgets/buzz_titled_sheet_layout.dart';
+import '../../../shared/widgets/colmenis_titled_sheet_layout.dart';
 
 typedef MeSettingsPresenter =
     Future<String?> Function(
@@ -68,7 +68,7 @@ class _MeSettingsSheetState extends State<MeSettingsSheet> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && _picker != null) _finish();
       },
-      child: BuzzTitledSheetLayout(
+      child: ColmenisTitledSheetLayout(
         title: _title ?? 'Chat settings',
         showDragHandle: true,
         onClose: () {

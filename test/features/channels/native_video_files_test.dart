@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:buzz/features/channels/native_video_files.dart';
-import 'package:buzz/shared/relay/media_auth.dart';
+import 'package:colmenis/features/channels/native_video_files.dart';
+import 'package:colmenis/shared/relay/media_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:nostr/nostr.dart' as nostr;

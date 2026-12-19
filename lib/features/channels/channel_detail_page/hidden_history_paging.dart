@@ -44,7 +44,7 @@ Widget? _useHiddenHistoryPaging({
   if (!active) return null;
   if (isLoadingOlder.value || (!capped && !olderFetchPaused.value)) {
     return const Center(
-      child: BuzzLoadingIndicator(
+      child: ColmenisLoadingIndicator(
         size: 24,
         semanticLabel: 'Loading older messages',
       ),

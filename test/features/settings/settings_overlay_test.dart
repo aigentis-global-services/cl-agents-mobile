@@ -1,20 +1,20 @@
-import 'package:buzz/features/channels/default_agent_launcher.dart';
-import 'package:buzz/features/agents/agents_page.dart';
+import 'package:colmenis/features/channels/default_agent_launcher.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
 import 'dart:io';
-import 'package:buzz/shared/widgets/ios_message_create_button.dart';
+import 'package:colmenis/shared/widgets/ios_message_create_button.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/features/profile/profile_provider.dart';
-import 'package:buzz/features/profile/settings_profile_header.dart';
-import 'package:buzz/features/profile/user_status_provider.dart';
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/features/profile/user_status.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/features/profile/profile_provider.dart';
+import 'package:colmenis/features/profile/settings_profile_header.dart';
+import 'package:colmenis/features/profile/user_status_provider.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/features/profile/user_status.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,7 +33,7 @@ void main() {
           await tester.runAsync(() async {
             for (final font in {
               'Inter': 'assets/fonts/InterVariable.ttf',
-              'BuzzTabler': 'assets/fonts/TablerIcons.ttf',
+              'ColmenisTabler': 'assets/fonts/TablerIcons.ttf',
             }.entries) {
               await (FontLoader(
                 font.key,
@@ -49,8 +49,8 @@ void main() {
         tester.view.viewPadding = FakeViewPadding(top: 47, bottom: 34);
         addTearDown(tester.view.reset);
         PackageInfo.setMockInitialValues(
-          appName: 'Buzz',
-          packageName: 'xyz.block.buzz',
+          appName: 'Colmenis',
+          packageName: 'com.colmenis.mobile',
           version: '0.16.0',
           buildNumber: '432',
           buildSignature: '',
@@ -159,10 +159,10 @@ void main() {
           final menu = tester.widget<UiKitView>(
             find.byKey(const ValueKey('settings-presence-menu')),
           );
-          expect(menu.viewType, 'buzz/presence_menu');
+          expect(menu.viewType, 'colmenis/presence_menu');
           expect(menu.creationParams, containsPair('presence', 'offline'));
           final nativeMenu = nativeChannels.singleWhere(
-            (channel) => channel.name.startsWith('buzz/presence_menu/'),
+            (channel) => channel.name.startsWith('colmenis/presence_menu/'),
           );
           await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
             nativeMenu.name,

@@ -8,13 +8,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:pointycastle/digests/sha256.dart';
-import 'package:buzz/features/age_gate/age_signal_provider.dart';
-import 'package:buzz/features/channels/agent_activity/observer_subscription.dart';
-import 'package:buzz/features/channels/agent_activity/observer_models.dart';
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/relay/relay_query_response.dart';
+import 'package:colmenis/features/age_gate/age_signal_provider.dart';
+import 'package:colmenis/features/channels/agent_activity/observer_subscription.dart';
+import 'package:colmenis/features/channels/agent_activity/observer_models.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/relay/relay_query_response.dart';
 
 void main() {
   test(

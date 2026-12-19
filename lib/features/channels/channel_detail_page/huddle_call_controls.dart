@@ -26,7 +26,7 @@ class _HuddleCallControls extends StatelessWidget {
           _HuddleRoundControl(
             key: const ValueKey('huddle-speaker-toggle'),
             tooltip: isSpeakerEnabled ? 'Use earpiece' : 'Use speaker',
-            icon: BuzzIcons.volume2,
+            icon: ColmenisIcons.volume2,
             foregroundColor: isSpeakerEnabled
                 ? context.colors.onPrimary
                 : context.colors.onSurface,
@@ -42,7 +42,7 @@ class _HuddleCallControls extends StatelessWidget {
           _HuddleRoundControl(
             key: const ValueKey('huddle-mute-toggle'),
             tooltip: isMuted ? 'Unmute' : 'Mute',
-            icon: isMuted ? BuzzIcons.micOff : BuzzIcons.mic,
+            icon: isMuted ? ColmenisIcons.micOff : ColmenisIcons.mic,
             foregroundColor: isMuted
                 ? context.colors.onSurface
                 : context.colors.onPrimary,
@@ -58,7 +58,7 @@ class _HuddleCallControls extends StatelessWidget {
           _HuddleRoundControl(
             key: const ValueKey('huddle-emoji-reactions'),
             tooltip: 'Emoji reactions',
-            icon: BuzzIcons.smilePlus,
+            icon: ColmenisIcons.smilePlus,
             foregroundColor: context.colors.onSurface,
             backgroundColor: context.colors.surfaceContainerHighest,
             dimension: 80,

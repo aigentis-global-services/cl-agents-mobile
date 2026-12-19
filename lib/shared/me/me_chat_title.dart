@@ -1,8 +1,10 @@
+import '../deeplink/deep_link_scheme.dart';
+
 /// Desktop-compatible starting title for a plain-text Solo message.
 String startingMeChatTitle(String message) {
   var body = message.trim();
   // Source links are context rather than a useful chat title.
-  while (body.toLowerCase().startsWith('buzz://')) {
+  while (startsWithDeepLink(body)) {
     final end = body.indexOf(RegExp(r'\s'));
     body = end < 0 ? '' : body.substring(end).trimLeft();
   }

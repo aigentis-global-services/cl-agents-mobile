@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:buzz/features/profile/profile_setup_page.dart';
+import 'package:colmenis/features/profile/profile_setup_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-import 'package:buzz/shared/theme/app_theme.dart';
+import 'package:colmenis/shared/theme/app_theme.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +20,7 @@ void main() {
       addTearDown(fixture.dispose);
       for (final grapheme in ['😀', 'e\u0301', '👨‍👩‍👧‍👦']) {
         for (final count in [0, 100, 101]) {
-          const channel = MethodChannel('buzz/profile_setup');
+          const channel = MethodChannel('colmenis/profile_setup');
           final messenger = tester.binding.defaultBinaryMessenger;
           final presented = Completer<Map<dynamic, dynamic>>();
           final dismissed = Completer<String>();
@@ -64,7 +64,7 @@ void main() {
           await tester.pumpAndSettle();
         }
       }
-      const channel = MethodChannel('buzz/profile_setup');
+      const channel = MethodChannel('colmenis/profile_setup');
       final messenger = tester.binding.defaultBinaryMessenger;
       final presented = Completer<Map<dynamic, dynamic>>();
       final dismissed = Completer<String>();

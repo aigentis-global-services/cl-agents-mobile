@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/app_list_card_item.dart';
@@ -416,7 +416,7 @@ class _AddReactionPill extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Icon(
-              BuzzIcons.smilePlus,
+              ColmenisIcons.smilePlus,
               size: _pillGlyphSize,
               color: context.colors.onSurfaceVariant,
             ),
@@ -512,7 +512,7 @@ Future<void> showReactionDetailSheet({
     return;
   }
   if (!context.mounted) return;
-  await showBuzzModalBottomSheet<void>(
+  await showColmenisModalBottomSheet<void>(
     context: context,
     title: 'Reactions',
     isScrollControlled: true,
@@ -588,7 +588,7 @@ class _ReactionDetailSheet extends HookConsumerWidget {
                     IconButton(
                       key: const ValueKey('reaction-sheet-add'),
                       tooltip: 'Add reaction',
-                      icon: const Icon(BuzzIcons.smilePlus),
+                      icon: const Icon(ColmenisIcons.smilePlus),
                       onPressed: () {
                         Navigator.of(context).pop();
                         onAddReaction!();
@@ -787,7 +787,7 @@ Future<bool> _showNativeReactionDetails(
         if (onlyChanges && sent[pubkey] == value) continue;
         sent[pubkey] = value;
         final url = value.avatarUrl;
-        // Buzz's emoji-avatar SVG is a small value object, not arbitrary native SVG.
+        // Colmenis's emoji-avatar SVG is a small value object, not arbitrary native SVG.
         final avatar = url != null && url.length <= 8192
             ? parseEmojiAvatarDataUrl(url)
             : null;
@@ -927,7 +927,7 @@ Future<bool> _showNativeReactionDetails(
             .toARGB32(),
         'dark': theme.brightness == Brightness.dark,
         'canAddReaction': onAddReaction != null,
-        'addReactionIconCodePoint': BuzzIcons.smilePlus.codePoint,
+        'addReactionIconCodePoint': ColmenisIcons.smilePlus.codePoint,
         'profiles': profiles(),
         'reactions': reactionData(),
       }, onReaction: onToggle);

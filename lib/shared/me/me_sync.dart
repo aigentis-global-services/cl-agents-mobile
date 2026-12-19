@@ -12,7 +12,7 @@ import '../relay/relay.dart';
 import 'me_groups.dart';
 import 'me_recovery.dart';
 import 'me_journal.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 
 /// A live, account/community-scoped reader for desktop's encrypted Solo record.
 final meGroupsProvider = StreamProvider<MeGroups>((ref) {

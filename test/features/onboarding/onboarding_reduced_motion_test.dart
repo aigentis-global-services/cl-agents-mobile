@@ -1,5 +1,5 @@
-import 'package:buzz/features/onboarding/hosted_connect_page.dart';
-import 'package:buzz/features/pairing/add_community_page.dart';
+import 'package:colmenis/features/onboarding/hosted_connect_page.dart';
+import 'package:colmenis/features/pairing/add_community_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

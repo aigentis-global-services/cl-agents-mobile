@@ -4,7 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
 import 'relay_provider.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 
 const _mediaGetAuthKind = 24242;
 const _mediaGetAuthLifetimeSeconds = 60;
@@ -19,7 +19,7 @@ const _mediaGetAuthRefreshMarginSeconds = 60;
 ///
 /// Returns an empty map for non-relay URLs or when no signing key is available,
 /// so callers can safely use this on arbitrary profile/custom-emoji URLs without
-/// leaking Buzz credentials to third-party hosts.
+/// leaking Colmenis credentials to third-party hosts.
 ///
 /// With a 60-second proof lifetime the refresh margin equals the lifetime, so
 /// `_refreshAt == signedAt` and the cache never hits: every call mints a fresh
@@ -122,7 +122,7 @@ class MediaGetAuthService {
 
     return signNostrEvent(
       kind: _mediaGetAuthKind,
-      content: 'Get buzz-media',
+      content: 'Get colmenis-media',
       tags: tags,
       secretKey: privkeyHex,
       // Reuse the cached pubkey rather than deriving it per image.

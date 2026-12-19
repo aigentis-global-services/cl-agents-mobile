@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/hosted_app_gate.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/hosted_app_gate.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,9 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/hosted_communities_fixture.dart';
 
 /// Runs in every build. A public build also signs out of Builderlab:
-/// `--dart-define=BUZZ_DISTRIBUTION=public`
-/// `--dart-define=BUZZ_BUILDERLAB_URL=https://app.builderlab.xyz`
-/// `--dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.ai`
+/// `--dart-define=COLMENIS_DISTRIBUTION=public`
+/// `--dart-define=COLMENIS_BUILDERLAB_URL=https://app.builderlab.xyz`
+/// `--dart-define=COLMENIS_BUILDERLAB_RELAYS=relay.colmenis.ai`
 void main() {
   testWidgets(
     'Sign out removes every community but keeps each key on this device',
@@ -34,8 +34,8 @@ void main() {
       FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({});
       PackageInfo.setMockInitialValues(
-        appName: 'Buzz',
-        packageName: 'xyz.block.buzz',
+        appName: 'Colmenis',
+        packageName: 'com.colmenis.mobile',
         version: '0.16.0',
         buildNumber: '1',
         buildSignature: '',
@@ -243,7 +243,7 @@ class _AccountStorage extends FlutterSecureStorage {
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) {
-    if (failing && key.startsWith('buzz_hosted_session_')) {
+    if (failing && key.startsWith('colmenis_hosted_session_')) {
       throw PlatformException(code: 'keychain', message: 'unavailable');
     }
     return super.delete(key: key);

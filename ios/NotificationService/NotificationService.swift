@@ -1,18 +1,18 @@
-import BuzzPushKit
+import ColmenisPushKit
 import Foundation
 import Intents
 import Security
 import UserNotifications
 
 final class NotificationService: UNNotificationServiceExtension {
-  private var handoff: BuzzNotificationHandoff<UNNotificationContent>?
-  private var resolvedScope: BuzzNotificationCacheScope?
+  private var handoff: ColmenisNotificationHandoff<UNNotificationContent>?
+  private var resolvedScope: ColmenisNotificationCacheScope?
   private var bestAttemptContent: UNMutableNotificationContent?
   private var restrictedFallbackContent: UNMutableNotificationContent?
-  private lazy var interactionCleanup = BuzzInteractionCleanupRetry(
+  private lazy var interactionCleanup = ColmenisInteractionCleanupRetry(
     containerURL: ageRestrictionContainerURL, deletion: interactionDeletionDeadline)
-  private let communicationPresenter = BuzzCommunicationNotificationPresenter()
-  private let interactionDeletionDeadline = BuzzInteractionDeletionDeadline(
+  private let communicationPresenter = ColmenisCommunicationNotificationPresenter()
+  private let interactionDeletionDeadline = ColmenisInteractionDeletionDeadline(
     timeout: 5,
     deleteAllInteractions: { completion in
       INInteraction.deleteAll(completion: completion)
@@ -26,19 +26,19 @@ final class NotificationService: UNNotificationServiceExtension {
   )
   private lazy var appGroupIdentifier =
     Bundle.main.object(
-      forInfoDictionaryKey: "BuzzAppGroupIdentifier"
+      forInfoDictionaryKey: "ColmenisAppGroupIdentifier"
     ) as? String
   // A session per notification keeps a long-lived extension process from reusing
   // connections that went stale when the network path changed (for example a VPN
   // coming up or dropping).
   private var session: URLSession?
-  private var resolver: BuzzPushNotificationResolving?
-  private func makeResolver(session: URLSession) -> BuzzPushNotificationResolving {
+  private var resolver: ColmenisPushNotificationResolving?
+  private func makeResolver(session: URLSession) -> ColmenisPushNotificationResolving {
     let keychainAccessGroup =
       Bundle.main.object(
-        forInfoDictionaryKey: "BuzzKeychainAccessGroup"
+        forInfoDictionaryKey: "ColmenisKeychainAccessGroup"
       ) as? String
-    return BuzzPushNotificationResolver(
+    return ColmenisPushNotificationResolver(
       session: session,
       loadCommunitiesData: { [self] in
         Self.loadPushSnapshotData(appGroupIdentifier: self.appGroupIdentifier)
@@ -56,19 +56,19 @@ final class NotificationService: UNNotificationServiceExtension {
   }
 
   /// Process-wide, so consecutive notifications reuse an assertion until it nears expiry.
-  private static let assertionIssuer: BuzzRelayAssertionIssuer = {
+  private static let assertionIssuer: ColmenisRelayAssertionIssuer = {
     let keychainAccessGroup =
-      Bundle.main.object(forInfoDictionaryKey: "BuzzKeychainAccessGroup") as? String
-    return BuzzRelayAssertionIssuer(
+      Bundle.main.object(forInfoDictionaryKey: "ColmenisKeychainAccessGroup") as? String
+    return ColmenisRelayAssertionIssuer(
       session: URLSession(configuration: .ephemeral),
       loadSession: {
         loadSharedSession(
-          account: BuzzOrganizationSession.keychainAccount,
+          account: ColmenisOrganizationSession.keychainAccount,
           keychainAccessGroup: keychainAccessGroup)
       },
       loadHostedSession: {
         loadSharedSession(
-          account: BuzzOrganizationSession.hostedKeychainAccount,
+          account: ColmenisOrganizationSession.hostedKeychainAccount,
           keychainAccessGroup: keychainAccessGroup)
       }
     )
@@ -77,10 +77,10 @@ final class NotificationService: UNNotificationServiceExtension {
   /// An account session the app shares for NIP-FI assertion issuance.
   private static func loadSharedSession(
     account: String, keychainAccessGroup: String?
-  ) -> BuzzOrganizationSession? {
+  ) -> ColmenisOrganizationSession? {
     var query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: BuzzOrganizationSession.keychainService,
+      kSecAttrService as String: ColmenisOrganizationSession.keychainService,
       kSecAttrAccount as String: account,
       kSecReturnData as String: true,
       kSecMatchLimit as String: kSecMatchLimitOne,
@@ -92,7 +92,7 @@ final class NotificationService: UNNotificationServiceExtension {
     guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
       let data = item as? Data
     else { return nil }
-    return try? JSONDecoder().decode(BuzzOrganizationSession.self, from: data)
+    return try? JSONDecoder().decode(ColmenisOrganizationSession.self, from: data)
   }
 
   private var notificationCacheRoot: URL? {
@@ -100,31 +100,31 @@ final class NotificationService: UNNotificationServiceExtension {
       .appendingPathComponent("notification-enrichment-v1", isDirectory: true)
   }
 
-  private lazy var notificationCache: BuzzNotificationCache? = {
+  private lazy var notificationCache: ColmenisNotificationCache? = {
     guard let directory = notificationCacheRoot else { return nil }
-    let cache = BuzzNotificationCache(directory: directory, isCurrent: { [weak self] scope in
+    let cache = ColmenisNotificationCache(directory: directory, isCurrent: { [weak self] scope in
       self?.isCurrent(scope) == true
     })
     let scopes = Self.communities(appGroupIdentifier: appGroupIdentifier)
-      .compactMap(BuzzNotificationCacheScope.init(community:))
+      .compactMap(ColmenisNotificationCacheScope.init(community:))
     do { try cache.removeRevokedScopes(keeping: scopes) }
     catch { NSLog("Notification cache cleanup failed: %@", String(describing: error)) }
     return cache
   }()
 
-  private lazy var notificationAvatarLoader: BuzzNotificationAvatarLoader? = {
+  private lazy var notificationAvatarLoader: ColmenisNotificationAvatarLoader? = {
     guard let directory = notificationCacheRoot else { return nil }
-    let accessGroup = Bundle.main.object(forInfoDictionaryKey: "BuzzKeychainAccessGroup") as? String
-    return BuzzNotificationAvatarLoader(directory: directory,
+    let accessGroup = Bundle.main.object(forInfoDictionaryKey: "ColmenisKeychainAccessGroup") as? String
+    return ColmenisNotificationAvatarLoader(directory: directory,
       privateKey: { Self.loadPrivateKey(communityID: $0, keychainAccessGroup: accessGroup) },
       isCurrent: { [weak self] in self?.isCurrent($0) == true },
       assertionIssuer: Self.assertionIssuer)
   }()
 
-  private func isCurrent(_ scope: BuzzNotificationCacheScope) -> Bool {
-    let accessGroup = Bundle.main.object(forInfoDictionaryKey: "BuzzKeychainAccessGroup") as? String
+  private func isCurrent(_ scope: ColmenisNotificationCacheScope) -> Bool {
+    let accessGroup = Bundle.main.object(forInfoDictionaryKey: "ColmenisKeychainAccessGroup") as? String
     return Self.communities(appGroupIdentifier: appGroupIdentifier).contains {
-      BuzzNotificationCacheScope(community: $0) == scope
+      ColmenisNotificationCacheScope(community: $0) == scope
     } && scope.matchesAccountKey(
       Self.loadPrivateKey(communityID: scope.communityID, keychainAccessGroup: accessGroup))
   }
@@ -141,12 +141,12 @@ final class NotificationService: UNNotificationServiceExtension {
     withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void
   ) {
     resolvedScope = nil
-    handoff = BuzzNotificationHandoff(handler: contentHandler)
+    handoff = ColmenisNotificationHandoff(handler: contentHandler)
     guard let content = request.content.mutableCopy() as? UNMutableNotificationContent else {
       finish(request.content)
       return
     }
-    // Workaround until https://github.com/block/buzz/pull/8431 lands.
+    // Workaround until upstream PR #8431 lands.
     if content.sound == nil { content.sound = .default }
     // Shown if the relay can't be reached in time. The gateway's fixed body is meant
     // to be replaced and reads like an instruction to the user.
@@ -154,7 +154,7 @@ final class NotificationService: UNNotificationServiceExtension {
     restrictedFallbackContent = Self.restrictedFallback(from: content)
     bestAttemptContent = content
     var cleanUserInfo = content.userInfo
-    cleanUserInfo.removeValue(forKey: BuzzPushNavigationTarget.userInfoKey)
+    cleanUserInfo.removeValue(forKey: ColmenisPushNavigationTarget.userInfoKey)
     content.userInfo = cleanUserInfo
 
     let session = URLSession(configuration: .ephemeral)
@@ -181,7 +181,7 @@ final class NotificationService: UNNotificationServiceExtension {
         }
         if let navigationTarget = resolution.navigationTarget {
           var userInfo = content.userInfo
-          userInfo[BuzzPushNavigationTarget.userInfoKey] = navigationTarget.userInfoValue
+          userInfo[ColmenisPushNavigationTarget.userInfoKey] = navigationTarget.userInfoValue
           content.userInfo = userInfo
         }
         self.bestAttemptContent = content
@@ -210,7 +210,7 @@ final class NotificationService: UNNotificationServiceExtension {
         ? Self.restrictedFallback(from: content) : content,
       restrictedFallback: restrictedFallbackContent ?? Self.restrictedFallback(from: content),
       handoffIfAllowed: { deliver in
-        BuzzAgeRestrictionSession.handoffIfAllowed(
+        ColmenisAgeRestrictionSession.handoffIfAllowed(
           containerURL: ageRestrictionContainerURL, deliver: deliver)
       }
     ) { [self] in
@@ -244,7 +244,7 @@ final class NotificationService: UNNotificationServiceExtension {
     fallback.body = "Open Colmenis to view this message."
     fallback.threadIdentifier = ""
     var userInfo = fallback.userInfo
-    userInfo.removeValue(forKey: BuzzPushNavigationTarget.userInfoKey)
+    userInfo.removeValue(forKey: ColmenisPushNavigationTarget.userInfoKey)
     fallback.userInfo = userInfo
     return fallback
   }
@@ -255,7 +255,7 @@ final class NotificationService: UNNotificationServiceExtension {
   ) -> String? {
     var query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: "buzz.push.nse.signing",
+      kSecAttrService as String: "colmenis.push.nse.signing",
       kSecAttrAccount as String: communityID,
       kSecReturnData as String: true,
       kSecMatchLimit as String: kSecMatchLimitOne,
@@ -272,9 +272,9 @@ final class NotificationService: UNNotificationServiceExtension {
 
   private static func loadPushSnapshotData(appGroupIdentifier: String?) -> Data? {
     loadAppGroupData(
-      fileName: BuzzPushPresentationCacheStore.fileName,
+      fileName: ColmenisPushPresentationCacheStore.fileName,
       appGroupIdentifier: appGroupIdentifier,
-      maximumBytes: BuzzPushPresentationCacheStore.maximumSnapshotBytes
+      maximumBytes: ColmenisPushPresentationCacheStore.maximumSnapshotBytes
     )
   }
 

@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/custom_emoji/custom_emoji.dart';
 import '../../shared/custom_emoji/custom_emoji_provider.dart';
@@ -17,7 +17,7 @@ import '../../shared/custom_emoji/custom_emoji_render.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
-import '../../shared/widgets/buzz_titled_sheet_layout.dart';
+import '../../shared/widgets/colmenis_titled_sheet_layout.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/emoji/emoji_picker.dart';
 import 'user_status.dart';
@@ -67,7 +67,7 @@ Future<void> showSetStatusSheet(
     }
   }
   if (!context.mounted) return;
-  await showBuzzModalBottomSheet<void>(
+  await showColmenisModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showCloseButton: false,
@@ -81,7 +81,7 @@ Future<void> _showNativeStatusEditor(
   BuildContext context,
   UserStatus? currentStatus,
 ) async {
-  const channel = MethodChannel('buzz/profile_text_editor');
+  const channel = MethodChannel('colmenis/profile_text_editor');
   final container = ProviderScope.containerOf(context, listen: false);
   final notifier = container.read(userStatusProvider.notifier);
   final sheetTheme = utilitySurfaceThemeData(Theme.of(context));
@@ -272,13 +272,13 @@ class _SetStatusSheet extends HookConsumerWidget {
             borderRadius: BorderRadius.circular(Radii.dialog),
           ),
         ),
-        icon: const Icon(BuzzIcons.check, size: 22),
+        icon: const Icon(ColmenisIcons.check, size: 22),
       ),
     );
 
     return SafeArea(
       top: false,
-      child: BuzzTitledSheetLayout(
+      child: ColmenisTitledSheetLayout(
         title: 'Set a status',
         showDragHandle: true,
         leading: headerAction,
@@ -315,15 +315,15 @@ class _SetStatusSheet extends HookConsumerWidget {
                 label: 'Duration',
                 children: [
                   AppListRow(
-                    icon: BuzzIcons.clock3,
+                    icon: ColmenisIcons.clock3,
                     title: 'Duration',
                     value: duration.value.label,
-                    trailing: const Icon(BuzzIcons.chevronDown, size: 18),
+                    trailing: const Icon(ColmenisIcons.chevronDown, size: 18),
                     onTap: chooseDuration,
                   ),
                   if (duration.value == _StatusDuration.custom)
                     AppListRow(
-                      icon: BuzzIcons.calendarClock,
+                      icon: ColmenisIcons.calendarClock,
                       title: 'Until',
                       value: _formatUntil(customUntil.value),
                       onTap: pickCustomUntil,
@@ -359,7 +359,7 @@ class _SetStatusSheet extends HookConsumerWidget {
                 AppListCard(
                   children: [
                     AppListRow(
-                      icon: BuzzIcons.trash2,
+                      icon: ColmenisIcons.trash2,
                       title: 'Clear status',
                       titleColor: context.colors.error,
                       onTap: isSaving.value ? null : handleClear,
@@ -435,7 +435,7 @@ class _StatusInput extends ConsumerWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         icon: Icon(
-                          BuzzIcons.x,
+                          ColmenisIcons.x,
                           size: 14,
                           color: context.colors.onSurface,
                         ),
@@ -484,7 +484,7 @@ class _StatusEmojiPreview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (emoji.isEmpty) {
       return Icon(
-        BuzzIcons.smilePlus,
+        ColmenisIcons.smilePlus,
         size: _emojiGlyphSize,
         color: context.colors.onSurfaceVariant,
       );
@@ -510,7 +510,7 @@ Future<_StatusDuration?> _showStatusDurationSheet(
   BuildContext context, {
   required _StatusDuration selected,
 }) {
-  return showBuzzModalBottomSheet<_StatusDuration>(
+  return showColmenisModalBottomSheet<_StatusDuration>(
     context: context,
     title: 'Duration',
     isScrollControlled: true,
@@ -524,7 +524,7 @@ Future<_StatusDuration?> _showStatusDurationSheet(
               AppListRow(
                 title: option.label,
                 trailing: option == selected
-                    ? const Icon(BuzzIcons.check, size: 18)
+                    ? const Icon(ColmenisIcons.check, size: 18)
                     : null,
                 onTap: () => Navigator.of(sheetContext).pop(option),
               ),
@@ -581,7 +581,7 @@ Future<DateTime?> _showNativeDateTimePicker(
         DuoToolbarScope.maybeOf(context)?.strip ??
         FoldGeometry.of(context).strip;
     if (strip != null) {
-      return showBuzzModalBottomSheet<DateTime>(
+      return showColmenisModalBottomSheet<DateTime>(
         context: context,
         title: 'Custom expiration',
         builder: picker,

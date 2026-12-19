@@ -108,7 +108,7 @@ class MessagePreview extends HookConsumerWidget {
                 alignment: PlaceholderAlignment.baseline,
                 baseline: TextBaseline.alphabetic,
                 child: _TokenPill(
-                  icon: BuzzIcons.hash,
+                  icon: ColmenisIcons.hash,
                   semanticLabel: 'Channel $name',
                   text: name,
                   textStyle: style?.copyWith(fontWeight: FontWeight.w500),

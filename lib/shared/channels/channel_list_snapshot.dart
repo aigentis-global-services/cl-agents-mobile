@@ -8,7 +8,7 @@ import '../relay/relay_provider.dart' show RelayConfig;
 import '../theme/community_theme_preference.dart';
 import '../theme/theme_provider.dart';
 
-const _keyPrefix = 'buzz.channel-list.v1';
+const _keyPrefix = 'colmenis.channel-list.v1';
 const _version = 1;
 
 /// Snapshots beyond these bounds are not stored; the list loads from the relay.

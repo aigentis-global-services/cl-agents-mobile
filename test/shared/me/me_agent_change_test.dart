@@ -1,6 +1,6 @@
-import 'package:buzz/shared/me/me_agent_change.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/me/me_agent_change.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';

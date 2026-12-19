@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -27,7 +27,7 @@ import '../relay/relay_session.dart';
 import '../relay/signed_event_relay.dart';
 import '../storage/secure_storage.dart';
 
-/// Last authoritative runtime availability, scoped to the Buzz owner rather
+/// Last authoritative runtime availability, scoped to the Colmenis owner rather
 /// than the Builderlab login so signing out cannot revive a deleted runtime.
 String _availabilityKey(String owner) =>
     'remote-agent-availability:${HostedEnvironment.origin.host}:$owner';

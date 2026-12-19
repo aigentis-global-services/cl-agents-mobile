@@ -16,7 +16,7 @@ Set<String> computeUnreadChannelIds({
   separateAttention: false,
 ).unread;
 
-/// Channel-list highlights, following the desktop sidebar (`buzz-app`'s
+/// Channel-list highlights, following the desktop sidebar (`colmenis-app`'s
 /// `docs/unread.md`). Ordinary unread backlog bolds a channel ([unread]).
 /// Unread thread replies, mentions and broadcasts only add an attention dot
 /// ([attention]), so a channel the reader caught up on stays regular. An

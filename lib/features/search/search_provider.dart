@@ -116,7 +116,7 @@ const searchChannelResultLimit = 8;
 const searchPeopleShown = 8;
 
 /// Ranks [channels] for a search [query] with the same rules as desktop
-/// (buzz-app `SearchResults.tsx` and `store.ts` `searchPublic`): name match
+/// (colmenis-app `SearchResults.tsx` and `store.ts` `searchPublic`): name match
 /// rank first, an archived channel half a step behind a live one, then joined
 /// channels in list order before open ones by name. A bare "#" lists joined
 /// channels only, since desktop does not search open channels for it.

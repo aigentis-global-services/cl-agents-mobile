@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/animated_avatar.dart';
 import '../../shared/custom_emoji/custom_emoji.dart';
@@ -314,7 +314,7 @@ class _PresencePill extends StatelessWidget {
                             ),
                             if (option == effectivePresence)
                               Icon(
-                                BuzzIcons.check,
+                                ColmenisIcons.check,
                                 size: 16,
                                 color: context.colors.primary,
                               ),

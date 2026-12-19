@@ -6,7 +6,7 @@ import '../../../shared/me/me_sync.dart';
 import '../../../shared/me/me_recovery.dart';
 import 'me_recovery_dialog.dart';
 import 'me_settings_sheet.dart';
-import '../../../shared/theme/buzz_icons.dart';
+import '../../../shared/theme/colmenis_icons.dart';
 import '../../../shared/widgets/feedback_snackbar.dart';
 import '../../../shared/widgets/frosted_app_bar.dart';
 import '../../../shared/widgets/modal_presentation.dart';
@@ -102,7 +102,7 @@ useMeWorkspace(
                       AppListRow(
                         title: 'No Workspace',
                         trailing: current == null
-                            ? const Icon(BuzzIcons.check)
+                            ? const Icon(ColmenisIcons.check)
                             : null,
                         onTap: () => onSelected(''),
                       ),
@@ -111,7 +111,7 @@ useMeWorkspace(
                         AppListRow(
                           title: group['name'] as String,
                           trailing: current == group['id']
-                              ? const Icon(BuzzIcons.check)
+                              ? const Icon(ColmenisIcons.check)
                               : null,
                           onTap: () => onSelected(group['id'] as String),
                         ),
@@ -127,7 +127,7 @@ useMeWorkspace(
             );
             final picked = present != null
                 ? await present('Workspace', content)
-                : await showBuzzModalBottomSheet<String>(
+                : await showColmenisModalBottomSheet<String>(
                     context: context,
                     title: 'Workspace',
                     showDragHandle: true,
@@ -140,7 +140,7 @@ useMeWorkspace(
       key: const ValueKey('me-workspace-button'),
       tooltip: label,
       enabled: available,
-      icon: const Icon(BuzzIcons.workspace),
+      icon: const Icon(ColmenisIcons.workspace),
       onSelected: choose,
       itemBuilder: (_) => [
         CheckedPopupMenuItem(
@@ -163,7 +163,7 @@ useMeWorkspace(
     ),
     nativeAction: IosNavigationAction(
       label: label,
-      icon: BuzzIcons.workspace,
+      icon: ColmenisIcons.workspace,
       sharesBackground: false,
       children: !available
           ? const []

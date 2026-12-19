@@ -14,7 +14,7 @@ class _ChannelHeaderActions extends StatelessWidget {
           context,
           IconButton(
             tooltip: 'Search',
-            icon: const Icon(BuzzIcons.search300),
+            icon: const Icon(ColmenisIcons.search300),
             onPressed: onSearch,
           ),
         ),
@@ -24,7 +24,7 @@ class _ChannelHeaderActions extends StatelessWidget {
         context,
         IconButton(
           tooltip: 'Create',
-          icon: const Icon(BuzzIcons.plus),
+          icon: const Icon(ColmenisIcons.plus),
           onPressed: onCreate,
         ),
       ),

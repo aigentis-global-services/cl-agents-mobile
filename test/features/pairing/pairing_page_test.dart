@@ -9,15 +9,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
-import 'package:buzz/features/pairing/pairing_page.dart';
-import 'package:buzz/features/pairing/pairing_page/onboarding_wordmark.dart';
-import 'package:buzz/features/pairing/pairing_provider.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/security/sensitive_action_authorizer.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/buzz_loading_indicator.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
+import 'package:colmenis/features/pairing/pairing_page.dart';
+import 'package:colmenis/features/pairing/pairing_page/onboarding_wordmark.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/security/sensitive_action_authorizer.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/colmenis_loading_indicator.dart';
 
 import '../../helpers/widget_helpers.dart';
 
@@ -212,7 +212,7 @@ void main() {
           );
           expect(find.text('Scan a QR code'), findsNothing);
           expect(find.text('Use pairing code'), findsNothing);
-          expect(find.byType(BuzzLoadingIndicator), findsOneWidget);
+          expect(find.byType(ColmenisLoadingIndicator), findsOneWidget);
         }
       },
     );
@@ -295,7 +295,7 @@ void main() {
             ),
           );
           await tester.pump();
-          final logo = find.byKey(const Key('pairing-buzz-wordmark'));
+          final logo = find.byKey(const Key('pairing-colmenis-wordmark'));
           final scan = find.widgetWithText(FilledButton, 'Scan a QR code');
           expect(tester.getCenter(logo).dx, closeTo(size.width / 2, 1));
           expect(tester.getCenter(scan).dx, closeTo(size.width / 2, 1));
@@ -329,12 +329,12 @@ void main() {
         expect(tester.getBottomLeft(toggle).dy, 844 - 34 - Grid.sm);
         expect(
           tester
-              .getBottomLeft(find.byKey(const Key('pairing-buzz-wordmark')))
+              .getBottomLeft(find.byKey(const Key('pairing-colmenis-wordmark')))
               .dy,
           lessThan(tester.getTopLeft(toggle).dy - 150),
         );
 
-        final wordmark = find.byKey(const Key('pairing-buzz-wordmark'));
+        final wordmark = find.byKey(const Key('pairing-colmenis-wordmark'));
         final originalFrame = tester.getRect(wordmark);
         for (final distance in [-150.0, 150.0]) {
           await tester.drag(find.byType(CustomScrollView), Offset(0, distance));
@@ -420,7 +420,7 @@ void main() {
         expect(
           tester
               .widget<OnboardingWordmark>(
-                find.byKey(const Key('pairing-buzz-wordmark')),
+                find.byKey(const Key('pairing-colmenis-wordmark')),
               )
               .dark,
           isTrue,
@@ -451,7 +451,7 @@ void main() {
         expect(
           tester
               .widget<OnboardingWordmark>(
-                find.byKey(const Key('pairing-buzz-wordmark')),
+                find.byKey(const Key('pairing-colmenis-wordmark')),
               )
               .dark,
           isFalse,
@@ -518,7 +518,7 @@ void main() {
 
       expect(find.byType(AppBar), findsNothing);
       expect(find.text('Add Community'), findsNothing);
-      expect(find.byIcon(BuzzIcons.arrowLeft), findsNothing);
+      expect(find.byIcon(ColmenisIcons.arrowLeft), findsNothing);
       expect(find.byKey(const Key('pairing-pop-scope')), findsOneWidget);
 
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
@@ -549,7 +549,7 @@ void main() {
       );
 
       final nativeBar = tester.widget<UiKitView>(find.byType(UiKitView));
-      expect(nativeBar.viewType, 'buzz/ios_navigation_bar');
+      expect(nativeBar.viewType, 'colmenis/ios_navigation_bar');
       expect(nativeBar.creationParams, containsPair('title', ''));
       debugDefaultTargetPlatformOverride = null;
     });
@@ -627,7 +627,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(BuzzLoadingIndicator), findsOneWidget);
+      expect(find.byType(ColmenisLoadingIndicator), findsOneWidget);
       // Connect text should be replaced by spinner.
       expect(find.text('Connect'), findsNothing);
     });
@@ -875,7 +875,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(BuzzIcons.shieldCheck), findsNothing);
+      expect(find.byIcon(ColmenisIcons.shieldCheck), findsNothing);
       expect(find.text('Enter pairing code'), findsOneWidget);
       expect(
         find.text(

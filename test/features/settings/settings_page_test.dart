@@ -1,24 +1,24 @@
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/frosted_scaffold.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/frosted_scaffold.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
-import 'package:buzz/shared/community/community_membership_provider.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/push/push_relay_capability_provider.dart';
-import 'package:buzz/shared/relay/app_lifecycle_provider.dart';
-import 'package:buzz/shared/widgets/app_list.dart';
-import 'package:buzz/shared/widgets/app_list_card.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/community/community_membership_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/push/push_relay_capability_provider.dart';
+import 'package:colmenis/shared/relay/app_lifecycle_provider.dart';
+import 'package:colmenis/shared/widgets/app_list.dart';
+import 'package:colmenis/shared/widgets/app_list_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,8 +29,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     PackageInfo.setMockInitialValues(
-      appName: 'Buzz',
-      packageName: 'xyz.block.buzz',
+      appName: 'Colmenis',
+      packageName: 'com.colmenis.mobile',
       version: '0.16.0',
       buildNumber: '432',
       buildSignature: '',
@@ -108,7 +108,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byWidget(element.widget),
-          matching: find.byIcon(BuzzIcons.chevronRight),
+          matching: find.byIcon(ColmenisIcons.chevronRight),
         ),
         findsOneWidget,
       );
@@ -224,8 +224,8 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       PackageInfo.setMockInitialValues(
-        appName: 'Buzz',
-        packageName: 'xyz.block.buzz',
+        appName: 'Colmenis',
+        packageName: 'com.colmenis.mobile',
         version: '0.16.0',
         buildNumber: buildNumber,
         buildSignature: '',
@@ -368,7 +368,7 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final capability = Completer<BuzzPushLeaseDescriptor?>();
+      final capability = Completer<ColmenisPushLeaseDescriptor?>();
       _usePhoneViewport(tester);
       await tester.pumpWidget(
         ProviderScope(
@@ -422,7 +422,9 @@ void main() {
       relayUrl: 'wss://relay.example',
     ).copyWith(pushNotificationsEnabled: true);
 
-    final capability = Future<BuzzPushLeaseDescriptor?>.value(_pushDescriptor);
+    final capability = Future<ColmenisPushLeaseDescriptor?>.value(
+      _pushDescriptor,
+    );
 
     _usePhoneViewport(tester);
     await tester.pumpWidget(
@@ -460,7 +462,7 @@ void main() {
           await tester.runAsync(() async {
             for (final font in {
               'Inter': 'assets/fonts/InterVariable.ttf',
-              'BuzzTabler': 'assets/fonts/TablerIcons.ttf',
+              'ColmenisTabler': 'assets/fonts/TablerIcons.ttf',
             }.entries) {
               await (FontLoader(
                 font.key,
@@ -612,7 +614,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final nativeBar = tester.widget<UiKitView>(find.byType(UiKitView));
-    expect(nativeBar.viewType, 'buzz/ios_navigation_bar');
+    expect(nativeBar.viewType, 'colmenis/ios_navigation_bar');
     final params = nativeBar.creationParams! as Map<String, Object?>;
     expect(params['title'], 'Settings');
     expect(params['largeTitle'], isFalse);
@@ -760,7 +762,7 @@ class _SettingsLifecycleNotifier extends AppLifecycleNotifier {
   AppLifecycleState build() => AppLifecycleState.resumed;
 }
 
-const _pushDescriptor = BuzzPushLeaseDescriptor(
+const _pushDescriptor = ColmenisPushLeaseDescriptor(
   origin: 'wss://relay.example',
   executorKeyId: 'key',
   executorPubkey: 'pubkey',

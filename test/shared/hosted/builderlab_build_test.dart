@@ -1,4 +1,4 @@
-import 'package:buzz/shared/hosted/builderlab_build.dart';
+import 'package:colmenis/shared/hosted/builderlab_build.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -13,19 +13,19 @@ void main() {
     final public = BuilderlabBuild.parse(
       distribution: 'public',
       url: 'https://id.example.org/',
-      relays: ' Buzz.Example.org ,other.example.org.',
+      relays: ' Colmenis.Example.org ,other.example.org.',
     );
     expect(public.distribution, BuilderlabDistribution.public);
     expect(public.origin, Uri.parse('https://id.example.org'));
-    expect(public.relayDomains, ['buzz.example.org', 'other.example.org']);
+    expect(public.relayDomains, ['colmenis.example.org', 'other.example.org']);
 
     final internal = BuilderlabBuild.parse(
       distribution: 'internal',
       url: 'https://id.example.org',
-      relays: 'Buzz.Example.org.',
+      relays: 'Colmenis.Example.org.',
     );
     expect(internal.distribution, BuilderlabDistribution.internal);
-    expect(internal.relayDomains, ['buzz.example.org']);
+    expect(internal.relayDomains, ['colmenis.example.org']);
 
     for (final (distribution, url, relays) in [
       ('public', 'https://id.example.org', ''),
@@ -39,8 +39,12 @@ void main() {
       ('public', 'https://id.example.org', 'wss://$relays'),
       ('public', 'https://id.example.org', '*.example.org'),
       ('public', 'https://id.example.org', 'localhost'),
-      ('internal', 'https://id.example.org', 'buzz.example.org,b.example.org'),
-      ('internal', 'https://app.builderlab.xyz', 'buzz.example.org'),
+      (
+        'internal',
+        'https://id.example.org',
+        'colmenis.example.org,b.example.org',
+      ),
+      ('internal', 'https://app.builderlab.xyz', 'colmenis.example.org'),
     ]) {
       expect(
         () => BuilderlabBuild.parse(
@@ -57,7 +61,7 @@ void main() {
         distribution: '',
         url: '',
         relays: '',
-        retired: ['BUZZ_ORGANIZATION_URL'],
+        retired: ['COLMENIS_ORGANIZATION_URL'],
       ),
       throwsStateError,
     );

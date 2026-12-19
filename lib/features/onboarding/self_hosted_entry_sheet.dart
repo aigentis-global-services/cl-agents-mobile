@@ -16,7 +16,7 @@ import 'saved_identity_card.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/onboarding_step_page.dart';
 import '../../shared/widgets/onboarding_loading_page.dart';
-import '../../shared/widgets/buzz_titled_sheet_layout.dart';
+import '../../shared/widgets/colmenis_titled_sheet_layout.dart';
 
 /// The socket boundary every entry probe connects through.
 final relayProbeProvider =
@@ -113,7 +113,7 @@ Future<bool> showSelfHostedEntry(
     }
     if (!context.mounted) return false;
   }
-  return await showBuzzModalBottomSheet<bool>(
+  return await showColmenisModalBottomSheet<bool>(
         context: context,
         showCloseButton: false,
         isScrollControlled: true,
@@ -359,7 +359,7 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
       onEnd: () {
         if (context.mounted && importing.value) importFocusReady.value = true;
       },
-      child: BuzzTitledSheetLayout(
+      child: ColmenisTitledSheetLayout(
         title: importing.value ? 'Import identity' : 'Choose an identity',
         onClose: importing.value
             ? () {

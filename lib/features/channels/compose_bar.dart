@@ -1,6 +1,6 @@
 import 'composer_geometry.dart';
-import 'package:buzz/shared/widgets/buzz_toast.dart';
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/colmenis_toast.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'composer_send_origin.dart';
 import 'dart:async';
 import 'dart:collection';
@@ -21,7 +21,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import 'package:nostr/nostr.dart' as nostr;
 
@@ -34,7 +34,7 @@ import '../../shared/relay/relay.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/anchored_popover_menu.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/concentric_sheet_surface.dart';
 import '../../shared/widgets/keyboard_dismiss_on_drag.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
@@ -61,7 +61,7 @@ import 'photo_library.dart';
 import 'voice_note_attachment.dart';
 import 'voice_note_composer_recorder.dart';
 import 'voice_note_recording.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 
 part 'compose_bar/helpers.dart';
 part 'compose_bar/agent_mention_labels.dart';

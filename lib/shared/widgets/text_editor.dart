@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -52,7 +52,7 @@ Future<void> showTextEditor({
   }
 
   if (!context.mounted) return;
-  await showBuzzModalBottomSheet<void>(
+  await showColmenisModalBottomSheet<void>(
     context: context,
     title: title,
     isScrollControlled: true,

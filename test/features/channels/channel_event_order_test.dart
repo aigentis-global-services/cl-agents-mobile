@@ -1,5 +1,5 @@
-import 'package:buzz/features/channels/channel_event_order.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/channel_event_order.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

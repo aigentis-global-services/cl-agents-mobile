@@ -497,7 +497,7 @@ Future<_NonMemberMentionChoice?> _promptNonMemberMention(
   required bool canInvite,
 }) {
   final verb = names.length == 1 ? 'is' : 'are';
-  return showBuzzDialog<_NonMemberMentionChoice>(
+  return showColmenisDialog<_NonMemberMentionChoice>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('Mention people outside this channel?'),

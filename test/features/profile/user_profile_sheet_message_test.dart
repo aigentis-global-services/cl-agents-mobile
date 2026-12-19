@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_actions_sheet.dart';
-import 'package:buzz/features/channels/channel_detail_page.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/compose_bar.dart';
-import 'package:buzz/features/profile/user_profile_sheet.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_actions_sheet.dart';
+import 'package:colmenis/features/channels/channel_detail_page.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/compose_bar.dart';
+import 'package:colmenis/features/profile/user_profile_sheet.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -51,7 +51,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        const bridge = MethodChannel('buzz/channel_actions_sheet');
+        const bridge = MethodChannel('colmenis/channel_actions_sheet');
         Completer<String?>? nativeResult;
         var presentations = 0;
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, (

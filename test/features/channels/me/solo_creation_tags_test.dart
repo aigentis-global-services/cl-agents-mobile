@@ -1,22 +1,22 @@
-import 'package:buzz/features/channels/compose_bar.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/features/channels/compose_bar.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/me/me_page.dart';
-import 'package:buzz/shared/me/me_assistants.dart';
-import 'package:buzz/shared/me/me_chat_creation.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/me/me_groups.dart';
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/me/me_page.dart';
+import 'package:colmenis/shared/me/me_assistants.dart';
+import 'package:colmenis/shared/me/me_chat_creation.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/me/me_groups.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,7 +71,7 @@ void main() {
           ? 'interrupted Solo recovery uses fresh membership before creating'
           : 'New Solo chat submits its discovery label through the production action',
       (tester) async {
-        const mediaChannel = MethodChannel('buzz/media_upload');
+        const mediaChannel = MethodChannel('colmenis/media_upload');
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           mediaChannel,
           (call) async => call.method == 'clipboardHasImage' ? false : null,
@@ -137,7 +137,7 @@ void main() {
             agent.public,
           ).save(sync);
         }
-        const bridge = MethodChannel('buzz/profile_text_editor');
+        const bridge = MethodChannel('colmenis/profile_text_editor');
         // Let native chrome mount while the real verification isolate runs.
         const platformViews = MethodChannel('flutter/platform_views');
         final nativeViews = <MethodChannel>[];

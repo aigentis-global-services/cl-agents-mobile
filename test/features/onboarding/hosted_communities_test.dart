@@ -1,16 +1,16 @@
-import 'package:buzz/shared/community/community_grid_option.dart';
+import 'package:colmenis/shared/community/community_grid_option.dart';
 import 'dart:ui' as ui;
 
-import 'package:buzz/shared/hosted/hosted_community_creation.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/features/onboarding/hosted_connect_page.dart';
-import 'package:buzz/hosted_app_gate.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_community_connection.dart';
+import 'package:colmenis/shared/hosted/hosted_community_creation.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/features/onboarding/hosted_connect_page.dart';
+import 'package:colmenis/hosted_app_gate.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_community_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart';
@@ -89,7 +89,7 @@ void main() {
             scanTop,
           );
           await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-            'buzz/community_keyboard',
+            'colmenis/community_keyboard',
             const StandardMethodCodec().encodeMethodCall(
               const MethodCall('willShow'),
             ),

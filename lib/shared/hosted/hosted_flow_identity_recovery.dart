@@ -1,6 +1,6 @@
 part of 'hosted_flow.dart';
 
-const _verifyPath = '/v1/buzz/nostr-identities/verify';
+const _verifyPath = '/v1/colmenis/nostr-identities/verify';
 
 /// Definitive rejection of binding an account's chosen key, valid only for
 /// the attempt that observed it.

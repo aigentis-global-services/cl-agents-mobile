@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_actions_sheet.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_storage.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_actions_sheet.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_storage.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -42,7 +42,7 @@ void main() {
       Completer<String?>? selection;
       var opened = 0;
       bool? result;
-      const bridge = MethodChannel('buzz/channel_actions_sheet');
+      const bridge = MethodChannel('colmenis/channel_actions_sheet');
       if (native) {
         debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
         tester.view.devicePixelRatio = 1;

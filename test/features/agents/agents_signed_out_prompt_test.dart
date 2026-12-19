@@ -1,11 +1,11 @@
-import 'package:buzz/features/profile/user_profile_sheet.dart';
-import 'package:buzz/shared/widgets/buzz_toast.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
-import 'package:buzz/shared/hosted/hosted_identity_service.dart';
+import 'package:colmenis/features/profile/user_profile_sheet.dart';
+import 'package:colmenis/shared/widgets/colmenis_toast.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/shared/hosted/hosted_identity_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

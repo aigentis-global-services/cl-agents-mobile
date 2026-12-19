@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile_directory.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile_discovery_fetch.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile_proof.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile_directory.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile_discovery_fetch.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile_proof.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

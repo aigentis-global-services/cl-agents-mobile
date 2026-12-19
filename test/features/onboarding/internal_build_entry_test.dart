@@ -1,17 +1,17 @@
 import 'dart:convert';
 
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/device_identity_source.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/organization_environment.dart';
-import 'package:buzz/shared/hosted/organization_sign_in.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/device_identity_source.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/organization_environment.dart';
+import 'package:colmenis/shared/hosted/organization_sign_in.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,9 +26,9 @@ import '../../helpers/widget_helpers.dart';
 import '../../helpers/test_assertion.dart';
 
 /// Runs as an internal build, for example:
-/// `--dart-define=BUZZ_DISTRIBUTION=internal`
-/// `--dart-define=BUZZ_BUILDERLAB_URL=https://id.example.org`
-/// `--dart-define=BUZZ_BUILDERLAB_RELAYS=buzz.example.org`
+/// `--dart-define=COLMENIS_DISTRIBUTION=internal`
+/// `--dart-define=COLMENIS_BUILDERLAB_URL=https://id.example.org`
+/// `--dart-define=COLMENIS_BUILDERLAB_RELAYS=colmenis.example.org`
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final skip = !OrganizationEnvironment.enabled;
@@ -64,7 +64,7 @@ void main() {
       final login = harness.browserUrls.single;
       expect(login.origin, OrganizationEnvironment.origin!.origin);
       expect(login.path, '/api/goose/v1/auth/login');
-      expect(login.queryParameters['product'], 'buzz');
+      expect(login.queryParameters['product'], 'colmenis');
       final first = await harness.joinedCommunity();
       expect(first.relayUrl, harness.relay);
       expect(first.pubkey, cancelled.pubkey);
@@ -87,7 +87,7 @@ void main() {
       // Sign out, at the bottom of Settings, removes the community; the
       // landing that replaces Home then ends the session. Clearing the
       // notification extension's copy fails, so the session stays live.
-      const push = MethodChannel('buzz/push');
+      const push = MethodChannel('colmenis/push');
       final messenger = tester.binding.defaultBinaryMessenger;
       var extensionFails = true;
       messenger.setMockMethodCallHandler(push, (call) async {
@@ -352,11 +352,11 @@ class _Tenant {
         };
       case '/v1/auth/me':
         result = {'subject': 'member', 'expires_at': expiry.toIso8601String()};
-      case '/v1/buzz/nostr-identities/current':
+      case '/v1/colmenis/nostr-identities/current':
         result = {
           'identity': bound == null ? null : {'pubkey_hex': bound},
         };
-      case '/v1/buzz/identity/assertions':
+      case '/v1/colmenis/identity/assertions':
         final pubkey =
             (jsonDecode(request.body) as Map)['nostr_pubkey'] as String;
         bound ??= pubkey;
@@ -366,18 +366,18 @@ class _Tenant {
           'expires_at': expiry.millisecondsSinceEpoch ~/ 1000,
           'nostr_pubkey': pubkey,
         };
-      case '/v1/buzz/nsec-backups/status':
+      case '/v1/colmenis/nsec-backups/status':
         result = {
           'backup_nostr_pubkeys': backups.keys.toList(),
           'current_nostr_pubkey': bound,
         };
-      case '/v1/buzz/nsec-backups/enrollment':
+      case '/v1/colmenis/nsec-backups/enrollment':
         enrollments++;
         result = {
           'version': 1,
           'suite': {'kem_id': 16, 'kdf_id': 1, 'aead_id': 2},
           'recipient_key_id': 'test-key',
-          'service_namespace': 'buzz',
+          'service_namespace': 'colmenis',
           'owner_id': 'member',
           'backup_id':
               '12345678-1234-1234-1234-${enrollments.toString().padLeft(12, '0')}',
@@ -386,11 +386,11 @@ class _Tenant {
               .encode([4, ...List.filled(64, 1)])
               .replaceAll('=', ''),
         };
-      case '/v1/buzz/nsec-backups':
+      case '/v1/colmenis/nsec-backups':
         final envelope = jsonDecode(request.body) as Map;
         backups[envelope['nostr_pubkey'] as String] = sealed!;
         result = {'stored': true, 'backup_id': envelope['backup_id']};
-      case '/v1/buzz/nsec-backups/recovery':
+      case '/v1/colmenis/nsec-backups/recovery':
         final credential = request.headers['X-BB-Session-Credential'];
         if (credential == null || credential != recoveryTicket) {
           refusedRecoveries++;
@@ -457,12 +457,12 @@ class _Harness {
   Future<void> open({Widget child = const OnboardingAppEntry()}) async {
     final origin = OrganizationEnvironment.origin!;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buzz/browser_auth'),
+      const MethodChannel('colmenis/browser_auth'),
       (_) async => null,
     );
     // Sealing records the plaintext so the fake tenant can later recover it.
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buzz/hosted_hpke'),
+      const MethodChannel('colmenis/hosted_hpke'),
       (call) async {
         if (call.method == 'isSupported') return true;
         final plaintext = (call.arguments as Map)['plaintext'] as Uint8List;

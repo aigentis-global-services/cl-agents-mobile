@@ -209,7 +209,7 @@ class _HuddleParticipantSpotlight extends ConsumerWidget {
                   radius: _huddleParticipantSpotlightRadius,
                   backgroundColor: context.controlSurface,
                   fallback: Icon(
-                    BuzzIcons.userRound,
+                    ColmenisIcons.userRound,
                     size: 56,
                     color: context.colors.onPrimaryContainer,
                   ),
@@ -352,7 +352,7 @@ class _HuddleParticipantRoster extends ConsumerWidget {
                                     radius: 22,
                                     backgroundColor: context.controlSurface,
                                     fallback: Icon(
-                                      BuzzIcons.userRound,
+                                      ColmenisIcons.userRound,
                                       size: 22,
                                       color: context.colors.onPrimaryContainer,
                                     ),

@@ -35,7 +35,7 @@ class _ChannelLinkMd {
     final channelName = raw.substring(1);
     final opensChannel = channelId != null && onChannelTap != null;
     final child = _TokenPill(
-      icon: BuzzIcons.hash,
+      icon: ColmenisIcons.hash,
       interactive: opensChannel,
       semanticLabel: opensChannel
           ? 'Open channel $channelName'

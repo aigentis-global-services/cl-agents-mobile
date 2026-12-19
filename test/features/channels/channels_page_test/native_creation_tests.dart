@@ -4,7 +4,7 @@ void registerNativeCreationTests(Widget Function(List<Override>) buildPage) {
   testWidgets(
     'native DM picker searches, limits selection and preserves it on failure',
     (tester) async {
-      const bridge = MethodChannel('buzz/add_members_sheet');
+      const bridge = MethodChannel('colmenis/add_members_sheet');
       final states = <Map<Object?, Object?>>[];
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(bridge, (call) async {

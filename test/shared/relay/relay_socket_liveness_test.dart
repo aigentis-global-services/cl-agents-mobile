@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/relay/relay_socket.dart';
-import 'package:buzz/shared/relay/relay_websocket.dart';
+import 'package:colmenis/shared/relay/relay_socket.dart';
+import 'package:colmenis/shared/relay/relay_websocket.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -326,7 +326,7 @@ void main() {
       );
       await socket.close();
     }
-    expect(agents, ['Buzz-Mobile/1.2.3', 'Buzz-Mobile/1.2.3']);
+    expect(agents, ['Colmenis-Mobile/1.2.3', 'Colmenis-Mobile/1.2.3']);
     await server.close(force: true);
   });
 
@@ -338,7 +338,7 @@ void main() {
       final ws = await WebSocketTransformer.upgrade(request);
       ws.listen((_) {}, onError: (_) {}, onDone: () {});
     });
-    relayUserAgent = 'Buzz-Mobile';
+    relayUserAgent = 'Colmenis-Mobile';
     await loadRelayUserAgent(
       () => Future.delayed(const Duration(milliseconds: 100), () => '4.5.6'),
     );
@@ -348,18 +348,18 @@ void main() {
       pingInterval: const Duration(seconds: 30),
     );
     await socket.close();
-    expect(agents, ['Buzz-Mobile/4.5.6']);
+    expect(agents, ['Colmenis-Mobile/4.5.6']);
     await server.close(force: true);
   });
 
   test('a hung or failed version lookup keeps the unversioned agent', () async {
-    relayUserAgent = 'Buzz-Mobile';
+    relayUserAgent = 'Colmenis-Mobile';
     await loadRelayUserAgent(
       () => Completer<String>().future,
       timeout: const Duration(milliseconds: 10),
     );
-    expect(relayUserAgent, 'Buzz-Mobile');
+    expect(relayUserAgent, 'Colmenis-Mobile');
     await loadRelayUserAgent(() async => throw StateError('no platform'));
-    expect(relayUserAgent, 'Buzz-Mobile');
+    expect(relayUserAgent, 'Colmenis-Mobile');
   });
 }

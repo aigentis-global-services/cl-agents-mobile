@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/device_identity_source.dart';
-import 'package:buzz/shared/hosted/hosted_identity_service.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/device_identity_source.dart';
+import 'package:colmenis/shared/hosted/hosted_identity_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
@@ -87,7 +87,7 @@ void main() {
   ]) {
     test('device key reconciliation: ${scenario.name}', () async {
       final raw = jsonEncode([record(first, 'Old community')]);
-      await secure.write(key: 'buzz_workspaces', value: raw);
+      await secure.write(key: 'colmenis_workspaces', value: raw);
       account.bound = scenario.bound ? first.public : null;
       account.backups = scenario.backups;
       if (!scenario.bound) {
@@ -101,8 +101,8 @@ void main() {
       expect(result.state, scenario.state);
       expect(result.pubkey, first.public);
       expect((await store.read())?.pubkey, first.public);
-      expect(await secure.read(key: 'buzz_workspaces'), raw);
-      expect(await secure.read(key: 'buzz_communities'), isNull);
+      expect(await secure.read(key: 'colmenis_workspaces'), raw);
+      expect(await secure.read(key: 'colmenis_communities'), isNull);
       expect(account.calls.every((path) => path.endsWith('/status')), isTrue);
     });
   }
@@ -111,10 +111,10 @@ void main() {
     'multiple current and hidden legacy keys require choice; no writes before choice',
     () async {
       await secure.write(
-        key: 'buzz_communities',
+        key: 'colmenis_communities',
         value: jsonEncode([record(first, 'Current')]),
       );
-      await secure.write(key: 'buzz_nsec', value: second.nsec);
+      await secure.write(key: 'colmenis_nsec', value: second.nsec);
       final before = await secure.readAll();
       final pending = await service.resolve();
       expect(pending.state, HostedIdentityState.needsSelection);
@@ -138,8 +138,8 @@ void main() {
 
   test('duplicate device identities offer one explicit reuse choice', () async {
     FlutterSecureStorage.setMockInitialValues({
-      'buzz_nsec': first.nsec,
-      'buzz_communities': jsonEncode([record(first, 'Same identity')]),
+      'colmenis_nsec': first.nsec,
+      'colmenis_communities': jsonEncode([record(first, 'Same identity')]),
     });
     expect((await service.resolve()).choices.map((item) => item.pubkey), [
       first.public,
@@ -154,10 +154,10 @@ void main() {
     'corrupt, incomplete and mismatched legacy records never authorize generation',
     () async {
       for (final data in [
-        {'buzz_workspaces': '{broken'},
-        {'buzz_nsec': ''},
+        {'colmenis_workspaces': '{broken'},
+        {'colmenis_nsec': ''},
         {
-          'buzz_communities': jsonEncode([
+          'colmenis_communities': jsonEncode([
             {'nsec': first.nsec, 'pubkey': second.public},
           ]),
         },
@@ -208,8 +208,8 @@ void main() {
       final raw = jsonEncode([
         {'pubkey': first.public, 'name': 'Token-only community'},
       ]);
-      await secure.write(key: 'buzz_communities', value: raw);
-      await secure.write(key: 'buzz_pubkey', value: first.public);
+      await secure.write(key: 'colmenis_communities', value: raw);
+      await secure.write(key: 'colmenis_pubkey', value: first.public);
       account.bound = first.public;
       account.backups = [first.public];
       account.recovery = {
@@ -229,11 +229,11 @@ void main() {
       expect(result.state, HostedIdentityState.ready);
       expect(result.pubkey, first.public);
       expect(account.calls, [
-        '/v1/buzz/nsec-backups/status',
-        '/v1/buzz/nsec-backups/recovery',
+        '/v1/colmenis/nsec-backups/status',
+        '/v1/colmenis/nsec-backups/recovery',
       ]);
-      expect(await secure.read(key: 'buzz_communities'), raw);
-      expect(await secure.read(key: 'buzz_pubkey'), first.public);
+      expect(await secure.read(key: 'colmenis_communities'), raw);
+      expect(await secure.read(key: 'colmenis_pubkey'), first.public);
     },
   );
 
@@ -241,8 +241,8 @@ void main() {
     'inventory labels are deduplicated and empty names get a fallback',
     () async {
       final raw = jsonEncode([record(first, 'Team'), record(second, '  ')]);
-      await secure.write(key: 'buzz_communities', value: raw);
-      await secure.write(key: 'buzz_workspaces', value: raw);
+      await secure.write(key: 'colmenis_communities', value: raw);
+      await secure.write(key: 'colmenis_workspaces', value: raw);
       final choices = await DeviceIdentitySource().choices();
       expect(choices.map((choice) => choice.label), [
         'Team',
@@ -255,7 +255,7 @@ void main() {
     'unclaimed account offers a new identity beside saved keys and keeps them',
     () async {
       await secure.write(
-        key: 'buzz_communities',
+        key: 'colmenis_communities',
         value: jsonEncode([record(first, 'Community')]),
       );
       await AccountIdentityStore(subject: 'older').create(second.nsec);
@@ -278,9 +278,9 @@ void main() {
   );
 
   test('creation refuses when only some device keys were offered', () async {
-    await secure.write(key: 'buzz_nsec', value: first.nsec);
+    await secure.write(key: 'colmenis_nsec', value: first.nsec);
     await secure.write(
-      key: 'buzz_communities',
+      key: 'colmenis_communities',
       value: jsonEncode([record(second, 'Community')]),
     );
     final result = await service.resolve(
@@ -294,7 +294,7 @@ void main() {
   test(
     'creation never passes over a device key the user was not shown',
     () async {
-      await secure.write(key: 'buzz_nsec', value: first.nsec);
+      await secure.write(key: 'colmenis_nsec', value: first.nsec);
       final result = await service.resolve(createNew: true);
       expect(result.state, HostedIdentityState.needsAuthoritativeAbsence);
       expect(await store.read(), isNull);
@@ -304,7 +304,7 @@ void main() {
   test(
     'bound or backed-up accounts never offer or create a new identity',
     () async {
-      await secure.write(key: 'buzz_nsec', value: first.nsec);
+      await secure.write(key: 'colmenis_nsec', value: first.nsec);
       account
         ..backups = [second.public]
         ..recovery = {
@@ -326,7 +326,7 @@ void main() {
 
   group('release after a rejected binding', () {
     Future<void> chosen({bool device = true, bool otherSlot = false}) async {
-      if (device) await secure.write(key: 'buzz_nsec', value: first.nsec);
+      if (device) await secure.write(key: 'colmenis_nsec', value: first.nsec);
       if (otherSlot) {
         await AccountIdentityStore(subject: 'older').create(first.nsec);
       }
@@ -460,7 +460,7 @@ void main() {
         isTrue,
       );
       expect(await store.read(), isNull);
-      expect(await secure.read(key: 'buzz_nsec'), first.nsec);
+      expect(await secure.read(key: 'colmenis_nsec'), first.nsec);
     });
 
     test('another account or an unusable recheck releases nothing', () async {
@@ -509,7 +509,7 @@ void main() {
         store: store,
         deviceIdentities: device,
       );
-      await secure.write(key: 'buzz_nsec', value: first.nsec);
+      await secure.write(key: 'colmenis_nsec', value: first.nsec);
       await store.create(first.nsec);
       await AccountIdentityStore(subject: 'other').create(second.nsec);
     });
@@ -521,7 +521,7 @@ void main() {
         (await AccountIdentityStore(subject: 'other').read())!.pubkey,
         second.public,
       );
-      expect(await secure.read(key: 'buzz_nsec'), first.nsec);
+      expect(await secure.read(key: 'colmenis_nsec'), first.nsec);
     }
 
     for (final point in ['current', 'status', 'holds']) {
@@ -567,13 +567,13 @@ void main() {
           isTrue,
         );
         expect(await store.read(), isNull);
-        expect(await secure.read(key: 'buzz_nsec'), first.nsec);
+        expect(await secure.read(key: 'colmenis_nsec'), first.nsec);
       },
     );
   });
 
   test('cancelled resolution cannot adopt or generate', () async {
-    await secure.write(key: 'buzz_nsec', value: first.nsec);
+    await secure.write(key: 'colmenis_nsec', value: first.nsec);
     await expectLater(
       service.resolve(isCurrent: () => false),
       throwsA(AccountFailure.unavailable),

@@ -13,6 +13,10 @@ final _key = RegExp(r'^[0-9a-f]{64}$');
 /// Whether [key] is a lowercase 64-hex public key.
 bool isMentionKey(String key) => _key.hasMatch(key);
 
+/// Tag that marks a message as written by a workflow.
+// Wire format, kept for compatibility with stored events.
+const workflowTagName = 'buzz:workflow';
+
 /// Whether [tags] address [pubkey] through a `p` tag. A workflow message's
 /// owner attribution, `["p", <owner>, "", "owner"]` beside
 /// `["buzz:workflow", "true"]`, names who owns the message rather than whom it
@@ -22,7 +26,7 @@ bool isMentionKey(String key) => _key.hasMatch(key);
 bool tagsAddress(Iterable<List<String>> tags, String pubkey) {
   final normalized = pubkey.toLowerCase();
   final workflow = tags.any(
-    (tag) => tag.length == 2 && tag[0] == 'buzz:workflow' && tag[1] == 'true',
+    (tag) => tag.length == 2 && tag[0] == workflowTagName && tag[1] == 'true',
   );
   return tags.any(
     (tag) =>

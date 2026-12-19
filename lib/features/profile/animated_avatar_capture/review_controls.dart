@@ -54,28 +54,28 @@ class _AnimatedReviewNav extends StatelessWidget {
     dividerBefore: 3,
     options: [
       AvatarEditorOptionButton(
-        icon: BuzzIcons.userRound,
+        icon: ColmenisIcons.userRound,
         iosIcon: IosGlassNavigationIcon.person,
         label: 'You',
         selected: selected == _AnimatedReviewSection.person,
         onTap: () => onSelected(_AnimatedReviewSection.person),
       ),
       AvatarEditorOptionButton(
-        icon: BuzzIcons.palette,
+        icon: ColmenisIcons.palette,
         iosIcon: IosGlassNavigationIcon.palette,
         label: 'Background',
         selected: selected == _AnimatedReviewSection.color,
         onTap: () => onSelected(_AnimatedReviewSection.color),
       ),
       AvatarEditorOptionButton(
-        icon: BuzzIcons.galleryThumbnails,
+        icon: ColmenisIcons.galleryThumbnails,
         iosIcon: IosGlassNavigationIcon.frame,
         label: 'Frame',
         selected: selected == _AnimatedReviewSection.poster,
         onTap: () => onSelected(_AnimatedReviewSection.poster),
       ),
       AvatarEditorOptionButton(
-        icon: BuzzIcons.camera,
+        icon: ColmenisIcons.camera,
         iosIcon: IosGlassNavigationIcon.camera,
         label: 'Retake',
         selected: false,
@@ -129,7 +129,7 @@ class _AnimatedFramingControl extends HookWidget {
                   onOutlineChanged(!outline);
                 },
                 icon: Icon(
-                  outline ? BuzzIcons.circle : BuzzIcons.circleDashed,
+                  outline ? ColmenisIcons.circle : ColmenisIcons.circleDashed,
                   size: 24,
                 ),
                 constraints: const BoxConstraints.tightFor(

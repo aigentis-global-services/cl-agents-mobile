@@ -6,7 +6,7 @@ import 'channel.dart';
 
 /// Presents an entirely UIKit channel form; relay writes stay in Dart.
 class IosCreateChannelSheet {
-  static const _channel = MethodChannel('buzz/create_channel_sheet');
+  static const _channel = MethodChannel('colmenis/create_channel_sheet');
   static bool _open = false;
 
   static Future<Channel?> present({

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/ios_create_channel_sheet.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/ios_create_channel_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +10,7 @@ void main() {
   testWidgets(
     'native channel creation retains its session through failure and retry',
     (tester) async {
-      const bridge = MethodChannel('buzz/create_channel_sheet');
+      const bridge = MethodChannel('colmenis/create_channel_sheet');
       final messenger = tester.binding.defaultBinaryMessenger;
       var dismissed = Completer<void>();
       Map<Object?, Object?>? configuration;

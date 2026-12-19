@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -18,7 +18,7 @@ import 'channels_provider.dart';
 import 'me/me_page.dart';
 import 'open_channel_routes.dart';
 
-/// Routes pending `buzz://message` deep links into the channel view.
+/// Routes pending `colmenis://message` deep links into the channel view.
 ///
 /// Wraps the authenticated home subtree. Whenever a parsed link is parked in
 /// [pendingDeepLinkProvider] and the channel list is available, this pushes
@@ -26,7 +26,7 @@ import 'open_channel_routes.dart';
 /// held (not dropped) while channels are still loading, so cold-start links
 /// dispatch as soon as the first channel fetch completes.
 typedef DeepLinkDestinationBuilder =
-    Widget Function(Channel channel, BuzzDeepLink link);
+    Widget Function(Channel channel, ColmenisDeepLink link);
 
 class DeepLinkDispatcher extends ConsumerStatefulWidget {
   final Widget child;
@@ -35,7 +35,8 @@ class DeepLinkDispatcher extends ConsumerStatefulWidget {
 
   /// App composition handles account onboarding without feature imports here.
   /// Return true only after the destination has retained the link durably.
-  final Future<bool> Function(BuildContext, BuzzDeepLink)? onboardingHandler;
+  final Future<bool> Function(BuildContext, ColmenisDeepLink)?
+  onboardingHandler;
 
   const DeepLinkDispatcher({
     super.key,
@@ -84,7 +85,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
   @override
   Widget build(BuildContext context) {
     // Re-evaluate dispatch when either a new link arrives or channels load.
-    ref.listen<BuzzDeepLink?>(pendingDeepLinkProvider, (_, link) {
+    ref.listen<ColmenisDeepLink?>(pendingDeepLinkProvider, (_, link) {
       _maybeDispatch(link);
     });
     if (widget.dispatchMessageLinks) {
@@ -96,7 +97,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     return widget.child;
   }
 
-  void _maybeDispatch(BuzzDeepLink? link) {
+  void _maybeDispatch(ColmenisDeepLink? link) {
     if (link == null || _preparingInvite || _handlingOnboarding) return;
     if (link is AgentCreationDeepLink) {
       // Held until signed in and the community is hydrated.
@@ -166,7 +167,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     }
   }
 
-  Future<void> _dispatchOnboarding(BuzzDeepLink link) async {
+  Future<void> _dispatchOnboarding(ColmenisDeepLink link) async {
     _handlingOnboarding = true;
     var consumed = false;
     try {
@@ -296,7 +297,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     );
   }
 
-  void _dispatchNavigableLink(BuzzDeepLink link) {
+  void _dispatchNavigableLink(ColmenisDeepLink link) {
     if (_resolvingLink || !widget.dispatchMessageLinks) return;
     final channelId = switch (link) {
       MessageDeepLink(:final channelId) => channelId,
@@ -339,7 +340,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     return _session!.read();
   }
 
-  Future<void> _fetchAndPush(BuzzDeepLink link, String channelId) async {
+  Future<void> _fetchAndPush(ColmenisDeepLink link, String channelId) async {
     _resolvingLink = true;
     _lookupInterrupted = false;
     Channel? channel;
@@ -398,7 +399,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     }
   }
 
-  void _pushChannel(Channel channel, BuzzDeepLink link) {
+  void _pushChannel(Channel channel, ColmenisDeepLink link) {
     final navigator = Navigator.of(context);
     if (link is ShareDeepLink) {
       ref

@@ -17,11 +17,11 @@ import 'shared/relay/relay_closed_policy.dart';
 import 'shared/relay/relay_websocket.dart';
 import 'shared/theme/theme_provider.dart';
 
-void main() => runBuzzApp(const App());
+void main() => runColmenisApp(const App());
 
-Future<void> runBuzzApp(Widget app) async {
+Future<void> runColmenisApp(Widget app) async {
   WidgetsFlutterBinding.ensureInitialized();
-  installBuzzPushMethodHandler();
+  installColmenisPushMethodHandler();
   // Relay upgrades name the app version, so learn it before any socket opens.
   final userAgent = loadRelayUserAgent(
     () async => (await PackageInfo.fromPlatform()).version,

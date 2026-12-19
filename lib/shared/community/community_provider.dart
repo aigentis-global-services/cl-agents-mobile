@@ -7,7 +7,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:math';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
@@ -71,7 +71,7 @@ final class CommunityTransitionCoordinator {
         } catch (error, stackTrace) {
           developer.log(
             'Community transition cleanup failed',
-            name: 'buzz.community',
+            name: 'colmenis.community',
             error: error,
             stackTrace: stackTrace,
           );
@@ -96,7 +96,7 @@ typedef CommunitySnapshotWriter =
 final communitySnapshotWriterProvider = Provider<CommunitySnapshotWriter>((
   ref,
 ) {
-  return registerBuzzPushCommunitySnapshot;
+  return registerColmenisPushCommunitySnapshot;
 });
 
 final _communitySnapshotSyncProvider = Provider<_CommunitySnapshotSync>((ref) {
@@ -120,14 +120,16 @@ typedef CommunityPushLeaseRevocationEnqueuer =
 
 final communityPushLeaseRevocationEnqueuerProvider =
     Provider<CommunityPushLeaseRevocationEnqueuer>((ref) {
-      return ref.watch(buzzPushLeaseRevocationOutboxProvider).enqueueCommunity;
+      return ref
+          .watch(colmenisPushLeaseRevocationOutboxProvider)
+          .enqueueCommunity;
     });
 
 typedef CommunityPushLeaseRevocationTrigger = Future<void> Function();
 
 final communityPushLeaseRevocationTriggerProvider =
     Provider<CommunityPushLeaseRevocationTrigger>((ref) {
-      return ref.watch(buzzPushLeaseRevocationOutboxProvider).trigger;
+      return ref.watch(colmenisPushLeaseRevocationOutboxProvider).trigger;
     });
 
 Future<void> _deactivateCommunityPushLease(
@@ -146,10 +148,10 @@ Future<void> _deactivateCommunityPushLease(
   }
   final decoded = nostr.Nip19.decode(payload: nsec);
   final memberPubkey = community.pubkey ?? derivePublicKeyHex(decoded.data);
-  final descriptor = await fetchBuzzPushLeaseDescriptor(
-    canonicalBuzzPushRelayHttpUrl(community.relayUrl),
+  final descriptor = await fetchColmenisPushLeaseDescriptor(
+    canonicalColmenisPushRelayHttpUrl(community.relayUrl),
   );
-  final matchingGrant = (await readBuzzPushEndpointGrants())
+  final matchingGrant = (await readColmenisPushEndpointGrants())
       .where((grant) => grant.relayOrigin == descriptor.origin)
       .firstOrNull;
   if (matchingGrant == null) {
@@ -176,7 +178,7 @@ Future<void> _deactivateCommunityPushLease(
   // active publication lose to this tombstone.
   final tombstoneGeneration =
       generation ?? (state.generationCursor ?? acceptedGeneration!) + 2;
-  await publishBuzzPushLeaseTombstone(
+  await publishColmenisPushLeaseTombstone(
     descriptor: descriptor,
     installationId: installationId,
     generation: tombstoneGeneration,
@@ -231,7 +233,7 @@ class _CommunitySnapshotSync {
             community.pubkey,
             community.nsec,
             community.pushNotificationsEnabled,
-            buzzPushSubscriptionStateFingerprint(
+            colmenisPushSubscriptionStateFingerprint(
               community.pushSubscriptionState,
             ),
           ].join('\u0000'),
@@ -438,7 +440,7 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
     } catch (error, stackTrace) {
       developer.log(
         'Channel snapshot deletion failed; orphan cleanup will retry',
-        name: 'buzz.community',
+        name: 'colmenis.community',
         error: error,
         stackTrace: stackTrace,
       );
@@ -502,7 +504,7 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
     } catch (error, stackTrace) {
       developer.log(
         'Media cache deletion failed; the next launch will retry',
-        name: 'buzz.community',
+        name: 'colmenis.community',
         error: error,
         stackTrace: stackTrace,
       );
@@ -528,7 +530,7 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
 
   Future<void> updateDesiredPushSubscriptions(
     String id,
-    List<BuzzPushSubscription> desired,
+    List<ColmenisPushSubscription> desired,
   ) => _serializePushMutation(() async {
     final storage = ref.read(communityStorageProvider);
     final current = state.value ?? await storage.loadAll();
@@ -536,10 +538,10 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
     if (index < 0) return;
 
     final community = current[index];
-    if (buzzPushSubscriptionsFingerprint(
+    if (colmenisPushSubscriptionsFingerprint(
           community.pushSubscriptionState.desired,
         ) ==
-        buzzPushSubscriptionsFingerprint(desired)) {
+        colmenisPushSubscriptionsFingerprint(desired)) {
       return;
     }
     final updated = community.copyWith(
@@ -583,7 +585,7 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
 
   Future<bool> markPushLeaseAccepted(
     String id, {
-    required List<BuzzPushSubscription> subscriptions,
+    required List<ColmenisPushSubscription> subscriptions,
     required int generation,
   }) => _serializePushMutation(() async {
     final storage = ref.read(communityStorageProvider);
@@ -597,10 +599,10 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
     final generationCursor =
         community.pushSubscriptionState.generationCursor ?? 0;
     if (generation < max(acceptedGeneration, generationCursor)) return false;
-    if (buzzPushSubscriptionsFingerprint(
+    if (colmenisPushSubscriptionsFingerprint(
           community.pushSubscriptionState.desired,
         ) !=
-        buzzPushSubscriptionsFingerprint(subscriptions)) {
+        colmenisPushSubscriptionsFingerprint(subscriptions)) {
       return false;
     }
     final updated = community.copyWith(
@@ -649,7 +651,7 @@ class CommunityListNotifier extends AsyncNotifier<List<Community>> {
       try {
         await retryPendingPushLeaseTombstone(id);
       } catch (_) {
-        // The durable journal remains pending. BuzzPushBootstrap retries it
+        // The durable journal remains pending. ColmenisPushBootstrap retries it
         // after reconnect while all registration/enrollment paths stay off.
       }
     }

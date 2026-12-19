@@ -1,14 +1,14 @@
-import 'buzz_theme.dart';
+import 'colmenis_theme.dart';
 import 'theme_catalog.dart';
 
 /// Light → dark theme counterparts, ported from the desktop app's `THEME_PAIRS`
 /// (`desktop/src/shared/theme/theme-loader.ts`) so both clients offer the same
 /// System-mode pairings.
 ///
-/// Buzz leads the map the way it leads desktop's, so the first-party pair sorts
+/// Colmenis leads the map the way it leads desktop's, so the first-party pair sorts
 /// ahead of the borrowed syntax themes wherever insertion order is preserved.
 const themePairs = <String, String>{
-  'buzz': 'buzz-dark',
+  colmenisThemeName: colmenisDarkThemeName,
   'catppuccin-latte': 'catppuccin-mocha',
   'everforest-light': 'everforest-dark',
   'github-light': 'github-dark',
@@ -60,7 +60,7 @@ class ThemeGroups {
 
 ThemeGroups? _groups;
 
-/// [themeCatalog] grouped for the appearance picker. Buzz is always first;
+/// [themeCatalog] grouped for the appearance picker. Colmenis is always first;
 /// borrowed themes follow in display-name order. Computed once — the catalog
 /// is a compile-time constant.
 ThemeGroups themeGroups() {
@@ -81,9 +81,9 @@ ThemeGroups themeGroups() {
   }
 
   int byPickerOrder(ThemeColors a, ThemeColors b) {
-    final aIsBuzz = isBuzzTheme(a.name);
-    final bIsBuzz = isBuzzTheme(b.name);
-    if (aIsBuzz != bIsBuzz) return aIsBuzz ? -1 : 1;
+    final aIsColmenis = isColmenisTheme(a.name);
+    final bIsColmenis = isColmenisTheme(b.name);
+    if (aIsColmenis != bIsColmenis) return aIsColmenis ? -1 : 1;
     return a.displayName.compareTo(b.displayName);
   }
 
@@ -109,6 +109,8 @@ const _modeTokens = <String>{
 /// mode-specific tokens so `github-light` reads as "Github" and stands for both
 /// halves. Mirrors desktop's `pairedThemeLabel`.
 String pairedThemeLabel(String lightName) {
+  // The first-party pair keeps a legacy wire name; show the product name.
+  if (isColmenisTheme(lightName)) return 'Colmenis';
   final stripped = lightName
       .split('-')
       .where((token) => !_modeTokens.contains(token))

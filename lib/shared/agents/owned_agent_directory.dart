@@ -25,7 +25,7 @@ class OwnedAgentDirectoryEntry extends AgentDirectoryEntry {
 
 /// The owner's agents in the active community, as desktop's Agents tab lists
 /// them: each agent's newest kind:30177 registration must name it and carry
-/// the `runtime` tag of its agent type. Registrations an earlier Buzz wrote
+/// the `runtime` tag of its agent type. Registrations an earlier Colmenis wrote
 /// have no `runtime` until the agent is imported, so they are not listed.
 /// Signed profiles prove ownership.
 final ownedAgentDirectoryProvider =
@@ -140,7 +140,7 @@ Future<List<OwnedAgentDirectoryEntry>> loadOwnedAgentDirectory(
 }
 
 /// An agent type key, `pluginId/typeId`, as desktop's `RUNTIME` pattern
-/// (buzz-app `src/features/agents/service.ts`) accepts it.
+/// (colmenis-app `src/features/agents/service.ts`) accepts it.
 final _runtimePattern = RegExp(r'^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$');
 
 /// Whether desktop lists this kind:30177 registration as one of the owner's

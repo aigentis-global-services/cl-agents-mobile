@@ -1,4 +1,4 @@
-import 'package:buzz/shared/push/push_relay_capability_provider.dart';
+import 'package:colmenis/shared/push/push_relay_capability_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -7,7 +7,7 @@ void main() {
     StateError('relay unreachable'),
   ]) {
     test('$failure keeps capability inactive', () async {
-      final descriptor = await discoverBuzzPushRelayCapability(
+      final descriptor = await discoverColmenisPushRelayCapability(
         'https://relay.example',
         fetchDescriptor: (_) async => throw failure,
       );

@@ -1,21 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/features/profile/presence_cache_provider.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/crypto/nip_oa.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/identity_archives/identity_archives.dart';
-import 'package:buzz/shared/me/me_assistants.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/storage/secure_storage.dart';
+import 'package:colmenis/features/profile/presence_cache_provider.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/crypto/nip_oa.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/identity_archives/identity_archives.dart';
+import 'package:colmenis/shared/me/me_assistants.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/storage/secure_storage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -171,7 +171,10 @@ void main() {
         {'name': 'Pilot', 'nsec': fakeOwner.nsec, 'pubkey': fakeOwner.public},
         {'name': 'Other', 'nsec': fakeAgentKeys.nsec, 'pubkey': fakeAgent},
       ]);
-      await communitySecureStorage.write(key: 'buzz_communities', value: raw);
+      await communitySecureStorage.write(
+        key: 'colmenis_communities',
+        value: raw,
+      );
       final registry = FakeRegistry(bound: fakeOwner.public);
       final controller = RelayFakeController(registry);
       addTearDown(() {
@@ -185,7 +188,10 @@ void main() {
         (await AccountIdentityStore().forSubject(fakeSubject).read())?.pubkey,
         fakeOwner.public,
       );
-      expect(await communitySecureStorage.read(key: 'buzz_communities'), raw);
+      expect(
+        await communitySecureStorage.read(key: 'colmenis_communities'),
+        raw,
+      );
       expect(registry.calls, ['list-agents']);
     },
   );
@@ -194,7 +200,7 @@ void main() {
     'reconnect never adopts an unrelated device key or rebinds the account',
     () async {
       await communitySecureStorage.write(
-        key: 'buzz_communities',
+        key: 'colmenis_communities',
         value: jsonEncode([
           {'name': 'Other', 'nsec': fakeAgentKeys.nsec, 'pubkey': fakeAgent},
         ]),
@@ -522,7 +528,7 @@ void main() {
         registry.bodies['/v3/beekeeper/attest-agent']?['community_url'],
         community.relayUrl,
       );
-      expect(registry.calls, isNot(contains('add-buzz-subscription')));
+      expect(registry.calls, isNot(contains('add-colmenis-subscription')));
       expect(
         registry.bodies['/v3/beekeeper/update-agent']?['model_id'],
         'test-model',

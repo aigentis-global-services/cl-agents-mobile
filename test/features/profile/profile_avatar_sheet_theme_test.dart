@@ -1,6 +1,6 @@
-import 'package:buzz/features/profile/profile_avatar_sheet_app.dart';
-import 'package:buzz/shared/emoji/emoji_avatar.dart';
-import 'package:buzz/shared/emoji/emoji_data_provider.dart';
+import 'package:colmenis/features/profile/profile_avatar_sheet_app.dart';
+import 'package:colmenis/shared/emoji/emoji_avatar.dart';
+import 'package:colmenis/shared/emoji/emoji_data_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +12,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    const sheet = MethodChannel('buzz/profile_avatar_sheet');
+    const sheet = MethodChannel('colmenis/profile_avatar_sheet');
     final messenger = tester.binding.defaultBinaryMessenger;
     final url = emojiAvatarDataUrl('🐝', 0xFFFFE75C);
     Map? finished;
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final dark in [true, false]) {
       await messenger.handlePlatformMessage(
-        'buzz/profile_avatar_theme',
+        'colmenis/profile_avatar_theme',
         const StandardMethodCodec().encodeMethodCall(
           MethodCall('appearance', {'dark': dark}),
         ),

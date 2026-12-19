@@ -27,7 +27,7 @@ part 'profile_setup_page/form.dart';
 class ProfileSetupPage extends HookConsumerWidget {
   const ProfileSetupPage({super.key, required this.flow});
   final HostedFlow flow;
-  static const _channel = MethodChannel('buzz/profile_setup');
+  static const _channel = MethodChannel('colmenis/profile_setup');
   static int _nextSession = 0;
 
   @override
@@ -70,7 +70,7 @@ class ProfileSetupPage extends HookConsumerWidget {
 
       Future<void> editAvatar() async {
         if (!current()) return;
-        final result = await showBuzzModalBottomSheet<ProfileAvatarDraft>(
+        final result = await showColmenisModalBottomSheet<ProfileAvatarDraft>(
           context: context,
           useRootNavigator: true,
           isScrollControlled: true,

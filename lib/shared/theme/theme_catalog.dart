@@ -5,6 +5,8 @@
 // The adaptive theme engine uses these to derive a full Material ColorScheme.
 import 'package:flutter/material.dart';
 
+import 'colmenis_theme.dart';
+
 class ThemeColors {
   final String name;
   final Color bg;
@@ -25,10 +27,18 @@ class ThemeColors {
   bool get isDark => bg.computeLuminance() < 0.5;
 
   /// Human-readable display name: 'catppuccin-mocha' → 'Catppuccin Mocha'.
-  String get displayName => name
-      .split('-')
-      .map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : w)
-      .join(' ');
+  /// The first-party pair keeps a legacy wire name, so it is named explicitly.
+  String get displayName => switch (name) {
+    colmenisThemeName => 'Colmenis',
+    colmenisDarkThemeName => 'Colmenis Dark',
+    _ =>
+      name
+          .split('-')
+          .map(
+            (w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : w,
+          )
+          .join(' '),
+  };
 }
 
 /// All available color schemes, sorted alphabetically.
@@ -57,11 +67,11 @@ const themeCatalog = <ThemeColors>[
     added: Color(0xFF70BF56),
     deleted: Color(0xFFF26D78),
   ),
-  // Buzz and Buzz Dark are first-party: they borrow the GitHub Light / GitHub
+  // Colmenis and Colmenis Dark are first-party: they borrow the GitHub Light / GitHub
   // Dark palettes wholesale and are distinguished only by the branded gradient
-  // painted across the app's top section (see buzz_theme.dart).
+  // painted across the app's top section (see colmenis_theme.dart).
   ThemeColors(
-    name: 'buzz',
+    name: colmenisThemeName,
     bg: Color(0xFFFFFFFF),
     fg: Color(0xFF24292E),
     comment: Color(0xFF6A737D),
@@ -69,7 +79,7 @@ const themeCatalog = <ThemeColors>[
     deleted: Color(0xFFD73A49),
   ),
   ThemeColors(
-    name: 'buzz-dark',
+    name: colmenisDarkThemeName,
     bg: Color(0xFF24292E),
     fg: Color(0xFFE1E4E8),
     comment: Color(0xFF6A737D),

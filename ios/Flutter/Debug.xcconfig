@@ -6,16 +6,16 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) DEBUG
 // without patching tracked files by writing
 // `mobile/ios/Flutter/AppOverrides.xcconfig` containing
 // `BUNDLE_IDENTIFIER = your.app.id` (gitignored).
-BUNDLE_IDENTIFIER = com.colmenis.buzz.dev.mobile
+BUNDLE_IDENTIFIER = com.colmenis.dev.mobile
 APP_DISPLAY_NAME = Colmenis
-BUZZ_DEVELOPMENT_TEAM = JMTDPW9CG3
+COLMENIS_DEVELOPMENT_TEAM = JMTDPW9CG3
 
 // Push support is always present in the iOS artifact. The current relay's
 // fully validated NIP-11 descriptor is the runtime activation authority.
-BUZZ_APP_GROUP_IDENTIFIER = group.$(BUNDLE_IDENTIFIER)
-BUZZ_KEYCHAIN_ACCESS_GROUP = $(BUNDLE_IDENTIFIER)
-BUZZ_IOS_PUSH_ENVIRONMENT = development
-BUZZ_APP_ATTEST_ENVIRONMENT = development
+COLMENIS_APP_GROUP_IDENTIFIER = group.$(BUNDLE_IDENTIFIER)
+COLMENIS_KEYCHAIN_ACCESS_GROUP = $(BUNDLE_IDENTIFIER)
+COLMENIS_IOS_PUSH_ENVIRONMENT = development
+COLMENIS_APP_ATTEST_ENVIRONMENT = development
 
 // Worktree-aware debug identity (gitignored, written by
 // scripts/mobile-worktree-overrides.sh): a per-worktree bundle identifier

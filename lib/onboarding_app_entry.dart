@@ -274,7 +274,7 @@ class OnboardingAppEntry extends HookConsumerWidget {
                   ? 'Continue with Builderlab'
                   : 'Sign in with email',
               onWelcomeBack: back,
-              onAlreadyUseBuzz: () => existingUser.value = true,
+              onAlreadyUseColmenis: () => existingUser.value = true,
             ),
           ),
           if (connected)

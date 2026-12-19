@@ -17,7 +17,7 @@ final class NativeProfileTextEditorCoordinator: NSObject,
     parentViewController: UIViewController?
   ) {
     channel = FlutterMethodChannel(
-      name: "buzz/profile_text_editor",
+      name: "colmenis/profile_text_editor",
       binaryMessenger: messenger
     )
     self.parentViewController = parentViewController

@@ -11,14 +11,14 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:google_mlkit_selfie_segmentation/google_mlkit_selfie_segmentation.dart';
 import 'package:image/image.dart' as image;
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../shared/emoji/emoji_avatar.dart';
 import '../../shared/relay/relay.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_editor_options.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
 import 'avatar_background_grid.dart';
 import 'camera_disposal_barrier.dart';
@@ -617,7 +617,7 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
                       color: Colors.black,
                       child: isPreparingFrames.value
                           ? Center(
-                              child: BuzzLoadingIndicator(
+                              child: ColmenisLoadingIndicator(
                                 size: 44,
                                 color: context.colors.onSurface,
                                 semanticLabel: 'Preparing animated avatar',
@@ -627,12 +627,12 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
                           ? _AspectCorrectCameraPreview(controller: active)
                           : Center(
                               child: isInitializing.value
-                                  ? const BuzzLoadingIndicator(
+                                  ? const ColmenisLoadingIndicator(
                                       color: Colors.white,
                                       semanticLabel: 'Starting camera',
                                     )
                                   : const Icon(
-                                      BuzzIcons.cameraOff,
+                                      ColmenisIcons.cameraOff,
                                       color: Colors.white,
                                       size: 32,
                                     ),

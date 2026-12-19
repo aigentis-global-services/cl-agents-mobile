@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 
 void main() {
   group('themePairs', () {
@@ -62,18 +62,21 @@ void main() {
       }
     });
 
-    test('Buzz is first and remaining themes are sorted by display name', () {
-      final groups = themeGroups();
+    test(
+      'Colmenis is first and remaining themes are sorted by display name',
+      () {
+        final groups = themeGroups();
 
-      expect(groups.paired.first.name, buzzThemeName);
-      expect(groups.light.first.name, buzzThemeName);
-      expect(groups.dark.first.name, buzzDarkThemeName);
+        expect(groups.paired.first.name, colmenisThemeName);
+        expect(groups.light.first.name, colmenisThemeName);
+        expect(groups.dark.first.name, colmenisDarkThemeName);
 
-      for (final list in [groups.paired, groups.light, groups.dark]) {
-        final names = list.skip(1).map((t) => t.displayName).toList();
-        expect(names, orderedEquals(List.of(names)..sort()));
-      }
-    });
+        for (final list in [groups.paired, groups.light, groups.dark]) {
+          final names = list.skip(1).map((t) => t.displayName).toList();
+          expect(names, orderedEquals(List.of(names)..sort()));
+        }
+      },
+    );
   });
 
   group('pairedThemeLabel', () {

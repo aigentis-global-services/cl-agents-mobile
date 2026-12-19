@@ -9,7 +9,7 @@ class NativeMessagePresentation {
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Transport shared with the iOS presentation coordinator.
-  static const channel = MethodChannel('buzz/native_message_presentation');
+  static const channel = MethodChannel('colmenis/native_message_presentation');
 
   static var _nextRequest = 0;
   static bool _active = false;

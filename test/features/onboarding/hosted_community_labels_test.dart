@@ -1,6 +1,6 @@
-import 'package:buzz/features/onboarding/hosted_community_selection.dart';
-import 'package:buzz/shared/community/community_grid_option.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
+import 'package:colmenis/features/onboarding/hosted_community_selection.dart';
+import 'package:colmenis/shared/community/community_grid_option.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

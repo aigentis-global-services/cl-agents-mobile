@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'widgets/buzz_toast.dart';
+import 'widgets/colmenis_toast.dart';
 
 Future<void> copyToClipboard(
   BuildContext context,
@@ -10,5 +10,5 @@ Future<void> copyToClipboard(
 }) async {
   await Clipboard.setData(ClipboardData(text: text));
   if (!context.mounted) return;
-  showBuzzToast(context, message, kind: ToastKind.success);
+  showColmenisToast(context, message, kind: ToastKind.success);
 }

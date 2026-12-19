@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
 import 'community_link_focus.dart';
 import '../../shared/widgets/ios_community_link_input.dart';
@@ -26,7 +26,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/security/sensitive_action_authorizer.dart';
 import '../../shared/error_haptic.dart';
@@ -36,7 +36,7 @@ import '../../shared/deeplink/pending_deep_link_provider.dart';
 import '../../shared/community/community.dart';
 import '../../shared/community/community_loading_surface.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
 import 'pairing_page/onboarding_wordmark.dart';
 import 'pairing_provider.dart';
@@ -65,7 +65,7 @@ class PairingPage extends HookConsumerWidget {
   final bool identityRecoveryOnly;
   final bool signedInOnboarding;
   final bool hasKnownCommunities;
-  final VoidCallback? onAlreadyUseBuzz;
+  final VoidCallback? onAlreadyUseColmenis;
   final VoidCallback? onWelcomeBack;
   final bool connectionLanding;
   final bool showConnectionOptions;
@@ -97,7 +97,7 @@ class PairingPage extends HookConsumerWidget {
     this.identityRecoveryOnly = false,
     this.signedInOnboarding = false,
     this.hasKnownCommunities = false,
-    this.onAlreadyUseBuzz,
+    this.onAlreadyUseColmenis,
     this.onWelcomeBack,
     this.connectionLanding = false,
     this.showConnectionOptions = true,
@@ -156,7 +156,7 @@ class PairingPage extends HookConsumerWidget {
       if (code != null && context.mounted) {
         if (connectionLanding && !existingUser) {
           final uri = Uri.tryParse(code.trim());
-          final link = uri == null ? null : parseBuzzDeepLink(uri);
+          final link = uri == null ? null : parseColmenisDeepLink(uri);
           if (link is InviteDeepLink || link is AddCommunityDeepLink) {
             ref.read(pendingDeepLinkProvider.notifier).open(uri!);
             return;
@@ -250,7 +250,7 @@ class PairingPage extends HookConsumerWidget {
                         alwaysFrosted: true,
                         leading: IconButton(
                           tooltip: 'Back',
-                          icon: const Icon(BuzzIcons.arrowLeft),
+                          icon: const Icon(ColmenisIcons.arrowLeft),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
                         iconColor: context._onboardingInk,
@@ -334,7 +334,7 @@ class PairingPage extends HookConsumerWidget {
               existingUser: existingUser,
               onBack: onWelcomeBack ?? () => Navigator.of(context).pop(),
               onCommunityLink: onCommunityLink,
-              onPairing: onAlreadyUseBuzz,
+              onPairing: onAlreadyUseColmenis,
               onScan: openScanner,
               onOpenCommunity: (uri) {
                 ref.read(hostedInlineEntryProvider.notifier).setActive(true);
@@ -414,7 +414,7 @@ class PairingPage extends HookConsumerWidget {
                     ),
                     child: _PairingWelcomeView(
                       optionsExpanded: optionsExpanded,
-                      onAlreadyUseBuzz: onAlreadyUseBuzz,
+                      onAlreadyUseColmenis: onAlreadyUseColmenis,
                       onWelcomeBack: onWelcomeBack,
                       connectionLanding: connectionLanding,
                       showConnectionOptions: showConnectionOptions,

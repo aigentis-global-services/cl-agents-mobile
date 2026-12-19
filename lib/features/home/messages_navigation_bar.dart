@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../shared/theme/theme.dart';
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/widgets/navigation_button_surface.dart';
 import '../../shared/widgets/android_expanding_menu_button.dart';
 import '../../shared/widgets/ios_message_create_button.dart';
@@ -177,7 +177,7 @@ class MessagesNavigationBar extends HookWidget {
         onSearch();
       },
       color: context.colors.onSurface,
-      icon: const Icon(BuzzIcons.search300, size: 24),
+      icon: const Icon(ColmenisIcons.search300, size: 24),
     ),
   );
 }

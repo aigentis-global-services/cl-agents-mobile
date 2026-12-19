@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
 import '../crypto/nip44.dart';
@@ -13,14 +13,18 @@ import '../relay/signed_event_relay.dart';
 import 'push_bridge.dart';
 import 'push_subscription.dart';
 
-const buzzPushLeaseKind = 30350;
-const buzzPushTransport = 'apns';
+/// NIP-11 extension a relay advertises when it supports push leases.
+// Wire format, kept for compatibility with deployed relays.
+const pushLeaseExtension = 'buzz-push-v1';
+
+const colmenisPushLeaseKind = 30350;
+const colmenisPushTransport = 'apns';
 const _maxSafeJsonInteger = 9007199254740991;
 const _maxLeaseLifetimeSeconds = 2592000;
 const _lowercaseHex64Pattern = r'^[0-9a-f]{64}$';
 const _installationIdPattern = r'^[0-9a-f]{32}$';
 
-class BuzzPushLeaseDescriptor {
+class ColmenisPushLeaseDescriptor {
   final String origin;
 
   /// Canonical channel-ID grammar advertised by this relay.
@@ -34,7 +38,7 @@ class BuzzPushLeaseDescriptor {
   final int maxEndpointLength;
   final int maxStringLength;
 
-  const BuzzPushLeaseDescriptor({
+  const ColmenisPushLeaseDescriptor({
     required this.origin,
     this.hGrammar = 'uuid-v4-lowercase',
     required this.executorKeyId,
@@ -47,15 +51,17 @@ class BuzzPushLeaseDescriptor {
     required this.maxStringLength,
   });
 
-  factory BuzzPushLeaseDescriptor.fromRelayInformation(
+  factory ColmenisPushLeaseDescriptor.fromRelayInformation(
     Map<String, dynamic> information,
   ) {
     final extensions = _stringList(
       information['supported_extensions'],
       name: 'supported_extensions',
     );
-    if (!extensions.contains('buzz-push-v1')) {
-      throw const FormatException('NIP-11 does not advertise buzz-push-v1');
+    if (!extensions.contains(pushLeaseExtension)) {
+      throw const FormatException(
+        'NIP-11 does not advertise $pushLeaseExtension',
+      );
     }
 
     final push = _stringMap(information['push'], name: 'push');
@@ -113,12 +119,12 @@ class BuzzPushLeaseDescriptor {
     }
     final currentKey = currentKeys.single;
 
-    const transport = buzzPushTransport;
+    const transport = colmenisPushTransport;
 
     final pushKinds = _intList(push['push_kinds'], name: 'push_kinds');
-    if (!buzzPushEligibleKinds.every(pushKinds.contains)) {
+    if (!colmenisPushEligibleKinds.every(pushKinds.contains)) {
       throw const FormatException(
-        'NIP-11 does not advertise every Buzz message kind for push',
+        'NIP-11 does not advertise every Colmenis message kind for push',
       );
     }
     final hGrammar = _nonEmptyString(push['h_grammar'], name: 'h_grammar');
@@ -132,7 +138,7 @@ class BuzzPushLeaseDescriptor {
       name: 'class_support',
     );
     final supportedClasses = _stringList(
-      classSupport[buzzPushTransport],
+      classSupport[colmenisPushTransport],
       name: 'class_support.apns',
     );
     const knownClasses = {'default'};
@@ -191,7 +197,7 @@ class BuzzPushLeaseDescriptor {
       throw const FormatException('max_lease_ttl exceeds the NIP-PL v1 limit');
     }
 
-    return BuzzPushLeaseDescriptor(
+    return ColmenisPushLeaseDescriptor(
       origin: origin,
       hGrammar: hGrammar,
       executorKeyId: currentKey['id'] as String,
@@ -207,8 +213,8 @@ class BuzzPushLeaseDescriptor {
 }
 
 /// The desired lease requires channel IDs that this relay cannot accept yet.
-class BuzzPushChannelGrammarException implements Exception {
-  const BuzzPushChannelGrammarException();
+class ColmenisPushChannelGrammarException implements Exception {
+  const ColmenisPushChannelGrammarException();
 
   @override
   String toString() =>
@@ -216,9 +222,9 @@ class BuzzPushChannelGrammarException implements Exception {
 }
 
 /// Validate both positive and ignore filters without weakening mute semantics.
-void validateBuzzPushChannelGrammar(
-  BuzzPushLeaseDescriptor descriptor,
-  List<BuzzPushSubscription> subscriptions,
+void validateColmenisPushChannelGrammar(
+  ColmenisPushLeaseDescriptor descriptor,
+  List<ColmenisPushSubscription> subscriptions,
 ) {
   if (descriptor.hGrammar == 'uuid-lowercase') return;
   for (final subscription in subscriptions) {
@@ -226,14 +232,14 @@ void validateBuzzPushChannelGrammar(
       for (final channel in filter.hTags ?? const <String>[]) {
         // The legacy Rust validator checked version 4, not the UUID variant.
         if (channel[14] != '4') {
-          throw const BuzzPushChannelGrammarException();
+          throw const ColmenisPushChannelGrammarException();
         }
       }
     }
   }
 }
 
-Future<BuzzPushLeaseDescriptor> fetchBuzzPushLeaseDescriptor(
+Future<ColmenisPushLeaseDescriptor> fetchColmenisPushLeaseDescriptor(
   String relayBaseUrl, {
   http.Client? client,
   Duration timeout = const Duration(seconds: 8),
@@ -267,26 +273,26 @@ Future<BuzzPushLeaseDescriptor> fetchBuzzPushLeaseDescriptor(
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('NIP-11 response must be a JSON object');
     }
-    return BuzzPushLeaseDescriptor.fromRelayInformation(decoded);
+    return ColmenisPushLeaseDescriptor.fromRelayInformation(decoded);
   } finally {
     abort.complete();
     if (client == null) ownedClient.close();
   }
 }
 
-class BuzzPushLeasePublication {
+class ColmenisPushLeasePublication {
   final String eventId;
   final int expiration;
   final String plaintext;
 
-  const BuzzPushLeasePublication({
+  const ColmenisPushLeasePublication({
     required this.eventId,
     required this.expiration,
     required this.plaintext,
   });
 }
 
-typedef BuzzPushLeaseSubmit =
+typedef ColmenisPushLeaseSubmit =
     Future<NostrEvent> Function({
       required int kind,
       required String content,
@@ -294,18 +300,18 @@ typedef BuzzPushLeaseSubmit =
       int? createdAt,
     });
 
-Future<BuzzPushLeasePublication> publishBuzzDevPushLease({
-  required BuzzPushEndpointGrant grant,
+Future<ColmenisPushLeasePublication> publishColmenisDevPushLease({
+  required ColmenisPushEndpointGrant grant,
   String? leaseInstallationId,
   int? leaseGeneration,
-  required BuzzPushLeaseDescriptor descriptor,
+  required ColmenisPushLeaseDescriptor descriptor,
   required String nsec,
   required String memberPubkey,
-  required List<BuzzPushSubscription> subscriptions,
-  required BuzzPushLeaseSubmit submit,
+  required List<ColmenisPushSubscription> subscriptions,
+  required ColmenisPushLeaseSubmit submit,
   DateTime Function() now = DateTime.now,
 }) async {
-  validateBuzzPushChannelGrammar(descriptor, subscriptions);
+  validateColmenisPushChannelGrammar(descriptor, subscriptions);
   _validateGrant(grant, descriptor);
   final effectiveLeaseInstallationId =
       leaseInstallationId ?? grant.installationId;
@@ -369,7 +375,7 @@ Future<BuzzPushLeasePublication> publishBuzzDevPushLease({
     );
   }
   final acknowledged = await submit(
-    kind: buzzPushLeaseKind,
+    kind: colmenisPushLeaseKind,
     content: content,
     tags: [
       ['d', effectiveLeaseInstallationId],
@@ -381,24 +387,24 @@ Future<BuzzPushLeasePublication> publishBuzzDevPushLease({
   if (acknowledged.id.isEmpty) {
     throw StateError('Relay returned an empty event id for the push lease');
   }
-  return BuzzPushLeasePublication(
+  return ColmenisPushLeasePublication(
     eventId: acknowledged.id,
     expiration: expiration,
     plaintext: plaintext,
   );
 }
 
-Future<BuzzPushLeasePublication> publishBuzzDevPushLeaseThroughRelay({
-  required BuzzPushEndpointGrant grant,
+Future<ColmenisPushLeasePublication> publishColmenisDevPushLeaseThroughRelay({
+  required ColmenisPushEndpointGrant grant,
   String? leaseInstallationId,
   int? leaseGeneration,
-  required BuzzPushLeaseDescriptor descriptor,
+  required ColmenisPushLeaseDescriptor descriptor,
   required String nsec,
   required String memberPubkey,
-  required List<BuzzPushSubscription> subscriptions,
+  required List<ColmenisPushSubscription> subscriptions,
   required SignedEventRelay relay,
   DateTime Function() now = DateTime.now,
-}) => publishBuzzDevPushLease(
+}) => publishColmenisDevPushLease(
   grant: grant,
   leaseInstallationId: leaseInstallationId,
   leaseGeneration: leaseGeneration,
@@ -414,13 +420,13 @@ Future<BuzzPushLeasePublication> publishBuzzDevPushLeaseThroughRelay({
 /// community is removed from this device. Gateway delegation is intentionally
 /// untouched because it is scoped to the installation and relay key, not the
 /// community.
-Future<BuzzPushLeasePublication> publishBuzzPushLeaseTombstone({
-  required BuzzPushLeaseDescriptor descriptor,
+Future<ColmenisPushLeasePublication> publishColmenisPushLeaseTombstone({
+  required ColmenisPushLeaseDescriptor descriptor,
   required String installationId,
   required int generation,
   required String nsec,
   required String memberPubkey,
-  required BuzzPushLeaseSubmit submit,
+  required ColmenisPushLeaseSubmit submit,
   DateTime Function() now = DateTime.now,
 }) async {
   if (!RegExp(_installationIdPattern).hasMatch(installationId)) {
@@ -467,7 +473,7 @@ Future<BuzzPushLeasePublication> publishBuzzPushLeaseTombstone({
     );
   }
   final acknowledged = await submit(
-    kind: buzzPushLeaseKind,
+    kind: colmenisPushLeaseKind,
     content: content,
     tags: [
       ['d', installationId],
@@ -479,7 +485,7 @@ Future<BuzzPushLeasePublication> publishBuzzPushLeaseTombstone({
   if (acknowledged.id.isEmpty) {
     throw StateError('Relay returned an empty event id for the push tombstone');
   }
-  return BuzzPushLeasePublication(
+  return ColmenisPushLeasePublication(
     eventId: acknowledged.id,
     expiration: expiration,
     plaintext: plaintext,
@@ -487,8 +493,8 @@ Future<BuzzPushLeasePublication> publishBuzzPushLeaseTombstone({
 }
 
 void _validateGrant(
-  BuzzPushEndpointGrant grant,
-  BuzzPushLeaseDescriptor descriptor,
+  ColmenisPushEndpointGrant grant,
+  ColmenisPushLeaseDescriptor descriptor,
 ) {
   if (utf8.encode(grant.installationId).length > 64 ||
       !RegExp(_installationIdPattern).hasMatch(grant.installationId)) {

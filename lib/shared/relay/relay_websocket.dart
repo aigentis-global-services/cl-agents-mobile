@@ -10,10 +10,10 @@ const relayWebSocketConnectTimeout = Duration(seconds: 10);
 
 /// `User-Agent` sent on every relay WebSocket upgrade; [setRelayUserAgent]
 /// adds the app version once it is known.
-String relayUserAgent = 'Buzz-Mobile';
+String relayUserAgent = 'Colmenis-Mobile';
 
 void setRelayUserAgent(String version) =>
-    relayUserAgent = 'Buzz-Mobile/$version';
+    relayUserAgent = 'Colmenis-Mobile/$version';
 
 /// Sets [relayUserAgent] from [lookupVersion] before any socket opens, giving
 /// up after [timeout] so a hung or failed lookup cannot stall launch.

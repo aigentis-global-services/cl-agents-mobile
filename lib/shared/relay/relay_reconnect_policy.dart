@@ -21,7 +21,7 @@ const relayReplaySkewSeconds = 5;
 
 /// Seconds a replay reaches behind the moment a subscription's connection
 /// closed: 900s for the relay's `MAX_TIMESTAMP_DRIFT_SECS`
-/// (`crates/buzz-relay/src/handlers/ingest.rs`), plus 60s of client clock
+/// (`crates/colmenis-relay/src/handlers/ingest.rs`), plus 60s of client clock
 /// skew. The relay stores events with a `created_at` up to 900s behind its own
 /// clock, so one stored just after the close can be backdated that far; a
 /// narrower window would miss it for a quiet subscription.

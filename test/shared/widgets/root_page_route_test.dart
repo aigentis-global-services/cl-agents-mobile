@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/root_page_route.dart';
+import 'package:colmenis/shared/widgets/root_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

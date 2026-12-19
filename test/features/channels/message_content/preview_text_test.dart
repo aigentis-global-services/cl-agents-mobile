@@ -1,12 +1,12 @@
-import 'package:buzz/features/channels/message_content/preview_text.dart';
-import 'package:buzz/features/channels/message_media.dart';
+import 'package:colmenis/features/channels/message_content/preview_text.dart';
+import 'package:colmenis/features/channels/message_media.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _alice =
     'a11ce00000000000000000000000000000000000000000000000000000000000';
 
 const _channelId = '0b5e2c3a-1d4f-4a6b-9c8d-7e6f5a4b3c2d';
-const _channelLink = 'buzz://channel/$_channelId';
+const _channelLink = 'colmenis://channel/$_channelId';
 
 List<PreviewPiece> _pieces(
   String content, {
@@ -265,7 +265,7 @@ void main() {
       }
     });
 
-    test('a buzz channel link becomes a chip with the channel name', () {
+    test('a colmenis channel link becomes a chip with the channel name', () {
       expect(
         _pieces(
           '[$_channelLink]($_channelLink)',
@@ -276,14 +276,14 @@ void main() {
     });
 
     test('message and repo links that show their URL get a short label', () {
-      final message = 'buzz://message?channel=$_channelId&id=${'ab' * 32}';
-      const repo = 'buzz://repo?owner=$_alice&d=buzz';
+      final message = 'colmenis://message?channel=$_channelId&id=${'ab' * 32}';
+      const repo = 'colmenis://repo?owner=$_alice&d=colmenis';
       expect(
         _pieces(
           '[$message]($message) [$repo]($repo) [named]($message)',
           channelNames: {'general': _channelId},
         ),
-        [const PreviewText('general · abababab buzz named')],
+        [const PreviewText('general · abababab colmenis named')],
       );
     });
 

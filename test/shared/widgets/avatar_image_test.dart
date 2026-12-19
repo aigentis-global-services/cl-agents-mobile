@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/relay/media_auth.dart';
-import 'package:buzz/shared/relay/media_image.dart';
-import 'package:buzz/shared/widgets/avatar_shape.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
-import 'package:buzz/shared/emoji/native_emoji_glyph.dart';
+import 'package:colmenis/shared/relay/media_auth.dart';
+import 'package:colmenis/shared/relay/media_image.dart';
+import 'package:colmenis/shared/widgets/avatar_shape.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
+import 'package:colmenis/shared/emoji/native_emoji_glyph.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';

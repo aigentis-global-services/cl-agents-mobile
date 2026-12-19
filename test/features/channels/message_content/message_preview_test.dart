@@ -1,10 +1,10 @@
-import 'package:buzz/features/channels/channel_ids_by_name_provider.dart';
-import 'package:buzz/features/channels/message_content.dart';
-import 'package:buzz/features/channels/message_mention_pill.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_render.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/channel_ids_by_name_provider.dart';
+import 'package:colmenis/features/channels/message_content.dart';
+import 'package:colmenis/features/channels/message_mention_pill.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_render.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';

@@ -66,7 +66,7 @@ void soloDraftTests() {
       await _expandComposer(tester);
       await tester.enterText(find.byType(TextField), 'First message');
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pump();
       expect(busy, isTrue);
       expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
@@ -83,7 +83,7 @@ void soloDraftTests() {
       ).clearSnackBars();
       await tester.pumpAndSettle();
       // A second attempt fails before a build observes sending=true.
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(busy, isFalse);
       expect(
@@ -96,7 +96,7 @@ void soloDraftTests() {
       await tester.pumpAndSettle();
       // Same-origin URL changes reset the mounted composer during build.
       delivery = Completer<void>();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pump();
       expect(busy, isTrue);
       final container = ProviderScope.containerOf(

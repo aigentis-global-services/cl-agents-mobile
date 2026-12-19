@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/collapsible_sliver_body.dart';
+import 'package:colmenis/shared/widgets/collapsible_sliver_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

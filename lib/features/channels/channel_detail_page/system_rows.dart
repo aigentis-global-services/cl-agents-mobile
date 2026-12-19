@@ -577,7 +577,7 @@ class _MembershipSystemMessageContent extends StatelessWidget {
       child: Semantics(
         button: true,
         child: GestureDetector(
-          onTap: () => showBuzzModalBottomSheet<void>(
+          onTap: () => showColmenisModalBottomSheet<void>(
             context: context,
             title: title,
             isScrollControlled: true,

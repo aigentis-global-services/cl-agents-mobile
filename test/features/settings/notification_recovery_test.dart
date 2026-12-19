@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/community/community_storage.dart';
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/push/push_relay_capability_provider.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
-import 'package:buzz/shared/relay/app_lifecycle_provider.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/community/community_storage.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/push/push_relay_capability_provider.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/relay/app_lifecycle_provider.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,8 +30,8 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       PackageInfo.setMockInitialValues(
-        appName: 'Buzz',
-        packageName: 'buzz',
+        appName: 'Colmenis',
+        packageName: 'colmenis',
         version: '1.0.0',
         buildNumber: '1',
         buildSignature: '',
@@ -40,8 +40,8 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final storage = CommunityStorage(secure: FakeSecureStorage());
       final subscriptions = [
-        BuzzPushSubscription(
-          filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+        ColmenisPushSubscription(
+          filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
           notificationClass: 'default',
         ),
       ];
@@ -51,13 +51,13 @@ void main() {
             relayUrl: 'https://relay.example',
           ).copyWith(
             pushNotificationsEnabled: true,
-            pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+            pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
               desired: subscriptions,
             ).withAccepted(subscriptions: subscriptions, generation: 7),
           );
       await storage.save(community);
       await storage.saveActiveId(community.id);
-      final pending = Completer<BuzzPushLeaseDescriptor?>();
+      final pending = Completer<ColmenisPushLeaseDescriptor?>();
       final snapshots = <List<Community>>[];
       final tombstones = <int?>[];
       var relayAvailable = false;

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/features/channels/agent_activity/observer_models.dart';
-import 'package:buzz/features/channels/agent_activity/transcript_item_widget.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/agent_activity/observer_models.dart';
+import 'package:colmenis/features/channels/agent_activity/transcript_item_widget.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 
 /// Whether any paragraph on screen draws a link. gpt_markdown resolves link
 /// taps by text range, so a link shows up in the span tree only as its style.

@@ -1,20 +1,20 @@
-import 'package:buzz/shared/me/me_sync.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
 import '../../shared/me/me_sync_test.dart' show FakeRelay;
 import 'dart:async';
-import 'package:buzz/shared/relay/relay_author_provider.dart';
+import 'package:colmenis/shared/relay/relay_author_provider.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +28,7 @@ final existingDesktopKeys = nostr.Keys('0' * 63 + '3');
 final otherAgentKeys = nostr.Keys('0' * 63 + '4');
 final otherOwnerKeys = nostr.Keys('0' * 63 + '5');
 
-/// The owner's agent that only an earlier Buzz runs: its registration has no
+/// The owner's agent that only an earlier Colmenis runs: its registration has no
 /// `runtime`, so the Agents page leaves it out as desktop does.
 final oldAppAgentKeys = nostr.Keys('0' * 63 + '6');
 

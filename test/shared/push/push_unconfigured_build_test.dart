@@ -1,13 +1,13 @@
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/push/push_bootstrap.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
-import 'package:buzz/shared/push/push_relay_capability_provider.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/push/push_bootstrap.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
+import 'package:colmenis/shared/push/push_relay_capability_provider.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,7 +27,7 @@ void main() {
         Env.debugPushGatewayUrlOverride = null;
         expect(
           Env.pushGatewayUrl,
-          const String.fromEnvironment('BUZZ_PUSH_GATEWAY_URL'),
+          const String.fromEnvironment('COLMENIS_PUSH_GATEWAY_URL'),
         );
       },
     );
@@ -48,12 +48,12 @@ void main() {
           isNull,
         );
         expect(
-          buzzPushLifecycleEnabled(
+          colmenisPushLifecycleEnabled(
             community: Community.create(
               name: 'Team',
               relayUrl: 'wss://relay.example',
             ).copyWith(pushNotificationsEnabled: true),
-            descriptor: const BuzzPushLeaseDescriptor(
+            descriptor: const ColmenisPushLeaseDescriptor(
               origin: 'wss://relay.example',
               executorKeyId: 'key',
               executorPubkey: 'pubkey',
@@ -73,7 +73,7 @@ void main() {
     test('never requests native registration or gateway grants', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      const channel = MethodChannel('buzz/push');
+      const channel = MethodChannel('colmenis/push');
       final calls = <String>[];
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -82,8 +82,8 @@ void main() {
         return null;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      await startBuzzPushRegistration();
-      expect(await readBuzzPushEndpointGrants(), isEmpty);
+      await startColmenisPushRegistration();
+      expect(await readColmenisPushEndpointGrants(), isEmpty);
       expect(calls, isEmpty);
     });
 

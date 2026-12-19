@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
 

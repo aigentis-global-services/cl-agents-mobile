@@ -1,6 +1,6 @@
 import 'package:flutter/scheduler.dart';
 import 'dart:async';
-import 'package:buzz/features/channels/composer_send_origin.dart';
+import 'package:colmenis/features/channels/composer_send_origin.dart';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -16,40 +16,40 @@ import 'package:hooks_riverpod/misc.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
 import 'package:image_picker/image_picker.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:nostr/nostr.dart' as nostr;
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/deep_link_dispatcher.dart';
-import 'package:buzz/features/channels/open_channel_routes.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/deep_link_dispatcher.dart';
+import 'package:colmenis/features/channels/open_channel_routes.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
 import '../../shared/community/community_storage_test.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/timeline_message.dart';
-import 'package:buzz/features/channels/compose_bar.dart';
-import 'package:buzz/features/channels/mentions/mention_candidates_provider.dart';
-import 'package:buzz/features/channels/send_message_provider.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/photo_library.dart';
-import 'package:buzz/features/channels/voice_note_play_pause_icon.dart';
-import 'package:buzz/features/channels/voice_note_recording.dart';
-import 'package:buzz/features/channels/voice_note_waveform.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/share/pending_share.dart';
-import 'package:buzz/features/activity/compose_drafts_provider.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
-import 'package:buzz/shared/widgets/anchored_popover_menu.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
-import 'package:buzz/shared/widgets/mobile_tab_footer_backdrop.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/timeline_message.dart';
+import 'package:colmenis/features/channels/compose_bar.dart';
+import 'package:colmenis/features/channels/mentions/mention_candidates_provider.dart';
+import 'package:colmenis/features/channels/send_message_provider.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/photo_library.dart';
+import 'package:colmenis/features/channels/voice_note_play_pause_icon.dart';
+import 'package:colmenis/features/channels/voice_note_recording.dart';
+import 'package:colmenis/features/channels/voice_note_waveform.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/share/pending_share.dart';
+import 'package:colmenis/features/activity/compose_drafts_provider.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
+import 'package:colmenis/shared/widgets/anchored_popover_menu.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
+import 'package:colmenis/shared/widgets/mobile_tab_footer_backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'compose_bar_test/exact_mention_tests.dart';
@@ -161,9 +161,9 @@ List<int> _testPngChunk(String type, List<int> payload) {
   ];
 }
 
-const _mediaUploadPlatformChannel = MethodChannel('buzz/media_upload');
+const _mediaUploadPlatformChannel = MethodChannel('colmenis/media_upload');
 const _nativeAttachmentPopoverChannel = MethodChannel(
-  'buzz/native_attachment_popover',
+  'colmenis/native_attachment_popover',
 );
 
 void _setMockMediaUploadPlatformHandler(
@@ -803,7 +803,7 @@ void main() {
 
       expect(find.byType(TextField), findsNothing);
       expect(find.byTooltip('Add attachment').hitTestable(), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.arrowUp).hitTestable(), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.arrowUp).hitTestable(), findsOneWidget);
       expect(find.byKey(const ValueKey('composer-footer-gradient')), findsOne);
       final composerBackdrop = find.descendant(
         of: find.byKey(const ValueKey('composer-footer-gradient')),
@@ -858,10 +858,10 @@ void main() {
         BorderRadius.circular(Radii.dialog),
       );
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.atSign), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.hash), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.smilePlus), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.aLargeSmall), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.atSign), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.hash), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.smilePlus), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.aLargeSmall), findsOneWidget);
     });
 
     testWidgets('notifies focus intent before attaching the focused field', (
@@ -1263,7 +1263,7 @@ void main() {
 
       final sendButton = find
           .ancestor(
-            of: find.byIcon(BuzzIcons.arrowUp),
+            of: find.byIcon(ColmenisIcons.arrowUp),
             matching: find.byType(IconButton),
           )
           .hitTestable();
@@ -1290,7 +1290,7 @@ void main() {
       await _expandComposer(tester);
       await tester.enterText(find.byType(TextField), 'hello');
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 20));
         if (tester
@@ -1327,7 +1327,7 @@ void main() {
       await _expandComposer(tester);
       await tester.enterText(find.byType(TextField), 'retry me');
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 20));
         if (tester
@@ -1366,7 +1366,7 @@ void main() {
       await _expandComposer(tester);
       await tester.enterText(find.byType(TextField), 'first draft');
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 20));
         if (tester
@@ -1596,9 +1596,9 @@ void main() {
         offset: 6,
       );
 
-      await tester.tap(find.byIcon(BuzzIcons.smilePlus));
+      await tester.tap(find.byIcon(ColmenisIcons.smilePlus));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.sparkles));
+      await tester.tap(find.byIcon(ColmenisIcons.sparkles));
       await tester.pump();
       await tester.tap(find.byTooltip(':meow:'));
       await tester.pumpAndSettle();
@@ -1729,14 +1729,14 @@ void main() {
       await _expandComposer(tester);
       hapticCalls.clear();
 
-      await tester.tap(find.byIcon(BuzzIcons.atSign));
+      await tester.tap(find.byIcon(ColmenisIcons.atSign));
       tester.widget<TextField>(find.byType(TextField)).controller!.clear();
       await tester.pump();
-      await tester.tap(find.byIcon(BuzzIcons.hash));
+      await tester.tap(find.byIcon(ColmenisIcons.hash));
       await tester.pump();
-      await tester.tap(find.byIcon(BuzzIcons.aLargeSmall));
+      await tester.tap(find.byIcon(ColmenisIcons.aLargeSmall));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.bold));
+      await tester.tap(find.byIcon(ColmenisIcons.bold));
       await tester.pump();
       await tester.tap(find.byTooltip('Close formatting'));
       await tester.pumpAndSettle();
@@ -1768,7 +1768,7 @@ void main() {
         ),
       );
       await _expandComposer(tester);
-      await tester.tap(find.byIcon(BuzzIcons.hash));
+      await tester.tap(find.byIcon(ColmenisIcons.hash));
       await tester.pumpAndSettle();
 
       final surface = find.byKey(const ValueKey('channel-suggestions-popover'));
@@ -1834,7 +1834,7 @@ void main() {
       );
 
       await _expandComposer(tester);
-      await tester.tap(find.byIcon(BuzzIcons.atSign));
+      await tester.tap(find.byIcon(ColmenisIcons.atSign));
       await tester.pump();
 
       expect(pendingMembers.isCompleted, isFalse);
@@ -2502,7 +2502,7 @@ void main() {
       ) async {
         final previousPlatform = debugDefaultTargetPlatformOverride;
         debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-        const channel = MethodChannel('buzz/native_emoji_picker');
+        const channel = MethodChannel('colmenis/native_emoji_picker');
         var presented = false;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (call) async {
@@ -2516,7 +2516,7 @@ void main() {
           final controller = await pumpComposer(tester);
           await tester.enterText(find.byType(TextField), 'hello');
           await tester.pumpAndSettle();
-          await tester.tap(find.byIcon(BuzzIcons.smilePlus));
+          await tester.tap(find.byIcon(ColmenisIcons.smilePlus));
           await tester.pumpAndSettle();
           expect(presented, isTrue);
           for (final key in [
@@ -3485,7 +3485,7 @@ void main() {
       expect(find.byTooltip('Remove attachment'), findsOneWidget);
 
       await _expandComposer(tester);
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pump();
       await tester.pumpAndSettle();
 
@@ -3556,7 +3556,7 @@ void main() {
       expect(find.byTooltip('Remove attachment'), findsNWidgets(2));
 
       await _expandComposer(tester);
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
 
       expect(
@@ -4014,7 +4014,7 @@ void main() {
       await tester.tap(
         find
             .ancestor(
-              of: find.byIcon(BuzzIcons.arrowUp),
+              of: find.byIcon(ColmenisIcons.arrowUp),
               matching: find.byType(IconButton),
             )
             .hitTestable(),
@@ -4089,7 +4089,7 @@ void main() {
         );
 
         await _expandComposer(tester);
-        await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+        await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
         await tester.pump();
 
         expect(
@@ -4222,7 +4222,7 @@ void main() {
       await tester.tap(find.text('Helper Bot'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await _inviteOutside(tester);
       await tester.pumpAndSettle();
 
@@ -4352,7 +4352,7 @@ void main() {
         await tester.tap(find.text('Helper Bot'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-        await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+        await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
         await _inviteOutside(tester);
         await tester.pump();
 
@@ -4517,11 +4517,11 @@ void main() {
       await _expandComposer(tester);
       await tester.enterText(
         find.byType(TextField),
-        'buzz://channel/$channelId',
+        'colmenis://channel/$channelId',
       );
       await tester.pump();
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:engineering')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:engineering')),
         findsOneWidget,
       );
 
@@ -4533,11 +4533,11 @@ void main() {
       await tester.pump();
 
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:platform')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:platform')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:engineering')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:engineering')),
         findsNothing,
       );
     });
@@ -4549,11 +4549,11 @@ void main() {
       final id = 'cd' * 32;
       const channelId = '580ca78b-9dae-46f3-8854-bd671853ba32';
       final urls = [
-        'buzz://message?channel=$channelId&id=$id',
-        'buzz://channel/$channelId',
-        'buzz://repo?owner=$owner&d=buzz',
-        'buzz://pr?id=$id&owner=$owner&d=buzz',
-        'buzz://issue?id=$id&owner=$owner&d=buzz',
+        'colmenis://message?channel=$channelId&id=$id',
+        'colmenis://channel/$channelId',
+        'colmenis://repo?owner=$owner&d=colmenis',
+        'colmenis://pr?id=$id&owner=$owner&d=colmenis',
+        'colmenis://issue?id=$id&owner=$owner&d=colmenis',
       ];
       await tester.pumpWidget(
         _buildComposeBar(
@@ -4584,26 +4584,28 @@ void main() {
         (widget) =>
             widget.key is ValueKey<String> &&
             (widget.key! as ValueKey<String>).value.startsWith(
-              'composer-buzz-link-chip:',
+              'composer-colmenis-link-chip:',
             ),
       );
       expect(linkChips(), findsNWidgets(5));
       expect(
         find.byKey(
-          const ValueKey('composer-buzz-link-chip:engineering · cdcdcdcd'),
+          const ValueKey('composer-colmenis-link-chip:engineering · cdcdcdcd'),
         ),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:engineering')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:engineering')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:buzz')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:colmenis')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:buzz · cdcdcdcd')),
+        find.byKey(
+          const ValueKey('composer-colmenis-link-chip:colmenis · cdcdcdcd'),
+        ),
         findsNWidgets(2),
       );
       final controller = tester
@@ -4720,7 +4722,7 @@ void main() {
 
       // Forward delete before a chip removes it whole, and stays forward
       // when the character before the caret matches the chip's first
-      // character (`b|buzz://...`).
+      // character (`b|colmenis://...`).
       await setValue(full, 0);
       await tester.sendKeyEvent(LogicalKeyboardKey.delete);
       await tester.pump();
@@ -4776,12 +4778,12 @@ void main() {
       await setValue('', 0);
       tester.testTextInput.updateEditingValue(
         const TextEditingValue(
-          text: 'buzz://repo?x=1',
+          text: 'colmenis://repo?x=1',
           selection: TextSelection.collapsed(offset: 15),
         ),
       );
       await tester.pump();
-      expect(controller.text, 'buzz://repo?x=1');
+      expect(controller.text, 'colmenis://repo?x=1');
       // A selection that leaves a revealed link, which turns it back into a
       // chip, still covers the whole chip.
       final revealedText = 'see ${urls[1]} end';
@@ -4816,7 +4818,7 @@ void main() {
 
       // Undo that removes part of a chip along with what follows it restores
       // the shorter text instead of deleting the whole link.
-      await tester.enterText(find.byType(TextField), 'buzz://channel/580c');
+      await tester.enterText(find.byType(TextField), 'colmenis://channel/580c');
       await tester.pump(const Duration(seconds: 1));
       await tester.enterText(find.byType(TextField), '${urls[1]} ');
       await tester.pump(const Duration(seconds: 1));
@@ -4825,7 +4827,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pump();
-      expect(controller.text, 'buzz://channel/580c');
+      expect(controller.text, 'colmenis://channel/580c');
 
       // Undo that brings back a whole link restores it as it was, without
       // the space a paste would add.
@@ -4844,7 +4846,7 @@ void main() {
       tester,
     ) async {
       final owner = 'ab' * 32;
-      final url = 'buzz://repo?owner=$owner&d=my_repo';
+      final url = 'colmenis://repo?owner=$owner&d=my_repo';
       final source = '**$url**';
       await tester.pumpWidget(
         _buildComposeBar(
@@ -4858,11 +4860,11 @@ void main() {
       await tester.pump();
 
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:my_repo')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:my_repo')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('composer-buzz-link-chip:my')),
+        find.byKey(const ValueKey('composer-colmenis-link-chip:my')),
         findsNothing,
       );
       expect(
@@ -4872,12 +4874,12 @@ void main() {
 
       // A caret after a closing italic or strikethrough delimiter is past the
       // link, so the link stays a chip.
-      final plain = 'buzz://repo?owner=$owner&d=buzz';
+      final plain = 'colmenis://repo?owner=$owner&d=colmenis';
       for (final wrapped in ['_${plain}_', '~~$plain~~']) {
         await tester.enterText(find.byType(TextField), wrapped);
         await tester.pump();
         expect(
-          find.byKey(const ValueKey('composer-buzz-link-chip:buzz')),
+          find.byKey(const ValueKey('composer-colmenis-link-chip:colmenis')),
           findsOneWidget,
           reason: wrapped,
         );
@@ -4911,7 +4913,7 @@ void main() {
         controller.selection = const TextSelection.collapsed(offset: 0);
         await tester.pump();
         expect(
-          find.byKey(const ValueKey('composer-buzz-link-chip:buzz')),
+          find.byKey(const ValueKey('composer-colmenis-link-chip:colmenis')),
           findsOneWidget,
           reason: before,
         );
@@ -4966,10 +4968,10 @@ void main() {
       );
 
       await _expandComposer(tester);
-      await tester.tap(find.byIcon(BuzzIcons.aLargeSmall));
+      await tester.tap(find.byIcon(ColmenisIcons.aLargeSmall));
       await tester.pumpAndSettle();
 
-      final boldFinder = find.byIcon(BuzzIcons.bold);
+      final boldFinder = find.byIcon(ColmenisIcons.bold);
       final boldIcon = tester.widget<Icon>(boldFinder);
       final colors = tester.element(boldFinder).colors;
       expect(boldIcon.color, colors.primary);
@@ -5059,7 +5061,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       for (var frame = 0; frame < 100 && sentContent == null; frame++) {
         await tester.pump();
       }
@@ -5502,7 +5504,7 @@ void main() {
       await tester.pumpAndSettle();
       await _expandComposer(tester);
       await tester.enterText(find.byType(TextField), 'Keep this draft');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('upload failed'), findsOneWidget);
@@ -5547,7 +5549,7 @@ void main() {
         await _openSystemPhotoPicker(tester);
         await tester.pumpAndSettle();
         await _expandComposer(tester);
-        await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+        await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
         await tester.pumpAndSettle();
 
         expect(
@@ -5656,13 +5658,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Helper Bot'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(BuzzIcons.bot), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.bot), findsOneWidget);
       expect(
         find.byKey(const ValueKey('composer-agent-mention-chip')),
         findsOneWidget,
       );
       await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await _inviteOutside(tester);
       await tester.pumpAndSettle();
 
@@ -5731,7 +5733,7 @@ void main() {
       await tester.tap(find.text('Helper Bot'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await _inviteOutside(tester);
       await tester.pump();
 
@@ -6074,7 +6076,7 @@ void main() {
         await tester.tap(find.text('Mary Jane'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'hello @Mary Jane');
-        await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+        await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
         await tester.pumpAndSettle();
       }
 
@@ -6205,7 +6207,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Pat Peer'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+        await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
         await tester.pumpAndSettle();
 
         expect(find.text('Not sent. Couldn’t check members.'), findsNothing);
@@ -6410,7 +6412,7 @@ void main() {
       await tester.tap(find.text('Helper Bot'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pump();
 
       expect(didSend, isFalse);
@@ -6486,7 +6488,7 @@ void main() {
         await tester.tap(find.text('Helper Bot'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-        await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+        await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
         await _inviteOutside(tester);
         await tester.pumpAndSettle();
 
@@ -6574,11 +6576,11 @@ void main() {
       await _openSystemPhotoPicker(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(BuzzIcons.video), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.video), findsOneWidget);
 
       final sendButton = find
           .ancestor(
-            of: find.byIcon(BuzzIcons.arrowUp),
+            of: find.byIcon(ColmenisIcons.arrowUp),
             matching: find.byType(IconButton),
           )
           .hitTestable();
@@ -6649,7 +6651,7 @@ void main() {
       );
       expect(find.byKey(const ValueKey('voice-note-waveform')), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
-      expect(find.byIcon(BuzzIcons.arrowUp), findsNothing);
+      expect(find.byIcon(ColmenisIcons.arrowUp), findsNothing);
       expect(find.byTooltip('Add attachment'), findsNothing);
 
       final recordingWidth = tester
@@ -6800,7 +6802,7 @@ void main() {
       );
       final sendButton = find
           .ancestor(
-            of: find.byIcon(BuzzIcons.arrowUp),
+            of: find.byIcon(ColmenisIcons.arrowUp),
             matching: find.byType(IconButton),
           )
           .hitTestable();
@@ -7114,7 +7116,7 @@ void main() {
         await tester.pumpAndSettle();
         final sendButton = find
             .ancestor(
-              of: find.byIcon(BuzzIcons.arrowUp),
+              of: find.byIcon(ColmenisIcons.arrowUp),
               matching: find.byType(IconButton),
             )
             .hitTestable();
@@ -7548,7 +7550,7 @@ Future<void> _selectAndSendAgentMention(WidgetTester tester) async {
   await tester.tap(find.text('Helper Bot'));
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField), 'hello @Helper Bot');
-  await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+  await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
   await tester.pumpAndSettle();
 }
 

@@ -4,7 +4,7 @@ import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../relay/relay.dart';
-import '../theme/buzz_icons.dart';
+import '../theme/colmenis_icons.dart';
 
 import 'custom_emoji.dart';
 
@@ -64,7 +64,7 @@ class CustomEmojiPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Icon(
-    BuzzIcons.sparkles,
+    ColmenisIcons.sparkles,
     size: size,
     color: DefaultTextStyle.of(context).style.color?.withValues(alpha: 0.6),
     semanticLabel: ':$shortcode:',

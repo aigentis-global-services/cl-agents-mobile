@@ -5,7 +5,7 @@ import '../../../shared/me/me_assistant_names.dart';
 import '../../../shared/mentions/agent_identity_provider.dart';
 import '../../../shared/profile/user_cache_provider.dart';
 import '../../../shared/theme/theme.dart';
-import '../../../shared/theme/buzz_icons.dart';
+import '../../../shared/theme/colmenis_icons.dart';
 import '../../../shared/widgets/app_list.dart';
 import '../../../shared/widgets/avatar_image.dart';
 import '../../../shared/widgets/sheet_action_section.dart';
@@ -72,7 +72,7 @@ class MeAssistantList extends ConsumerWidget {
                           ),
                           title: Text(names.labelFor(agent.pubkey)),
                           trailing: agent.pubkey == selected
-                              ? const Icon(BuzzIcons.check)
+                              ? const Icon(ColmenisIcons.check)
                               : null,
                           onTap: () => onSelected != null
                               ? onSelected!(agent.pubkey)

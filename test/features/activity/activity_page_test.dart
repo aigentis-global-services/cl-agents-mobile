@@ -1,41 +1,41 @@
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
-import 'package:buzz/shared/widgets/ios_message_create_button.dart';
-import 'package:buzz/shared/widgets/ios_glass_navigation_button.dart';
+import 'package:colmenis/shared/widgets/ios_message_create_button.dart';
+import 'package:colmenis/shared/widgets/ios_glass_navigation_button.dart';
 
 import 'package:flutter/foundation.dart';
-import 'package:buzz/features/activity/activity_page.dart';
-import 'package:buzz/features/activity/activity_provider.dart';
-import 'package:buzz/features/activity/compose_drafts_provider.dart';
-import 'package:buzz/features/activity/feed_item.dart';
-import 'package:buzz/features/activity/reminders_provider.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_detail_page.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/message_content.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/thread_follows/thread_follows_provider.dart';
-import 'package:buzz/shared/identity_names/identity_names.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/read_state/read_state_format.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/reminders/reminder_service.dart' as reminder;
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/anchored_popover_menu.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
+import 'package:colmenis/features/activity/activity_page.dart';
+import 'package:colmenis/features/activity/activity_provider.dart';
+import 'package:colmenis/features/activity/compose_drafts_provider.dart';
+import 'package:colmenis/features/activity/feed_item.dart';
+import 'package:colmenis/features/activity/reminders_provider.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_detail_page.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/message_content.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/thread_follows/thread_follows_provider.dart';
+import 'package:colmenis/shared/identity_names/identity_names.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/read_state/read_state_format.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/reminders/reminder_service.dart' as reminder;
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/anchored_popover_menu.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1453,7 +1453,7 @@ void main() {
     final action = find.byKey(const ValueKey('inbox-swipe-read-m1'));
     expect(action, findsOneWidget);
     expect(
-      find.descendant(of: action, matching: find.byIcon(BuzzIcons.mail)),
+      find.descendant(of: action, matching: find.byIcon(ColmenisIcons.mail)),
       findsOneWidget,
     );
     expect(find.text('Mark unread'), findsNothing);

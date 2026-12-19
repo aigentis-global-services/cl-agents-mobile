@@ -1,6 +1,6 @@
-import 'package:buzz/shared/custom_emoji/custom_emoji.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 

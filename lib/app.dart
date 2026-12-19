@@ -54,8 +54,8 @@ import 'shared/deeplink/pending_deep_link_provider.dart';
 import 'shared/emoji/emoji_burst.dart';
 import 'shared/relay/relay.dart';
 import 'shared/theme/theme.dart';
-import 'shared/widgets/buzz_loading_indicator.dart';
-import 'shared/widgets/buzz_toast_host.dart';
+import 'shared/widgets/colmenis_loading_indicator.dart';
+import 'shared/widgets/colmenis_toast_host.dart';
 import 'shared/widgets/covered_route_keyboard_insets.dart';
 
 const _starterChannelNamespace = '3ce33bea-8f09-5f1b-9c85-8a7d2659e6b0';
@@ -231,7 +231,7 @@ Channel? _findStarterChannel(List<Channel> channels, String name) => channels
     .firstOrNull;
 
 /// The channel that holds [name] in the relay's listed-name rule: an open,
-/// not unlisted stream or forum (`LISTED_CHANNEL_SQL` in buzz-db).
+/// not unlisted stream or forum (`LISTED_CHANNEL_SQL` in colmenis-db).
 Channel? _findListedNamesake(List<Channel> channels, String name) => channels
     .where(
       (channel) =>
@@ -403,7 +403,7 @@ class App extends HookConsumerWidget {
       ref.listen(meUnreadChannelIdsProvider, (_, _) {});
     }
 
-    // Start listening for buzz:// links immediately (even pre-auth) so a
+    // Start listening for colmenis:// links immediately (even pre-auth) so a
     // cold-start link survives until the authenticated UI can dispatch it.
     ref.watch(pendingDeepLinkProvider);
 
@@ -482,7 +482,7 @@ class App extends HookConsumerWidget {
       // route that was pushed while the store signal request was in flight.
       builder: (context, child) => switch (ageSignalState) {
         AgeSignalState.restricted => const AgeRestrictionPage(),
-        _ => BuzzToastHost(
+        _ => ColmenisToastHost(
           child: IosNavigationMetricsHost(
             child: AppMarkdownTheme(
               child: MobileHuddleShell(
@@ -555,7 +555,7 @@ class _SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(
-        child: BuzzLoadingIndicator(
+        child: ColmenisLoadingIndicator(
           size: 56,
           semanticLabel: 'Starting Colmenis',
         ),

@@ -5,7 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/hosted/builderlab_account.dart';
 import '../../shared/hosted/clock_hint.dart';
-import '../../shared/widgets/buzz_toast.dart';
+import '../../shared/widgets/colmenis_toast.dart';
 import '../../shared/hosted/hosted_flow.dart';
 import '../../shared/hosted/hosted_relay_auth.dart';
 import '../../shared/relay/relay_provider.dart';

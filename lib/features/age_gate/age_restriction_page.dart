@@ -1,4 +1,4 @@
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/theme/theme.dart';
@@ -20,7 +20,7 @@ class AgeRestrictionPage extends StatelessWidget {
                 children: [
                   ExcludeSemantics(
                     child: Icon(
-                      BuzzIcons.lock,
+                      ColmenisIcons.lock,
                       size: 48,
                       color: context.colors.primary,
                     ),

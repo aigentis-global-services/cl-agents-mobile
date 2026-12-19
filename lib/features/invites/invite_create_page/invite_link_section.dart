@@ -73,9 +73,9 @@ class _InviteLinkSection extends HookConsumerWidget {
             children: [
               Expanded(
                 child: Builder(
-                  builder: (buttonContext) => BuzzActionTile(
+                  builder: (buttonContext) => ColmenisActionTile(
                     key: const Key('community-invite-share-link'),
-                    icon: BuzzIcons.share2,
+                    icon: ColmenisIcons.share2,
                     label: 'Share',
                     isEnabled: invite.value != null,
                     onTap: () => share(buttonContext),
@@ -84,9 +84,9 @@ class _InviteLinkSection extends HookConsumerWidget {
               ),
               const SizedBox(width: Grid.twelve),
               Expanded(
-                child: BuzzActionTile(
+                child: ColmenisActionTile(
                   key: const Key('community-invite-copy-link'),
-                  icon: BuzzIcons.copy,
+                  icon: ColmenisIcons.copy,
                   label: 'Copy',
                   isEnabled: invite.value != null,
                   onTap: () => copyToClipboard(
@@ -167,7 +167,7 @@ void _showInviteOptionSheet<T>({
   required List<CommunityInviteOption<T>> options,
   required ValueChanged<T> onSelected,
 }) {
-  showBuzzModalBottomSheet<void>(
+  showColmenisModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     useDuoFullWidth: false,
@@ -223,7 +223,7 @@ class _InviteOptionSheet<T> extends StatelessWidget {
                   title: option.label,
                   trailing: option.value == value
                       ? Icon(
-                          BuzzIcons.check,
+                          ColmenisIcons.check,
                           size: 18,
                           color: context.colors.primary,
                         )
@@ -248,7 +248,7 @@ class _InviteRowChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Icon(
-      BuzzIcons.chevronRight,
+      ColmenisIcons.chevronRight,
       size: 18,
       color: context.colors.onSurfaceVariant,
     );

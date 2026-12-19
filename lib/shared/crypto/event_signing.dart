@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:buzz_secp256k1/buzz_secp256k1.dart' as secp256k1;
+import 'package:colmenis_secp256k1/colmenis_secp256k1.dart' as secp256k1;
 import 'package:nostr/nostr.dart' as nostr;
 
 final _hex64 = RegExp(r'^[0-9a-fA-F]{64}$');

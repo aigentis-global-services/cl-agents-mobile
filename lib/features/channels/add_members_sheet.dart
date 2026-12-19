@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/app_list_card_item.dart';
 import '../../shared/widgets/avatar_image.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/relay/relay.dart';
@@ -49,7 +49,7 @@ Future<bool?> showAddChannelMembersSheet({
     }
   }
   final mediaQuery = MediaQuery.of(context);
-  return showBuzzModalBottomSheet<bool>(
+  return showColmenisModalBottomSheet<bool>(
     context: context,
     title: 'Add members',
     isScrollControlled: true,
@@ -315,7 +315,7 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                 onChanged: (value) => query.value = value,
                 decoration: const InputDecoration(
                   hintText: 'Search for people or agents',
-                  prefixIcon: Icon(BuzzIcons.search),
+                  prefixIcon: Icon(ColmenisIcons.search),
                 ),
               ),
               if (selectedUsers.value.isNotEmpty) ...[
@@ -345,7 +345,7 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                 child: availableUsers.isEmpty && !searchFailed
                     ? Center(
                         child: searching
-                            ? const BuzzLoadingIndicator(
+                            ? const ColmenisLoadingIndicator(
                                 size: 44,
                                 semanticLabel: 'Searching people and agents',
                               )
@@ -416,7 +416,7 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                 trailing: Icon(
-                                  BuzzIcons.plus,
+                                  ColmenisIcons.plus,
                                   color: context.colors.onSurfaceVariant,
                                 ),
                                 onTap: available

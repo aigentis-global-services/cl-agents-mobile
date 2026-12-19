@@ -8,7 +8,7 @@ import '../community/community_provider.dart';
 
 import 'pending_share.dart';
 
-const _channel = MethodChannel('buzz/share_suggestions');
+const _channel = MethodChannel('colmenis/share_suggestions');
 
 /// Tells iOS the person just sent a top-level message in this conversation,
 /// so the share sheet can suggest it. Thread replies and incoming messages

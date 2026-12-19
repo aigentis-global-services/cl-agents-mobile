@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel_typing_provider.dart';
-import 'package:buzz/features/channels/me/solo_working_dots.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/features/channels/default_agent_launcher.dart';
-import 'package:buzz/features/agents/agents_page.dart';
+import 'package:colmenis/features/channels/channel_typing_provider.dart';
+import 'package:colmenis/features/channels/me/solo_working_dots.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/features/channels/default_agent_launcher.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/me/me_page.dart';
-import 'package:buzz/features/channels/me/me_unread_provider.dart';
-import 'package:buzz/features/channels/unread_badge/observed_unread_event.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/features/home/messages_filters.dart';
-import 'package:buzz/shared/me/me_assistants.dart';
-import 'package:buzz/shared/me/me_groups.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/me/me_page.dart';
+import 'package:colmenis/features/channels/me/me_unread_provider.dart';
+import 'package:colmenis/features/channels/unread_badge/observed_unread_event.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/features/home/messages_filters.dart';
+import 'package:colmenis/shared/me/me_assistants.dart';
+import 'package:colmenis/shared/me/me_groups.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 
 Channel chat(String id, {bool member = true, bool archived = false}) => Channel(
   id: id,

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:buzz/features/profile/profile_avatar_crop_page.dart';
+import 'package:colmenis/features/profile/profile_avatar_crop_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

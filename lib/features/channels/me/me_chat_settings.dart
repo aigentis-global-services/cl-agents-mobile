@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/theme/theme.dart';
-import '../../../shared/theme/buzz_icons.dart';
+import '../../../shared/theme/colmenis_icons.dart';
 import '../../../shared/widgets/app_list.dart';
 import '../../../shared/widgets/app_list_card.dart';
 import '../../../shared/widgets/avatar_image.dart';
@@ -40,7 +40,7 @@ class MeChatSettings extends StatelessWidget {
           backgroundColor: context.controlSurface,
           fallback: hasAgent
               ? Text(agentInitial)
-              : const Icon(BuzzIcons.plus, size: 20),
+              : const Icon(ColmenisIcons.plus, size: 20),
         ),
         title: Text('Agent', style: context.textTheme.bodyLarge),
         subtitle: Text(
@@ -50,7 +50,7 @@ class MeChatSettings extends StatelessWidget {
           ),
         ),
         trailing: Icon(
-          BuzzIcons.chevronRight,
+          ColmenisIcons.chevronRight,
           size: 18,
           color: context.colors.onSurfaceVariant,
         ),
@@ -60,7 +60,7 @@ class MeChatSettings extends StatelessWidget {
         leading: SizedBox.square(
           dimension: 32,
           child: Icon(
-            BuzzIcons.workspace,
+            ColmenisIcons.workspace,
             size: 22,
             color: context.colors.onSurfaceVariant,
           ),
@@ -73,7 +73,7 @@ class MeChatSettings extends StatelessWidget {
           ),
         ),
         trailing: Icon(
-          BuzzIcons.chevronRight,
+          ColmenisIcons.chevronRight,
           size: 18,
           color: context.colors.onSurfaceVariant,
         ),

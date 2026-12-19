@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/deep_link_dispatcher.dart';
-import 'package:buzz/features/invites/invite_join_provider.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/deep_link_dispatcher.dart';
+import 'package:colmenis/features/invites/invite_join_provider.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
@@ -20,7 +20,7 @@ void main() {
     testWidgets('hosted handler drains queued links after $outcome setup', (
       tester,
     ) async {
-      final BuzzDeepLink first = outcome == 'declined'
+      final ColmenisDeepLink first = outcome == 'declined'
           ? const AddCommunityDeepLink(
               relayUrl: 'wss://one.relay.colmenis.ai',
               name: 'One',
@@ -44,7 +44,7 @@ void main() {
         duplicate,
         second,
       ]);
-      final handled = <BuzzDeepLink>[];
+      final handled = <ColmenisDeepLink>[];
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -91,8 +91,8 @@ void main() {
     final firstId = 'aa' * 32;
     final secondId = 'bb' * 32;
     controller
-      ..add(Uri.parse('buzz://message?channel=$channelId&id=$firstId'))
-      ..add(Uri.parse('buzz://message?channel=$channelId&id=$secondId'));
+      ..add(Uri.parse('colmenis://message?channel=$channelId&id=$firstId'))
+      ..add(Uri.parse('colmenis://message?channel=$channelId&id=$secondId'));
     await tester.pump();
 
     expect(
@@ -412,7 +412,7 @@ void main() {
     final session = _MetadataRelaySession([
       _channelMeta('unjoined-channel', 'agents', 'open'),
     ], gate: gate);
-    final opened = <BuzzDeepLink>[];
+    final opened = <ColmenisDeepLink>[];
 
     await tester.pumpWidget(
       ProviderScope(
@@ -1213,17 +1213,17 @@ class _ThrowingCommunityStorage extends CommunityStorage {
 }
 
 class _QueuedPendingDeepLinkNotifier extends PendingDeepLinkNotifier {
-  _QueuedPendingDeepLinkNotifier(List<BuzzDeepLink> links)
+  _QueuedPendingDeepLinkNotifier(List<ColmenisDeepLink> links)
     : _links = List.of(links);
 
-  final List<BuzzDeepLink> _links;
+  final List<ColmenisDeepLink> _links;
   int consumeCalls = 0;
 
-  BuzzDeepLink? get _firstOrNull => _links.isEmpty ? null : _links.first;
-  BuzzDeepLink? get current => _firstOrNull;
+  ColmenisDeepLink? get _firstOrNull => _links.isEmpty ? null : _links.first;
+  ColmenisDeepLink? get current => _firstOrNull;
 
   @override
-  BuzzDeepLink? build() => _firstOrNull;
+  ColmenisDeepLink? build() => _firstOrNull;
 
   @override
   void consume() {
@@ -1236,11 +1236,11 @@ class _QueuedPendingDeepLinkNotifier extends PendingDeepLinkNotifier {
 class _RecordingPendingDeepLinkNotifier extends PendingDeepLinkNotifier {
   _RecordingPendingDeepLinkNotifier(this.link);
 
-  final BuzzDeepLink link;
+  final ColmenisDeepLink link;
   int consumeCalls = 0;
 
   @override
-  BuzzDeepLink? build() => link;
+  ColmenisDeepLink? build() => link;
 
   @override
   void consume() {
@@ -1252,10 +1252,10 @@ class _RecordingPendingDeepLinkNotifier extends PendingDeepLinkNotifier {
 class _FakePendingDeepLinkNotifier extends PendingDeepLinkNotifier {
   _FakePendingDeepLinkNotifier(this.link);
 
-  final BuzzDeepLink link;
+  final ColmenisDeepLink link;
 
   @override
-  BuzzDeepLink? build() => link;
+  ColmenisDeepLink? build() => link;
 }
 
 NostrEvent _channelMeta(
@@ -1365,7 +1365,7 @@ class _CapturedDestination extends StatelessWidget {
   const _CapturedDestination({required this.channel, required this.link});
 
   final Channel channel;
-  final BuzzDeepLink link;
+  final ColmenisDeepLink link;
 
   @override
   Widget build(BuildContext context) => const SizedBox();

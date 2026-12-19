@@ -1,6 +1,6 @@
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile_proof.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile_proof.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'verified_profile_fixture.dart';

@@ -26,7 +26,7 @@ class IosMediaCarousel extends HookWidget {
     required this.onPageChanged,
   });
 
-  static const viewType = 'buzz/ios_media_carousel';
+  static const viewType = 'colmenis/ios_media_carousel';
   final List<ImageProvider<Object>> providers;
   final List<String> labels;
   final double width;

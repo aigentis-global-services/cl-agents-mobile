@@ -1,4 +1,4 @@
-import 'package:buzz/features/channels/message_content/edited_marker.dart';
+import 'package:colmenis/features/channels/message_content/edited_marker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -66,7 +66,7 @@ void main() {
         '[a](b) [c](d)',
         'go to(https://x.io',
         'see x+1.y-z://host',
-        'buzz://message?channel=c&id=e',
+        'colmenis://message?channel=c&id=e',
         'kept $editedSlot as written',
       ]) {
         expect(withEditedSlot(markdown), isNull, reason: markdown);

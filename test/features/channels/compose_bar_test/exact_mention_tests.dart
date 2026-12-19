@@ -182,7 +182,7 @@ void exactMentionTests() {
               UserProfile(
                 pubkey: first,
                 displayName: 'Renamed',
-                // The viewer's own agent. An earlier Buzz's agent is not on
+                // The viewer's own agent. An earlier Colmenis's agent is not on
                 // the Agents page; a listed one is.
                 ownerPubkey: switch (scenario) {
                   'non-member denied agent' => second,
@@ -227,7 +227,7 @@ void exactMentionTests() {
         'non-member listed own agent',
         'non-member own agent, list unknown',
       ].contains(scenario);
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       if (outsider) {
         expect(
@@ -310,14 +310,14 @@ void exactMentionTests() {
       expect(controller.text, '@Scout ');
       await pick(tester, '@Scout @', last: true);
       expect(controller.text, '@Scout ($first) @Scout ($second) ');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, second]);
       await pick(tester, '@');
       await pick(tester, '@Scout @', last: true);
       await tester.enterText(find.byType(TextField), '@Scout ($second) ');
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [second]);
     },
@@ -342,7 +342,7 @@ void exactMentionTests() {
         controller.text,
         '`ping @Scout now` @SCOUT ($first) @Scout ($second) ',
       );
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, second]);
     },
@@ -375,7 +375,7 @@ void exactMentionTests() {
         controller.text,
         '$code${prose ? 'hi @Scout ($first)\n' : ''}@Scout ($second) ',
       );
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, second]);
     });
@@ -402,7 +402,7 @@ void exactMentionTests() {
       await pick(tester, '@');
       await pick(tester, '$before@Scout$after@', last: true);
       expect(controller.text, '$before@Scout ($first)$after@Scout ($second) ');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, second]);
     });
@@ -423,7 +423,7 @@ void exactMentionTests() {
       await pick(tester, '@');
       await pick(tester, '`ping @Scout now` @', last: true);
       expect(controller.text, '`ping @Scout now` @Scout ($second) ');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, second]);
     },
@@ -450,7 +450,7 @@ void exactMentionTests() {
         '@Scout and @Scout ($second) ',
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, second]);
     },
@@ -486,7 +486,7 @@ void exactMentionTests() {
         controller.text,
         '@Scout ($first) and @Scout Leader @Scout ($second) ',
       );
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(sent, [first, third, second]);
     },
@@ -501,7 +501,7 @@ void exactMentionTests() {
     ], (_, keys, {mediaTags = const []}) async => sent = keys);
     await tester.enterText(find.byType(TextField), '@Scout ($second)');
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+    await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
     await tester.pumpAndSettle();
     expect(sent, isEmpty);
   });
@@ -519,7 +519,7 @@ void exactMentionTests() {
     });
     await tester.enterText(find.byType(TextField), '@Scout hello');
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+    await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
     await tester.pumpAndSettle();
     expect(sent, isFalse);
     expect(

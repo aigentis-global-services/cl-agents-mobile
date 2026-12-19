@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/builderlab_build.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_build.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -19,8 +19,8 @@ void main() {
     '0000000000000000000000000000000000000000000000000000000000000001',
   );
   final organization = Uri.parse('https://block.example.com');
-  const relayHost = 'buzz.block.example.com';
-  const orgSessionKey = 'buzz_hosted_session_block_example_com_v1';
+  const relayHost = 'colmenis.block.example.com';
+  const orgSessionKey = 'colmenis_hosted_session_block_example_com_v1';
   final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
@@ -45,7 +45,7 @@ void main() {
         (organization, orgSessionKey),
         (
           BuilderlabAccountClient.origin,
-          'buzz_hosted_session_app_builderlab_xyz_v1',
+          'colmenis_hosted_session_app_builderlab_xyz_v1',
         ),
       ]) {
         await const FlutterSecureStorage().write(
@@ -59,35 +59,35 @@ void main() {
         );
       }
       final stalled = Completer<http.Response>();
-      BuilderlabAccountClient client({required bool stall}) =>
-          BuilderlabAccountClient(
-            accountOrigin: stall ? organization : null,
-            httpClient: MockClient((request) async {
-              return switch (request.url.path) {
-                '/api/goose/v1/auth/me' => me(),
-                '/api/goose/v1/buzz/nostr-identities/current' => http.Response(
-                  jsonEncode({
-                    'identity': {'pubkey_hex': keys.public},
-                  }),
-                  200,
-                ),
-                '/api/goose/v1/buzz/identity/assertions' =>
-                  stall
-                      ? stalled.future
-                      : http.Response(
-                          jsonEncode({
-                            'assertion': testAssertion('hosted-token'),
-                            'nostr_pubkey': keys.public,
-                            'expires_at':
-                                DateTime.now().millisecondsSinceEpoch ~/ 1000 +
-                                120,
-                          }),
-                          200,
-                        ),
-                _ => http.Response('{}', 404),
-              };
-            }),
-          );
+      BuilderlabAccountClient client({
+        required bool stall,
+      }) => BuilderlabAccountClient(
+        accountOrigin: stall ? organization : null,
+        httpClient: MockClient((request) async {
+          return switch (request.url.path) {
+            '/api/goose/v1/auth/me' => me(),
+            '/api/goose/v1/colmenis/nostr-identities/current' => http.Response(
+              jsonEncode({
+                'identity': {'pubkey_hex': keys.public},
+              }),
+              200,
+            ),
+            '/api/goose/v1/colmenis/identity/assertions' =>
+              stall
+                  ? stalled.future
+                  : http.Response(
+                      jsonEncode({
+                        'assertion': testAssertion('hosted-token'),
+                        'nostr_pubkey': keys.public,
+                        'expires_at':
+                            DateTime.now().millisecondsSinceEpoch ~/ 1000 + 120,
+                      }),
+                      200,
+                    ),
+            _ => http.Response('{}', 404),
+          };
+        }),
+      );
       final auth = HostedRelayAuth(
         client(stall: false),
         organization: client(stall: true),

@@ -13,7 +13,7 @@ enum HomeScreenShortcut {
   final String type;
 }
 
-const _channel = MethodChannel('buzz/home_screen_shortcuts');
+const _channel = MethodChannel('colmenis/home_screen_shortcuts');
 
 /// The latest tapped shortcut that Home has not run yet.
 final pendingHomeScreenShortcut = ValueNotifier<HomeScreenShortcut?>(null);

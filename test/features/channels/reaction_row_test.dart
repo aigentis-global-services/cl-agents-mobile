@@ -1,35 +1,35 @@
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_render.dart';
-import 'package:buzz/shared/emoji/native_emoji_glyph.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_render.dart';
+import 'package:colmenis/shared/emoji/native_emoji_glyph.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:buzz/shared/emoji/emoji_avatar.dart';
+import 'package:colmenis/shared/emoji/emoji_avatar.dart';
 import 'dart:async';
 import 'dart:ui' show SemanticsAction;
-import 'package:buzz/shared/theme/buzz_icons.dart';
-import 'package:buzz/features/channels/channel_identity_names_provider.dart';
-import 'package:buzz/shared/identity_names/identity_names.dart';
-import 'package:buzz/features/channels/message_long_press_region.dart';
-import 'package:buzz/features/channels/reaction_row.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/native_media_headers.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
+import 'package:colmenis/features/channels/channel_identity_names_provider.dart';
+import 'package:colmenis/shared/identity_names/identity_names.dart';
+import 'package:colmenis/features/channels/message_long_press_region.dart';
+import 'package:colmenis/features/channels/reaction_row.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/native_media_headers.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'dart:convert';
-import 'package:buzz/features/channels/timeline_message.dart';
-import 'package:buzz/shared/emoji/emoji_burst.dart';
-import 'package:buzz/shared/emoji/emoji_data.dart';
-import 'package:buzz/shared/emoji/emoji_data_provider.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
+import 'package:colmenis/features/channels/timeline_message.dart';
+import 'package:colmenis/shared/emoji/emoji_burst.dart';
+import 'package:colmenis/shared/emoji/emoji_data.dart';
+import 'package:colmenis/shared/emoji/emoji_data_provider.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
-import 'package:buzz/shared/widgets/native_message_presentation.dart';
+import 'package:colmenis/shared/widgets/native_message_presentation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show Override;
@@ -417,7 +417,7 @@ void main() {
       );
       final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
       await const FlutterSecureStorage().write(
-        key: 'buzz_hosted_session_org_example_v1',
+        key: 'colmenis_hosted_session_org_example_v1',
         value: jsonEncode({
           'origin': organization.toString(),
           'credential': 'secret',
@@ -444,13 +444,14 @@ void main() {
                 }),
                 200,
               ),
-              '/api/goose/v1/buzz/nostr-identities/current' => http.Response(
-                jsonEncode({
-                  'identity': {'pubkey_hex': keys.public},
-                }),
-                200,
-              ),
-              '/api/goose/v1/buzz/identity/assertions' => http.Response(
+              '/api/goose/v1/colmenis/nostr-identities/current' =>
+                http.Response(
+                  jsonEncode({
+                    'identity': {'pubkey_hex': keys.public},
+                  }),
+                  200,
+                ),
+              '/api/goose/v1/colmenis/identity/assertions' => http.Response(
                 jsonEncode({
                   'assertion': testAssertion('token-${++issued}'),
                   'nostr_pubkey': keys.public,

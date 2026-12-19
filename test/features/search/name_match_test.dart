@@ -1,7 +1,7 @@
-import 'package:buzz/features/search/name_match.dart';
+import 'package:colmenis/features/search/name_match.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Expected ranks come from buzz-app `src/features/search/match.ts`
+// Expected ranks come from colmenis-app `src/features/search/match.ts`
 // (`matchRank`) run on the same inputs, so both clients rank a query alike.
 void main() {
   test('channel names rank like desktop', () {
@@ -18,7 +18,7 @@ void main() {
       ('release-notes', 'ease', MatchRank.substring),
       ('release-notes', 'releasenotes', MatchRank.wordRuns),
       ('release-notes', 'release notes', MatchRank.wordRuns),
-      ('buzz-community', 'buzz community', MatchRank.wordRuns),
+      ('colmenis-community', 'colmenis community', MatchRank.wordRuns),
       ('team-launch-planning', 'tlp', MatchRank.wordRuns),
       ('release-notes', 'reln', MatchRank.wordRuns),
       ('build_and_deploy', 'bd', MatchRank.wordRuns),

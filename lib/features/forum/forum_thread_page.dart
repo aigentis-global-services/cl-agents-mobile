@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/mentions/agent_identity_provider.dart';
 import '../../shared/relay/relay_closed_policy.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/avatar_image.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/load_error_view.dart';
@@ -90,7 +90,7 @@ class ForumThreadPage extends HookConsumerWidget {
               onPressed: () =>
                   _showPostActions(context, ref, threadAsync.value!),
               tooltip: 'Post actions',
-              icon: const Icon(BuzzIcons.ellipsis),
+              icon: const Icon(ColmenisIcons.ellipsis),
             ),
         ],
       ),
@@ -100,7 +100,7 @@ class ForumThreadPage extends HookConsumerWidget {
         loading: () => Padding(
           padding: EdgeInsets.only(top: frostedAppBarHeight(context)),
           child: const Center(
-            child: BuzzLoadingIndicator(
+            child: ColmenisLoadingIndicator(
               size: 44,
               semanticLabel: 'Loading thread',
             ),
@@ -131,7 +131,7 @@ class ForumThreadPage extends HookConsumerWidget {
     WidgetRef ref,
     ForumThreadResponse thread,
   ) {
-    showBuzzModalBottomSheet<void>(
+    showColmenisModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
@@ -147,7 +147,7 @@ class ForumThreadPage extends HookConsumerWidget {
             child: SheetActionSection(
               children: [
                 ListTile(
-                  leading: const Icon(BuzzIcons.copy),
+                  leading: const Icon(ColmenisIcons.copy),
                   title: const Text('Copy text'),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -156,7 +156,7 @@ class ForumThreadPage extends HookConsumerWidget {
                 ),
                 ListTile(
                   leading: Icon(
-                    BuzzIcons.trash2,
+                    ColmenisIcons.trash2,
                     color: sheetContext.colors.error,
                   ),
                   title: Text(
@@ -177,7 +177,7 @@ class ForumThreadPage extends HookConsumerWidget {
   }
 
   void _confirmDeletePost(BuildContext context, WidgetRef ref, String eventId) {
-    showBuzzDialog<void>(
+    showColmenisDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete post'),
@@ -274,7 +274,7 @@ class _ThreadContent extends HookConsumerWidget {
                 child: Row(
                   children: [
                     Icon(
-                      BuzzIcons.messageSquare,
+                      ColmenisIcons.messageSquare,
                       size: 16,
                       color: context.colors.onSurfaceVariant,
                     ),
@@ -554,7 +554,7 @@ class _ReplyRow extends ConsumerWidget {
                 child: IconButton(
                   onPressed: () => _showActions(context, ref),
                   icon: Icon(
-                    BuzzIcons.ellipsis,
+                    ColmenisIcons.ellipsis,
                     size: 16,
                     color: context.colors.onSurfaceVariant,
                   ),
@@ -592,7 +592,7 @@ class _ReplyRow extends ConsumerWidget {
         currentPubkey != null &&
         reply.pubkey.toLowerCase() == currentPubkey!.toLowerCase();
 
-    showBuzzModalBottomSheet<void>(
+    showColmenisModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
@@ -608,7 +608,7 @@ class _ReplyRow extends ConsumerWidget {
             child: SheetActionSection(
               children: [
                 ListTile(
-                  leading: const Icon(BuzzIcons.copy),
+                  leading: const Icon(ColmenisIcons.copy),
                   title: const Text('Copy text'),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -618,7 +618,7 @@ class _ReplyRow extends ConsumerWidget {
                 if (isOwn)
                   ListTile(
                     leading: Icon(
-                      BuzzIcons.trash2,
+                      ColmenisIcons.trash2,
                       color: sheetContext.colors.error,
                     ),
                     title: Text(
@@ -639,7 +639,7 @@ class _ReplyRow extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, WidgetRef ref) {
-    showBuzzDialog<void>(
+    showColmenisDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete reply'),

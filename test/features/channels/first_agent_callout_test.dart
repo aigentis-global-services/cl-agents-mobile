@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:ui' show SemanticsAction;
 
-import 'package:buzz/features/channels/default_agent_launcher.dart';
-import 'package:buzz/features/channels/first_agent_callout.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/default_agent_launcher.dart';
+import 'package:colmenis/features/channels/first_agent_callout.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

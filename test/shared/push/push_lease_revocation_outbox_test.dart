@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
-import 'package:buzz/shared/push/push_lease_revocation_outbox.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
+import 'package:colmenis/shared/push/push_lease_revocation_outbox.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,14 +21,14 @@ import '../community/community_storage_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeSecureStorage secure;
-  late BuzzPushLeaseRevocationStorage storage;
+  late ColmenisPushLeaseRevocationStorage storage;
   late _Clock clock;
   late _WakeScheduler scheduler;
   late nostr.Keys keys;
 
   setUp(() {
     secure = FakeSecureStorage();
-    storage = BuzzPushLeaseRevocationStorage(secure: secure);
+    storage = ColmenisPushLeaseRevocationStorage(secure: secure);
     clock = _Clock(1_000_000);
     scheduler = _WakeScheduler();
     keys = nostr.Keys.generate();
@@ -72,8 +72,8 @@ void main() {
       final auth = _AssertingRelayAuth();
       addTearDown(auth.dispose);
 
-      await publishBuzzPushLeaseRevocation(
-        BuzzPushLeaseRevocationRecord(
+      await publishColmenisPushLeaseRevocation(
+        ColmenisPushLeaseRevocationRecord(
           relayUrl: 'http://127.0.0.1:${server.port}',
           relayOrigin: origin,
           memberPubkey: keys.public,
@@ -104,7 +104,7 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(const MethodChannel('buzz/push'), (
+      messenger.setMockMethodCallHandler(const MethodChannel('colmenis/push'), (
         call,
       ) async {
         expect(call.method, 'endpointGrants');
@@ -123,7 +123,7 @@ void main() {
       });
       addTearDown(
         () => messenger.setMockMethodCallHandler(
-          const MethodChannel('buzz/push'),
+          const MethodChannel('colmenis/push'),
           null,
         ),
       );
@@ -170,8 +170,9 @@ void main() {
         ).copyWith(
           pubkey: keys.public,
           pushNotificationsEnabled: true,
-          pushSubscriptionState: const BuzzPushLeaseSubscriptionState.desired()
-              .withReservedGeneration(4),
+          pushSubscriptionState:
+              const ColmenisPushLeaseSubscriptionState.desired()
+                  .withReservedGeneration(4),
         );
     final grant = _grant(expiresAt: clock.seconds + 3600);
 
@@ -198,8 +199,9 @@ void main() {
         ).copyWith(
           pubkey: keys.public,
           pushNotificationsEnabled: true,
-          pushSubscriptionState: const BuzzPushLeaseSubscriptionState.desired()
-              .withReservedGeneration(4),
+          pushSubscriptionState:
+              const ColmenisPushLeaseSubscriptionState.desired()
+                  .withReservedGeneration(4),
         );
     final first = _outbox(
       storage: storage,
@@ -217,7 +219,7 @@ void main() {
     expect(pending.installationId, community.pushLeaseInstallationId);
     expect(pending.expiresAt, isNull);
     clock.seconds = pending.nextAttemptAt;
-    final published = <BuzzPushLeaseRevocationRecord>[];
+    final published = <ColmenisPushLeaseRevocationRecord>[];
     final restarted = _outbox(
       storage: storage,
       clock: clock,
@@ -245,7 +247,7 @@ void main() {
       pubkey: keys.public,
       nsec: keys.nsec,
       pushNotificationsEnabled: true,
-      pushSubscriptionState: const BuzzPushLeaseSubscriptionState.desired()
+      pushSubscriptionState: const ColmenisPushLeaseSubscriptionState.desired()
           .withReservedGeneration(4),
       addedAt: DateTime.fromMillisecondsSinceEpoch(0),
     );
@@ -439,12 +441,12 @@ void main() {
   });
 }
 
-BuzzPushLeaseRevocationOutbox _outbox({
-  required BuzzPushLeaseRevocationStorage storage,
+ColmenisPushLeaseRevocationOutbox _outbox({
+  required ColmenisPushLeaseRevocationStorage storage,
   required _Clock clock,
   required _WakeScheduler scheduler,
-  required BuzzPushLeaseRevocationPublisher publisher,
-}) => BuzzPushLeaseRevocationOutbox(
+  required ColmenisPushLeaseRevocationPublisher publisher,
+}) => ColmenisPushLeaseRevocationOutbox(
   storage: storage,
   publisher: publisher,
   now: clock.call,
@@ -453,11 +455,11 @@ BuzzPushLeaseRevocationOutbox _outbox({
   scheduleWake: scheduler.schedule,
 );
 
-BuzzPushLeaseRevocationRecord _record({
+ColmenisPushLeaseRevocationRecord _record({
   required nostr.Keys keys,
   required _Clock clock,
   String installationId = '00000000000000000000000000000000',
-}) => BuzzPushLeaseRevocationRecord(
+}) => ColmenisPushLeaseRevocationRecord(
   relayUrl: 'https://relay.example',
   relayOrigin: 'wss://relay.example',
   memberPubkey: keys.public,
@@ -469,16 +471,17 @@ BuzzPushLeaseRevocationRecord _record({
   nextAttemptAt: clock.seconds,
 );
 
-BuzzPushEndpointGrant _grant({required int expiresAt}) => BuzzPushEndpointGrant(
-  relayOrigin: 'wss://relay.example',
-  relayPubkey: 'a' * 64,
-  installationId: '0' * 32,
-  endpointGrant: 'opaque',
-  endpointHash: 'b' * 64,
-  endpointEpoch: 1,
-  generation: 1,
-  expiresAt: expiresAt,
-);
+ColmenisPushEndpointGrant _grant({required int expiresAt}) =>
+    ColmenisPushEndpointGrant(
+      relayOrigin: 'wss://relay.example',
+      relayPubkey: 'a' * 64,
+      installationId: '0' * 32,
+      endpointGrant: 'opaque',
+      endpointHash: 'b' * 64,
+      endpointEpoch: 1,
+      generation: 1,
+      expiresAt: expiresAt,
+    );
 
 class _Clock {
   _Clock(this.seconds);

@@ -43,7 +43,7 @@ Future<String?> recoverOrganizationKey(
   if (!await stepUp()) throw OrganizationRecoveryFailure.stepUpAbandoned;
   final Map<String, dynamic> recovered;
   try {
-    recovered = await account.post('/v1/buzz/nsec-backups/recovery', {});
+    recovered = await account.post('/v1/colmenis/nsec-backups/recovery', {});
   } on AccountFailure catch (error) {
     // A tenant without backups refuses definitively.
     if (error == AccountFailure.rejected) return null;

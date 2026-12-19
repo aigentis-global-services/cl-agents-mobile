@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
 import '../community/community.dart';
 import '../deeplink/deep_link.dart';
@@ -37,7 +37,7 @@ class HostedAdmission {
   final Future<void> Function(Community)? _probe;
 
   Future<Community> prepare(
-    BuzzDeepLink link,
+    ColmenisDeepLink link,
     String subject,
     String pubkey, {
     bool Function()? isCurrent,

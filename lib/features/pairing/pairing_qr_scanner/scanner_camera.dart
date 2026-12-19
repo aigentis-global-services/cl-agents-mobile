@@ -86,7 +86,7 @@ class _QrScannerCamera extends HookWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        BuzzIcons.cameraOff,
+                        ColmenisIcons.cameraOff,
                         size: 48,
                         color: Colors.white.withValues(alpha: 0.72),
                       ),

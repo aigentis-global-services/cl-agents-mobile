@@ -332,7 +332,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
         // The app gate owns the existing self-hosted identity-choice flow.
         pending!.open(
           Uri(
-            scheme: 'buzz',
+            scheme: deepLinkScheme,
             host: 'add-community',
             queryParameters: {
               'relay': community.relayUrl,
@@ -370,7 +370,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
           : IconButton(
               tooltip: 'Close community switcher',
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(BuzzIcons.x),
+              icon: const Icon(ColmenisIcons.x),
             ),
       actions: [
         TextButton(
@@ -425,7 +425,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
                 ),
               communitiesAsync.when(
                 loading: () => const Center(
-                  child: BuzzLoadingIndicator(
+                  child: ColmenisLoadingIndicator(
                     size: 40,
                     semanticLabel: 'Loading communities',
                   ),
@@ -574,7 +574,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
                       right: 0,
                       child: Center(
                         child: RepaintBoundary(
-                          child: BuzzLoadingIndicator(
+                          child: ColmenisLoadingIndicator(
                             key: const Key('community-switch-loading'),
                             size: 18,
                             color: context.colors.onSecondaryContainer,

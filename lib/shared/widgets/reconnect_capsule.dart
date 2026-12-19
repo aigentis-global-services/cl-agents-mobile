@@ -1,4 +1,4 @@
-part of 'buzz_toast.dart';
+part of 'colmenis_toast.dart';
 
 /// Parent-owned persistent feedback with the same motion as transient toasts.
 class ReconnectCapsule extends HookWidget {

@@ -1,4 +1,4 @@
-import BuzzPushKit
+import ColmenisPushKit
 import Flutter
 import Intents
 
@@ -15,7 +15,7 @@ final class ShareSuggestions {
   }
 
   func attach(messenger: FlutterBinaryMessenger) {
-    FlutterMethodChannel(name: "buzz/share_suggestions", binaryMessenger: messenger)
+    FlutterMethodChannel(name: "colmenis/share_suggestions", binaryMessenger: messenger)
       .setMethodCallHandler { [weak self] call, result in
         guard call.method == "donate" else {
           result(FlutterMethodNotImplemented)
@@ -31,7 +31,7 @@ final class ShareSuggestions {
           return
         }
         // An age restriction purges every interaction; don't add new ones.
-        guard !BuzzAgeRestrictionSession.isRestricted(containerURL: self.containerURL()) else {
+        guard !ColmenisAgeRestrictionSession.isRestricted(containerURL: self.containerURL()) else {
           result(nil)
           return
         }
@@ -43,7 +43,7 @@ final class ShareSuggestions {
           // A restriction confirmed while this donation was in flight purged
           // interactions before it landed; purge again so it can't survive.
           if let self,
-            BuzzAgeRestrictionSession.isRestricted(containerURL: self.containerURL())
+            ColmenisAgeRestrictionSession.isRestricted(containerURL: self.containerURL())
           {
             self.cleanup().request { cleanupError in
               if let cleanupError {
@@ -61,10 +61,10 @@ final class ShareSuggestions {
   }
 
   /// The age gate's durable cleanup: a failed deletion is retried at launch.
-  private func cleanup() -> BuzzInteractionCleanupRetry {
-    BuzzInteractionCleanupRetry(
+  private func cleanup() -> ColmenisInteractionCleanupRetry {
+    ColmenisInteractionCleanupRetry(
       containerURL: containerURL(),
-      deletion: BuzzInteractionDeletionDeadline(
+      deletion: ColmenisInteractionDeletionDeadline(
         timeout: 5,
         deleteAllInteractions: { completion in INInteraction.deleteAll(completion: completion) },
         scheduleTimeout: { delay, action in

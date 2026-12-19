@@ -1,17 +1,17 @@
 import 'dart:convert';
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/features/channels/me/me_workspace_picker.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/me/me_page.dart';
-import 'package:buzz/features/channels/me/new_me_project.dart';
-import 'package:buzz/shared/me/me_assistants.dart';
-import 'package:buzz/shared/me/me_groups.dart';
-import 'package:buzz/shared/me/me_project_creation.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/features/channels/me/me_workspace_picker.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/me/me_page.dart';
+import 'package:colmenis/features/channels/me/new_me_project.dart';
+import 'package:colmenis/shared/me/me_assistants.dart';
+import 'package:colmenis/shared/me/me_groups.dart';
+import 'package:colmenis/shared/me/me_project_creation.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,7 +228,7 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         final relay = _Relay();
         final sync = MeSync(relay, config, prefs: prefs);
-        const channel = MethodChannel('buzz/profile_text_editor');
+        const channel = MethodChannel('colmenis/profile_text_editor');
         var forms = 0;
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           channel,
@@ -293,7 +293,7 @@ void main() {
             MeProjectCreation.pending(sync)?.name,
             forms == 1 ? 'Private project' : 'Replacement project',
           );
-          const channel = MethodChannel('buzz/profile_text_editor');
+          const channel = MethodChannel('colmenis/profile_text_editor');
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             channel,
             (call) async {

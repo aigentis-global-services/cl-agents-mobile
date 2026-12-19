@@ -1,18 +1,18 @@
-import 'package:buzz/app.dart';
-import 'package:buzz/features/activity/activity_page.dart';
-import 'package:buzz/features/age_gate/age_signal_provider.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/app.dart';
+import 'package:colmenis/features/activity/activity_page.dart';
+import 'package:colmenis/features/age_gate/age_signal_provider.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
-import 'package:buzz/features/activity/activity_provider.dart';
-import 'package:buzz/features/activity/feed_item.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/activity/activity_provider.dart';
+import 'package:colmenis/features/activity/feed_item.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 

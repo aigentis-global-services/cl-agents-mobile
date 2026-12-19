@@ -14,7 +14,7 @@ import 'profile_setup_avatar_editor.dart';
 @pragma('vm:entry-point')
 Future<void> profileAvatarEditorMain() async {
   WidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('buzz/profile_avatar_sheet');
+  const channel = MethodChannel('colmenis/profile_avatar_sheet');
   final initial =
       await channel.invokeMapMethod<String, dynamic>('initial') ?? {};
   final prefs = await SharedPreferences.getInstance();
@@ -35,7 +35,7 @@ class _ProfileAvatarTheme extends HookWidget {
   Widget build(BuildContext context) {
     final dark = useState(initial['dark'] == true);
     useEffect(() {
-      const appearanceChannel = MethodChannel('buzz/profile_avatar_theme');
+      const appearanceChannel = MethodChannel('colmenis/profile_avatar_theme');
       appearanceChannel.setMethodCallHandler((call) async {
         if (call.method == 'appearance') {
           dark.value = (call.arguments as Map)['dark'] == true;

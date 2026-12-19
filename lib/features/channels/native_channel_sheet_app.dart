@@ -5,7 +5,7 @@ part of 'channel_actions_sheet.dart';
 @pragma('vm:entry-point')
 Future<void> channelSheetMain() async {
   WidgetsFlutterBinding.ensureInitialized();
-  const bridge = MethodChannel('buzz/channel_sheet_content');
+  const bridge = MethodChannel('colmenis/channel_sheet_content');
   final initial =
       await bridge.invokeMapMethod<String, dynamic>('initial') ?? {};
   runApp(ProviderScope(child: _ChannelSheetApp(initial: initial)));
@@ -17,7 +17,7 @@ class _ChannelSheetApp extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bridge = MethodChannel('buzz/channel_sheet_content');
+    const bridge = MethodChannel('colmenis/channel_sheet_content');
     final data = useState(initial);
     useEffect(() {
       bridge.setMethodCallHandler((call) async {
@@ -132,7 +132,7 @@ class ChannelSheetContent extends HookWidget {
                         for (var i = 0; i < sections[index].length; i++) ...[
                           if (i > 0) const SizedBox(width: Grid.xxs),
                           Expanded(
-                            child: BuzzActionTile(
+                            child: ColmenisActionTile(
                               icon: _sheetIcon(sections[index][i]['symbol']),
                               label: sections[index][i]['label'] as String,
                               iconColor: sections[index][i]['label'] == 'Unmute'
@@ -214,7 +214,7 @@ class ChannelSheetContent extends HookWidget {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    BuzzIcons.plus,
+                                    ColmenisIcons.plus,
                                     color: context.colors.onSurfaceVariant,
                                   ),
                                 ),
@@ -233,7 +233,7 @@ class ChannelSheetContent extends HookWidget {
                           trailing: row['symbol'] == 'folder'
                               ? const _ChannelDetailsChevron()
                               : row['symbol'] == 'loading'
-                              ? BuzzLoadingIndicator(
+                              ? ColmenisLoadingIndicator(
                                   size: 20,
                                   semanticLabel: row['label'] as String,
                                 )
@@ -253,23 +253,23 @@ class ChannelSheetContent extends HookWidget {
 }
 
 IconData _sheetIcon(Object? symbol) => switch (symbol) {
-  'star' => BuzzIcons.star,
-  'checkmark' => BuzzIcons.checkCheck,
-  'folder' => BuzzIcons.folderInput,
-  'bell' => BuzzIcons.bell,
-  'bell.slash' => BuzzIcons.bellOff,
-  'gearshape' => BuzzIcons.settings,
-  'doc.on.doc' => BuzzIcons.copy,
-  'number' => BuzzIcons.hash,
-  'rectangle.portrait.and.arrow.right' => BuzzIcons.logOut,
-  'archivebox' => BuzzIcons.archive,
-  'archiveRestore' => BuzzIcons.archiveRestore,
-  'trash' => BuzzIcons.trash2,
-  'pencil' => BuzzIcons.pencil,
-  'plus' => BuzzIcons.plus,
-  'person.2' => BuzzIcons.users,
-  'loading' => BuzzIcons.loaderCircle,
-  'warning' => BuzzIcons.triangleAlert,
-  'join' => BuzzIcons.logIn,
-  _ => BuzzIcons.ellipsis,
+  'star' => ColmenisIcons.star,
+  'checkmark' => ColmenisIcons.checkCheck,
+  'folder' => ColmenisIcons.folderInput,
+  'bell' => ColmenisIcons.bell,
+  'bell.slash' => ColmenisIcons.bellOff,
+  'gearshape' => ColmenisIcons.settings,
+  'doc.on.doc' => ColmenisIcons.copy,
+  'number' => ColmenisIcons.hash,
+  'rectangle.portrait.and.arrow.right' => ColmenisIcons.logOut,
+  'archivebox' => ColmenisIcons.archive,
+  'archiveRestore' => ColmenisIcons.archiveRestore,
+  'trash' => ColmenisIcons.trash2,
+  'pencil' => ColmenisIcons.pencil,
+  'plus' => ColmenisIcons.plus,
+  'person.2' => ColmenisIcons.users,
+  'loading' => ColmenisIcons.loaderCircle,
+  'warning' => ColmenisIcons.triangleAlert,
+  'join' => ColmenisIcons.logIn,
+  _ => ColmenisIcons.ellipsis,
 };

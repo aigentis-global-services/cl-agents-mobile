@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/me/default_agent_writer.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/me/default_agent_writer.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'me_sync_test.dart' show FakeRelay;
 
 void main() {
@@ -93,7 +93,7 @@ void main() {
       expect(decodeDefaultAgent(valid, sync), 'a' * 64);
       expect(decodeDefaultAgent(signed(null, 2), sync), isNull);
       for (final invalid in [
-        signed('a' * 64, 1, coordinate: 'buzz-default-agent-v1:legacy'),
+        signed('a' * 64, 1, coordinate: 'colmenis-default-agent-v1:legacy'),
         signed(null, 1, missing: true),
         signed('invalid', 1),
         NostrEvent.fromJson({...valid.toJson(), 'sig': '0' * 128}),

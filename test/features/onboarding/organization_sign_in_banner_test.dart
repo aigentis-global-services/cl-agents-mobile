@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import 'package:buzz/features/onboarding/organization_sign_in_banner.dart';
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/organization_sign_in.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
-import 'package:buzz/shared/theme/app_theme.dart';
-import 'package:buzz/shared/widgets/buzz_toast.dart';
+import 'package:colmenis/features/onboarding/organization_sign_in_banner.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/organization_sign_in.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/theme/app_theme.dart';
+import 'package:colmenis/shared/widgets/colmenis_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -112,7 +112,7 @@ void main() {
                     bottom: 0,
                     child: Builder(
                       builder: (context) => TextButton(
-                        onPressed: () => showBuzzToast(context, 'Saved'),
+                        onPressed: () => showColmenisToast(context, 'Saved'),
                         child: const Text('Toast'),
                       ),
                     ),
@@ -168,7 +168,7 @@ void main() {
         expect(signIn.account.account?.subject, 'member');
         expect(
           await const FlutterSecureStorage().read(
-            key: 'buzz_hosted_session_organization_example_v1',
+            key: 'colmenis_hosted_session_organization_example_v1',
           ),
           contains('member'),
         );

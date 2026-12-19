@@ -1,36 +1,36 @@
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
-import 'package:buzz/features/home/home_screen_shortcut_host.dart';
-import 'package:buzz/shared/shortcuts/home_screen_shortcuts.dart';
-import 'package:buzz/features/channels/compose_bar.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/features/home/home_screen_shortcut_host.dart';
+import 'package:colmenis/shared/shortcuts/home_screen_shortcuts.dart';
+import 'package:colmenis/features/channels/compose_bar.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
 import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buzz/shared/me/me_chat_creation.dart';
-import 'package:buzz/shared/me/default_agent.dart';
+import 'package:colmenis/shared/me/me_chat_creation.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:nostr/nostr.dart' as nostr;
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/me/me_assistants.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/me/me_assistants.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/me/me_page.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/shared/widgets/buzz_loading_indicator.dart';
-import 'package:buzz/shared/me/me_groups.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/app_list.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/me/me_page.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/shared/widgets/colmenis_loading_indicator.dart';
+import 'package:colmenis/shared/me/me_groups.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/app_list.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
 
 class _CachedProfiles extends UserCacheNotifier {
   _CachedProfiles(this.profiles);
@@ -279,13 +279,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Search chats'), findsNothing);
       expect(find.byType(TextField), findsNothing);
-      expect(find.byIcon(BuzzIcons.edit), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.workspace), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.edit), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.workspace), findsOneWidget);
       final header = tester.widget<FrostedAppBar>(find.byType(FrostedAppBar));
       expect(header.nativeLargeTitle, isTrue);
       expect(header.nativeActions!.map((action) => action.icon), [
-        BuzzIcons.workspace,
-        BuzzIcons.edit,
+        ColmenisIcons.workspace,
+        ColmenisIcons.edit,
       ]);
       expect(find.text('App work'), findsOneWidget);
       expect(find.text('Design agent'), findsOneWidget);
@@ -388,7 +388,7 @@ void main() {
       await tester.tap(find.text('Message Choose an agent'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Hello');
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp).hitTestable().last);
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp).hitTestable().last);
       await tester.pumpAndSettle();
       expect(
         tester
@@ -450,7 +450,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Plan our launch').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp).hitTestable().last);
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp).hitTestable().last);
       await tester.pumpAndSettle();
       expect(MeChatCreation.pending(sync), isNotNull);
       expect(find.text('Retry'), findsOneWidget);
@@ -549,7 +549,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byTooltip('Remove attachment'), findsOneWidget);
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp).hitTestable().last);
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp).hitTestable().last);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(upload.calls, 1);
@@ -714,7 +714,7 @@ void main() {
       (tester) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        const channel = MethodChannel('buzz/profile_text_editor');
+        const channel = MethodChannel('colmenis/profile_text_editor');
         final calls = <MethodCall>[];
         var directoryLoads = 0;
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -883,7 +883,7 @@ void main() {
         failed ? findsOneWidget : findsNothing,
       );
       expect(
-        find.byType(BuzzLoadingIndicator),
+        find.byType(ColmenisLoadingIndicator),
         failed ? findsNothing : findsOneWidget,
       );
       expect(find.text('No chats yet'), findsNothing);

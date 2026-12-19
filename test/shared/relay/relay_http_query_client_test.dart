@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/relay/relay_http_query_client.dart';
-import 'package:buzz/shared/relay/relay_query_response.dart';
+import 'package:colmenis/shared/relay/relay_http_query_client.dart';
+import 'package:colmenis/shared/relay/relay_query_response.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

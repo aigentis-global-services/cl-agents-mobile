@@ -12,7 +12,7 @@ import '../../shared/emoji/emoji_data_provider.dart';
 import '../../shared/emoji/native_emoji_glyph.dart';
 import '../../shared/relay/relay.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/ios_native_segmented_control.dart';
 import '../../shared/widgets/playing_avatar_image.dart';
@@ -330,7 +330,7 @@ class ProfileAvatarEditor extends HookConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
-                    child: BuzzLoadingIndicator(
+                    child: ColmenisLoadingIndicator(
                       semanticLabel: 'Preparing photo',
                     ),
                   ),

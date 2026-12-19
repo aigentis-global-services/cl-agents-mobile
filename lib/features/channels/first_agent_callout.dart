@@ -7,7 +7,7 @@ import '../../shared/theme/theme_provider.dart';
 
 /// The first-agent tip is dismissed once per account and community.
 String firstAgentCalloutKey(MeSync scope) =>
-    'buzz-first-agent-callout.v1:${Uri.encodeComponent(scope.community)}:'
+    'colmenis-first-agent-callout.v1:${Uri.encodeComponent(scope.community)}:'
     '${scope.pubkey}';
 
 /// Whether this account has already dismissed the tip in this community.

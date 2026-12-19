@@ -1,4 +1,4 @@
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -67,7 +67,7 @@ class IosGlassNavigationButton extends HookWidget {
     this.artwork,
   });
 
-  static const viewType = 'buzz/navigation_glass';
+  static const viewType = 'colmenis/navigation_glass';
 
   /// The SF Symbol-style glyph rendered by the native control.
   final IosGlassNavigationIcon icon;
@@ -246,35 +246,42 @@ class IosGlassNavigationButton extends HookWidget {
                           )
                         : Icon(
                             switch (icon) {
-                              IosGlassNavigationIcon.more => BuzzIcons.ellipsis,
-                              IosGlassNavigationIcon.bell => BuzzIcons.bell,
-                              IosGlassNavigationIcon.trash => BuzzIcons.trash2,
+                              IosGlassNavigationIcon.more =>
+                                ColmenisIcons.ellipsis,
+                              IosGlassNavigationIcon.bell => ColmenisIcons.bell,
+                              IosGlassNavigationIcon.trash =>
+                                ColmenisIcons.trash2,
                               IosGlassNavigationIcon.reply =>
-                                BuzzIcons.cornerUpLeft,
+                                ColmenisIcons.cornerUpLeft,
                               IosGlassNavigationIcon.back =>
-                                BuzzIcons.chevronLeft,
-                              IosGlassNavigationIcon.close => BuzzIcons.x,
-                              IosGlassNavigationIcon.check => BuzzIcons.check,
-                              IosGlassNavigationIcon.camera => BuzzIcons.camera,
+                                ColmenisIcons.chevronLeft,
+                              IosGlassNavigationIcon.close => ColmenisIcons.x,
+                              IosGlassNavigationIcon.check =>
+                                ColmenisIcons.check,
+                              IosGlassNavigationIcon.camera =>
+                                ColmenisIcons.camera,
                               IosGlassNavigationIcon.photoLibrary =>
-                                BuzzIcons.images,
+                                ColmenisIcons.images,
                               IosGlassNavigationIcon.palette =>
-                                BuzzIcons.palette,
+                                ColmenisIcons.palette,
                               IosGlassNavigationIcon.droplet =>
-                                BuzzIcons.droplet,
-                              IosGlassNavigationIcon.emoji => BuzzIcons.smile,
-                              IosGlassNavigationIcon.person => BuzzIcons.user,
-                              IosGlassNavigationIcon.frame => BuzzIcons.square,
+                                ColmenisIcons.droplet,
+                              IosGlassNavigationIcon.emoji =>
+                                ColmenisIcons.smile,
+                              IosGlassNavigationIcon.person =>
+                                ColmenisIcons.user,
+                              IosGlassNavigationIcon.frame =>
+                                ColmenisIcons.square,
                               IosGlassNavigationIcon.rotateCamera =>
-                                BuzzIcons.switchCamera,
+                                ColmenisIcons.switchCamera,
                               IosGlassNavigationIcon.shutter =>
-                                BuzzIcons.circle,
+                                ColmenisIcons.circle,
                               IosGlassNavigationIcon.colorSwatch =>
-                                BuzzIcons.circle,
-                              IosGlassNavigationIcon.sun => BuzzIcons.sun,
-                              IosGlassNavigationIcon.moon => BuzzIcons.moon,
+                                ColmenisIcons.circle,
+                              IosGlassNavigationIcon.sun => ColmenisIcons.sun,
+                              IosGlassNavigationIcon.moon => ColmenisIcons.moon,
                               IosGlassNavigationIcon.systemAppearance =>
-                                BuzzIcons.sunMoon,
+                                ColmenisIcons.sunMoon,
                             },
                             size: icon == IosGlassNavigationIcon.shutter
                                 ? controlSize * 0.72

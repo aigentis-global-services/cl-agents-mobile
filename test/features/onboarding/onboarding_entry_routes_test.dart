@@ -1,28 +1,28 @@
-import 'package:buzz/shared/community/community_grid_option.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/community/community_grid_option.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/invites/invite_join_provider.dart';
-import 'package:buzz/features/invites/invite_join_sheet.dart';
-import 'package:buzz/features/onboarding/hosted_connect_page.dart';
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/hosted_app_gate.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/identity_transfer/nsec_import_sheet.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/hosted_community_connection.dart';
-import 'package:buzz/shared/hosted/self_hosted_entry.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/widgets/buzz_sheet_header.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/invites/invite_join_provider.dart';
+import 'package:colmenis/features/invites/invite_join_sheet.dart';
+import 'package:colmenis/features/onboarding/hosted_connect_page.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/hosted_app_gate.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/identity_transfer/nsec_import_sheet.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/hosted_community_connection.dart';
+import 'package:colmenis/shared/hosted/self_hosted_entry.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/widgets/colmenis_sheet_header.dart';
 import 'package:flutter/material.dart';
-import 'package:buzz/shared/widgets/bee_loading_mark.dart';
+import 'package:colmenis/shared/widgets/bee_loading_mark.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -178,7 +178,7 @@ void main() {
       expect(f.flow.stage, HostedFlowStage.working);
       expect(find.byTooltip('Back').hitTestable(), findsNothing);
       expect(find.byType(BeeLoadingMark).hitTestable(), findsOneWidget);
-      expect(find.byType(BuzzSheetHeader), findsNothing);
+      expect(find.byType(ColmenisSheetHeader), findsNothing);
       expect(
         find.byType(HostedConnectPage, skipOffstage: false),
         findsOneWidget,
@@ -194,7 +194,7 @@ void main() {
       );
       expect(find.text('Try again').hitTestable(), findsOneWidget);
       expect(find.byTooltip('Back').hitTestable(), findsOneWidget);
-      expect(find.byType(BuzzSheetHeader), findsNothing);
+      expect(find.byType(ColmenisSheetHeader), findsNothing);
       f.beforeAdmission = null;
       await tester.tap(find.text('Try again').hitTestable());
       await tester.pumpAndSettle();
@@ -286,7 +286,7 @@ void main() {
     Navigator.of(tester.element(find.byType(SelfHostedEntrySheet))).pop();
     await tester.pumpAndSettle();
     await const FlutterSecureStorage().write(
-      key: 'buzz_nsec',
+      key: 'colmenis_nsec',
       value: f.keys.nsec,
     );
     await tester.tap(find.text('Continue').hitTestable());
@@ -298,7 +298,7 @@ void main() {
     final joinHeight = tester.getSize(find.byType(SelfHostedEntrySheet)).height;
     await tester.tap(find.text('Import a Nostr key').hitTestable());
     await tester.pumpAndSettle();
-    expect(find.byType(BuzzSheetHeader), findsNothing);
+    expect(find.byType(ColmenisSheetHeader), findsNothing);
     expect(find.text('Import identity'), findsOneWidget);
     expect(
       ModalRoute.of(tester.element(find.byType(NsecImportSheet))),
@@ -397,7 +397,7 @@ void main() {
           .read(pendingDeepLinkProvider.notifier)
           .open(
             Uri(
-              scheme: 'buzz',
+              scheme: 'colmenis',
               host: 'join',
               queryParameters: {
                 'relay': 'wss://invited.relay.colmenis.ai',
@@ -458,7 +458,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(restarted.stage, HostedFlowStage.signIn);
     expect(find.text('Cancel sign-in').hitTestable(), findsOneWidget);
-    expect(find.byType(BuzzSheetHeader), findsNothing);
+    expect(find.byType(ColmenisSheetHeader), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     expect(tester.takeException(), isNull);

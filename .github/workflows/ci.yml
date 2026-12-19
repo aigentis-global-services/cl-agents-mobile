@@ -92,22 +92,22 @@ jobs:
         run: /bin/bash scripts/mobile-test-shard.sh ${{ matrix.shard }} 3
       - name: Test native secp256k1 package
         if: matrix.lane == 'checks'
-        run: cd packages/buzz_secp256k1 && dart pub get && dart test
+        run: cd packages/colmenis_secp256k1 && dart pub get && dart test
       - name: Test internal build
         if: matrix.lane == 'checks'
         run: >-
           flutter test
-          --dart-define=BUZZ_DISTRIBUTION=internal
-          --dart-define=BUZZ_BUILDERLAB_URL=https://id.example.org
-          --dart-define=BUZZ_BUILDERLAB_RELAYS=buzz.example.org
+          --dart-define=COLMENIS_DISTRIBUTION=internal
+          --dart-define=COLMENIS_BUILDERLAB_URL=https://id.example.org
+          --dart-define=COLMENIS_BUILDERLAB_RELAYS=colmenis.example.org
           test/features/onboarding/internal_build_entry_test.dart
       - name: Test public build
         if: matrix.lane == 'checks'
         run: >-
           flutter test
-          --dart-define=BUZZ_DISTRIBUTION=public
-          --dart-define=BUZZ_BUILDERLAB_URL=https://app.builderlab.xyz
-          --dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.ai
+          --dart-define=COLMENIS_DISTRIBUTION=public
+          --dart-define=COLMENIS_BUILDERLAB_URL=https://app.builderlab.xyz
+          --dart-define=COLMENIS_BUILDERLAB_RELAYS=relay.colmenis.ai
           test/shared/auth/community_entry_requirements_test.dart
           test/features/agents/agent_creation_link_journey_test.dart
           test/features/invites/invite_join_provider_test.dart
@@ -208,10 +208,10 @@ jobs:
       - uses: cashapp/activate-hermit@cea9af7913204a965fd488637a8d1811bba2e616 # v1
       - name: Install Flutter dependencies
         run: flutter pub get
-      # `swift test` builds BuzzPushKit; the Release lane covers its release build.
+      # `swift test` builds ColmenisPushKit; the Release lane covers its release build.
       - name: Test
         if: matrix.lane == 'native'
-        run: swift test --package-path ios/BuzzPushKit
+        run: swift test --package-path ios/ColmenisPushKit
       - name: Test native pagination geometry
         if: matrix.lane == 'native'
         run: /bin/bash scripts/test-mobile-pagination.sh
@@ -220,7 +220,7 @@ jobs:
         run: flutter build ios --simulator --debug --no-pub --config-only
       # Build the complete simulator app and RunnerTests once, in the
       # background, while the simulator boots and runs the native-control
-      # scripts. The build also guards Apple Silicon simulator linking (block/buzz#7646).
+      # scripts. The build also guards Apple Silicon simulator linking (upstream issue #7646).
       - name: Test native controls and Runner unit tests
         if: matrix.lane == 'native'
         run: |

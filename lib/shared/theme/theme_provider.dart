@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'buzz_theme.dart';
+import 'colmenis_theme.dart';
 import 'theme_catalog.dart';
 import 'theme_pairs.dart';
 
-/// Buzz ships as the default: the first-party pair, so a fresh install gets the
+/// Colmenis ships as the default: the first-party pair, so a fresh install gets the
 /// branded top-section gradient without picking a theme first.
-const defaultSchemeName = buzzThemeName;
+const defaultSchemeName = colmenisThemeName;
 
 /// Pre-loaded SharedPreferences instance, overridden in main().
 final savedPrefsProvider = Provider<SharedPreferences>(

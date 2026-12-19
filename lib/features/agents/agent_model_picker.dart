@@ -4,7 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import '../../shared/agents/remote_agents.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/sheet_action_section.dart';
-import '../../shared/widgets/buzz_setting_menu.dart';
+import '../../shared/widgets/colmenis_setting_menu.dart';
 
 /// Uses the server catalog for both menus, including model-specific efforts.
 class AgentModelPicker extends StatelessWidget {
@@ -52,7 +52,7 @@ class AgentModelPicker extends StatelessWidget {
         SheetActionSection(
           dividerIndent: Grid.xs,
           children: [
-            BuzzSettingMenu<String>(
+            ColmenisSettingMenu<String>(
               controlKey: const Key('agent-model'),
               enabled: enabled,
               label: 'Model',
@@ -61,13 +61,13 @@ class AgentModelPicker extends StatelessWidget {
               onSelected: (value) => onChanged(value, null),
               options: [
                 for (final model in models)
-                  BuzzSettingMenuOption(label: model.name, value: model.id),
+                  ColmenisSettingMenuOption(label: model.name, value: model.id),
               ],
               value: selected?.id,
               valueLabel: loading ? 'Loading…' : selected?.name ?? 'Choose',
             ),
 
-            BuzzSettingMenu<String>(
+            ColmenisSettingMenu<String>(
               controlKey: const Key('agent-effort'),
               enabled: enabled && selected != null,
               label: 'Thinking',
@@ -76,7 +76,7 @@ class AgentModelPicker extends StatelessWidget {
               onSelected: (value) => onChanged(selected!.id, value),
               options: [
                 for (final value in selected?.efforts ?? <String>[])
-                  BuzzSettingMenuOption(label: value, value: value),
+                  ColmenisSettingMenuOption(label: value, value: value),
               ],
               value: validEffort,
               valueLabel: loading ? 'Loading…' : validEffort ?? 'Choose',

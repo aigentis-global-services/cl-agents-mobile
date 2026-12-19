@@ -116,7 +116,7 @@ class MediaVideoViewerPage extends HookConsumerWidget {
           }
           final file = File(
             '${directory.path}${Platform.pathSeparator}'
-            'buzz-video-${DateTime.now().microsecondsSinceEpoch}'
+            'colmenis-video-${DateTime.now().microsecondsSinceEpoch}'
             '${_videoFileExtension(uri)}',
           );
           videoFile.value = file;
@@ -341,7 +341,7 @@ class MediaVideoViewerPage extends HookConsumerWidget {
                           if (error.value != null || snapshot.hasError) {
                             return const _MediaLoadFailure(
                               message: 'Failed to load video',
-                              icon: BuzzIcons.videoOff,
+                              icon: ColmenisIcons.videoOff,
                             );
                           }
 
@@ -485,7 +485,7 @@ class _VideoLoadingPoster extends StatelessWidget {
             _videoPlaceholder(context),
           const ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.24)),
           const Center(
-            child: BuzzLoadingIndicator(
+            child: ColmenisLoadingIndicator(
               size: 44,
               color: Colors.white,
               semanticLabel: 'Loading video',
@@ -500,7 +500,7 @@ class _VideoLoadingPoster extends StatelessWidget {
     return ColoredBox(
       color: context.colors.surfaceContainerHighest,
       child: Icon(
-        BuzzIcons.video,
+        ColmenisIcons.video,
         size: 40,
         color: context.colors.onSurfaceVariant,
       ),

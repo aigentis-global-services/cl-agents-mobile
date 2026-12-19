@@ -96,13 +96,13 @@ class _MessageVideoPreview extends HookConsumerWidget {
                               label: 'Loading video',
                             ),
                       errorBuilder: (_, _, _) => const _MediaPreviewFallback(
-                        icon: BuzzIcons.video,
+                        icon: ColmenisIcons.video,
                         label: 'Video preview unavailable',
                       ),
                     )
                   else
                     const _MediaPreviewFallback(
-                      icon: BuzzIcons.video,
+                      icon: ColmenisIcons.video,
                       label: 'Video attachment',
                     ),
                   const ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.28)),
@@ -115,7 +115,7 @@ class _MessageVideoPreview extends HookConsumerWidget {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        BuzzIcons.play,
+                        ColmenisIcons.play,
                         color: Colors.white,
                         size: 24,
                       ),

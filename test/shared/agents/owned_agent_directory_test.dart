@@ -1,5 +1,5 @@
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;
@@ -99,7 +99,7 @@ void main() {
       ),
       registration(desktop.public, runtime: 'block.claude-code/claude-code'),
       registration(outsider.public),
-      // An earlier Buzz wrote no runtime; desktop lists it once imported.
+      // An earlier Colmenis wrote no runtime; desktop lists it once imported.
       registration(oldApp.public, runtime: null),
       registration(imported.public, runtime: null),
       registration(imported.public, createdAt: 2),

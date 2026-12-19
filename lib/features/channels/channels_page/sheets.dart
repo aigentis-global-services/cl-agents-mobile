@@ -2,7 +2,7 @@ part of '../channels_page.dart';
 
 const int _defaultCreateChannelTtlSeconds = 7 * 24 * 60 * 60;
 
-typedef _CreateChannelMenuOption<T> = BuzzSettingMenuOption<T>;
+typedef _CreateChannelMenuOption<T> = ColmenisSettingMenuOption<T>;
 
 const _createChannelTtlOptions = [
   _CreateChannelMenuOption(label: '30 minutes', value: 30 * 60),
@@ -154,7 +154,7 @@ class _CreateChannelSheet extends HookConsumerWidget {
                 SheetActionSection(
                   dividerIndent: Grid.xs,
                   children: [
-                    BuzzSettingMenu<bool>(
+                    ColmenisSettingMenu<bool>(
                       controlKey: const Key('create-channel-type'),
                       grouped: true,
                       preserveTextInput: true,
@@ -178,7 +178,7 @@ class _CreateChannelSheet extends HookConsumerWidget {
                       value: temporary.value,
                     ),
                     if (temporary.value) ...[
-                      BuzzSettingMenu<int>(
+                      ColmenisSettingMenu<int>(
                         grouped: true,
                         preserveTextInput: true,
                         trailingIcon: Icons.unfold_more,
@@ -195,7 +195,7 @@ class _CreateChannelSheet extends HookConsumerWidget {
                             .label,
                       ),
                     ],
-                    BuzzSettingMenu<String>(
+                    ColmenisSettingMenu<String>(
                       controlKey: const Key('create-channel-visibility'),
                       grouped: true,
                       preserveTextInput: true,
@@ -618,7 +618,7 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                                                 ),
                                                 child: SizedBox.square(
                                                   dimension: 16,
-                                                  child: BuzzLoadingIndicator(
+                                                  child: ColmenisLoadingIndicator(
                                                     size: 16,
                                                     semanticLabel:
                                                         'Creating conversation',
@@ -667,7 +667,7 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                         height: 96,
                         child: Center(
                           child: searching
-                              ? const BuzzLoadingIndicator(
+                              ? const ColmenisLoadingIndicator(
                                   size: 32,
                                   semanticLabel: 'Searching people',
                                 )
@@ -875,7 +875,7 @@ class _CreationSheetLayout extends StatelessWidget {
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return PopScope(
       canPop: !busy,
-      child: BuzzTitledSheetLayout(
+      child: ColmenisTitledSheetLayout(
         title: title,
         leading: ios
             ? IosGlassNavigationButton(
@@ -886,7 +886,7 @@ class _CreationSheetLayout extends StatelessWidget {
             : IconButton(
                 tooltip: 'Close',
                 onPressed: close,
-                icon: const Icon(BuzzIcons.x),
+                icon: const Icon(ColmenisIcons.x),
               ),
         trailing: actionLabel == 'Done'
             ? (ios
@@ -906,7 +906,7 @@ class _CreationSheetLayout extends StatelessWidget {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(BuzzIcons.check),
+                          : const Icon(ColmenisIcons.check),
                     ))
             : ios
             ? IosGlassNavigationAction(

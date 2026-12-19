@@ -10,7 +10,7 @@ import '../../shared/hosted/hosted_relay_auth.dart';
 import '../../shared/hosted/organization_sign_in.dart';
 import '../../shared/relay/relay_provider.dart';
 import '../../shared/relay/relay_session.dart';
-import '../../shared/widgets/buzz_toast.dart';
+import '../../shared/widgets/colmenis_toast.dart';
 
 /// Offers organization sign-in for the active community when it trusts the
 /// build's organization. Cached content stays available underneath.

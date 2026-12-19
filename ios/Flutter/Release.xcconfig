@@ -4,16 +4,16 @@
 // Defaults for the iOS Release build. Internal/custom builds (e.g. an
 // enterprise-signed distribution) override these without patching tracked
 // files by writing `mobile/ios/Flutter/AppOverrides.xcconfig` (gitignored).
-BUNDLE_IDENTIFIER = com.colmenis.buzz.mobile
+BUNDLE_IDENTIFIER = com.colmenis.mobile
 APP_DISPLAY_NAME = Colmenis
 CODE_SIGN_STYLE = Automatic
 CODE_SIGN_IDENTITY = iPhone Developer
-BUZZ_DEVELOPMENT_TEAM = EYF346PHUG
+COLMENIS_DEVELOPMENT_TEAM = EYF346PHUG
 
 // Push support is always present in the iOS artifact. Relay advertisement is
 // the rollout authority, so a relay without a valid descriptor remains inert.
-BUZZ_APP_GROUP_IDENTIFIER = group.$(BUNDLE_IDENTIFIER)
-BUZZ_KEYCHAIN_ACCESS_GROUP = $(BUNDLE_IDENTIFIER)
-BUZZ_IOS_PUSH_ENVIRONMENT = production
-BUZZ_APP_ATTEST_ENVIRONMENT = production
+COLMENIS_APP_GROUP_IDENTIFIER = group.$(BUNDLE_IDENTIFIER)
+COLMENIS_KEYCHAIN_ACCESS_GROUP = $(BUNDLE_IDENTIFIER)
+COLMENIS_IOS_PUSH_ENVIRONMENT = production
+COLMENIS_APP_ATTEST_ENVIRONMENT = production
 #include? "AppOverrides.xcconfig"

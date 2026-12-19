@@ -8,9 +8,10 @@ String normalizeChannelSortRelayUrl(String relayUrl) =>
     relayUrl.trim().replaceFirst(RegExp(r'/+$'), '').toLowerCase();
 
 String channelSortKey(String pubkey, String relayUrl) =>
-    'buzz.channel-sort.v1:$pubkey:${Uri.encodeComponent(normalizeChannelSortRelayUrl(relayUrl))}';
+    'colmenis.channel-sort.v1:$pubkey:${Uri.encodeComponent(normalizeChannelSortRelayUrl(relayUrl))}';
 
-String legacyChannelSortKey(String pubkey) => 'buzz.channel-sort.v1:$pubkey';
+String legacyChannelSortKey(String pubkey) =>
+    'colmenis.channel-sort.v1:$pubkey';
 
 /// Per-group sidebar sort mode. The wire values match desktop exactly.
 enum ChannelSortMode {

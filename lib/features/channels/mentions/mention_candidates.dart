@@ -64,7 +64,7 @@ String? recipientRowDetail(
 /// [ownedAgents] are the viewer's agents as desktop's Agents tab lists them
 /// (`ownedAgentDirectoryProvider`), or null while that list is unknown.
 /// Outside the channel, an agent the viewer owns is offered only when it is
-/// listed. An unlisted one is an agent of an earlier Buzz, which cannot
+/// listed. An unlisted one is an agent of an earlier Colmenis, which cannot
 /// answer until desktop imports it, and mobile cannot import. While the list
 /// is unknown, owned agents are not held back. [offerOwnedAgents] offers the
 /// listed agents unprompted, as desktop does in streams and forums.

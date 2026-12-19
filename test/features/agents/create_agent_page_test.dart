@@ -1,15 +1,15 @@
-import 'package:buzz/shared/relay/media_image.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/preset_agent_avatar.dart';
-import 'package:buzz/shared/agents/agent_avatar_catalog.dart';
-import 'package:buzz/features/agents/agent_avatar_editor_page.dart';
+import 'package:colmenis/shared/relay/media_image.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/preset_agent_avatar.dart';
+import 'package:colmenis/shared/agents/agent_avatar_catalog.dart';
+import 'package:colmenis/features/agents/agent_avatar_editor_page.dart';
 
 import 'dart:async';
 
-import 'package:buzz/shared/agents/remote_agents.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
 
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/features/agents/create_agent_page.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/features/agents/create_agent_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

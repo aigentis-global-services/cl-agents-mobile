@@ -20,7 +20,7 @@ abstract final class NsecTransfer {
   /// Reads a single small UTF-8 nsec file. Cancellation returns null.
   static Future<String?> pickFile() async {
     final text = await const MethodChannel(
-      'buzz/identity_file',
+      'colmenis/identity_file',
     ).invokeMethod<String>('import');
     if (text == null) return null;
     preview(text);
@@ -50,25 +50,27 @@ abstract final class NsecTransfer {
   static Future<bool> shareFile(String nsec, Rect origin) async {
     preview(nsec);
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return await const MethodChannel('buzz/identity_file').invokeMethod<bool>(
-            'export',
-            {'text': '${nsec.trim()}\n', 'name': 'buzz-identity.nsec'},
-          ) ??
+      return await const MethodChannel(
+            'colmenis/identity_file',
+          ).invokeMethod<bool>('export', {
+            'text': '${nsec.trim()}\n',
+            'name': 'colmenis-identity.nsec',
+          }) ??
           false;
     }
     // iOS must apply protection when the secret is first written, not after it.
     final File file;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       final path = await const MethodChannel(
-        'buzz/identity_file',
+        'colmenis/identity_file',
       ).invokeMethod<String>('prepareExport', {'text': '${nsec.trim()}\n'});
       if (path == null) throw PlatformException(code: 'export_failed');
       file = File(path);
     } else {
       final directory = await (await getTemporaryDirectory()).createTemp(
-        'buzz-identity-',
+        'colmenis-identity-',
       );
-      file = File('${directory.path}/buzz-identity.nsec');
+      file = File('${directory.path}/colmenis-identity.nsec');
     }
     try {
       if (defaultTargetPlatform != TargetPlatform.iOS) {

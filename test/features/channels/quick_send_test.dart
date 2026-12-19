@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/activity/compose_drafts_provider.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/quick_send_host.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/activity/compose_drafts_provider.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/quick_send_host.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,7 +165,7 @@ class _Relay extends RelaySessionNotifier {
 
 void main() {
   testWidgets('Siri quick send posts in the Bestie DM', (tester) async {
-    const channel = MethodChannel('buzz/quick_send');
+    const channel = MethodChannel('colmenis/quick_send');
     final platformCalls = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
@@ -296,7 +296,7 @@ void main() {
     expect(blank?.message, 'Say a message.');
     expect(relay.published, isEmpty);
 
-    // Buzz sat in the background long enough for its socket to close.
+    // Colmenis sat in the background long enough for its socket to close.
     (container.read(appLifecycleProvider.notifier) as _Lifecycle).background();
     relay.state = const SessionState(status: SessionStatus.disconnected);
     final pausesBefore = relay.pauses;
@@ -350,7 +350,7 @@ void main() {
     expect(messages.map((e) => e.getTagValue('h')).toSet(), {_Relay.dmId});
     expect(drafts.textFor(_Relay.dmId), 'Half a @Sam');
 
-    // When Buzz can't tell whether a send landed, the text stays in the DM's
+    // When Colmenis can't tell whether a send landed, the text stays in the DM's
     // draft, after the person's own, and Siri says to check before resending.
     relay.timeOutNextMessage = true;
     final (_, unsure) = await siri('send', {

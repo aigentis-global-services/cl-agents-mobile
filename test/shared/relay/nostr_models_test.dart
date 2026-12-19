@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/relay/nostr_models.dart';
+import 'package:colmenis/shared/relay/nostr_models.dart';
 
 void main() {
   group('thread marker validation and normalization', () {

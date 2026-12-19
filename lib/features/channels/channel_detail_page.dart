@@ -2,9 +2,9 @@ import '../../shared/widgets/duo_toolbar.dart';
 import 'composer_geometry.dart';
 import 'message_author_visibility.dart';
 
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'message_swipe_reply.dart';
 import 'bestie_welcome.dart';
 import 'bestie_welcome_storage.dart';
@@ -27,7 +27,7 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent, ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../shared/agents/owned_agent_directory.dart';
@@ -53,7 +53,7 @@ import '../../shared/widgets/avatar_shape.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/dm_header_portrait.dart';
 import '../../shared/widgets/dm_header_cluster.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/bouncing_dots_indicator.dart';
 import '../../shared/widgets/concentric_sheet_surface.dart';
 import '../../shared/widgets/covered_route_keyboard_insets.dart';
@@ -612,7 +612,7 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
     ));
     chatSettingsControls.value = (assistant: assistant, workspace: workspace);
     Future<void> openChatSettings() async {
-      await showBuzzModalBottomSheet<void>(
+      await showColmenisModalBottomSheet<void>(
         context: context,
         showCloseButton: false,
         isScrollControlled: true,
@@ -735,7 +735,7 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
           if (personalChat)
             IosNavigationAction(
               label: 'Chat settings',
-              icon: BuzzIcons.ellipsis,
+              icon: ColmenisIcons.ellipsis,
               onPressed: openChatSettings,
             )
           else if (resolvedChannel.isDm ? showsHuddleAction : showsComposer)
@@ -761,7 +761,7 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
             IconButton(
               key: const ValueKey('me-chat-settings-button'),
               tooltip: 'Chat settings',
-              icon: const Icon(BuzzIcons.ellipsis),
+              icon: const Icon(ColmenisIcons.ellipsis),
               onPressed: openChatSettings,
             )
           else if (resolvedChannel.isDm ? showsHuddleAction : showsComposer)

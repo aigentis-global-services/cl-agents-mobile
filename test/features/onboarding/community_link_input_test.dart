@@ -1,5 +1,5 @@
-import 'package:buzz/shared/deeplink/community_link_input.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/deeplink/community_link_input.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,7 +12,7 @@ void main() {
       ('relay.example.com:8443', 'wss://relay.example.com:8443'),
     ]) {
       final uri = parseCommunityLinkInput(value)!;
-      final link = parseBuzzDeepLink(uri) as AddCommunityDeepLink;
+      final link = parseColmenisDeepLink(uri) as AddCommunityDeepLink;
       expect(link.relayUrl, relay, reason: value);
     }
   });
@@ -21,7 +21,7 @@ void main() {
     final uri = parseCommunityLinkInput(
       'https://primary.example/invite/fixture',
     )!;
-    final link = parseBuzzDeepLink(uri) as InviteDeepLink;
+    final link = parseColmenisDeepLink(uri) as InviteDeepLink;
     expect(link.code, 'fixture');
     expect(link.relayUrl, 'wss://primary.example');
   });
@@ -40,7 +40,7 @@ void main() {
       'https://community.example.com?token=secret',
       'https://127.0.0.1',
       'https://community.example.com.',
-      'buzz://channel/580ca78b-9dae-46f3-8854-bd671853ba32',
+      'colmenis://channel/580ca78b-9dae-46f3-8854-bd671853ba32',
       'nostrpair://example',
     ]) {
       expect(parseCommunityLinkInput(value), isNull, reason: value);

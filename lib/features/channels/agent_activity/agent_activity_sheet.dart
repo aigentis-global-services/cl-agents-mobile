@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../../shared/theme/theme.dart';
-import '../../../shared/widgets/buzz_loading_indicator.dart';
+import '../../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../../shared/profile/user_cache_provider.dart';
 import '../channel_identity_names_provider.dart';
 import 'observer_models.dart';
@@ -84,7 +84,7 @@ class AgentActivitySheet extends HookConsumerWidget {
                   Row(
                     children: [
                       Icon(
-                        BuzzIcons.bot,
+                        ColmenisIcons.bot,
                         size: 18,
                         color: context.colors.onSurface,
                       ),
@@ -157,7 +157,7 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(BuzzIcons.circleX, size: 24, color: context.colors.error),
+            Icon(ColmenisIcons.circleX, size: 24, color: context.colors.error),
             const SizedBox(height: Grid.xxs),
             Text(
               'Error: ${errorMessage ?? 'Unknown error'}',
@@ -187,7 +187,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BuzzLoadingIndicator(
+          ColmenisLoadingIndicator(
             size: 28,
             color: context.colors.onSurfaceVariant,
             semanticLabel: 'Waiting for agent activity',

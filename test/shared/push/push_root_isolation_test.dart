@@ -2,30 +2,30 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:buzz/app.dart';
-import 'package:buzz/main.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/channel_mutes/channel_mutes_provider.dart';
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/push/push_setup_recovery.dart';
+import 'package:colmenis/app.dart';
+import 'package:colmenis/main.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/channel_mutes/channel_mutes_provider.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/push/push_setup_recovery.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../community/community_storage_test.dart' show FakeSecureStorage;
-import 'package:buzz/features/age_gate/age_signal_provider.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/push/push_bootstrap.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
+import 'package:colmenis/features/age_gate/age_signal_provider.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/push/push_bootstrap.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:buzz/shared/push/push_lease_revocation_outbox.dart';
-import 'package:buzz/shared/push/push_relay_capability_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/shared/push/push_lease_revocation_outbox.dart';
+import 'package:colmenis/shared/push/push_relay_capability_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,7 +99,7 @@ void main() {
           communityStorageProvider.overrideWithValue(storage),
           communitySnapshotWriterProvider.overrideWithValue((_) async {}),
         ],
-        child: const BuzzPushBootstrap(child: App()),
+        child: const ColmenisPushBootstrap(child: App()),
       ),
     );
     await tester.pump();
@@ -110,7 +110,7 @@ void main() {
       tester.element(find.byType(App)),
     );
     expect(
-      container.read(buzzPushSetupStatusProvider).error,
+      container.read(colmenisPushSetupStatusProvider).error,
       isA<FormatException>(),
     );
     // The root navigator owns this route; Duo also keeps a detail navigator.
@@ -132,7 +132,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(
-      container.read(buzzPushSetupStatusProvider).error,
+      container.read(colmenisPushSetupStatusProvider).error,
       isA<StateError>(),
     );
     expect(
@@ -148,7 +148,7 @@ void main() {
     storage.fail = false;
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
-    expect(container.read(buzzPushSetupStatusProvider).hasError, isFalse);
+    expect(container.read(colmenisPushSetupStatusProvider).hasError, isFalse);
     expect(
       (await storage.loadAll()).single.pushSubscriptionState.desired,
       isNotEmpty,
@@ -172,7 +172,7 @@ void main() {
           'Inter',
         )..addFont(rootBundle.load('assets/fonts/InterVariable.ttf'))).load();
         await (FontLoader(
-          'BuzzTabler',
+          'ColmenisTabler',
         )..addFont(rootBundle.load('assets/fonts/TablerIcons.ttf'))).load();
       });
       SharedPreferences.setMockInitialValues({});
@@ -183,7 +183,7 @@ void main() {
       ).copyWith(pushNotificationsEnabled: true);
       var fail = true;
       var attempts = 0;
-      final journal = BuzzPushLeaseRevocationStorage(
+      final journal = ColmenisPushLeaseRevocationStorage(
         secure: FakeSecureStorage(),
       );
       final storage = CommunityStorage(secure: FakeSecureStorage());
@@ -192,7 +192,7 @@ void main() {
         await storage.save(removal);
       }
       final published = <String>[];
-      const nativePush = MethodChannel('buzz/push');
+      const nativePush = MethodChannel('colmenis/push');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         nativePush,
         (call) async {
@@ -230,10 +230,10 @@ void main() {
             currentRelayPushDescriptorProvider.overrideWith(
               (_) async => _descriptor,
             ),
-            buzzPushLeaseRevocationOutboxProvider.overrideWith((ref) {
+            colmenisPushLeaseRevocationOutboxProvider.overrideWith((ref) {
               attempts++;
               if (fail) throw StateError('injected push dependency failure');
-              final outbox = BuzzPushLeaseRevocationOutbox(
+              final outbox = ColmenisPushLeaseRevocationOutbox(
                 storage: journal,
                 publisher: (record) async =>
                     published.add(record.installationId),
@@ -242,12 +242,12 @@ void main() {
               return outbox;
             }),
           ],
-          child: BuzzPushBootstrap(
+          child: ColmenisPushBootstrap(
             child: Consumer(
               builder: (context, ref, _) => MaterialApp(
                 theme: AppTheme.light(),
                 home: TextButton(
-                  onPressed: () => retryBuzzPushSetup(ref),
+                  onPressed: () => retryColmenisPushSetup(ref),
                   child: const Text('Core app'),
                 ),
               ),
@@ -349,13 +349,13 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'Buzz',
-      packageName: 'example.buzz',
+      appName: 'Colmenis',
+      packageName: 'example.colmenis',
       version: '1.0.0',
       buildNumber: '1',
       buildSignature: '',
     );
-    const channel = MethodChannel('buzz/push');
+    const channel = MethodChannel('colmenis/push');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     var fail = true;
@@ -374,7 +374,7 @@ void main() {
           : null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    await runBuzzApp(const MaterialApp(home: Text('Core app')));
+    await runColmenisApp(const MaterialApp(home: Text('Core app')));
     await tester.pump();
     await tester.pump();
     expect(find.text('Core app'), findsOneWidget);
@@ -386,13 +386,13 @@ void main() {
       tester.element(find.text('Core app')),
     );
     expect(
-      container.read(buzzPushSetupStatusProvider).error,
+      container.read(colmenisPushSetupStatusProvider).error,
       isA<PlatformException>(),
     );
     fail = false;
     await tester.pump(const Duration(seconds: 5));
     await tester.pump();
-    expect(container.read(buzzPushSetupStatusProvider).hasError, isFalse);
+    expect(container.read(colmenisPushSetupStatusProvider).hasError, isFalse);
     expect(pendingPushNotificationLink.value?.messageId, 'event');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -433,7 +433,7 @@ class _Session extends RelaySessionNotifier {
       const SessionState(status: SessionStatus.disconnected);
 }
 
-const _descriptor = BuzzPushLeaseDescriptor(
+const _descriptor = ColmenisPushLeaseDescriptor(
   origin: 'wss://relay.example',
   executorKeyId: 'key',
   executorPubkey: 'pubkey',
@@ -503,7 +503,7 @@ Community _removableCommunity(int index) {
     pubkey: keys.public,
   ).copyWith(
     pushNotificationsEnabled: true,
-    pushSubscriptionState: const BuzzPushLeaseSubscriptionState.desired()
+    pushSubscriptionState: const ColmenisPushLeaseSubscriptionState.desired()
         .withReservedGeneration(4),
   );
 }

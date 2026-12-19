@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'dart:async';
 import 'dart:collection';
 
@@ -33,7 +33,7 @@ class IosAddMembersSheet extends StatefulWidget {
 }
 
 class _IosAddMembersSheetState extends State<IosAddMembersSheet> {
-  static const _channel = MethodChannel('buzz/add_members_sheet');
+  static const _channel = MethodChannel('colmenis/add_members_sheet');
 
   /// The session whose handler is installed. A replacement picker can start
   /// before the one it replaces is disposed.

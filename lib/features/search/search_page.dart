@@ -2,8 +2,8 @@ import '../../shared/widgets/top_edge_fade.dart';
 
 import 'dart:async';
 
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 
 import '../../shared/widgets/duo_toolbar.dart';
 import '../../shared/widgets/navigation_backdrop.dart';
@@ -13,15 +13,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import '../../shared/identity_archives/identity_archives.dart';
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/mentions/agent_identity_provider.dart';
 import '../../shared/mentions/mention_tags.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_image.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
-import '../../shared/widgets/buzz_search_field.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
+import '../../shared/widgets/colmenis_search_field.dart';
 import '../../shared/widgets/filter_chip_bar.dart';
 import '../../shared/widgets/concentric_sheet_surface.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
@@ -220,8 +220,8 @@ class SearchPage extends HookConsumerWidget {
                                       foregroundColor: searchPrimaryColor,
                                     ),
                                     icon: const Icon(
-                                      BuzzIcons.x,
-                                      size: buzzSearchControlIconSize,
+                                      ColmenisIcons.x,
+                                      size: colmenisSearchControlIconSize,
                                     ),
                                   ),
                                 ),
@@ -239,7 +239,7 @@ class SearchPage extends HookConsumerWidget {
                                   color: searchSurfaceColor,
                                   minimumRadius: fieldHeight / 2,
                                   contentClipRadius: fieldHeight / 2,
-                                  child: BuzzSearchField(
+                                  child: ColmenisSearchField(
                                     controller: textController,
                                     focusNode: focusNode,
                                     hintText: 'Search',
@@ -355,7 +355,7 @@ class _SearchBody extends ConsumerWidget {
                   color: context.controlSurface,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(BuzzIcons.search, size: 40),
+                child: const Icon(ColmenisIcons.search, size: 40),
               ),
               const SizedBox(height: Grid.gutter),
               Text(
@@ -461,7 +461,7 @@ class _SearchBody extends ConsumerWidget {
                   child: Padding(
                     padding: EdgeInsets.all(Grid.sm),
                     child: Center(
-                      child: BuzzLoadingIndicator(
+                      child: ColmenisLoadingIndicator(
                         size: 36,
                         semanticLabel: 'Loading more search results',
                       ),
@@ -577,7 +577,7 @@ class _RecentSearches extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      BuzzIcons.clock,
+                      ColmenisIcons.clock,
                       size: 18,
                       color: context.colors.onSurfaceVariant,
                     ),
@@ -591,7 +591,7 @@ class _RecentSearches extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      BuzzIcons.chevronRight,
+                      ColmenisIcons.chevronRight,
                       size: 16,
                       color: context.colors.onSurfaceVariant,
                     ),

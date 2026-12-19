@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:duo_kit/duo_kit.dart';
-import 'package:buzz/shared/widgets/duo_toolbar.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/frosted_scaffold.dart';
-import 'package:buzz/shared/widgets/frosted_scroll_under_scope.dart';
-import 'package:buzz/shared/widgets/ios_glass_navigation_button.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/duo_toolbar.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/frosted_scaffold.dart';
+import 'package:colmenis/shared/widgets/frosted_scroll_under_scope.dart';
+import 'package:colmenis/shared/widgets/ios_glass_navigation_button.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -660,7 +660,7 @@ Future<void> _nativeAction(
   int id,
   String action,
 ) async {
-  final channel = MethodChannel('buzz/ios_navigation_bar/$id');
+  final channel = MethodChannel('colmenis/ios_navigation_bar/$id');
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     channel,
     (_) async => null,

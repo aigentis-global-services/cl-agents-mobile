@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import '../../shared/identity_transfer/native_community_entry.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../pairing/pairing_page.dart';
 import 'invite_join_provider.dart';
@@ -57,7 +57,7 @@ Future<bool?> showInviteJoinSheet(BuildContext context) async {
     if (!context.mounted) return joined;
     // Preserve the existing success screen and starter-channel destination.
   }
-  return showBuzzModalBottomSheet<bool>(
+  return showColmenisModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     // The route remains a normal modal while idle, but its contents install a
@@ -116,7 +116,11 @@ class InviteJoinSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(BuzzIcons.userPlus, size: 40, color: context.colors.primary),
+            Icon(
+              ColmenisIcons.userPlus,
+              size: 40,
+              color: context.colors.primary,
+            ),
             const SizedBox(height: Grid.sm),
             Text(
               isStarterSetupRecovery
@@ -222,14 +226,14 @@ class InviteJoinSheet extends ConsumerWidget {
                         ? SizedBox(
                             width: 16,
                             height: 16,
-                            child: BuzzLoadingIndicator(
+                            child: ColmenisLoadingIndicator(
                               size: 16,
                               semanticLabel: isStarterSetupRecovery
                                   ? 'Finishing setup'
                                   : 'Joining community',
                             ),
                           )
-                        : const Icon(BuzzIcons.check),
+                        : const Icon(ColmenisIcons.check),
                     label: Text(primaryLabel),
                   ),
                 ),
@@ -263,7 +267,7 @@ class _InviteJoinSuccess extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Icon(
-              BuzzIcons.circleCheck,
+              ColmenisIcons.circleCheck,
               size: 40,
               color: context.colors.primary,
             ),
@@ -289,7 +293,7 @@ class _InviteJoinSuccess extends StatelessWidget {
                   ),
                 );
               },
-              icon: const Icon(BuzzIcons.scanLine),
+              icon: const Icon(ColmenisIcons.scanLine),
               label: const Text('Back it up now'),
             ),
             const SizedBox(height: Grid.xs),

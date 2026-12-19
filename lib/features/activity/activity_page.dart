@@ -1,5 +1,5 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 
 import 'dart:async';
 import 'dart:math' show max;
@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/mentions/agent_identity_provider.dart';
@@ -27,7 +27,7 @@ import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/anchored_popover_menu.dart';
 import '../../shared/widgets/bee_refresh_indicator.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/message_author_meta.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../channels/channel.dart';
@@ -561,7 +561,7 @@ class ActivityPage extends HookConsumerWidget {
                           )
                         : IconButton(
                             tooltip: 'Close activity',
-                            icon: const Icon(BuzzIcons.x),
+                            icon: const Icon(ColmenisIcons.x),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                     Expanded(child: Text('Activity', style: headerTitleStyle)),

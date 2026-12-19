@@ -10,7 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/agents/owned_agent_directory.dart';
 import '../../shared/widgets/bee_refresh_indicator.dart';
-import '../../shared/widgets/buzz_toast.dart';
+import '../../shared/widgets/colmenis_toast.dart';
 import '../../shared/agents/remote_agents.dart';
 import '../../shared/deeplink/deep_link.dart';
 import '../../shared/widgets/feedback_snackbar.dart';
@@ -38,7 +38,7 @@ import 'agent_card.dart';
 import 'remote_agent_model_control.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/theme/colmenis_icons.dart';
 import 'agent_card_grid.dart';
 import 'delete_agent_action.dart';
 import 'agent_identity_sections.dart';
@@ -52,7 +52,7 @@ GlobalKey<NavigatorState>? _openAgentsNavigator;
 
 /// Opens the active community's full-page Agents navigation stack.
 ///
-/// A [draft] from a `buzz://agent/new` link opens [CreateAgentPage] pre-filled
+/// A [draft] from a `colmenis://agent/new` link opens [CreateAgentPage] pre-filled
 /// once the account, registry and community gates allow it.
 Future<void> showAgents(
   BuildContext context, {
@@ -292,16 +292,17 @@ class _AgentsNavigation extends HookConsumerWidget {
                         });
                         return;
                       }
-                      final channel = await showBuzzModalBottomSheet<Channel>(
-                        context: listContext,
-                        isScrollControlled: true,
-                        showDragHandle: false,
-                        showCloseButton: false,
-                        showRailCloseButton: true,
-                        padHorizontal: false,
-                        padBottom: false,
-                        builder: (_) => profile(),
-                      );
+                      final channel =
+                          await showColmenisModalBottomSheet<Channel>(
+                            context: listContext,
+                            isScrollControlled: true,
+                            showDragHandle: false,
+                            showCloseButton: false,
+                            showRailCloseButton: true,
+                            padHorizontal: false,
+                            padBottom: false,
+                            builder: (_) => profile(),
+                          );
                       if (channel != null && context.mounted) {
                         Navigator.of(context).pop(channel);
                       }
@@ -411,7 +412,7 @@ class AgentsPage extends HookConsumerWidget {
           agent['agent_pubkey'] as String: agent['agent_name'] as String,
       },
     );
-    // Buzz App orders names without case and uses the identity as a stable tie.
+    // Colmenis App orders names without case and uses the identity as a stable tie.
     keys.sort((a, b) {
       final byName = names
           .labelFor(a)
@@ -676,7 +677,7 @@ class AgentsPage extends HookConsumerWidget {
         ),
         leading: IconButton(
           tooltip: 'Close agents',
-          icon: const Icon(BuzzIcons.x),
+          icon: const Icon(ColmenisIcons.x),
           onPressed: onClose,
         ),
         horizontalInset: Grid.gutter,

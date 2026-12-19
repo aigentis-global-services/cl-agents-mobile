@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:buzz/features/agents/agent_avatar_backdrop.dart';
-import 'package:buzz/features/agents/agent_avatar_picker.dart';
+import 'package:colmenis/features/agents/agent_avatar_backdrop.dart';
+import 'package:colmenis/features/agents/agent_avatar_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

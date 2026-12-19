@@ -1,4 +1,4 @@
-import 'package:buzz/features/channels/message_content/markdown_tables.dart';
+import 'package:colmenis/features/channels/message_content/markdown_tables.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

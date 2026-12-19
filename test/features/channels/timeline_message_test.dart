@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/features/channels/channel_window.dart';
-import 'package:buzz/features/channels/timeline_message.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/channel_window.dart';
+import 'package:colmenis/features/channels/timeline_message.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 
 import '../../helpers/thread_ids.dart';
 
@@ -421,7 +421,7 @@ void main() {
       expect(result[0].content, 'keep');
     });
 
-    test('filters messages deleted via kind:9005 (Buzz-native)', () {
+    test('filters messages deleted via kind:9005 (Colmenis-native)', () {
       // Agents emit kind:9005 deletes via the CLI. Mobile must mirror desktop
       // and treat 9005 as a deletion marker, otherwise agent-deleted messages
       // stay rendered until manual refresh.

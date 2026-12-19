@@ -231,7 +231,7 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
 
 /// Open the system's complete emoji keyboard when it is enabled.
 final class StatusEmojiTextField: UITextField {
-  override var textInputContextIdentifier: String? { "buzz.status.emoji" }
+  override var textInputContextIdentifier: String? { "colmenis.status.emoji" }
   override var textInputMode: UITextInputMode? {
     UITextInputMode.activeInputModes.first { $0.primaryLanguage == "emoji" } ?? super.textInputMode
   }

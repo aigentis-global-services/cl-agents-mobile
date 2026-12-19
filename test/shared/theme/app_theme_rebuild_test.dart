@@ -1,7 +1,7 @@
-import 'package:buzz/app.dart';
-import 'package:buzz/features/age_gate/age_signal_provider.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/app.dart';
+import 'package:colmenis/features/age_gate/age_signal_provider.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';

@@ -1,7 +1,7 @@
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
-/// Lightweight HTTP context for talking to the Buzz relay.
+/// Lightweight HTTP context for talking to the Colmenis relay.
 ///
 /// In the pure-nostr architecture, all data flow happens over the relay
 /// WebSocket. This client now exists only to provide a base URL (and a

@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:crypto/crypto.dart' as crypto;
@@ -18,14 +18,14 @@ import 'media_auth.dart';
 import 'mp4_fast_start.dart';
 import 'relay_provider.dart';
 import '../hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 
 part 'media_upload/platform_bindings.dart';
 part 'media_upload/helpers.dart';
 
 const _mediaUploadPath = '/upload';
 const _legacyMediaUploadPath = '/media/upload';
-const _mediaUploadPlatformChannelName = 'buzz/media_upload';
+const _mediaUploadPlatformChannelName = 'colmenis/media_upload';
 const _sanitizeImageForUploadMethod = 'sanitizeImageForUpload';
 const _transcodeVideoToMp4Method = 'transcodeVideoToMp4';
 const _packageVoiceNoteForUploadMethod = 'packageVoiceNoteForUpload';
@@ -675,7 +675,7 @@ class MediaUploadService {
 
     return signNostrEvent(
       kind: _uploadAuthKind,
-      content: 'Upload buzz-media',
+      content: 'Upload colmenis-media',
       tags: tags,
       secretKey: privkeyHex,
     );

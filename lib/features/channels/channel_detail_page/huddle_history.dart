@@ -18,7 +18,7 @@ class _HuddleHistoryPage extends HookConsumerWidget {
     return FrostedScaffold(
       appBar: const FrostedAppBar(title: Text('Huddle')),
       body: messages.when(
-        loading: () => const Center(child: BuzzLoadingIndicator()),
+        loading: () => const Center(child: ColmenisLoadingIndicator()),
         error: (_, _) => LoadErrorView(
           message: 'Couldn’t load this Huddle conversation.',
           onRetry: () => ref.invalidate(provider),

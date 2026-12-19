@@ -1,6 +1,6 @@
-import 'package:buzz/features/channels/date_header_scroll_activity.dart';
-import 'package:buzz/features/channels/sticky_date_header.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/date_header_scroll_activity.dart';
+import 'package:colmenis/features/channels/sticky_date_header.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

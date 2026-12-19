@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 
 /// A connected relay whose profile search finds [people] by name, as the
 /// New DM and Add members pickers search. Keys in [agents] are relay

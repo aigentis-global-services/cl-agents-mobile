@@ -9,7 +9,7 @@ class _PairingWelcomeView extends HookWidget {
   final VoidCallback onScan;
   final VoidCallback onTogglePairingCode;
   final VoidCallback onConnect;
-  final VoidCallback? onAlreadyUseBuzz;
+  final VoidCallback? onAlreadyUseColmenis;
   final VoidCallback? onWelcomeBack;
   final bool connectionLanding;
   final bool showConnectionOptions;
@@ -39,7 +39,7 @@ class _PairingWelcomeView extends HookWidget {
     required this.onTogglePairingCode,
     required this.onConnect,
     required this.onOpenCommunity,
-    this.onAlreadyUseBuzz,
+    this.onAlreadyUseColmenis,
     this.onWelcomeBack,
     this.connectionLanding = false,
     this.showConnectionOptions = true,
@@ -84,7 +84,7 @@ class _PairingWelcomeView extends HookWidget {
       GestureDetector(
         key: const Key('developer-pairing-trigger'),
         excludeFromSemantics: true,
-        onDoubleTap: isBusy ? null : onAlreadyUseBuzz,
+        onDoubleTap: isBusy ? null : onAlreadyUseColmenis,
         child: FilledButton(
           style: context._onboardingGlassButtonStyle,
           onPressed: isBusy ? null : onScan,
@@ -136,7 +136,7 @@ class _PairingWelcomeView extends HookWidget {
                     style: context._onboardingButtonStyle,
                     onPressed: signInBusy ? null : onSignIn,
                     child: signInBusy
-                        ? BuzzLoadingIndicator(
+                        ? ColmenisLoadingIndicator(
                             size: 20,
                             color: context._onboardingInk,
                             semanticLabel: 'Signing in',
@@ -159,7 +159,7 @@ class _PairingWelcomeView extends HookWidget {
                     style: context._onboardingGlassButtonStyle,
                     onPressed: onBuilderlab,
                     child: builderlabBusy
-                        ? BuzzLoadingIndicator(
+                        ? ColmenisLoadingIndicator(
                             size: 20,
                             color: context._onboardingInk,
                             semanticLabel: builderlabLabel,
@@ -196,7 +196,7 @@ class _PairingWelcomeView extends HookWidget {
                         ? SizedBox(
                             width: 20,
                             height: 20,
-                            child: BuzzLoadingIndicator(
+                            child: ColmenisLoadingIndicator(
                               size: 20,
                               color: context._onboardingInk,
                               semanticLabel: 'Opening scanner',
@@ -240,13 +240,13 @@ class _PairingWelcomeView extends HookWidget {
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: context._onboardingInputSurface,
-                                hintText: 'nostrpair://... or buzz://...',
+                                hintText: 'nostrpair://... or colmenis://...',
                                 hintStyle: context.textTheme.bodyMedium
                                     ?.copyWith(
                                       color: context._onboardingMutedInk,
                                     ),
                                 prefixIcon: Icon(
-                                  BuzzIcons.link,
+                                  ColmenisIcons.link,
                                   color: context._onboardingInk,
                                 ),
                                 enabledBorder: context._inputBorder,
@@ -277,7 +277,7 @@ class _PairingWelcomeView extends HookWidget {
                                     ? SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: BuzzLoadingIndicator(
+                                        child: ColmenisLoadingIndicator(
                                           size: 20,
                                           color: context._onboardingInk,
                                           semanticLabel: 'Connecting',
@@ -311,7 +311,7 @@ class _PairingWelcomeView extends HookWidget {
                   child: Row(
                     children: [
                       Icon(
-                        BuzzIcons.triangleAlert,
+                        ColmenisIcons.triangleAlert,
                         size: 16,
                         color: context.colors.onErrorContainer,
                       ),
@@ -379,7 +379,7 @@ class _PairingWelcomeView extends HookWidget {
                                       }
                                     : null,
                                 child: OnboardingWordmark(
-                                  key: const Key('pairing-buzz-wordmark'),
+                                  key: const Key('pairing-colmenis-wordmark'),
                                   dark: context._onboardingIsDark,
                                 ),
                               ),
@@ -524,7 +524,7 @@ class _PairingWelcomeView extends HookWidget {
                               ? null
                               : () {
                                   optionsExpanded.value = false;
-                                  onAlreadyUseBuzz?.call();
+                                  onAlreadyUseColmenis?.call();
                                 },
                         ),
                       ),

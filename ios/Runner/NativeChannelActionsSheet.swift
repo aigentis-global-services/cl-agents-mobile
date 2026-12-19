@@ -17,7 +17,7 @@ final class NativeChannelActionsSheetCoordinator: NSObject, UIAdaptivePresentati
   private var needsContentUpdate = false
 
   init(messenger: FlutterBinaryMessenger, parentViewController: UIViewController?) {
-    channel = FlutterMethodChannel(name: "buzz/channel_actions_sheet", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "colmenis/channel_actions_sheet", binaryMessenger: messenger)
     parent = parentViewController
     super.init()
     channel.setMethodCallHandler { [weak self] call, result in
@@ -88,13 +88,13 @@ final class NativeChannelActionsSheetCoordinator: NSObject, UIAdaptivePresentati
   private func prepareContent() -> Bool {
     if contentEngine != nil { return true }
     let engine = FlutterEngine(name: "channel-sheet", project: nil, allowHeadlessExecution: true)
-    guard engine.run(withEntrypoint: "channelSheetMain", libraryURI: "package:buzz/features/channels/channel_actions_sheet.dart") else {
+    guard engine.run(withEntrypoint: "channelSheetMain", libraryURI: "package:colmenis/features/channels/channel_actions_sheet.dart") else {
       engine.destroyContext()
       return false
     }
     contentEngine = engine
     // Flutter requires run() before installing message handlers.
-    let bridge = FlutterMethodChannel(name: "buzz/channel_sheet_content", binaryMessenger: engine.binaryMessenger)
+    let bridge = FlutterMethodChannel(name: "colmenis/channel_sheet_content", binaryMessenger: engine.binaryMessenger)
     contentChannel = bridge
     bridge.setMethodCallHandler { [weak self, weak engine] call, reply in
       guard let self, let engine, self.contentEngine === engine else { reply(nil); return }
@@ -157,7 +157,7 @@ final class NativeChannelActionsSheetCoordinator: NSObject, UIAdaptivePresentati
   }
 }
 
-/// UIKit owns only presentation and Close. Buzz's Flutter widgets render content.
+/// UIKit owns only presentation and Close. Colmenis's Flutter widgets render content.
 private final class NativeChannelContentController: UIViewController {
   var close: (() -> Void)?
   private let flutter: FlutterViewController

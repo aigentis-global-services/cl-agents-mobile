@@ -9,7 +9,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../shared/theme/theme.dart';
@@ -18,7 +18,7 @@ part 'pairing_qr_scanner/dynamic_island_portal.dart';
 part 'pairing_qr_scanner/fallback_scanner.dart';
 part 'pairing_qr_scanner/scanner_camera.dart';
 
-const _qrScannerPlatformChannel = MethodChannel('buzz/qr_scanner');
+const _qrScannerPlatformChannel = MethodChannel('colmenis/qr_scanner');
 
 /// The closed Duo camera cutout. Unfolded displays use the drawer scanner.
 Rect? duoQrScannerCameraFrame(BuildContext context) {

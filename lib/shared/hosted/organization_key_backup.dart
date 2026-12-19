@@ -132,7 +132,7 @@ class OrganizationKeyBackup {
 
   Future<void> _backUp(String subject, String nsec, String pubkey) async {
     final status = await account.post(
-      '/v1/buzz/nsec-backups/status',
+      '/v1/colmenis/nsec-backups/status',
       {},
       expectedSubject: subject,
     );

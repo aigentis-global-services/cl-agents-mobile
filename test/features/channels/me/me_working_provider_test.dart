@@ -1,10 +1,10 @@
-import 'package:buzz/features/channels/channel_typing_provider.dart';
-import 'package:buzz/features/channels/me/me_working_provider.dart';
-import 'package:buzz/shared/identity_names/identity_names.dart';
-import 'package:buzz/shared/identity_names/identity_names_provider.dart';
-import 'package:buzz/shared/me/me_assistant_names.dart';
-import 'package:buzz/shared/me/me_assistants.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/features/channels/channel_typing_provider.dart';
+import 'package:colmenis/features/channels/me/me_working_provider.dart';
+import 'package:colmenis/shared/identity_names/identity_names.dart';
+import 'package:colmenis/shared/identity_names/identity_names_provider.dart';
+import 'package:colmenis/shared/me/me_assistant_names.dart';
+import 'package:colmenis/shared/me/me_assistants.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 

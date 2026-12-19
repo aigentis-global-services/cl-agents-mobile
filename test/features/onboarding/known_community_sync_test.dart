@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_communities.dart';
-import 'package:buzz/shared/hosted/known_community_address.dart';
-import 'package:buzz/shared/hosted/known_community_sync.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_communities.dart';
+import 'package:colmenis/shared/hosted/known_community_address.dart';
+import 'package:colmenis/shared/hosted/known_community_sync.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';

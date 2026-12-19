@@ -1,7 +1,7 @@
-import 'package:buzz/features/channels/reply_summary_link.dart';
-import 'package:buzz/features/channels/timeline_message.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
+import 'package:colmenis/features/channels/reply_summary_link.dart';
+import 'package:colmenis/features/channels/timeline_message.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

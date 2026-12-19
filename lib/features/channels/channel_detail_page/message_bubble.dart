@@ -540,8 +540,8 @@ class _UserAvatar extends StatelessWidget {
 }
 
 IconData channelIcon(Channel channel) {
-  if (channel.isDm) return BuzzIcons.messagesSquare;
-  if (channel.isPrivate) return BuzzIcons.lock;
-  if (channel.isForum) return BuzzIcons.messageSquareText;
-  return BuzzIcons.hash;
+  if (channel.isDm) return ColmenisIcons.messagesSquare;
+  if (channel.isPrivate) return ColmenisIcons.lock;
+  if (channel.isForum) return ColmenisIcons.messageSquareText;
+  return ColmenisIcons.hash;
 }

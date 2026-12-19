@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,7 +9,7 @@ import '../../shared/widgets/ios_navigation_bar.dart';
 import '../../shared/widgets/adaptive_conversation_pane.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/clipboard_utils.dart';
 import '../../shared/community/community_membership_provider.dart';
@@ -18,9 +18,9 @@ import '../../shared/theme/theme.dart';
 import '../../shared/utils/string_utils.dart';
 import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
-import '../../shared/widgets/buzz_action_tile.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
-import '../../shared/widgets/buzz_search_field.dart';
+import '../../shared/widgets/colmenis_action_tile.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
+import '../../shared/widgets/colmenis_search_field.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/modal_presentation.dart';
@@ -47,7 +47,7 @@ class CommunityInvitePage extends HookConsumerWidget {
         usesConversationPanes(context, strip: strip);
     final form = roleAsync.when(
       loading: () => const Center(
-        child: BuzzLoadingIndicator(
+        child: ColmenisLoadingIndicator(
           size: 48,
           semanticLabel: 'Checking community permissions',
         ),
@@ -219,7 +219,7 @@ class _InvitePermissionError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _InviteMessage(
-      icon: BuzzIcons.wifiOff,
+      icon: ColmenisIcons.wifiOff,
       title: 'Could not check permissions',
       body: 'Reconnect to this community and try again.',
       action: TextButton(onPressed: onRetry, child: const Text('Retry')),
@@ -233,7 +233,7 @@ class _InvitePermissionDenied extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const _InviteMessage(
-      icon: BuzzIcons.shieldAlert,
+      icon: ColmenisIcons.shieldAlert,
       title: 'Invite access required',
       body: 'Only community owners and admins can invite people.',
     );

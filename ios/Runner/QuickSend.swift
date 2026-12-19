@@ -9,7 +9,7 @@ import os.log
 /// that, up to a deadline.
 final class QuickSendBridge {
   static let shared = QuickSendBridge()
-  static let log = Logger(subsystem: "xyz.block.buzz", category: "QuickSend")
+  static let log = Logger(subsystem: "com.colmenis.mobile", category: "QuickSend")
 
   private var channel: FlutterMethodChannel?
   private var ready = false
@@ -17,7 +17,7 @@ final class QuickSendBridge {
   private var waiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
 
   func attach(messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "buzz/quick_send", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "colmenis/quick_send", binaryMessenger: messenger)
     self.channel = channel
     ready = false
     channel.setMethodCallHandler { [weak self] call, result in
@@ -130,7 +130,7 @@ struct MessageBestieIntent: AppIntent {
 }
 
 @available(iOS 16.0, *)
-struct BuzzAppShortcuts: AppShortcutsProvider {
+struct ColmenisAppShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
       intent: MessageBestieIntent(),

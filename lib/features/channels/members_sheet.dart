@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/identity_archives/identity_archives.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/avatar_image.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/confirmation_dialog.dart';
 import '../../shared/profile/user_cache_provider.dart';
@@ -76,7 +76,7 @@ class MembersSheet extends HookConsumerWidget {
       navigator.pop();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!navigator.mounted) return;
-        showBuzzModalBottomSheet<void>(
+        showColmenisModalBottomSheet<void>(
           context: navigator.context,
           isScrollControlled: true,
           showDragHandle: true,
@@ -168,7 +168,7 @@ class MembersSheet extends HookConsumerWidget {
             ],
           ),
           loading: () => const Center(
-            child: BuzzLoadingIndicator(
+            child: ColmenisLoadingIndicator(
               size: 44,
               semanticLabel: 'Loading members',
             ),
@@ -252,7 +252,7 @@ class _MemberTile extends ConsumerWidget {
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BuzzLoadingIndicator(
+                ColmenisLoadingIndicator(
                   size: 14,
                   color: context.appColors.success,
                   semanticLabel: 'Agent working',
@@ -286,7 +286,7 @@ class _MemberTile extends ConsumerWidget {
             ),
       trailing: showMenu
           ? IconButton(
-              icon: const Icon(BuzzIcons.ellipsis, size: 18),
+              icon: const Icon(ColmenisIcons.ellipsis, size: 18),
               onPressed: () => _showMemberActions(
                 context,
                 ref,
@@ -313,7 +313,7 @@ class _MemberTile extends ConsumerWidget {
         : ref
               .read(channelIdentityNamesProvider(channelId))
               .labelFor(member.pubkey);
-    showBuzzModalBottomSheet<void>(
+    showColmenisModalBottomSheet<void>(
       context: context,
       title: label,
       showDragHandle: true,
@@ -328,7 +328,7 @@ class _MemberTile extends ConsumerWidget {
                 children: [
                   ListTile(
                     leading: Icon(
-                      BuzzIcons.activity,
+                      ColmenisIcons.activity,
                       size: 18,
                       color: context.colors.primary,
                     ),
@@ -363,7 +363,7 @@ class _MemberTile extends ConsumerWidget {
                 children: [
                   ListTile(
                     leading: Icon(
-                      BuzzIcons.userMinus,
+                      ColmenisIcons.userMinus,
                       size: 18,
                       color: context.colors.error,
                     ),

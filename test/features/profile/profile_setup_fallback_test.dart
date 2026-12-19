@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/features/profile/profile_setup_page.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/features/profile/profile_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

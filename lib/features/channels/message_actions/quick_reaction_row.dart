@@ -108,7 +108,7 @@ class _QuickReactionRow extends ConsumerWidget {
                 showEmojiPicker(context: pageContext, onSelect: react);
               },
               child: Icon(
-                BuzzIcons.plus,
+                ColmenisIcons.plus,
                 size: 24,
                 color: context.colors.onSurfaceVariant,
               ),

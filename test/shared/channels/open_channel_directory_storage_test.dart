@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/channels/open_channel_directory_storage.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/channels/open_channel_directory_storage.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 NostrEvent _meta(String id, int createdAt) => NostrEvent(

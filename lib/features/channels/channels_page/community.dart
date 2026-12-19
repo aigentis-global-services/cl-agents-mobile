@@ -43,16 +43,22 @@ class _CommunityMenuSheet extends StatelessWidget {
                 children: [
                   if (canInvite && invitePageBuilder != null)
                     AppListRow(
-                      icon: BuzzIcons.userPlus,
+                      icon: ColmenisIcons.userPlus,
                       title: 'Invite',
-                      trailing: const Icon(BuzzIcons.chevronRight, size: 18),
+                      trailing: const Icon(
+                        ColmenisIcons.chevronRight,
+                        size: 18,
+                      ),
                       onTap: () => openPage(invitePageBuilder!),
                     ),
                   if (appearancePageBuilder != null)
                     AppListRow(
-                      icon: BuzzIcons.sunMoon,
+                      icon: ColmenisIcons.sunMoon,
                       title: 'Appearance',
-                      trailing: const Icon(BuzzIcons.chevronRight, size: 18),
+                      trailing: const Icon(
+                        ColmenisIcons.chevronRight,
+                        size: 18,
+                      ),
                       onTap: () => openPage(appearancePageBuilder!),
                     ),
                 ],
@@ -63,9 +69,9 @@ class _CommunityMenuSheet extends StatelessWidget {
                 children: [
                   AppListRow(
                     key: const Key('community-menu-switch'),
-                    icon: BuzzIcons.arrowLeftRight,
+                    icon: ColmenisIcons.arrowLeftRight,
                     title: 'Switch Community',
-                    trailing: const Icon(BuzzIcons.chevronRight, size: 18),
+                    trailing: const Icon(ColmenisIcons.chevronRight, size: 18),
                     onTap: openSwitcher,
                   ),
                 ],

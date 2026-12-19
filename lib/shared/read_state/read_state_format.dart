@@ -14,7 +14,7 @@ const threadContextPrefix = 'thread:';
 String msgContextKey(String messageId) => '$msgContextPrefix$messageId';
 String threadContextKey(String rootId) => '$threadContextPrefix$rootId';
 
-/// Catch-up marks, written by the web and desktop app (`buzz-app`) when the
+/// Catch-up marks, written by the web and desktop app (`colmenis-app`) when the
 /// reader reaches the bottom of a channel or thread. `activity:<channel>`
 /// reads ordinary top-level messages up to its time; `thread-activity:<root>`
 /// reads that thread's replies. Neither reads mentions, broadcasts or DMs
@@ -31,7 +31,7 @@ bool readByChannelCatchUp({
 }) => !isDm && !isReply && !highPriority;
 
 /// The plaintext budget for one published read-state slot. The web app
-/// (`buzz-app`) uses the same limit, well under NIP-44's 64 KiB maximum.
+/// (`colmenis-app`) uses the same limit, well under NIP-44's 64 KiB maximum.
 const readStatePlaintextBytes = 40 * 1024;
 
 /// The implicit read frontier: timestamps at or below it are read even

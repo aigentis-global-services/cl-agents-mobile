@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -24,13 +24,13 @@ const _maximumRetryDelay = Duration(hours: 6);
 const _lowercaseHex64Pattern = r'^[0-9a-f]{64}$';
 const _installationIdPattern = r'^[0-9a-f]{32}$';
 
-typedef BuzzPushLeaseRevocationPublisher =
-    Future<void> Function(BuzzPushLeaseRevocationRecord record);
-typedef BuzzPushLeaseRevocationClock = DateTime Function();
-typedef BuzzPushLeaseRevocationJitter = double Function();
-typedef BuzzPushLeaseRevocationErrorReporter =
+typedef ColmenisPushLeaseRevocationPublisher =
+    Future<void> Function(ColmenisPushLeaseRevocationRecord record);
+typedef ColmenisPushLeaseRevocationClock = DateTime Function();
+typedef ColmenisPushLeaseRevocationJitter = double Function();
+typedef ColmenisPushLeaseRevocationErrorReporter =
     void Function(Object error, StackTrace stackTrace);
-typedef BuzzPushLeaseRevocationWakeScheduler =
+typedef ColmenisPushLeaseRevocationWakeScheduler =
     void Function() Function(Duration delay, void Function() wake);
 
 /// Durable state for retracting one precise NIP-PL lease address.
@@ -38,7 +38,7 @@ typedef BuzzPushLeaseRevocationWakeScheduler =
 /// The signing key is intentionally retained in secure storage only until the
 /// relay accepts the tombstone or the old endpoint grant is known to expire.
 @immutable
-class BuzzPushLeaseRevocationRecord {
+class ColmenisPushLeaseRevocationRecord {
   final String relayUrl;
   final String relayOrigin;
   final String memberPubkey;
@@ -53,7 +53,7 @@ class BuzzPushLeaseRevocationRecord {
   final int attemptCount;
   final int nextAttemptAt;
 
-  BuzzPushLeaseRevocationRecord({
+  ColmenisPushLeaseRevocationRecord({
     required this.relayUrl,
     required this.relayOrigin,
     required this.memberPubkey,
@@ -64,7 +64,7 @@ class BuzzPushLeaseRevocationRecord {
     required this.attemptCount,
     required this.nextAttemptAt,
   }) {
-    if (canonicalBuzzPushRelayOrigin(relayUrl) != relayOrigin) {
+    if (canonicalColmenisPushRelayOrigin(relayUrl) != relayOrigin) {
       throw const FormatException(
         'Push revocation relay URL and origin do not match.',
       );
@@ -99,12 +99,12 @@ class BuzzPushLeaseRevocationRecord {
 
   String get leaseAddress => '$memberPubkey|$relayOrigin|$installationId';
 
-  BuzzPushLeaseRevocationRecord copyWith({
+  ColmenisPushLeaseRevocationRecord copyWith({
     int? generation,
     int? expiresAt,
     int? attemptCount,
     int? nextAttemptAt,
-  }) => BuzzPushLeaseRevocationRecord(
+  }) => ColmenisPushLeaseRevocationRecord(
     relayUrl: relayUrl,
     relayOrigin: relayOrigin,
     memberPubkey: memberPubkey,
@@ -129,7 +129,9 @@ class BuzzPushLeaseRevocationRecord {
     'nextAttemptAt': nextAttemptAt,
   };
 
-  factory BuzzPushLeaseRevocationRecord.fromJson(Map<String, dynamic> json) {
+  factory ColmenisPushLeaseRevocationRecord.fromJson(
+    Map<String, dynamic> json,
+  ) {
     const keys = {
       'version',
       'relayUrl',
@@ -156,7 +158,7 @@ class BuzzPushLeaseRevocationRecord {
         json['nextAttemptAt'] is! int) {
       throw const FormatException('Invalid push revocation record.');
     }
-    return BuzzPushLeaseRevocationRecord(
+    return ColmenisPushLeaseRevocationRecord(
       relayUrl: json['relayUrl'] as String,
       relayOrigin: json['relayOrigin'] as String,
       memberPubkey: json['memberPubkey'] as String,
@@ -170,24 +172,24 @@ class BuzzPushLeaseRevocationRecord {
   }
 }
 
-class BuzzPushLeaseRevocationStorage {
-  static const _key = 'buzz_push_lease_revocations_v1';
+class ColmenisPushLeaseRevocationStorage {
+  static const _key = 'colmenis_push_lease_revocations_v1';
 
   final FlutterSecureStorage _secure;
 
-  BuzzPushLeaseRevocationStorage({FlutterSecureStorage? secure})
+  ColmenisPushLeaseRevocationStorage({FlutterSecureStorage? secure})
     : _secure = secure ?? communitySecureStorage;
 
-  Future<List<BuzzPushLeaseRevocationRecord>> loadAll() async {
+  Future<List<ColmenisPushLeaseRevocationRecord>> loadAll() async {
     final raw = await _secure.read(key: _key);
-    if (raw == null) return <BuzzPushLeaseRevocationRecord>[];
+    if (raw == null) return <ColmenisPushLeaseRevocationRecord>[];
     final decoded = jsonDecode(raw);
     if (decoded is! List<dynamic>) {
       throw const FormatException('Push revocation outbox must be a list.');
     }
     final records = [
       for (final value in decoded)
-        BuzzPushLeaseRevocationRecord.fromJson(
+        ColmenisPushLeaseRevocationRecord.fromJson(
           Map<String, dynamic>.from(value as Map),
         ),
     ];
@@ -201,7 +203,7 @@ class BuzzPushLeaseRevocationStorage {
   }
 
   Future<void> replaceAll(
-    Iterable<BuzzPushLeaseRevocationRecord> records,
+    Iterable<ColmenisPushLeaseRevocationRecord> records,
   ) async {
     final values = records.toList();
     final addresses = values.map((record) => record.leaseAddress).toSet();
@@ -227,23 +229,23 @@ class BuzzPushLeaseRevocationStorage {
 /// network I/O. A process death during an ambiguous publication therefore
 /// cannot cause an immediate replay or reuse a generation the relay may have
 /// accepted.
-class BuzzPushLeaseRevocationOutbox {
-  BuzzPushLeaseRevocationOutbox({
+class ColmenisPushLeaseRevocationOutbox {
+  ColmenisPushLeaseRevocationOutbox({
     required this.storage,
     required this.publisher,
     this.now = DateTime.now,
-    BuzzPushLeaseRevocationJitter? jitter,
+    ColmenisPushLeaseRevocationJitter? jitter,
     this.reportError = reportPushLeaseCleanupError,
-    BuzzPushLeaseRevocationWakeScheduler? scheduleWake,
+    ColmenisPushLeaseRevocationWakeScheduler? scheduleWake,
   }) : jitter = jitter ?? Random.secure().nextDouble,
        scheduleWake = scheduleWake ?? _scheduleTimer;
 
-  final BuzzPushLeaseRevocationStorage storage;
-  final BuzzPushLeaseRevocationPublisher publisher;
-  final BuzzPushLeaseRevocationClock now;
-  final BuzzPushLeaseRevocationJitter jitter;
-  final BuzzPushLeaseRevocationErrorReporter reportError;
-  final BuzzPushLeaseRevocationWakeScheduler scheduleWake;
+  final ColmenisPushLeaseRevocationStorage storage;
+  final ColmenisPushLeaseRevocationPublisher publisher;
+  final ColmenisPushLeaseRevocationClock now;
+  final ColmenisPushLeaseRevocationJitter jitter;
+  final ColmenisPushLeaseRevocationErrorReporter reportError;
+  final ColmenisPushLeaseRevocationWakeScheduler scheduleWake;
 
   Future<void> _storageTail = Future.value();
   Future<void>? _drain;
@@ -261,7 +263,7 @@ class BuzzPushLeaseRevocationOutbox {
     return result;
   }
 
-  Future<void> enqueue(BuzzPushLeaseRevocationRecord record) async {
+  Future<void> enqueue(ColmenisPushLeaseRevocationRecord record) async {
     await _serialize(() async {
       final records = await storage.loadAll();
       final index = records.indexWhere(
@@ -280,7 +282,7 @@ class BuzzPushLeaseRevocationOutbox {
 
   Future<bool> enqueueCommunity(
     Community community, {
-    Future<List<BuzzPushEndpointGrant>> Function()? readGrants,
+    Future<List<ColmenisPushEndpointGrant>> Function()? readGrants,
   }) async {
     final state = community.pushSubscriptionState;
     final highestGeneration =
@@ -298,9 +300,9 @@ class BuzzPushLeaseRevocationOutbox {
     }
     final decoded = nostr.Nip19.decode(payload: nsec);
     final memberPubkey = community.pubkey ?? derivePublicKeyHex(decoded.data);
-    final relayUrl = canonicalBuzzPushRelayHttpUrl(community.relayUrl);
-    final relayOrigin = canonicalBuzzPushRelayOrigin(relayUrl);
-    final grants = await (readGrants ?? readBuzzPushEndpointGrants)();
+    final relayUrl = canonicalColmenisPushRelayHttpUrl(community.relayUrl);
+    final relayOrigin = canonicalColmenisPushRelayOrigin(relayUrl);
+    final grants = await (readGrants ?? readColmenisPushEndpointGrants)();
     final matching = grants
         .where((grant) => grant.relayOrigin == relayOrigin)
         .toList();
@@ -317,7 +319,7 @@ class BuzzPushLeaseRevocationOutbox {
       throw StateError('Push lease generation is exhausted.');
     }
     await enqueue(
-      BuzzPushLeaseRevocationRecord(
+      ColmenisPushLeaseRevocationRecord(
         relayUrl: relayUrl,
         relayOrigin: relayOrigin,
         memberPubkey: memberPubkey,
@@ -369,54 +371,51 @@ class BuzzPushLeaseRevocationOutbox {
     }
   }
 
-  Future<BuzzPushLeaseRevocationRecord?> _reserveNextDueAttempt() => _serialize(
-    () async {
-      final currentSeconds = now().millisecondsSinceEpoch ~/ 1000;
-      final records = await storage.loadAll();
-      final active = records
-          .where(
-            (record) =>
-                record.expiresAt == null || record.expiresAt! > currentSeconds,
-          )
-          .toList();
-      final due =
-          active
-              .where((record) => record.nextAttemptAt <= currentSeconds)
-              .toList()
-            ..sort((left, right) {
-              final schedule = left.nextAttemptAt.compareTo(
-                right.nextAttemptAt,
-              );
-              return schedule != 0
-                  ? schedule
-                  : left.leaseAddress.compareTo(right.leaseAddress);
-            });
-      if (due.isEmpty) {
-        if (active.length != records.length) {
-          await storage.replaceAll(active);
-        }
-        return null;
+  Future<ColmenisPushLeaseRevocationRecord?>
+  _reserveNextDueAttempt() => _serialize(() async {
+    final currentSeconds = now().millisecondsSinceEpoch ~/ 1000;
+    final records = await storage.loadAll();
+    final active = records
+        .where(
+          (record) =>
+              record.expiresAt == null || record.expiresAt! > currentSeconds,
+        )
+        .toList();
+    final due =
+        active
+            .where((record) => record.nextAttemptAt <= currentSeconds)
+            .toList()
+          ..sort((left, right) {
+            final schedule = left.nextAttemptAt.compareTo(right.nextAttemptAt);
+            return schedule != 0
+                ? schedule
+                : left.leaseAddress.compareTo(right.leaseAddress);
+          });
+    if (due.isEmpty) {
+      if (active.length != records.length) {
+        await storage.replaceAll(active);
       }
-      final record = due.first;
-      if (record.generation >= _maxSafeJsonInteger) {
-        throw StateError('Push lease generation is exhausted.');
-      }
-      final reserved = record.copyWith(
-        generation: record.generation + 1,
-        attemptCount: record.attemptCount + 1,
-        nextAttemptAt: currentSeconds + _retryDelaySeconds(record.attemptCount),
-      );
-      final index = active.indexWhere(
-        (candidate) => candidate.leaseAddress == record.leaseAddress,
-      );
-      if (index < 0) {
-        throw StateError('Reserved push revocation record disappeared.');
-      }
-      active[index] = reserved;
-      await storage.replaceAll(active);
-      return record;
-    },
-  );
+      return null;
+    }
+    final record = due.first;
+    if (record.generation >= _maxSafeJsonInteger) {
+      throw StateError('Push lease generation is exhausted.');
+    }
+    final reserved = record.copyWith(
+      generation: record.generation + 1,
+      attemptCount: record.attemptCount + 1,
+      nextAttemptAt: currentSeconds + _retryDelaySeconds(record.attemptCount),
+    );
+    final index = active.indexWhere(
+      (candidate) => candidate.leaseAddress == record.leaseAddress,
+    );
+    if (index < 0) {
+      throw StateError('Reserved push revocation record disappeared.');
+    }
+    active[index] = reserved;
+    await storage.replaceAll(active);
+    return record;
+  });
 
   int _retryDelaySeconds(int priorAttempts) {
     final exponent = min(priorAttempts, 20);
@@ -429,7 +428,7 @@ class BuzzPushLeaseRevocationOutbox {
     return half + (jitter() * (maximumSeconds - half)).floor();
   }
 
-  Future<void> _removeAccepted(BuzzPushLeaseRevocationRecord attempted) =>
+  Future<void> _removeAccepted(ColmenisPushLeaseRevocationRecord attempted) =>
       _serialize(() async {
         final records = await storage.loadAll();
         records.removeWhere(
@@ -493,8 +492,8 @@ void Function() _scheduleTimer(Duration delay, void Function() wake) {
   return timer.cancel;
 }
 
-String canonicalBuzzPushRelayOrigin(String relayUrl) {
-  final uri = _buzzPushRelayUri(relayUrl);
+String canonicalColmenisPushRelayOrigin(String relayUrl) {
+  final uri = _colmenisPushRelayUri(relayUrl);
   final scheme = switch (uri.scheme) {
     'https' || 'wss' => 'wss',
     'http' || 'ws' => 'ws',
@@ -503,8 +502,8 @@ String canonicalBuzzPushRelayOrigin(String relayUrl) {
   return '$scheme://${uri.authority}';
 }
 
-String canonicalBuzzPushRelayHttpUrl(String relayUrl) {
-  final uri = _buzzPushRelayUri(relayUrl);
+String canonicalColmenisPushRelayHttpUrl(String relayUrl) {
+  final uri = _colmenisPushRelayUri(relayUrl);
   final scheme = switch (uri.scheme) {
     'https' || 'wss' => 'https',
     'http' || 'ws' => 'http',
@@ -513,7 +512,7 @@ String canonicalBuzzPushRelayHttpUrl(String relayUrl) {
   return uri.replace(scheme: scheme, path: '/').toString();
 }
 
-Uri _buzzPushRelayUri(String relayUrl) {
+Uri _colmenisPushRelayUri(String relayUrl) {
   final uri = Uri.tryParse(relayUrl);
   if (uri == null ||
       !const {'http', 'https', 'ws', 'wss'}.contains(uri.scheme) ||
@@ -527,11 +526,11 @@ Uri _buzzPushRelayUri(String relayUrl) {
   return uri;
 }
 
-Future<void> publishBuzzPushLeaseRevocation(
-  BuzzPushLeaseRevocationRecord record, {
+Future<void> publishColmenisPushLeaseRevocation(
+  ColmenisPushLeaseRevocationRecord record, {
   required HostedRelayAuth relayAuth,
 }) async {
-  final descriptor = await fetchBuzzPushLeaseDescriptor(record.relayUrl);
+  final descriptor = await fetchColmenisPushLeaseDescriptor(record.relayUrl);
   if (descriptor.origin != record.relayOrigin) {
     throw StateError('Relay push origin changed while revocation was pending.');
   }
@@ -539,7 +538,7 @@ Future<void> publishBuzzPushLeaseRevocation(
   final wsUrl = uri
       .replace(scheme: uri.scheme == 'https' ? 'wss' : 'ws')
       .toString();
-  await publishBuzzPushLeaseTombstone(
+  await publishColmenisPushLeaseTombstone(
     descriptor: descriptor,
     installationId: record.installationId,
     generation: record.generation,
@@ -564,16 +563,16 @@ Future<void> publishBuzzPushLeaseRevocation(
   );
 }
 
-final buzzPushLeaseRevocationStorageProvider =
-    Provider<BuzzPushLeaseRevocationStorage>(
-      (ref) => BuzzPushLeaseRevocationStorage(),
+final colmenisPushLeaseRevocationStorageProvider =
+    Provider<ColmenisPushLeaseRevocationStorage>(
+      (ref) => ColmenisPushLeaseRevocationStorage(),
     );
 
-final buzzPushLeaseRevocationOutboxProvider =
-    Provider<BuzzPushLeaseRevocationOutbox>((ref) {
-      final outbox = BuzzPushLeaseRevocationOutbox(
-        storage: ref.read(buzzPushLeaseRevocationStorageProvider),
-        publisher: (record) => publishBuzzPushLeaseRevocation(
+final colmenisPushLeaseRevocationOutboxProvider =
+    Provider<ColmenisPushLeaseRevocationOutbox>((ref) {
+      final outbox = ColmenisPushLeaseRevocationOutbox(
+        storage: ref.read(colmenisPushLeaseRevocationStorageProvider),
+        publisher: (record) => publishColmenisPushLeaseRevocation(
           record,
           relayAuth: ref.read(hostedRelayAuthProvider),
         ),

@@ -1,16 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/hosted_identity_service.dart';
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/hosted_app_gate.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/community/community_icon_provider.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/hosted_identity_service.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/hosted_app_gate.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/community/community_icon_provider.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,13 +28,13 @@ void main() {
           FlutterSecureStorage.setMockInitialValues({});
           debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            const MethodChannel('buzz/hosted_hpke'),
+            const MethodChannel('colmenis/hosted_hpke'),
             (_) async => false,
           );
           addTearDown(() {
             debugDefaultTargetPlatformOverride = null;
             tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-              const MethodChannel('buzz/hosted_hpke'),
+              const MethodChannel('colmenis/hosted_hpke'),
               null,
             );
           });

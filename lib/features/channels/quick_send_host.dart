@@ -15,9 +15,9 @@ import 'channel.dart';
 import 'channel_management_provider.dart';
 import 'send_message_provider.dart';
 
-const _quickSendChannel = MethodChannel('buzz/quick_send');
+const _quickSendChannel = MethodChannel('colmenis/quick_send');
 
-/// A quick send Buzz turned down, with a reason Siri reads out.
+/// A quick send Colmenis turned down, with a reason Siri reads out.
 class _QuickSendRefused implements Exception {
   const _QuickSendRefused(this.message);
   final String message;
@@ -25,7 +25,7 @@ class _QuickSendRefused implements Exception {
 
 /// Answers quick sends from Siri and Shortcuts while Home is mounted.
 ///
-/// iOS can run a quick send with Buzz in the background; the app still
+/// iOS can run a quick send with Colmenis in the background; the app still
 /// builds Home then, so this leaf is where the send gets the community's
 /// session and the Bestie's DM. It tells the platform once it can take sends.
 class QuickSendHost extends HookConsumerWidget {
@@ -117,7 +117,7 @@ void _ensureScope(WidgetRef ref, String scope) {
 
 /// Posts [content] in the direct conversation with [bestie].
 ///
-/// When the send fails or Buzz can't tell whether it landed, the message is
+/// When the send fails or Colmenis can't tell whether it landed, the message is
 /// kept as that DM's composer draft so it isn't lost.
 Future<void> _quickSend(
   WidgetRef ref,

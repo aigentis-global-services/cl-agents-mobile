@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:async';
 
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/features/onboarding/saved_identity_card.dart';
-import 'package:buzz/shared/hosted/self_hosted_entry.dart';
-import 'package:buzz/shared/hosted/device_identity_source.dart';
-import 'package:buzz/shared/hosted/saved_identity_profile.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/features/onboarding/saved_identity_card.dart';
+import 'package:colmenis/shared/hosted/self_hosted_entry.dart';
+import 'package:colmenis/shared/hosted/device_identity_source.dart';
+import 'package:colmenis/shared/hosted/saved_identity_profile.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +62,7 @@ void main() {
     final keys = nostr.Keys('1'.padLeft(64, '0'));
     const source = 'mobile.communities.public.builderlabstaging.xyz';
     FlutterSecureStorage.setMockInitialValues({
-      'buzz_communities': jsonEncode([
+      'colmenis_communities': jsonEncode([
         {'name': source, 'pubkey': keys.public, 'nsec': keys.nsec},
       ]),
     });

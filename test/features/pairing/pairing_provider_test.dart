@@ -1,9 +1,9 @@
 import '../../helpers/controllable_pairing_socket.dart';
-import 'package:buzz/features/pairing/pairing_page.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/pairing/pairing_page.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:buzz/shared/community/paired_community_landing.dart';
+import 'package:colmenis/shared/community/paired_community_landing.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -11,11 +11,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:nostr/nostr.dart' as nostr;
-import 'package:buzz/features/pairing/pairing_provider.dart';
-import 'package:buzz/features/pairing/pairing_socket.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/security/sensitive_action_authorizer.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
+import 'package:colmenis/features/pairing/pairing_socket.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/security/sensitive_action_authorizer.dart';
 
 /// Exercises payload validation, credential import, and cancellation across
 /// pairing and credential-validation socket lifetimes.
@@ -256,7 +256,7 @@ void main() {
         const code =
             'nostrpair://62287897da61e3fa294b4570575f7db8bea147d6631150f2e4656714c645fb1e'
             '?secret=abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789'
-            '&relay=wss%3A%2F%2Fpairing.buzz.xyz&v=1';
+            '&relay=wss%3A%2F%2Fpairing.example.com&v=1';
 
         await container.read(pairingProvider.notifier).pair(code);
 
@@ -282,10 +282,10 @@ void main() {
       expect(fakeAuth.lastCommunity, isNull);
     });
 
-    test('accepts buzz scheme prefix', () async {
+    test('accepts colmenis scheme prefix', () async {
       container = createContainer();
 
-      final code = 'buzz://${_encodePairingCode()}';
+      final code = 'colmenis://${_encodePairingCode()}';
       await container.read(pairingProvider.notifier).pair(code);
 
       final state = container.read(pairingProvider);
@@ -392,7 +392,7 @@ void main() {
         pairingCode =
             'nostrpair://${source.public}'
             '?secret=$sessionSecretHex'
-            '&relay=wss%3A%2F%2Fpairing.buzz.xyz&v=1';
+            '&relay=wss%3A%2F%2Fpairing.example.com&v=1';
         validation = Completer<void>();
         importAuth = FakeAuthNotifier();
         authorizer = _FakeSensitiveActionAuthorizer();
@@ -868,7 +868,7 @@ void main() {
         recoveryCode =
             'nostrpair://${source.public}'
             '?secret=$sessionSecretHex'
-            '&relay=wss%3A%2F%2Fpairing.buzz.xyz&v=1&mode=recover';
+            '&relay=wss%3A%2F%2Fpairing.example.com&v=1&mode=recover';
         authorizer = _FakeSensitiveActionAuthorizer();
         now = DateTime.utc(2026, 8, 6);
         notifier = PairingNotifier(

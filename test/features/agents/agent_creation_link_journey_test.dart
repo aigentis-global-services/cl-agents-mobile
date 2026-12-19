@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/agents/agent_creation_draft.dart';
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/main.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/features/agents/create_agent_page.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/deep_link_dispatcher.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/widgets/preset_agent_avatar.dart';
+import 'package:colmenis/features/agents/agent_creation_draft.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/main.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/features/agents/create_agent_page.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/deep_link_dispatcher.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/widgets/preset_agent_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -28,7 +28,7 @@ class _NoChannels extends ChannelsNotifier {
 
 const _cdn = 'https://d2z0pbxrxbsiz5.cloudfront.net';
 
-String _link(String card) => 'buzz://agent/new?card=$card';
+String _link(String card) => 'colmenis://agent/new?card=$card';
 
 /// Published `agent.json` files on the avatars CDN, by card id.
 final _cards = <String, Map<String, Object?>>{
@@ -86,7 +86,7 @@ Finder _field(String label) => find.descendant(
 
 void main() {
   testWidgets(
-    'a buzz://agent/new?card= link opens an editable draft, never creates',
+    'a colmenis://agent/new?card= link opens an editable draft, never creates',
     (tester) async {
       final h = await AgentsHarness.create();
       expect(supportsRemoteAgents(h.community), isTrue);
@@ -117,8 +117,8 @@ void main() {
       }
 
       // A malformed link, or the retired inline form, opens nothing.
-      await receive('buzz://agent/new?card=..');
-      await receive('buzz://agent/new#e30');
+      await receive('colmenis://agent/new?card=..');
+      await receive('colmenis://agent/new#e30');
       expect(find.byType(AgentsPage), findsNothing);
       expect(_cdnRequests, isEmpty);
 

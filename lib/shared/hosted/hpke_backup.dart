@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
+
+/// Additional-data label of sealed key backups.
+// Wire format, kept for compatibility with backups already stored.
+const _backupAadLabel = 'buzz/nsec-backup/aad/v1';
 
 /// Never include input, plaintext, or native exception details in this error.
 enum HpkeBackupFailure { invalidEnrollment, identityMismatch, unavailable }
@@ -13,7 +17,7 @@ enum HpkeBackupFailure { invalidEnrollment, identityMismatch, unavailable }
 /// Persist the returned envelope BEFORE upload; retry its exact backup_id and
 /// ciphertext instead of enrolling/sealing again after uncertain responses.
 class HpkeBackup {
-  static const _channel = MethodChannel('buzz/hosted_hpke');
+  static const _channel = MethodChannel('colmenis/hosted_hpke');
 
   /// Existing backups can be recovered on iOS 16, but new ones require iOS 17.
   static Future<bool> supportsSealing() async {
@@ -91,7 +95,7 @@ class HpkeBackup {
         throw HpkeBackupFailure.invalidEnrollment;
       }
       final bytes = BytesBuilder(copy: false)
-        ..add(utf8.encode('buzz/nsec-backup/aad/v1'))
+        ..add(utf8.encode(_backupAadLabel))
         ..add([1, 0, 16, 0, 1, 0, 2]);
       for (final field in [
         'recipient_key_id',

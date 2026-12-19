@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -19,7 +19,7 @@ void main() {
       final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
       FlutterSecureStorage.setMockInitialValues({});
       await const FlutterSecureStorage().write(
-        key: 'buzz_hosted_session_block_example_com_v1',
+        key: 'colmenis_hosted_session_block_example_com_v1',
         value: jsonEncode({
           'origin': 'https://block.example.com',
           'credential': 'org-secret',
@@ -66,7 +66,7 @@ void main() {
         elapsed: () => elapsed,
       );
       final relay = RelayConfig(
-        baseUrl: 'https://buzz.block.example.com',
+        baseUrl: 'https://colmenis.block.example.com',
         nsec: keys.nsec,
       );
       await expectLater(
@@ -85,7 +85,7 @@ void main() {
       final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
       FlutterSecureStorage.setMockInitialValues({});
       await const FlutterSecureStorage().write(
-        key: 'buzz_hosted_session_block_example_com_v1',
+        key: 'colmenis_hosted_session_block_example_com_v1',
         value: jsonEncode({
           'origin': 'https://block.example.com',
           'credential': 'org-secret',
@@ -134,7 +134,7 @@ void main() {
         elapsed: () => elapsed,
       );
       final relay = RelayConfig(
-        baseUrl: 'https://buzz.block.example.com',
+        baseUrl: 'https://colmenis.block.example.com',
         nsec: keys.nsec,
       );
       final first = await auth.headers(relay);

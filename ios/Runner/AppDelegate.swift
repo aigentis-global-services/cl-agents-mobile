@@ -1,6 +1,6 @@
 import AuthenticationServices
 import AVFoundation
-import BuzzPushKit
+import ColmenisPushKit
 import DeclaredAgeRange
 import Flutter
 import UIKit
@@ -13,19 +13,19 @@ import os.log
   private var mediaUploadChannel: FlutterMethodChannel?
   private var pushChannel: FlutterMethodChannel?
   private let apnsRegistrationBuffer = APNsRegistrationBuffer()
-  private let pushNavigationBuffer = BuzzPushNavigationBuffer()
+  private let pushNavigationBuffer = ColmenisPushNavigationBuffer()
   private var apnsDeviceToken: Data?
-  private lazy var endpointGrantStore = BuzzPushEndpointGrantKeychainStore(
-    accessGroup: Bundle.main.object(forInfoDictionaryKey: "BuzzKeychainAccessGroup") as? String
+  private lazy var endpointGrantStore = ColmenisPushEndpointGrantKeychainStore(
+    accessGroup: Bundle.main.object(forInfoDictionaryKey: "ColmenisKeychainAccessGroup") as? String
   )
   private var enrollmentTask: Task<Void, Never>?
   var appGroupIdentifier: String? {
-    Bundle.main.object(forInfoDictionaryKey: "BuzzAppGroupIdentifier") as? String
+    Bundle.main.object(forInfoDictionaryKey: "ColmenisAppGroupIdentifier") as? String
   }
   private var pushKeychainAccessGroup: String? {
-    Bundle.main.object(forInfoDictionaryKey: "BuzzKeychainAccessGroup") as? String
+    Bundle.main.object(forInfoDictionaryKey: "ColmenisKeychainAccessGroup") as? String
   }
-  private lazy var pushSnapshotBridge = BuzzPushSnapshotBridge(
+  private lazy var pushSnapshotBridge = ColmenisPushSnapshotBridge(
     appGroupIdentifier: appGroupIdentifier,
     endpointGrantStore: endpointGrantStore,
     keychainAccessGroup: pushKeychainAccessGroup
@@ -56,7 +56,7 @@ import os.log
   private var nativeProfileTextEditorCoordinator: NativeProfileTextEditorCoordinator?
   private var identityFilePlugin: IdentityFilePlugin?
   private var hostedHpkeChannel: FlutterMethodChannel?
-  private var browserAuthBridge: BuzzBrowserAuthBridge?
+  private var browserAuthBridge: ColmenisBrowserAuthBridge?
   private var huddleMediaPlugin: HuddleMediaPlugin?
 
   override func application(
@@ -71,15 +71,15 @@ import os.log
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    engineBridge.pluginRegistry.registrar(forPlugin: "BuzzToastLayer")?.register(
-      ToastLayerFactory(), withId: "buzz/toast_layer")
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BuzzIosMediaCarousel") {
-      registrar.register(IosMediaCarouselFactory(messenger: registrar.messenger()), withId: "buzz/ios_media_carousel")
+    engineBridge.pluginRegistry.registrar(forPlugin: "ColmenisToastLayer")?.register(
+      ToastLayerFactory(), withId: "colmenis/toast_layer")
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ColmenisIosMediaCarousel") {
+      registrar.register(IosMediaCarouselFactory(messenger: registrar.messenger()), withId: "colmenis/ios_media_carousel")
     }
 
     let messenger = engineBridge.applicationRegistrar.messenger()
     let keyboardChannel = FlutterMethodChannel(
-      name: "buzz/community_keyboard", binaryMessenger: messenger)
+      name: "colmenis/community_keyboard", binaryMessenger: messenger)
     communityKeyboardChannel = keyboardChannel
     if let observer = communityKeyboardObserver {
       NotificationCenter.default.removeObserver(observer)
@@ -101,8 +101,8 @@ import os.log
     }
     shareSuggestions?.attach(messenger: messenger)
     QuickSendBridge.shared.attach(messenger: messenger)
-    browserAuthBridge = BuzzBrowserAuthBridge(messenger: messenger)
-    hostedHpkeChannel = FlutterMethodChannel(name: "buzz/hosted_hpke", binaryMessenger: messenger)
+    browserAuthBridge = ColmenisBrowserAuthBridge(messenger: messenger)
+    hostedHpkeChannel = FlutterMethodChannel(name: "colmenis/hosted_hpke", binaryMessenger: messenger)
     hostedHpkeChannel?.setMethodCallHandler { call, result in
       if call.method == "isSupported" {
         if #available(iOS 17.0, *) { result(true) } else { result(false) }
@@ -126,18 +126,18 @@ import os.log
       }
     }
     huddleMediaPlugin = HuddleMediaPlugin(messenger: messenger)
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BuzzIosNavigationBar") {
-      registrar.register(IosNavigationBarFactory(messenger: messenger, parent: registrar.viewController), withId: "buzz/ios_navigation_bar")
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ColmenisIosNavigationBar") {
+      registrar.register(IosNavigationBarFactory(messenger: messenger, parent: registrar.viewController), withId: "colmenis/ios_navigation_bar")
     }
     mediaUploadChannel = FlutterMethodChannel(
-      name: "buzz/media_upload",
+      name: "colmenis/media_upload",
       binaryMessenger: messenger
     )
     mediaUploadChannel?.setMethodCallHandler { [weak self] call, result in
       self?.handleMediaUploadMethodCall(call, result: result)
     }
     pushChannel = FlutterMethodChannel(
-      name: "buzz/push",
+      name: "colmenis/push",
       binaryMessenger: messenger
     )
     pushChannel?.setMethodCallHandler { [weak self] call, result in
@@ -147,7 +147,7 @@ import os.log
       self?.pushChannel?.invokeMethod(update.method, arguments: update.arguments)
     }
     appGroupChannel = FlutterMethodChannel(
-      name: "buzz/app_group",
+      name: "colmenis/app_group",
       binaryMessenger: messenger
     )
     appGroupChannel?.setMethodCallHandler { [weak self] call, result in
@@ -166,7 +166,7 @@ import os.log
       }
     }
     hapticsChannel = FlutterMethodChannel(
-      name: "buzz/haptics",
+      name: "colmenis/haptics",
       binaryMessenger: messenger
     )
     hapticsChannel?.setMethodCallHandler { call, result in
@@ -180,14 +180,14 @@ import os.log
       result(nil)
     }
     qrScannerChannel = FlutterMethodChannel(
-      name: "buzz/qr_scanner",
+      name: "colmenis/qr_scanner",
       binaryMessenger: messenger
     )
     qrScannerChannel?.setMethodCallHandler { call, result in
       Self.handleQrScannerMethodCall(call, result: result)
     }
     inlinePhotoPickerSupportChannel = FlutterMethodChannel(
-      name: "buzz/inline_photo_picker",
+      name: "colmenis/inline_photo_picker",
       binaryMessenger: messenger
     )
     inlinePhotoPickerSupportChannel?.setMethodCallHandler { call, result in
@@ -203,11 +203,11 @@ import os.log
     }
 
     ageSignalChannel = FlutterMethodChannel(
-      name: "buzz/age_signal",
+      name: "colmenis/age_signal",
       binaryMessenger: messenger
     )
     let ageSignalRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzAgeSignal"
+      forPlugin: "ColmenisAgeSignal"
     )
     ageSignalChannel?.setMethodCallHandler { [weak self] call, result in
       self?.handleAgeSignalMethodCall(
@@ -218,26 +218,26 @@ import os.log
     }
 
     if let inlinePhotoPickerRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzInlinePhotoPicker"
+      forPlugin: "ColmenisInlinePhotoPicker"
     ) {
       inlinePhotoPickerRegistrar.register(
         InlinePhotoPickerFactory(
           messenger: messenger,
           parentViewController: inlinePhotoPickerRegistrar.viewController
         ),
-        withId: "buzz/inline_photo_picker"
+        withId: "colmenis/inline_photo_picker"
       )
     }
 
     if let concentricSheetRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzConcentricSheetSurface"
+      forPlugin: "ColmenisConcentricSheetSurface"
     ) {
       concentricSheetRegistrar.register(
         ConcentricSheetSurfaceFactory(messenger: messenger),
-        withId: "buzz/concentric_sheet_surface"
+        withId: "colmenis/concentric_sheet_surface"
       )
       concentricSheetSurfaceChannel = FlutterMethodChannel(
-        name: "buzz/concentric_sheet_surface",
+        name: "colmenis/concentric_sheet_surface",
         binaryMessenger: messenger
       )
       concentricSheetSurfaceChannel?.setMethodCallHandler { call, result in
@@ -254,74 +254,74 @@ import os.log
     }
 
     if let jumpToLatestGlassRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzJumpToLatestGlassButton"
+      forPlugin: "ColmenisJumpToLatestGlassButton"
     ) {
       jumpToLatestGlassRegistrar.register(
         JumpToLatestGlassButtonFactory(messenger: messenger),
-        withId: "buzz/jump_to_latest_glass"
+        withId: "colmenis/jump_to_latest_glass"
       )
     }
 
     if let navigationGlassRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzNavigationGlassButton"
+      forPlugin: "ColmenisNavigationGlassButton"
     ) {
       navigationGlassRegistrar.register(
         NavigationGlassButtonFactory(messenger: messenger),
-        withId: "buzz/navigation_glass"
+        withId: "colmenis/navigation_glass"
       )
     }
 
     if let segmentedControlRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzNativeSegmentedControl"
+      forPlugin: "ColmenisNativeSegmentedControl"
     ) {
       segmentedControlRegistrar.register(
         NativeSegmentedControlFactory(messenger: messenger),
-        withId: "buzz/native_segmented_control"
+        withId: "colmenis/native_segmented_control"
       )
     }
 
     if let skinToneRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzNativeSkinToneControl"
+      forPlugin: "ColmenisNativeSkinToneControl"
     ) {
       skinToneRegistrar.register(
         NativeSkinToneControlFactory(messenger: messenger),
-        withId: "buzz/native_skin_tone_control"
+        withId: "colmenis/native_skin_tone_control"
       )
     }
 
     if let stickyDateGlassRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzStickyDateGlassHeader"
+      forPlugin: "ColmenisStickyDateGlassHeader"
     ) {
       stickyDateGlassRegistrar.register(
         StickyDateGlassHeaderFactory(messenger: messenger),
-        withId: "buzz/sticky_date_glass"
+        withId: "colmenis/sticky_date_glass"
       )
     }
 
     if let themePaginationGlassRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzThemePaginationGlassControl"
+      forPlugin: "ColmenisThemePaginationGlassControl"
     ) {
       themePaginationGlassRegistrar.register(
         ThemePaginationGlassControlFactory(messenger: messenger),
-        withId: "buzz/theme_pagination_glass"
+        withId: "colmenis/theme_pagination_glass"
       )
     }
     nativeMessagePresentationCoordinator = NativeMessagePresentationCoordinator(
       messenger: messenger,
       parentViewController: engineBridge.pluginRegistry.registrar(
-        forPlugin: "BuzzNativeMessagePresentation"
+        forPlugin: "ColmenisNativeMessagePresentation"
       )?.viewController
     )
 
     nativePhotoZoomCoordinator = NativePhotoZoomCoordinator(
       messenger: messenger,
       parentViewController: engineBridge.pluginRegistry.registrar(
-        forPlugin: "BuzzNativePhotoZoom"
+        forPlugin: "ColmenisNativePhotoZoom"
       )?.viewController
     )
 
     let nativeAttachmentRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzNativeAttachmentPopover"
+      forPlugin: "ColmenisNativeAttachmentPopover"
     )
     nativeAttachmentPopoverCoordinator = NativeAttachmentPopoverCoordinator(
       messenger: messenger,
@@ -329,51 +329,51 @@ import os.log
     )
 
     let nativeEmojiPickerRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzNativeEmojiPicker"
+      forPlugin: "ColmenisNativeEmojiPicker"
     )
     nativeEmojiPickerCoordinator = NativeEmojiPickerCoordinator(
       messenger: messenger,
       parentViewController: nativeEmojiPickerRegistrar?.viewController
     )
 
-    engineBridge.pluginRegistry.registrar(forPlugin: "BuzzNativePresenceMenu")?.register(
-      NativePresenceMenuFactory(messenger: messenger), withId: "buzz/presence_menu"
+    engineBridge.pluginRegistry.registrar(forPlugin: "ColmenisNativePresenceMenu")?.register(
+      NativePresenceMenuFactory(messenger: messenger), withId: "colmenis/presence_menu"
     )
 
     nativeCreateChannelSheetCoordinator = NativeCreateChannelSheetCoordinator(
       messenger: messenger,
       parentViewController: engineBridge.pluginRegistry.registrar(
-        forPlugin: "BuzzNativeCreateChannelSheet"
+        forPlugin: "ColmenisNativeCreateChannelSheet"
       )?.viewController
     )
 
     nativeChannelActionsSheetCoordinator = NativeChannelActionsSheetCoordinator(
       messenger: messenger,
-      parentViewController: engineBridge.pluginRegistry.registrar(forPlugin: "BuzzNativeChannelActionsSheet")?.viewController
+      parentViewController: engineBridge.pluginRegistry.registrar(forPlugin: "ColmenisNativeChannelActionsSheet")?.viewController
     )
 
     nativeAddMembersSheetCoordinator = NativeAddMembersSheetCoordinator(
       messenger: messenger,
       parentViewController: engineBridge.pluginRegistry.registrar(
-        forPlugin: "BuzzNativeAddMembersSheet"
+        forPlugin: "ColmenisNativeAddMembersSheet"
       )?.viewController
     )
 
     nativeConfirmationDialogCoordinator = NativeConfirmationDialogCoordinator(
       messenger: messenger,
       parentViewController: engineBridge.pluginRegistry.registrar(
-        forPlugin: "BuzzNativeConfirmationDialog"
+        forPlugin: "ColmenisNativeConfirmationDialog"
       )?.viewController
     )
 
     nativeProfileSetupCoordinator = NativeProfileSetupCoordinator(messenger: messenger) { [weak self] engine in
-      let channel = FlutterMethodChannel(name: "buzz/media_upload", binaryMessenger: engine.binaryMessenger)
+      let channel = FlutterMethodChannel(name: "colmenis/media_upload", binaryMessenger: engine.binaryMessenger)
       channel.setMethodCallHandler { [weak self] call, result in self?.handleMediaUploadMethodCall(call, result: result) }
     }
     nativeCommunityEntryCoordinator = NativeCommunityEntryCoordinator(messenger: messenger)
 
     let nativeProfileTextEditorRegistrar = engineBridge.pluginRegistry.registrar(
-      forPlugin: "BuzzNativeProfileTextEditor"
+      forPlugin: "ColmenisNativeProfileTextEditor"
     )
     nativeProfileTextEditorCoordinator = NativeProfileTextEditorCoordinator(
       messenger: messenger,
@@ -442,10 +442,10 @@ import os.log
     case .declinedSharing:
       return noAgeSignalResponse
     case .sharing(let range):
-      return BuzzAgeSignalPayload.sharing(
+      return ColmenisAgeSignalPayload.sharing(
         exclusiveUpperBound: range.upperBound, lowerBound: range.lowerBound)
     @unknown default:
-      throw NSError(domain: "BuzzAgeSignal", code: 1,
+      throw NSError(domain: "ColmenisAgeSignal", code: 1,
         userInfo: [NSLocalizedDescriptionKey: "Unsupported age signal response"])
     }
   }
@@ -572,7 +572,7 @@ import os.log
       let controller = UIApplication.shared.connectedScenes
         .compactMap { $0 as? UIWindowScene }
         .flatMap(\.windows)
-        .compactMap { $0.rootViewController as? BuzzFlutterViewController }
+        .compactMap { $0.rootViewController as? ColmenisFlutterViewController }
         .first
       controller?.setScannerStatusBarHidden(hidden)
       result(nil)
@@ -623,7 +623,7 @@ import os.log
     didReceive response: UNNotificationResponse,
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
-    BuzzPushNotificationResponseCoordinator.handle(
+    ColmenisPushNotificationResponseCoordinator.handle(
       actionIdentifier: response.actionIdentifier,
       userInfo: response.notification.request.content.userInfo,
       onTarget: { target in
@@ -653,7 +653,7 @@ import os.log
     )
   }
 
-  private func deliverPushNavigationTarget(_ target: BuzzPushNavigationTarget) {
+  private func deliverPushNavigationTarget(_ target: ColmenisPushNavigationTarget) {
     pushChannel?.invokeMethod(
       "notificationOpened",
       arguments: target.flutterArguments
@@ -680,8 +680,8 @@ import os.log
         guard let arguments = call.arguments as? [String: Any],
           let gatewayText = arguments["gatewayUrl"] as? String,
           let gatewayURL = URL(string: gatewayText)
-        else { throw BuzzDevPushEnrollmentError.invalidGatewayURL }
-        let driver = try BuzzDevPushEnrollmentDriver(
+        else { throw ColmenisDevPushEnrollmentError.invalidGatewayURL }
+        let driver = try ColmenisDevPushEnrollmentDriver(
           gatewayBaseURL: gatewayURL,
           store: endpointGrantStore,
           appAttestKeychainAccessGroup: pushKeychainAccessGroup
@@ -708,7 +708,7 @@ import os.log
       _, error in
       if let error {
         os_log(
-          "Buzz notification authorization request failed: %{public}@",
+          "Colmenis notification authorization request failed: %{public}@",
           type: .error,
           error.localizedDescription
         )
@@ -771,11 +771,11 @@ import os.log
     }
 
     do {
-      let driver = try BuzzDevPushEnrollmentDriver(
+      let driver = try ColmenisDevPushEnrollmentDriver(
         gatewayBaseURL: gatewayURL,
         store: endpointGrantStore,
         appAttestKeychainAccessGroup: Bundle.main.object(
-          forInfoDictionaryKey: "BuzzKeychainAccessGroup"
+          forInfoDictionaryKey: "ColmenisKeychainAccessGroup"
         ) as? String
       )
       enrollmentTask = Task { [weak self] in
@@ -1042,7 +1042,7 @@ import os.log
       let exportSession = AVAssetExportSession(
         asset: composition,
         // Passthrough preserves the source's HEVC codec and container
-        // metadata. Buzz accepts only canonical H.264/AAC MP4s with no
+        // metadata. Colmenis accepts only canonical H.264/AAC MP4s with no
         // metadata channels, so re-encode instead of copying the movie.
         presetName: AVAssetExportPresetMediumQuality
       )
@@ -1075,7 +1075,7 @@ import os.log
       case .completed:
         do {
           // AVFoundation writes a standard sample-dependency table (`sdtp`).
-          // Older Buzz relays mistook that playback-only box for metadata. Keep
+          // Older Colmenis relays mistook that playback-only box for metadata. Keep
           // its size and payload in a `free` box so chunk offsets stay valid and
           // uploads work before those relays receive the validator fix.
           try MP4Canonicalizer.neutralizeSampleDependencyBoxes(at: outputURL)
@@ -1160,14 +1160,14 @@ import os.log
         guard let posterImage else {
           throw lastError
             ?? NSError(
-              domain: "BuzzVideoPoster",
+              domain: "ColmenisVideoPoster",
               code: 1,
               userInfo: [NSLocalizedDescriptionKey: "Unable to decode a video frame."]
             )
         }
         guard let jpegData = try MediaSanitizer.encodeJpeg(UIImage(cgImage: posterImage)) else {
           throw NSError(
-            domain: "BuzzVideoPoster",
+            domain: "ColmenisVideoPoster",
             code: 2,
             userInfo: [NSLocalizedDescriptionKey: "Unable to encode video poster."]
           )
@@ -1190,7 +1190,7 @@ import os.log
   }
 }
 
-extension BuzzPushNavigationTarget {
+extension ColmenisPushNavigationTarget {
   var flutterArguments: [String: String] {
     var arguments = [
       "eventId": eventID,
