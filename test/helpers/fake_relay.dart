@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/relay/read_state_snapshot.dart';
-import 'package:buzz/shared/relay/relay_query_response.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/relay/read_state_snapshot.dart';
+import 'package:colmenis/shared/relay/relay_query_response.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:http/http.dart' as http;
@@ -276,7 +276,7 @@ class FakeRelay {
     final result = <String, NostrEvent>{};
     for (final filter in filters) {
       final limit = filter['limit'] as int?;
-      // Buzz offset pagination: `page` N (from 1) skips N-1 pages of `limit`.
+      // Colmenis offset pagination: `page` N (from 1) skips N-1 pages of `limit`.
       final page = filter['page'] as int?;
       final matches = stored.where((e) => _matches(filter, e)).toList()
         ..sort(_newestFirst);
@@ -322,7 +322,7 @@ class FakeRelay {
     final until = filter['until'] as int?;
     if (since != null && event.createdAt < since) return false;
     if (until != null && event.createdAt > until) return false;
-    // Buzz pagination: strictly after the cursor in `created_at DESC, id ASC`.
+    // Colmenis pagination: strictly after the cursor in `created_at DESC, id ASC`.
     final beforeId = filter['before_id'] as String?;
     if (beforeId != null &&
         event.createdAt == until &&

@@ -1,7 +1,7 @@
-import 'package:buzz/features/channels/bestie_welcome_storage.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/features/channels/bestie_welcome_storage.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;

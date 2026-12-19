@@ -22,7 +22,7 @@ final class HomeScreenShortcuts {
   private var listening = false
 
   func attach(messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "buzz/home_screen_shortcuts", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "colmenis/home_screen_shortcuts", binaryMessenger: messenger)
     self.channel = channel
     channel.setMethodCallHandler { [weak self] call, result in
       switch call.method {

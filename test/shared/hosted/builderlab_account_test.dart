@@ -1,4 +1,4 @@
-import 'package:buzz/shared/hosted/known_community_sync.dart';
+import 'package:colmenis/shared/hosted/known_community_sync.dart';
 import '../community/community_storage_test.dart' show FakeSecureStorage;
 import 'dart:async';
 
@@ -6,8 +6,8 @@ import 'hosted_http_fixture.dart';
 
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/storage/serial_queue.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/storage/serial_queue.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -143,10 +143,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(shared, isEmpty);
       shareFails = false;
-      await client.post('/v1/buzz/known-communities/list', {});
+      await client.post('/v1/colmenis/known-communities/list', {});
       await Future<void>.delayed(Duration.zero);
       expect(shared, ['secret']);
-      await client.post('/v1/buzz/known-communities/list', {});
+      await client.post('/v1/colmenis/known-communities/list', {});
       await Future<void>.delayed(Duration.zero);
       expect(shared, ['secret']);
       final restored = BuilderlabAccountClient(
@@ -305,7 +305,7 @@ void main() {
       expect(await client.restore(), isNull);
     }
   });
-  const storageKey = 'buzz_hosted_session_app_builderlab_xyz_v1';
+  const storageKey = 'colmenis_hosted_session_app_builderlab_xyz_v1';
   String record(String subject, String credential) => jsonEncode({
     'origin': 'https://app.builderlab.xyz',
     'credential': credential,
@@ -666,7 +666,7 @@ void main() {
     );
     await client.exchange(code: 'code', verifier: verifier);
     await expectLater(
-      client.post('/v1/buzz/nsec-backups/recovery', {}),
+      client.post('/v1/colmenis/nsec-backups/recovery', {}),
       throwsA(AccountFailure.stepUpRequired),
     );
     // The session stays usable for the step-up that follows.
@@ -674,29 +674,29 @@ void main() {
     for (final other in ['forbidden', '']) {
       code = other;
       await expectLater(
-        client.post('/v1/buzz/nsec-backups/recovery', {}),
+        client.post('/v1/colmenis/nsec-backups/recovery', {}),
         throwsA(AccountFailure.denied),
         reason: other,
       );
     }
   });
 
-  test('authenticated post accepts only Buzz account routes', () async {
+  test('authenticated post accepts only Colmenis account routes', () async {
     final client = BuilderlabAccountClient(
       httpClient: MockClient((_) async => fail('no request expected')),
     );
     for (final path in [
       '/v1/auth/me',
-      '/v1/buzz',
-      '/v1/buzz/../auth/me',
-      '/v1/buzz/nsec-backups?x=1',
-      'https://evil.example/v1/buzz/nsec-backups',
-      '//evil.example/v1/buzz/nsec-backups',
+      '/v1/colmenis',
+      '/v1/colmenis/../auth/me',
+      '/v1/colmenis/nsec-backups?x=1',
+      'https://evil.example/v1/colmenis/nsec-backups',
+      '//evil.example/v1/colmenis/nsec-backups',
     ]) {
       expect(() => client.post(path, {}), throwsArgumentError, reason: path);
     }
     await expectLater(
-      client.post('/v1/buzz/nsec-backups/enrollment', {}),
+      client.post('/v1/colmenis/nsec-backups/enrollment', {}),
       throwsA(AccountFailure.signedOut),
     );
   });

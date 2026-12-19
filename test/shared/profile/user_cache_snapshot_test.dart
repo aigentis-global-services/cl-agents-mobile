@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/profile/profile_snapshot.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/shared/profile/profile_snapshot.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;

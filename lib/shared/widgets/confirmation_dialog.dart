@@ -31,7 +31,7 @@ Future<bool> showConfirmation({
 }) async {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
     return await const MethodChannel(
-          'buzz/confirmation_dialog',
+          'colmenis/confirmation_dialog',
         ).invokeMethod<bool>('present', {
           'title': title,
           'message': message,
@@ -42,7 +42,7 @@ Future<bool> showConfirmation({
         }) ==
         true;
   }
-  return await showBuzzDialog<bool>(
+  return await showColmenisDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog.adaptive(
           title: Text(title),

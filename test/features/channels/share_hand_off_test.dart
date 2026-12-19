@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/deep_link_dispatcher.dart';
-import 'package:buzz/features/channels/open_channel_routes.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/share/pending_share.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/deep_link_dispatcher.dart';
+import 'package:colmenis/features/channels/open_channel_routes.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/share/pending_share.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +25,7 @@ void main() {
   setUp(() {
     shares = Directory.systemTemp.createTempSync('pending-shares-');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('buzz/app_group'), (
+        .setMockMethodCallHandler(const MethodChannel('colmenis/app_group'), (
           call,
         ) async {
           expect(call.method, 'pendingSharesDirectory');
@@ -35,7 +35,10 @@ void main() {
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('buzz/app_group'), null);
+        .setMockMethodCallHandler(
+          const MethodChannel('colmenis/app_group'),
+          null,
+        );
     shares.deleteSync(recursive: true);
   });
 
@@ -231,15 +234,18 @@ void main() {
 
   test('share links accept only the extension’s share ids', () {
     for (final (uri, expected) in [
-      ('com.example.buzz://share?id=$_shareId', const ShareDeepLink(_shareId)),
-      ('buzz://share?id=$_shareId', const ShareDeepLink(_shareId)),
-      ('com.example.buzz://share?id=../$_shareId', null),
-      ('com.example.buzz://share?id=${_shareId.toLowerCase()}', null),
-      ('com.example.buzz://share', null),
-      ('com.example.buzz://share/extra?id=$_shareId', null),
+      (
+        'com.example.colmenis://share?id=$_shareId',
+        const ShareDeepLink(_shareId),
+      ),
+      ('colmenis://share?id=$_shareId', const ShareDeepLink(_shareId)),
+      ('com.example.colmenis://share?id=../$_shareId', null),
+      ('com.example.colmenis://share?id=${_shareId.toLowerCase()}', null),
+      ('com.example.colmenis://share', null),
+      ('com.example.colmenis://share/extra?id=$_shareId', null),
       ('https://example.org/share?id=$_shareId', null),
     ]) {
-      expect(parseBuzzDeepLink(Uri.parse(uri)), expected, reason: uri);
+      expect(parseColmenisDeepLink(Uri.parse(uri)), expected, reason: uri);
     }
   });
 }
@@ -260,10 +266,10 @@ class _OpenChannel extends HookConsumerWidget {
 class _FakePendingDeepLinkNotifier extends PendingDeepLinkNotifier {
   _FakePendingDeepLinkNotifier(this.link);
 
-  final BuzzDeepLink link;
+  final ColmenisDeepLink link;
 
   @override
-  BuzzDeepLink? build() => link;
+  ColmenisDeepLink? build() => link;
 }
 
 class _ConnectedSession extends RelaySessionNotifier {

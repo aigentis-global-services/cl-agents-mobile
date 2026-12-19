@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/features/agents/create_agent_page.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/features/agents/create_agent_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'agents_harness.dart';

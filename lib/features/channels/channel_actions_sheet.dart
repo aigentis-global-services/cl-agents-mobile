@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -9,7 +9,7 @@ import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/clipboard_utils.dart';
 import '../../shared/relay/relay.dart';
@@ -22,8 +22,8 @@ import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
 import '../../shared/widgets/avatar_image.dart';
-import '../../shared/widgets/buzz_action_tile.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_action_tile.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
@@ -109,7 +109,7 @@ Future<bool?> _showChannelLongPressSheet({
   required BuildContext context,
   required WidgetBuilder builder,
 }) {
-  return showBuzzModalBottomSheet<bool>(
+  return showColmenisModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -227,7 +227,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
         children: [
           if (!channel.isDm)
             _ChannelSheetRow(
-              leading: const Icon(BuzzIcons.folderInput),
+              leading: const Icon(ColmenisIcons.folderInput),
               title: const Text('Move to section…'),
               onTap: () async {
                 final pageContext = Navigator.of(
@@ -244,7 +244,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
               },
             ),
           _ChannelSheetRow(
-            leading: Icon(isMuted ? BuzzIcons.bell : BuzzIcons.bellOff),
+            leading: Icon(isMuted ? ColmenisIcons.bell : ColmenisIcons.bellOff),
             title: Text(isMuted ? 'Unmute channel' : 'Mute channel'),
             onTap: () {
               close();
@@ -256,7 +256,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
           ),
           if (!channel.isDm)
             _ChannelSheetRow(
-              leading: const Icon(BuzzIcons.settings),
+              leading: const Icon(ColmenisIcons.settings),
               title: const Text('Manage channel'),
               onTap: () async {
                 final shouldClose = await showManageChannelSheet(
@@ -277,7 +277,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
       SheetActionSection(
         children: [
           _ChannelSheetRow(
-            leading: const Icon(BuzzIcons.copy),
+            leading: const Icon(ColmenisIcons.copy),
             title: const Text('Copy channel name'),
             onTap: () {
               close();
@@ -289,7 +289,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
             },
           ),
           _ChannelSheetRow(
-            leading: const Icon(BuzzIcons.hash),
+            leading: const Icon(ColmenisIcons.hash),
             title: const Text('Copy channel ID'),
             onTap: () {
               close();
@@ -307,7 +307,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
           children: [
             if (channel.isMember && !channel.isArchived)
               _ActionTile(
-                icon: BuzzIcons.logOut,
+                icon: ColmenisIcons.logOut,
                 label: 'Leave channel',
                 destructive: true,
                 onTap: () => _confirmAndRun(
@@ -323,7 +323,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
             if (lifecycleCapabilitiesLoading)
               const _ChannelSheetRow(
                 enabled: false,
-                leading: BuzzLoadingIndicator(
+                leading: ColmenisLoadingIndicator(
                   size: 20,
                   semanticLabel: 'Loading channel actions',
                 ),
@@ -332,13 +332,13 @@ class ChannelActionsSheet extends HookConsumerWidget {
             else if (lifecycleCapabilitiesUnavailable)
               const _ChannelSheetRow(
                 enabled: false,
-                leading: Icon(BuzzIcons.triangleAlert),
+                leading: Icon(ColmenisIcons.triangleAlert),
                 title: Text('Channel actions unavailable'),
               )
             else ...[
               if (canArchive)
                 _ActionTile(
-                  icon: BuzzIcons.archive,
+                  icon: ColmenisIcons.archive,
                   label: 'Archive channel',
                   onTap: () => _confirmAndRun(
                     context,
@@ -353,7 +353,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
                 ),
               if (canUnarchive)
                 _ActionTile(
-                  icon: BuzzIcons.archiveRestore,
+                  icon: ColmenisIcons.archiveRestore,
                   label: 'Unarchive channel',
                   onTap: () => _confirmAndRun(
                     context,
@@ -368,7 +368,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
                 ),
               if (canDelete)
                 _ActionTile(
-                  icon: BuzzIcons.trash2,
+                  icon: ColmenisIcons.trash2,
                   label: 'Delete channel',
                   destructive: true,
                   onTap: () => _confirmAndRun(
@@ -424,7 +424,7 @@ class _ChannelQuickActionsRow extends StatelessWidget {
     children: [
       Expanded(
         child: _ChannelQuickAction(
-          icon: BuzzIcons.star,
+          icon: ColmenisIcons.star,
           iconWidget: TablerStarIcon(
             color: context.colors.onSurface,
             filled: isStarred,
@@ -436,7 +436,7 @@ class _ChannelQuickActionsRow extends StatelessWidget {
       const SizedBox(width: Grid.twelve),
       Expanded(
         child: _ChannelQuickAction(
-          icon: isUnread ? BuzzIcons.checkCheck : BuzzIcons.circleDot,
+          icon: isUnread ? ColmenisIcons.checkCheck : ColmenisIcons.circleDot,
           label: isUnread ? 'Mark Read' : 'Mark Unread',
           onTap: onToggleRead,
         ),
@@ -543,7 +543,7 @@ Future<void> _confirmAndRun(
   final ownerRoute = ModalRoute.of(sheetContext);
   final pageContext = Navigator.of(sheetContext, rootNavigator: true).context;
   final messenger = ScaffoldMessenger.maybeOf(sheetContext);
-  final confirmed = await showBuzzDialog<bool>(
+  final confirmed = await showColmenisDialog<bool>(
     context: pageContext,
     builder: (dialogContext) => AlertDialog(
       title: Text(title),
@@ -597,7 +597,7 @@ Future<void> _showMoveSectionSheet(
 }) async {
   final sections = [...ref.read(channelSectionsProvider).store.sections]
     ..sort((a, b) => a.order.compareTo(b.order));
-  await showBuzzModalBottomSheet<void>(
+  await showColmenisModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
@@ -614,11 +614,11 @@ Future<void> _showMoveSectionSheet(
             children: [
               for (final section in sections)
                 ListTile(
-                  leading: const Icon(BuzzIcons.folder),
+                  leading: const Icon(ColmenisIcons.folder),
                   title: Text(section.name),
                   trailing: sectionId == section.id
                       ? Icon(
-                          BuzzIcons.check,
+                          ColmenisIcons.check,
                           color: sheetContext.colors.primary,
                         )
                       : null,
@@ -630,7 +630,7 @@ Future<void> _showMoveSectionSheet(
                   },
                 ),
               ListTile(
-                leading: const Icon(BuzzIcons.folderPlus),
+                leading: const Icon(ColmenisIcons.folderPlus),
                 title: const Text('New section…'),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
@@ -651,7 +651,7 @@ Future<void> _showMoveSectionSheet(
               ),
               if (sectionId != null)
                 ListTile(
-                  leading: const Icon(BuzzIcons.folderMinus),
+                  leading: const Icon(ColmenisIcons.folderMinus),
                   title: const Text('Remove from section'),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -670,7 +670,7 @@ Future<void> _showMoveSectionSheet(
 
 Future<String?> _showSectionNameDialog(BuildContext context) async {
   final controller = TextEditingController();
-  final result = await showBuzzDialog<String>(
+  final result = await showColmenisDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('New Section'),

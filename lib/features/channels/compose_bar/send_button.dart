@@ -29,13 +29,13 @@ class _SendButton extends StatelessWidget {
         ),
         padding: EdgeInsets.zero,
         icon: isSending
-            ? BuzzLoadingIndicator(
+            ? ColmenisLoadingIndicator(
                 size: 18,
                 color: context.colors.onPrimary,
                 semanticLabel: 'Sending message',
               )
             : Icon(
-                BuzzIcons.arrowUp,
+                ColmenisIcons.arrowUp,
                 size: 18,
                 color: context.colors.onPrimary,
               ),

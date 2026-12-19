@@ -20,7 +20,7 @@ remote="$tmp/remote.git"
 work="$tmp/work"
 operator="$tmp/operator"
 bin="$tmp/bin"
-canonical_origin="git@github.com:block/buzz-mobile.git"
+canonical_origin="git@github.com:aigentis-global-services/cl-agents-mobile.git"
 mkdir -p "$bin"
 
 cat > "$bin/gh" <<'GH'
@@ -28,12 +28,12 @@ cat > "$bin/gh" <<'GH'
 set -euo pipefail
 case "${1:-}:${2:-}" in
   --version:*) printf 'gh version %s (test)\n' "${GH_VERSION:-2.94.0}" ;;
-  api:repos/block/buzz-mobile/rulesets/27927750)
+  api:repos/aigentis-global-services/cl-agents-mobile/rulesets/27927750)
     [[ "${GH_BRANCH_POLICY_FAIL:-}" != 1 ]] || exit 1
     policy='{"target":"branch","enforcement":"active","current_user_can_bypass":"always","conditions":{"ref_name":{"include":["refs/heads/mobile-v*"],"exclude":[]}},"bypass_actors":[{"actor_type":"User","bypass_mode":"always"}],"rules":[{"type":"creation"},{"type":"update"},{"type":"deletion"},{"type":"non_fast_forward"},{"type":"pull_request","parameters":{"required_approving_review_count":1,"dismiss_stale_reviews_on_push":true,"require_last_push_approval":true,"required_review_thread_resolution":true}},{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":true,"required_status_checks":[{"context":"Mobile"},{"context":"DCO Check"}]}}]}'
     printf '%s\n' "${GH_BRANCH_POLICY:-$policy}" | jq -r "$4"
     ;;
-  api:repos/block/buzz-mobile/rulesets/27927752)
+  api:repos/aigentis-global-services/cl-agents-mobile/rulesets/27927752)
     case "$*" in
       *'.enforcement'*) printf '%s\n' "${GH_TAG_RULESET_STATE:-active}" ;;
       *'.target'*) printf '%s\n' "${GH_TAG_RULESET_TARGET:-tag}" ;;
@@ -44,11 +44,11 @@ case "${1:-}:${2:-}" in
       *) exit 2 ;;
     esac
     ;;
-  api:repos/block/buzz-mobile/git/ref/tags/*)
+  api:repos/aigentis-global-services/cl-agents-mobile/git/ref/tags/*)
     [[ "${GH_TAG_REF_FAIL:-}" != 1 ]] || exit 1
-    git --git-dir="$GH_REMOTE" rev-parse --verify --quiet "refs/tags/${2#repos/block/buzz-mobile/git/ref/tags/}" || exit 1
+    git --git-dir="$GH_REMOTE" rev-parse --verify --quiet "refs/tags/${2#repos/aigentis-global-services/cl-agents-mobile/git/ref/tags/}" || exit 1
     ;;
-  api:repos/block/buzz-mobile/compare/*)
+  api:repos/aigentis-global-services/cl-agents-mobile/compare/*)
     [[ "${GH_COMPARE_FAIL:-}" != 1 ]] || exit 1
     pair="${2##*/}"
     git --git-dir="$GH_REMOTE" merge-base "${pair%%...*}" "${pair##*...}"
@@ -212,7 +212,7 @@ refs_after="$(git --git-dir="$remote" for-each-ref --format='%(refname) %(object
 [[ "$(git --git-dir="$remote" cat-file -t refs/tags/mobile-v9.9.1-rc.1)" == tag ]]
 [[ "$(git --git-dir="$remote" rev-parse 'refs/tags/mobile-v9.9.1-rc.1^{commit}')" == \
    "$(git --git-dir="$remote" rev-parse refs/heads/main)" ]]
-if grep -Eq 'buzz-release-bot|workflow' "$tmp/one-ref-output"; then
+if grep -Eq 'colmenis-release-bot|workflow' "$tmp/one-ref-output"; then
   fail "publication output still refers to the App or a workflow"
 fi
 
@@ -359,7 +359,7 @@ if (cd "$operator" && "$script" candidate 2.0.1 > "$tmp/insteadof-output" 2>&1);
   fail "candidate reported success after publishing into a fork"
 fi
 git -C "$operator" config --unset "url.file://$fork_remote.insteadOf"
-grep -Fq 'could not confirm mobile-v2.0.1-rc.1 on canonical block/buzz-mobile' "$tmp/insteadof-output"
+grep -Fq 'could not confirm mobile-v2.0.1-rc.1 on canonical aigentis-global-services/cl-agents-mobile' "$tmp/insteadof-output"
 [[ "$(git -C "$operator" cat-file -t refs/tags/mobile-v2.0.1-rc.1)" == tag ]] || \
   fail "the local tag was not kept after an unconfirmed publication"
 git -C "$operator" tag -d mobile-v2.0.1-rc.1 >/dev/null
@@ -369,7 +369,7 @@ assert_no_candidate_tag 2.0.1
 if GH_TAG_REF_FAIL=1 run_release "$operator" candidate 2.0.2 > "$tmp/api-down-output" 2>&1; then
   fail "candidate reported success without GitHub confirmation"
 fi
-grep -Fq 'could not confirm mobile-v2.0.2-rc.1 on canonical block/buzz-mobile' "$tmp/api-down-output"
+grep -Fq 'could not confirm mobile-v2.0.2-rc.1 on canonical aigentis-global-services/cl-agents-mobile' "$tmp/api-down-output"
 [[ "$(git -C "$operator" cat-file -t refs/tags/mobile-v2.0.2-rc.1)" == tag ]] || \
   fail "the local tag was deleted while GitHub was unavailable"
 [[ "$(git --git-dir="$remote" cat-file -t refs/tags/mobile-v2.0.2-rc.1)" == tag ]]
@@ -411,7 +411,7 @@ if (cd "$operator" && GIT_PUSH_LANDS_BUT_FAILS=1 "$script" candidate 2.0.5 > "$t
   fail "an ambiguous push into a fork was reported as published"
 fi
 git -C "$operator" config --unset "url.file://$fork_remote.insteadOf"
-grep -Fq 'could not confirm mobile-v2.0.5-rc.1 on canonical block/buzz-mobile' "$tmp/landed-fork-output"
+grep -Fq 'could not confirm mobile-v2.0.5-rc.1 on canonical aigentis-global-services/cl-agents-mobile' "$tmp/landed-fork-output"
 git -C "$operator" tag -d mobile-v2.0.5-rc.1 >/dev/null
 assert_no_candidate_tag 2.0.5
 
@@ -473,7 +473,7 @@ for removed in .github/workflows/mobile-release-candidate.yml \
     scripts/test-mobile-release-candidate-publisher.sh; do
   [[ ! -e "$repo_root/$removed" ]] || fail "$removed must stay removed"
 done
-if grep -Eq 'buzz-release-bot|gh[[:space:]]+workflow' "$repo_root/scripts/mobile-release.sh"; then
+if grep -Eq 'colmenis-release-bot|gh[[:space:]]+workflow' "$repo_root/scripts/mobile-release.sh"; then
   fail "mobile-release.sh must not use the release App or dispatch a workflow"
 fi
 # Prove the negative contract itself is discriminating rather than merely

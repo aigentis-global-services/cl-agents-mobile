@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/deeplink/deep_link.dart';
 import '../../../shared/mentions/mention_bindings.dart';
 import '../message_media.dart';
-import 'buzz_link_label.dart';
+import 'colmenis_link_label.dart';
 import 'channel_token_pattern.dart';
 import 'link_normalizer.dart';
 import 'markdown_escapes.dart';
@@ -368,16 +368,22 @@ class _PreviewBuilder {
         continue;
       }
       final uri = Uri.tryParse(url);
-      final deepLink = uri?.scheme == 'buzz'
-          ? parseBuzzDeepLink(uri!) ?? parseEntityDeepLink(uri)
+      final deepLink = isDeepLinkScheme(uri?.scheme)
+          ? parseColmenisDeepLink(uri!) ?? parseEntityDeepLink(uri)
           : null;
       if (deepLink is ChannelDeepLink) {
-        add(PreviewChannel(buzzChannelLabel(deepLink.channelId, _channelName)));
+        add(
+          PreviewChannel(
+            colmenisChannelLabel(deepLink.channelId, _channelName),
+          ),
+        );
         continue;
       }
       final shown = label.isEmpty ? url : decodeMarkdownLabelSyntax(label);
       // As in the thread view, a link showing its own URL shows a short label.
-      final short = shown == url ? buzzLinkLabel(deepLink, _channelName) : null;
+      final short = shown == url
+          ? colmenisLinkLabel(deepLink, _channelName)
+          : null;
       if (short != null) {
         this.text(short);
         continue;

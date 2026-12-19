@@ -219,11 +219,11 @@ void _showLinkActions(
   unawaited(HapticFeedback.mediumImpact());
   final uri = Uri.tryParse(url);
   // Web links share as URLs so the share sheet can preview them; any other
-  // link (buzz://, mailto:) shares as its text.
+  // link (colmenis://, mailto:) shares as its text.
   final isWebLink =
       uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
   unawaited(
-    showBuzzModalBottomSheet<void>(
+    showColmenisModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -259,7 +259,7 @@ void _showLinkActions(
                     children: [
                       if (onOpen != null)
                         ListTile(
-                          leading: const Icon(BuzzIcons.externalLink),
+                          leading: const Icon(ColmenisIcons.externalLink),
                           title: const Text('Open link'),
                           onTap: () {
                             Navigator.of(sheetContext).pop();
@@ -267,7 +267,7 @@ void _showLinkActions(
                           },
                         ),
                       ListTile(
-                        leading: const Icon(BuzzIcons.copy),
+                        leading: const Icon(ColmenisIcons.copy),
                         title: const Text('Copy link'),
                         onTap: () {
                           Navigator.of(sheetContext).pop();
@@ -281,7 +281,7 @@ void _showLinkActions(
                         },
                       ),
                       ListTile(
-                        leading: const Icon(BuzzIcons.share2),
+                        leading: const Icon(ColmenisIcons.share2),
                         title: const Text('Share link'),
                         onTap: () {
                           final renderBox =

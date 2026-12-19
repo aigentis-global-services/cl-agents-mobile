@@ -4,7 +4,7 @@ import '../../shared/relay/media_image.dart';
 
 import 'agent_avatar_geometry.dart';
 
-/// Compensates for the shared transparent padding in the Buzzy assets.
+/// Compensates for the shared transparent padding in the Bee assets.
 class AgentCharacterAlignment extends StatelessWidget {
   const AgentCharacterAlignment({
     super.key,

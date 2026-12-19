@@ -94,7 +94,7 @@ class _ActivityMenuButton<T> extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Grid.quarter),
-              const Icon(BuzzIcons.chevronDown, size: 16),
+              const Icon(ColmenisIcons.chevronDown, size: 16),
             ],
           ),
         ),

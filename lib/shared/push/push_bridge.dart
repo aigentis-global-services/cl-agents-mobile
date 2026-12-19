@@ -9,14 +9,14 @@ import '../deeplink/deep_link.dart';
 import '../relay/relay_provider.dart';
 import 'push_snapshot.dart';
 
-const _channel = MethodChannel('buzz/push');
+const _channel = MethodChannel('colmenis/push');
 
 /// Latest APNs registration state, including callbacks replayed by iOS after
 /// the Flutter method channel attaches.
 final apnsDeviceToken = ValueNotifier<String?>(null);
 final apnsRegistrationError = ValueNotifier<String?>(null);
 
-final pushEndpointGrants = ValueNotifier<List<BuzzPushEndpointGrant>>([]);
+final pushEndpointGrants = ValueNotifier<List<ColmenisPushEndpointGrant>>([]);
 final pushEndpointGrantError = ValueNotifier<String?>(null);
 
 /// The most recent notification response waiting for app navigation.
@@ -51,7 +51,7 @@ MessageDeepLink? _pushNotificationLink(Object? arguments) {
 
 /// Pulls a notification response that arrived before the Flutter method
 /// handler was installed.
-Future<void> syncPendingBuzzPushNotificationResponse() async {
+Future<void> syncPendingColmenisPushNotificationResponse() async {
   if (defaultTargetPlatform != TargetPlatform.iOS) return;
   try {
     final arguments = await _channel.invokeMapMethod<dynamic, dynamic>(
@@ -67,7 +67,7 @@ Future<void> syncPendingBuzzPushNotificationResponse() async {
 /// Starts the independent iOS notification-authorization and APNs-registration
 /// requests. Display authorization is intentionally not returned or persisted:
 /// APNs registration and enrollment remain valid while display is denied.
-Future<void> startBuzzPushRegistration() async {
+Future<void> startColmenisPushRegistration() async {
   if (!Env.pushGatewayConfigured ||
       defaultTargetPlatform != TargetPlatform.iOS) {
     return;
@@ -79,7 +79,7 @@ Future<void> startBuzzPushRegistration() async {
   }
 }
 
-class BuzzPushEndpointGrant {
+class ColmenisPushEndpointGrant {
   final String relayOrigin;
   final String relayPubkey;
   final String installationId;
@@ -89,7 +89,7 @@ class BuzzPushEndpointGrant {
   final int generation;
   final int expiresAt;
 
-  const BuzzPushEndpointGrant({
+  const ColmenisPushEndpointGrant({
     required this.relayOrigin,
     required this.relayPubkey,
     required this.installationId,
@@ -100,9 +100,9 @@ class BuzzPushEndpointGrant {
     required this.expiresAt,
   });
 
-  factory BuzzPushEndpointGrant.fromMap(Map<dynamic, dynamic> map) {
+  factory ColmenisPushEndpointGrant.fromMap(Map<dynamic, dynamic> map) {
     final generation = map['generation'] as int;
-    return BuzzPushEndpointGrant(
+    return ColmenisPushEndpointGrant(
       relayOrigin: map['relayOrigin'] as String,
       relayPubkey: map['relayPubkey'] as String,
       installationId: map['installationId'] as String,
@@ -115,7 +115,7 @@ class BuzzPushEndpointGrant {
   }
 }
 
-Future<List<BuzzPushEndpointGrant>> readBuzzPushEndpointGrants() async {
+Future<List<ColmenisPushEndpointGrant>> readColmenisPushEndpointGrants() async {
   if (!Env.pushGatewayConfigured ||
       defaultTargetPlatform != TargetPlatform.iOS) {
     return const [];
@@ -126,7 +126,7 @@ Future<List<BuzzPushEndpointGrant>> readBuzzPushEndpointGrants() async {
     });
     final grants = [
       for (final value in raw ?? const [])
-        BuzzPushEndpointGrant.fromMap(value as Map<dynamic, dynamic>),
+        ColmenisPushEndpointGrant.fromMap(value as Map<dynamic, dynamic>),
     ];
     pushEndpointGrants.value = grants;
     pushEndpointGrantError.value = null;
@@ -141,7 +141,7 @@ Future<List<BuzzPushEndpointGrant>> readBuzzPushEndpointGrants() async {
 ///
 /// The rewrite propagates NIP-11 `self` rotations even when the opaque grant
 /// and accepted relay lease remain reusable and their generations do not move.
-Future<BuzzPushEndpointGrant> enrollBuzzPush(
+Future<ColmenisPushEndpointGrant> enrollColmenisPush(
   String relayUrl,
   String gatewayUrl, {
   List<Community>? communitiesForSnapshotRefresh,
@@ -153,11 +153,13 @@ Future<BuzzPushEndpointGrant> enrollBuzzPush(
   if (raw == null) {
     throw StateError('Native push enrollment returned no grant.');
   }
-  final grant = BuzzPushEndpointGrant.fromMap(raw);
-  await readBuzzPushEndpointGrants();
+  final grant = ColmenisPushEndpointGrant.fromMap(raw);
+  await readColmenisPushEndpointGrants();
   if (communitiesForSnapshotRefresh != null) {
     try {
-      await registerBuzzPushCommunitySnapshot(communitiesForSnapshotRefresh);
+      await registerColmenisPushCommunitySnapshot(
+        communitiesForSnapshotRefresh,
+      );
       pushCommunitySnapshotError.value = null;
     } catch (error, stackTrace) {
       reportPushCommunitySnapshotError(error, stackTrace);
@@ -185,18 +187,18 @@ void reportPushLeaseCleanupError(Object error, StackTrace stackTrace) {
 }
 
 /// Restores notification presentation without reading community storage.
-Future<void> restoreAgeRestrictedBuzzNotifications() async {
+Future<void> restoreAgeRestrictedColmenisNotifications() async {
   if (defaultTargetPlatform != TargetPlatform.iOS) return;
   await _channel.invokeMethod<void>('restoreAgeRestrictedNotifications');
 }
 
 /// Removes notifications rendered before a confirmed age restriction.
-Future<void> purgeAgeRestrictedBuzzNotifications() async {
+Future<void> purgeAgeRestrictedColmenisNotifications() async {
   if (defaultTargetPlatform != TargetPlatform.iOS) return;
   await _channel.invokeMethod<void>('purgeAgeRestrictedNotifications');
 }
 
-Future<void> registerBuzzPushCommunitySnapshot(
+Future<void> registerColmenisPushCommunitySnapshot(
   List<Community> communities,
 ) async {
   if (defaultTargetPlatform != TargetPlatform.iOS) return;
@@ -204,7 +206,7 @@ Future<void> registerBuzzPushCommunitySnapshot(
     final snapshots = [
       for (final community in communities)
         if (community.pushNotificationsEnabled)
-          BuzzPushCommunitySnapshot(
+          ColmenisPushCommunitySnapshot(
             id: community.id,
             name: community.name,
             relayUrl: community.relayUrl,
@@ -286,7 +288,7 @@ Future<void> shareHostedSessionWithNotifications({
   }
 }
 
-void installBuzzPushMethodHandler() {
+void installColmenisPushMethodHandler() {
   _channel.setMethodCallHandler((call) async {
     switch (call.method) {
       case 'apnsTokenChanged':
@@ -313,7 +315,9 @@ void installBuzzPushMethodHandler() {
         pendingPushNotificationLink.value = link;
         return 'handled';
       default:
-        throw MissingPluginException('Unknown buzz/push method ${call.method}');
+        throw MissingPluginException(
+          'Unknown colmenis/push method ${call.method}',
+        );
     }
   });
 }

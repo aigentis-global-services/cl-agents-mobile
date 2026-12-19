@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/relay/read_state_snapshot.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/relay/read_state_snapshot.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;

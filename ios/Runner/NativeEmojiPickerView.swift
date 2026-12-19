@@ -21,7 +21,7 @@ struct NativeEmojiPickerView: View {
     )
   }
 
-  private let sectionListSpace = "buzz.emoji.sectionList"
+  private let sectionListSpace = "colmenis.emoji.sectionList"
 
   init(
     data: NativeEmojiPickerData,

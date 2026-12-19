@@ -7,7 +7,7 @@ import 'nsec_transfer.dart';
 
 /// UIKit presentation with identity operations kept in the Dart service layer.
 abstract final class NativeCommunityEntry {
-  static const _channel = MethodChannel('buzz/community_entry');
+  static const _channel = MethodChannel('colmenis/community_entry');
   static bool _presenting = false;
   static int _session = 0;
 

@@ -215,7 +215,7 @@ class _MobileHuddleDrawer extends ConsumerWidget {
                           key: const ValueKey('huddle-drawer-expand'),
                           tooltip: 'Open Huddle',
                           showTooltip: false,
-                          icon: BuzzIcons.chevronUp,
+                          icon: ColmenisIcons.chevronUp,
                           foregroundColor: foreground,
                           backgroundColor: controlSurface,
                           useHapticFeedback: true,
@@ -228,7 +228,7 @@ class _MobileHuddleDrawer extends ConsumerWidget {
                               ? 'Use earpiece'
                               : 'Use speaker',
                           showTooltip: false,
-                          icon: BuzzIcons.volume2,
+                          icon: ColmenisIcons.volume2,
                           foregroundColor: session.isSpeakerEnabled
                               ? drawerSurface
                               : foreground,
@@ -249,8 +249,8 @@ class _MobileHuddleDrawer extends ConsumerWidget {
                           tooltip: session.isMuted ? 'Unmute' : 'Mute',
                           showTooltip: false,
                           icon: session.isMuted
-                              ? BuzzIcons.micOff
-                              : BuzzIcons.mic,
+                              ? ColmenisIcons.micOff
+                              : ColmenisIcons.mic,
                           foregroundColor: session.isMuted
                               ? foreground
                               : drawerSurface,
@@ -269,7 +269,7 @@ class _MobileHuddleDrawer extends ConsumerWidget {
                       key: const ValueKey('huddle-drawer-leave'),
                       tooltip: 'Leave Huddle',
                       showTooltip: false,
-                      icon: BuzzIcons.phoneOff,
+                      icon: ColmenisIcons.phoneOff,
                       foregroundColor: context.colors.error,
                       backgroundColor: controlSurface,
                       useHapticFeedback: true,

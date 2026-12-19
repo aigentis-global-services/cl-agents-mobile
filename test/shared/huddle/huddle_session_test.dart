@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
 
-import 'package:buzz/shared/huddle/huddle.dart';
-import 'package:buzz/features/age_gate/age_signal_provider.dart';
+import 'package:colmenis/shared/huddle/huddle.dart';
+import 'package:colmenis/features/age_gate/age_signal_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -374,7 +374,7 @@ HuddleRemoteAudioFrame _remoteFrame({
 );
 
 HuddleConnectionParameters _parameters() => HuddleConnectionParameters(
-  relayWebSocketUrl: 'wss://buzz.example',
+  relayWebSocketUrl: 'wss://colmenis.example',
   nsec: _privateKey,
   parentChannelId: _parentChannelId,
   ephemeralChannelId: _ephemeralChannelId,

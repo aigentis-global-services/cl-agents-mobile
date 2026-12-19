@@ -1,9 +1,9 @@
 import 'dart:math';
 
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/push/push_bootstrap.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/push/push_bootstrap.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 
@@ -12,7 +12,7 @@ void main() {
     tester,
   ) async {
     var registrations = 0;
-    Widget bootstrap(bool enabled) => BuzzPushRegistrationBootstrap(
+    Widget bootstrap(bool enabled) => ColmenisPushRegistrationBootstrap(
       shouldRegister: enabled,
       attemptKey: 'same-community|same-relay',
       startRegistration: () async {
@@ -36,9 +36,9 @@ void main() {
       relayUrl: 'wss://relay.example',
     );
     var registrations = 0;
-    Widget bootstrap(BuzzPushLeaseDescriptor? descriptor) =>
-        BuzzPushRegistrationBootstrap(
-          shouldRegister: buzzPushLifecycleEnabled(
+    Widget bootstrap(ColmenisPushLeaseDescriptor? descriptor) =>
+        ColmenisPushRegistrationBootstrap(
+          shouldRegister: colmenisPushLifecycleEnabled(
             community: community,
             descriptor: descriptor,
           ),
@@ -59,7 +59,7 @@ void main() {
     'superseded lease acceptance is a retryable publication failure',
     () async {
       await expectLater(
-        publishBuzzPushLeaseRecoverably(
+        publishColmenisPushLeaseRecoverably(
           reserveGeneration: () async => 1,
           publish: (_) async {},
           markAccepted: (_) async => false,
@@ -70,7 +70,7 @@ void main() {
   );
 
   test('failed bootstrap attempt becomes retryable after the delay', () async {
-    final gate = BuzzPushAttemptGate(retryDelay: Duration.zero);
+    final gate = ColmenisPushAttemptGate(retryDelay: Duration.zero);
     addTearDown(gate.dispose);
     var retries = 0;
 
@@ -85,7 +85,7 @@ void main() {
   testWidgets('a failed attempt stays blocked until the retry delay', (
     tester,
   ) async {
-    final gate = BuzzPushAttemptGate(jitter: () => 1);
+    final gate = ColmenisPushAttemptGate(jitter: () => 1);
     addTearDown(gate.dispose);
     var retries = 0;
     expect(gate.tryBegin('attempt'), isTrue);
@@ -102,7 +102,7 @@ void main() {
   /// Fails [attempt] once more and returns how long its retry took to fire.
   Future<Duration> failAndTimeRetry(
     WidgetTester tester,
-    BuzzPushAttemptGate gate,
+    ColmenisPushAttemptGate gate,
     String attempt,
   ) async {
     expect(gate.tryBegin(attempt), isTrue);
@@ -120,7 +120,7 @@ void main() {
     tester,
   ) async {
     for (final jitter in [0.0, 1.0]) {
-      final gate = BuzzPushAttemptGate(jitter: () => jitter);
+      final gate = ColmenisPushAttemptGate(jitter: () => jitter);
       final delays = [
         for (var i = 0; i < 12; i++)
           await failAndTimeRetry(tester, gate, 'attempt'),
@@ -143,7 +143,7 @@ void main() {
   });
 
   testWidgets('a success ends the failure streak', (tester) async {
-    final gate = BuzzPushAttemptGate(jitter: () => 1);
+    final gate = ColmenisPushAttemptGate(jitter: () => 1);
     addTearDown(gate.dispose);
     for (var i = 0; i < 4; i++) {
       await failAndTimeRetry(tester, gate, 'attempt');
@@ -162,7 +162,7 @@ void main() {
   testWidgets('a registration success ends its failure streak', (tester) async {
     var failing = true;
     var registrations = 0;
-    Widget bootstrap(String key) => BuzzPushRegistrationBootstrap(
+    Widget bootstrap(String key) => ColmenisPushRegistrationBootstrap(
       shouldRegister: true,
       attemptKey: key,
       startRegistration: () async {
@@ -199,35 +199,39 @@ void main() {
     Community pending(String name, int generation) =>
         Community.create(name: name, relayUrl: 'wss://$name.example').copyWith(
           pushNotificationsEnabled: false,
-          pushSubscriptionState: const BuzzPushLeaseSubscriptionState.desired(
-            desired: [],
-          ).withPendingTombstone(generation),
+          pushSubscriptionState:
+              const ColmenisPushLeaseSubscriptionState.desired(
+                desired: [],
+              ).withPendingTombstone(generation),
         );
     final a = pending('a', 4);
     final b = pending('b', 2);
 
     // A failing pass keeps its key, and so its backoff, until the work
     // changes; new work gets a new key and runs at once.
-    expect(buzzPushTombstoneAttemptKey([a]), buzzPushTombstoneAttemptKey([a]));
     expect(
-      buzzPushTombstoneAttemptKey([a, b]),
-      isNot(buzzPushTombstoneAttemptKey([a])),
+      colmenisPushTombstoneAttemptKey([a]),
+      colmenisPushTombstoneAttemptKey([a]),
+    );
+    expect(
+      colmenisPushTombstoneAttemptKey([a, b]),
+      isNot(colmenisPushTombstoneAttemptKey([a])),
     );
     // Each pass advances the generation; that keeps the backoff.
     expect(
-      buzzPushTombstoneAttemptKey([
+      colmenisPushTombstoneAttemptKey([
         a.copyWith(
           pushSubscriptionState: a.pushSubscriptionState.withPendingTombstone(
             5,
           ),
         ),
       ]),
-      buzzPushTombstoneAttemptKey([a]),
+      colmenisPushTombstoneAttemptKey([a]),
     );
   });
 
   testWidgets('a different attempt starts its own backoff', (tester) async {
-    final gate = BuzzPushAttemptGate(jitter: () => 1);
+    final gate = ColmenisPushAttemptGate(jitter: () => 1);
     addTearDown(gate.dispose);
     for (var i = 0; i < 4; i++) {
       await failAndTimeRetry(tester, gate, 'old');
@@ -240,7 +244,7 @@ void main() {
   });
 
   test('a new attempt cancels an obsolete scheduled retry', () async {
-    final gate = BuzzPushAttemptGate(retryDelay: Duration.zero);
+    final gate = ColmenisPushAttemptGate(retryDelay: Duration.zero);
     addTearDown(gate.dispose);
     var retries = 0;
 
@@ -254,7 +258,7 @@ void main() {
   });
 
   test('successful bootstrap becomes retryable at renewal time', () async {
-    final gate = BuzzPushAttemptGate(retryDelay: Duration.zero);
+    final gate = ColmenisPushAttemptGate(retryDelay: Duration.zero);
     addTearDown(gate.dispose);
     var retries = 0;
 
@@ -267,7 +271,7 @@ void main() {
   });
 
   test('completed bootstrap attempt can run again for later work', () {
-    final gate = BuzzPushAttemptGate();
+    final gate = ColmenisPushAttemptGate();
     addTearDown(gate.dispose);
 
     expect(gate.tryBegin('attempt'), isTrue);
@@ -276,11 +280,11 @@ void main() {
   });
 
   test('publication attempt changes when the relay executor rotates', () {
-    final subscription = BuzzPushSubscription(
-      filter: BuzzPushFilter(kinds: const [9], pTags: [_hex('a')]),
+    final subscription = ColmenisPushSubscription(
+      filter: ColmenisPushFilter(kinds: const [9], pTags: [_hex('a')]),
       notificationClass: 'default',
     );
-    final original = buzzPushPublicationAttemptKey(
+    final original = colmenisPushPublicationAttemptKey(
       communityId: 'community',
       relayBaseUrl: 'https://relay.example',
       token: 'token',
@@ -289,7 +293,7 @@ void main() {
     );
 
     expect(
-      buzzPushPublicationAttemptKey(
+      colmenisPushPublicationAttemptKey(
         communityId: 'community',
         relayBaseUrl: 'https://relay.example',
         token: 'token',
@@ -299,7 +303,7 @@ void main() {
       isNot(original),
     );
     expect(
-      buzzPushPublicationAttemptKey(
+      colmenisPushPublicationAttemptKey(
         communityId: 'community',
         relayBaseUrl: 'https://relay.example',
         token: 'token',
@@ -311,7 +315,7 @@ void main() {
   });
 
   test('relay grammar upgrade changes publication attempt identity', () {
-    String key(String grammar) => buzzPushPublicationAttemptKey(
+    String key(String grammar) => colmenisPushPublicationAttemptKey(
       communityId: 'community',
       relayBaseUrl: 'https://relay.example',
       token: 'token',
@@ -333,28 +337,28 @@ void main() {
     final disabled = enabled.copyWith(pushNotificationsEnabled: false);
 
     expect(
-      buzzPushLifecycleEnabled(
+      colmenisPushLifecycleEnabled(
         community: disabled,
         descriptor: _descriptor(keyId: 'relay-v1', pubkey: _hex('b')),
       ),
       isFalse,
     );
     expect(
-      buzzPushLifecycleEnabled(
+      colmenisPushLifecycleEnabled(
         community: enabled,
         descriptor: _descriptor(keyId: 'relay-v1', pubkey: _hex('b')),
       ),
       isTrue,
     );
     expect(
-      buzzPushLifecycleEnabled(community: enabled, descriptor: null),
+      colmenisPushLifecycleEnabled(community: enabled, descriptor: null),
       isFalse,
     );
   });
 
   test('pending opt-out tombstone keeps active push lifecycle disabled', () {
-    final subscription = BuzzPushSubscription(
-      filter: BuzzPushFilter(kinds: const [9], pTags: [_hex('a')]),
+    final subscription = ColmenisPushSubscription(
+      filter: ColmenisPushFilter(kinds: const [9], pTags: [_hex('a')]),
       notificationClass: 'default',
     );
     final community =
@@ -364,13 +368,15 @@ void main() {
         ).copyWith(
           pushNotificationsEnabled: false,
           pushSubscriptionState:
-              BuzzPushLeaseSubscriptionState.desired(desired: [subscription])
+              ColmenisPushLeaseSubscriptionState.desired(
+                    desired: [subscription],
+                  )
                   .withAccepted(subscriptions: [subscription], generation: 3)
                   .withPendingTombstone(4),
         );
 
     expect(
-      buzzPushLifecycleEnabled(
+      colmenisPushLifecycleEnabled(
         community: community,
         descriptor: _descriptor(keyId: 'relay-v1', pubkey: _hex('b')),
       ),
@@ -402,7 +408,7 @@ void main() {
       }
 
       await expectLater(
-        publishBuzzPushLeaseRecoverably(
+        publishColmenisPushLeaseRecoverably(
           reserveGeneration: reserve,
           publish: publish,
           markAccepted: markAccepted,
@@ -412,7 +418,7 @@ void main() {
       expect(relayGeneration, 1);
       expect(acceptedGeneration, 0);
 
-      await publishBuzzPushLeaseRecoverably(
+      await publishColmenisPushLeaseRecoverably(
         reserveGeneration: reserve,
         publish: publish,
         markAccepted: markAccepted,
@@ -423,11 +429,11 @@ void main() {
   );
 }
 
-BuzzPushLeaseDescriptor _descriptor({
+ColmenisPushLeaseDescriptor _descriptor({
   required String keyId,
   required String pubkey,
   String hGrammar = 'uuid-v4-lowercase',
-}) => BuzzPushLeaseDescriptor(
+}) => ColmenisPushLeaseDescriptor(
   origin: 'wss://relay.example',
   hGrammar: hGrammar,
   executorKeyId: keyId,

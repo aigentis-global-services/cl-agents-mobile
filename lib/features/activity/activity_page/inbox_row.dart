@@ -144,7 +144,9 @@ class _InboxRow extends HookConsumerWidget {
                       key: ValueKey('inbox-swipe-read-${item.id}'),
                       color: actionColor,
                       foregroundColor: contrastForeground(actionColor),
-                      icon: isDone ? BuzzIcons.mail : BuzzIcons.mailOpen,
+                      icon: isDone
+                          ? ColmenisIcons.mail
+                          : ColmenisIcons.mailOpen,
                       label: isDone ? 'Mark unread' : 'Mark as read',
                       onTap: toggleReadState,
                     ),
@@ -366,7 +368,7 @@ class _InboxRow extends HookConsumerWidget {
     final canRemind =
         reminderChannelId != null && ref.read(reminderServiceProvider) != null;
 
-    showBuzzModalBottomSheet<void>(
+    showColmenisModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
@@ -382,7 +384,9 @@ class _InboxRow extends HookConsumerWidget {
               child: SheetActionSection(
                 children: [
                   ListTile(
-                    leading: Icon(isDone ? BuzzIcons.mail : BuzzIcons.mailOpen),
+                    leading: Icon(
+                      isDone ? ColmenisIcons.mail : ColmenisIcons.mailOpen,
+                    ),
                     title: Text(isDone ? 'Mark unread' : 'Mark as read'),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
@@ -392,7 +396,9 @@ class _InboxRow extends HookConsumerWidget {
                   if (followRootId != null)
                     ListTile(
                       leading: Icon(
-                        following ? BuzzIcons.bellOff : BuzzIcons.bellRing,
+                        following
+                            ? ColmenisIcons.bellOff
+                            : ColmenisIcons.bellRing,
                       ),
                       title: Text(
                         following ? 'Unfollow thread' : 'Follow thread',
@@ -409,7 +415,7 @@ class _InboxRow extends HookConsumerWidget {
                     ),
                   if (canRemind)
                     ListTile(
-                      leading: const Icon(BuzzIcons.clock),
+                      leading: const Icon(ColmenisIcons.clock),
                       title: const Text('Remind me'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -419,7 +425,7 @@ class _InboxRow extends HookConsumerWidget {
                       },
                     ),
                   ListTile(
-                    leading: const Icon(BuzzIcons.externalLink),
+                    leading: const Icon(ColmenisIcons.externalLink),
                     title: const Text('Open conversation'),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
@@ -428,7 +434,7 @@ class _InboxRow extends HookConsumerWidget {
                   ),
                   if (_canStartSoloChat)
                     ListTile(
-                      leading: const Icon(BuzzIcons.messageCircle),
+                      leading: const Icon(ColmenisIcons.messageCircle),
                       title: const Text('Start Solo chat'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();

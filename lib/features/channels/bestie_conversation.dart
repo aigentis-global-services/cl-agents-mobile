@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

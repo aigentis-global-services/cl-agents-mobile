@@ -42,7 +42,7 @@ class HostedBackupService {
   /// Scoped to the account's own origin, so hosted and organization backups
   /// of one key never share a pending envelope.
   static String pendingKey(String backend, String subject, String pubkey) =>
-      'buzz_backup_pending_v2_${sha256.convert(utf8.encode(jsonEncode([backend, subject, pubkey])))}';
+      'colmenis_backup_pending_v2_${sha256.convert(utf8.encode(jsonEncode([backend, subject, pubkey])))}';
 
   Future<void> backup({bool Function()? isCurrent}) {
     final queue = _queues.putIfAbsent(
@@ -103,7 +103,7 @@ class HostedBackupService {
       final Map<String, dynamic> enrollment;
       try {
         enrollment = await account.post(
-          '/v1/buzz/nsec-backups/enrollment',
+          '/v1/colmenis/nsec-backups/enrollment',
           {},
           expectedSubject: subject,
         );
@@ -142,7 +142,7 @@ class HostedBackupService {
     final Map<String, dynamic> result;
     try {
       result = await account.post(
-        '/v1/buzz/nsec-backups',
+        '/v1/colmenis/nsec-backups',
         pending,
         expectedSubject: subject,
       );

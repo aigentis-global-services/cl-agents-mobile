@@ -21,7 +21,7 @@ class RootPageRoute<T> extends MaterialPageRoute<T> {
       FlutterErrorDetails(
         exception: StateError('Ignored a pop of the root route.'),
         stack: StackTrace.current,
-        library: 'buzz navigation',
+        library: 'colmenis navigation',
         context: ErrorDescription('while popping the root route'),
       ),
     );

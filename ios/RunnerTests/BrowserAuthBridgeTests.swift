@@ -1,7 +1,7 @@
 import Flutter
 import UIKit
 import XCTest
-@testable import Buzz
+@testable import Colmenis
 
 final class BrowserAuthBridgeTests: XCTestCase {
   @MainActor
@@ -9,7 +9,7 @@ final class BrowserAuthBridgeTests: XCTestCase {
     let messenger = BrowserAuthTestMessenger()
     var active = false
     var starts = 0
-    let bridge = BuzzBrowserAuthBridge(messenger: messenger, isActive: { active },
+    let bridge = ColmenisBrowserAuthBridge(messenger: messenger, isActive: { active },
       startSession: { _ in starts += 1; return true })
     defer { withExtendedLifetime(bridge) {} }
     let arguments = ["url": "https://builderlab.colmenis.ai/api/goose/v1/auth/login"]
@@ -53,7 +53,7 @@ final class BrowserAuthBridgeTests: XCTestCase {
     allowedURLs.append("https://builderlab.colmenis.localhost/api/goose/v1/auth/login")
     #endif
     for allowed in allowedURLs {
-      XCTAssertTrue(BuzzBrowserAuthBridge.allowsLogin(URL(string: allowed)!), allowed)
+      XCTAssertTrue(ColmenisBrowserAuthBridge.allowsLogin(URL(string: allowed)!), allowed)
     }
     var refusedURLs = [
       "http://builderlab.colmenis.ai/api/goose/v1/auth/login",
@@ -75,7 +75,7 @@ final class BrowserAuthBridgeTests: XCTestCase {
     refusedURLs.append("https://builderlab.colmenis.localhost/api/goose/v1/auth/login")
     #endif
     for refused in refusedURLs {
-      XCTAssertFalse(BuzzBrowserAuthBridge.allowsLogin(URL(string: refused)!), refused)
+      XCTAssertFalse(ColmenisBrowserAuthBridge.allowsLogin(URL(string: refused)!), refused)
     }
   }
 }

@@ -6,7 +6,7 @@ import '../../shared/me/default_agent.dart';
 import '../../shared/me/default_agent_writer.dart';
 import '../../shared/me/me_sync.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/profile_action_chip.dart';
 
 /// Saves the selected owned agent using the shared desktop/mobile preference.
@@ -56,7 +56,7 @@ class BestieAgentAction extends HookConsumerWidget {
             selected: selected,
             onPressed: saving.value || selected ? null : choose,
             leading: saving.value
-                ? const BuzzLoadingIndicator(size: 14)
+                ? const ColmenisLoadingIndicator(size: 14)
                 : selected
                 ? const Icon(Icons.star, size: 14)
                 : null,
@@ -82,7 +82,7 @@ class BestieAgentAction extends HookConsumerWidget {
                 ),
               ),
               icon: saving.value
-                  ? const BuzzLoadingIndicator(size: 18)
+                  ? const ColmenisLoadingIndicator(size: 18)
                   : selected
                   ? const Icon(Icons.star, size: 22)
                   : null,

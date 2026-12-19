@@ -64,16 +64,16 @@ out="$("$wt/scripts/mobile-worktree-overrides.sh")"
 ios="$wt/ios/Flutter/WorktreeOverrides.xcconfig"
 android="$wt/android/worktree.properties"
 [[ -f "$ios" && -f "$android" ]] || fail "worktree must write both override files"
-grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.buzz\.dev\.mobile\.feature-work-1$' "$ios" \
+grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.colmenis\.dev\.mobile\.feature-work-1$' "$ios" \
   && pass "iOS bundle identifier keys to the sanitized worktree directory name" \
   || fail "iOS bundle identifier must key to the worktree dir, got: $(cat "$ios")"
-grep -q '^APP_DISPLAY_NAME = Buzz (Fix_Thing-2)$' "$ios" \
+grep -q '^APP_DISPLAY_NAME = Colmenis (Fix_Thing-2)$' "$ios" \
   && pass "iOS display name carries the branch label" \
   || fail "iOS display name wrong: $(cat "$ios")"
 grep -q '^label=Fix_Thing-2$' "$android" \
   && pass "Android label carries the branch label" \
   || fail "Android label wrong: $(cat "$android")"
-grep -q '^appName=Buzz (Fix_Thing-2)$' "$android" \
+grep -q '^appName=Colmenis (Fix_Thing-2)$' "$android" \
   && pass "Android app name defaults to the branch-labelled name" \
   || fail "Android app name wrong: $(cat "$android")"
 grep -q '^applicationIdSuffix=\.feature_work_1$' "$android" \
@@ -86,7 +86,7 @@ printf '%s' "$out" | grep -q 'Worktree Feature_Work-1' \
 # ── Branch switch in the same worktree: identity stable, label follows ───────
 git -C "$wt" checkout -q -b "another/branch-name"
 "$wt/scripts/mobile-worktree-overrides.sh" > /dev/null
-grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.buzz\.dev\.mobile\.feature-work-1$' "$ios" \
+grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.colmenis\.dev\.mobile\.feature-work-1$' "$ios" \
   && grep -q '^applicationIdSuffix=\.feature_work_1$' "$android" \
   && pass "branch switch keeps the install identity stable (per worktree)" \
   || fail "install identity must not change on branch switch"
@@ -100,7 +100,7 @@ git -C "$wt" checkout -q -b "it's-\$a\"branch"
 grep -q "^label=it-s-a-branch$" "$android" \
   && pass "apostrophes and shell metacharacters are sanitized out of the label" \
   || fail "label must sanitize special chars, got: $(cat "$android")"
-grep -Eq "^APP_DISPLAY_NAME = Buzz \([A-Za-z0-9._-]+\)$" "$ios" \
+grep -Eq "^APP_DISPLAY_NAME = Colmenis \([A-Za-z0-9._-]+\)$" "$ios" \
   && pass "iOS display name only contains resource-safe characters" \
   || fail "iOS display name has unsafe characters: $(cat "$ios")"
 
@@ -124,26 +124,26 @@ grep -q '^applicationIdSuffix=\.w_2fast$' "$wt2/android/worktree.properties" \
   || fail "digit-leading dir segment wrong: $(cat "$wt2/android/worktree.properties")"
 
 # ── Explicit Android debug identity: readable and isolated ───────────────────
-BUZZ_ANDROID_DEBUG_APP_NAME="Buzz Huddles" \
-  BUZZ_ANDROID_DEBUG_ID_SUFFIX=".huddles_829c" \
+COLMENIS_ANDROID_DEBUG_APP_NAME="Colmenis Huddles" \
+  COLMENIS_ANDROID_DEBUG_ID_SUFFIX=".huddles_829c" \
   "$wt/scripts/mobile-worktree-overrides.sh" > /dev/null
-grep -q '^appName=Buzz Huddles$' "$android" \
+grep -q '^appName=Colmenis Huddles$' "$android" \
   && pass "explicit Android debug app name is persisted" \
   || fail "explicit Android debug app name wrong: $(cat "$android")"
 grep -q '^applicationIdSuffix=\.huddles_829c$' "$android" \
   && pass "explicit Android debug suffix is persisted" \
   || fail "explicit Android debug suffix wrong: $(cat "$android")"
-grep -q '^APP_DISPLAY_NAME = Buzz (' "$ios" \
-  && ! grep -q 'Buzz Huddles' "$ios" \
+grep -q '^APP_DISPLAY_NAME = Colmenis (' "$ios" \
+  && ! grep -q 'Colmenis Huddles' "$ios" \
   && pass "Android debug overrides do not change the iOS identity" \
   || fail "Android debug overrides must not change iOS identity: $(cat "$ios")"
 
-if BUZZ_ANDROID_DEBUG_ID_SUFFIX=".Huddles" "$wt/scripts/mobile-worktree-overrides.sh" >/dev/null 2>&1; then
+if COLMENIS_ANDROID_DEBUG_ID_SUFFIX=".Huddles" "$wt/scripts/mobile-worktree-overrides.sh" >/dev/null 2>&1; then
   fail "invalid explicit Android debug suffix must be rejected"
 else
   pass "invalid explicit Android debug suffix is rejected"
 fi
-if BUZZ_ANDROID_DEBUG_APP_NAME=$'Buzz Huddles\nInjected' "$wt/scripts/mobile-worktree-overrides.sh" >/dev/null 2>&1; then
+if COLMENIS_ANDROID_DEBUG_APP_NAME=$'Colmenis Huddles\nInjected' "$wt/scripts/mobile-worktree-overrides.sh" >/dev/null 2>&1; then
   fail "unsafe explicit Android debug app name must be rejected"
 else
   pass "unsafe explicit Android debug app name is rejected"
@@ -156,9 +156,9 @@ gradle="$repo_root/android/app/build.gradle.kts"
 manifest="$repo_root/android/app/src/main/AndroidManifest.xml"
 plist="$repo_root/ios/Runner/Info.plist"
 
-grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.buzz\.dev\.mobile$' "$debug_xcconfig" \
+grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.colmenis\.dev\.mobile$' "$debug_xcconfig" \
   && pass "Debug.xcconfig defaults to the development bundle identifier" \
-  || fail "Debug.xcconfig must default to com.colmenis.buzz.dev.mobile"
+  || fail "Debug.xcconfig must default to com.colmenis.dev.mobile"
 grep -q 'WorktreeOverrides.xcconfig' "$debug_xcconfig" \
   && pass "Debug.xcconfig includes WorktreeOverrides" \
   || fail "Debug.xcconfig must include WorktreeOverrides.xcconfig"
@@ -169,16 +169,16 @@ if [[ -n "$worktree_line" && -n "$app_line" && "$worktree_line" -lt "$app_line" 
 else
   fail "Debug.xcconfig must include AppOverrides.xcconfig after WorktreeOverrides.xcconfig"
 fi
-grep -q '^ios_prefix="com.colmenis.buzz.dev.mobile\."$' "$clean_script" \
+grep -q '^ios_prefix="com.colmenis.dev.mobile\."$' "$clean_script" \
   && pass "cleanup targets the iOS development worktree prefix" \
   || fail "cleanup must share the iOS development prefix used by worktree overrides"
 
 grep -q 'WorktreeOverrides' "$release_xcconfig" \
   && fail "Release.xcconfig must not include WorktreeOverrides.xcconfig" \
   || pass "Release.xcconfig does not include WorktreeOverrides"
-grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.buzz\.mobile$' "$release_xcconfig" \
+grep -q '^BUNDLE_IDENTIFIER = com\.colmenis\.colmenis\.mobile$' "$release_xcconfig" \
   && pass "Release.xcconfig keeps the production bundle identifier" \
-  || fail "Release.xcconfig must keep BUNDLE_IDENTIFIER = com.colmenis.buzz.mobile"
+  || fail "Release.xcconfig must keep BUNDLE_IDENTIFIER = com.colmenis.mobile"
 grep -q '^APP_DISPLAY_NAME = Colmenis$' "$release_xcconfig" \
   && pass "Release.xcconfig keeps the production display name" \
   || fail "Release.xcconfig must keep APP_DISPLAY_NAME = Colmenis"
@@ -258,9 +258,9 @@ case "$1 $2" in
 esac
 if [[ "$1" == "devices" ]]; then exit 0; fi
 if [[ "$3 $4 $5" == "shell pm list" ]]; then
-  printf 'package:com.colmenis.buzz.mobile\n'
-  printf 'package:com.colmenis.buzz.mobile.feature_work_1\n'
-  printf 'package:com.colmenis.buzz.mobile.w_2fast\n'
+  printf 'package:com.colmenis.mobile\n'
+  printf 'package:com.colmenis.mobile.feature_work_1\n'
+  printf 'package:com.colmenis.mobile.w_2fast\n'
   printf 'package:com.android.settings\n'
   exit 0
 fi
@@ -271,14 +271,14 @@ chmod +x "$stub_bin/adb"
 # No xcrun stub: the iOS pass is skipped when xcrun is absent, which also
 # keeps this test honest on Linux CI.
 clean_out="$(PATH="$stub_bin:/usr/bin:/bin" bash "$clean_script" --dry-run)"
-printf '%s\n' "$clean_out" | grep -q 'com\.colmenis\.buzz\.mobile\.feature_work_1' \
+printf '%s\n' "$clean_out" | grep -q 'com\.colmenis\.colmenis\.mobile\.feature_work_1' \
   && pass "cleanup targets worktree-suffixed Android installs" \
   || fail "cleanup must list suffixed installs, got: $clean_out"
-printf '%s\n' "$clean_out" | grep -q 'com\.colmenis\.buzz\.mobile\.w_2fast' \
+printf '%s\n' "$clean_out" | grep -q 'com\.colmenis\.colmenis\.mobile\.w_2fast' \
   && pass "cleanup targets letter-prefixed suffixed installs" \
   || fail "cleanup must list w_-prefixed installs, got: $clean_out"
 printf '%s\n' "$clean_out" | grep -q 'mobile\.feature_work_1' || true
-if printf '%s\n' "$clean_out" | grep -Eq '(would uninstall|uninstalling).*com\.colmenis\.buzz\.mobile$'; then
+if printf '%s\n' "$clean_out" | grep -Eq '(would uninstall|uninstalling).*com\.colmenis\.colmenis\.mobile$'; then
   fail "cleanup must never target the production Android app id"
 else
   pass "cleanup preserves the production Android app id"

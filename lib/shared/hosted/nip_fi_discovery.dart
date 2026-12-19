@@ -24,7 +24,7 @@ Future<bool> fetchNipFiRequirement(
 /// NIP-FI Discovery: `limitation.federated_identity` advertises support, as a
 /// shadow-mode host does too; the host-specific `requires_nip_fi` says this
 /// community requires evidence. A relay without the flag requires what it
-/// supports. Same requirement rule as buzz-app's desktop discovery.
+/// supports. Same requirement rule as colmenis-app's desktop discovery.
 bool parseNipFiRequirement(Object? document) {
   if (document is! Map<String, dynamic>) {
     throw const FormatException('NIP-11 document is not an object');

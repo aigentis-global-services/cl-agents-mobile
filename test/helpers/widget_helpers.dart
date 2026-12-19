@@ -1,9 +1,9 @@
-import 'package:buzz/shared/hosted/known_community_sync_provider.dart';
+import 'package:colmenis/shared/hosted/known_community_sync_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 
 class WidgetHelpers {
   static Widget testable({

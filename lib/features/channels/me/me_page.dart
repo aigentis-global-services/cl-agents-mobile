@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -29,10 +29,10 @@ import '../../../shared/me/me_recovery.dart';
 import '../../../shared/me/me_assistant_names.dart';
 import '../../../shared/me/me_assistants.dart';
 import '../../../shared/theme/theme.dart';
-import '../../../shared/theme/buzz_icons.dart';
+import '../../../shared/theme/colmenis_icons.dart';
 import '../../../shared/widgets/frosted_app_bar.dart';
 import '../../../shared/widgets/frosted_scaffold.dart';
-import '../../../shared/widgets/buzz_loading_indicator.dart';
+import '../../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../../shared/widgets/modal_presentation.dart';
 import '../channel.dart';
 import '../compose_bar.dart';
@@ -157,7 +157,7 @@ class MePage extends HookConsumerWidget {
     // its status above an unfiled list and never treat it as empty.
     final legacyChannels = groups.value?.channels ?? const <String>[];
     final organizationStatus = groups.when<Widget?>(
-      loading: () => const Center(child: BuzzLoadingIndicator()),
+      loading: () => const Center(child: ColmenisLoadingIndicator()),
       error: (_, _) =>
           _MeRetry(onRetry: () => ref.invalidate(meGroupsProvider)),
       data: (_) => null,
@@ -167,7 +167,7 @@ class MePage extends HookConsumerWidget {
     final assignments = organization?.assignments ?? const {};
     final inventory = channels.when(
       loading: () =>
-          inventoryStatus(const Center(child: BuzzLoadingIndicator())),
+          inventoryStatus(const Center(child: ColmenisLoadingIndicator())),
       error: (_, _) => inventoryStatus(
         _MeRetry(onRetry: () => ref.invalidate(channelsProvider)),
       ),
@@ -367,13 +367,13 @@ class MePage extends HookConsumerWidget {
         nativeActions: [
           IosNavigationAction(
             label: 'New project',
-            icon: BuzzIcons.workspace,
+            icon: ColmenisIcons.workspace,
             onPressed: newProject,
           ),
           if (newChatAction == null)
             IosNavigationAction(
               label: 'New chat',
-              icon: BuzzIcons.edit,
+              icon: ColmenisIcons.edit,
               onPressed: newChat,
             ),
         ],
@@ -393,13 +393,13 @@ class MePage extends HookConsumerWidget {
                   children: [
                     IconButton(
                       tooltip: 'New project',
-                      icon: const Icon(BuzzIcons.workspace, size: 20),
+                      icon: const Icon(ColmenisIcons.workspace, size: 20),
                       onPressed: newProject,
                     ),
                     if (newChatAction == null)
                       IconButton(
                         tooltip: 'New chat',
-                        icon: const Icon(BuzzIcons.edit, size: 20),
+                        icon: const Icon(ColmenisIcons.edit, size: 20),
                         onPressed: newChat,
                       ),
                   ],

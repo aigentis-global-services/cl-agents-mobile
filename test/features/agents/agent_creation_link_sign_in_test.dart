@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:buzz/features/agents/agent_creation_draft.dart';
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/features/agents/create_agent_page.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/features/agents/agent_creation_draft.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/features/agents/create_agent_page.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

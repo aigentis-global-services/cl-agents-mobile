@@ -19,10 +19,10 @@ class NativePhotoActions {
 /// UIKit gallery presentation with the Flutter viewer as a fallback.
 class NativePhotoZoomPreview {
   static const enabled = bool.fromEnvironment(
-    'BUZZ_NATIVE_PHOTO_ZOOM',
+    'COLMENIS_NATIVE_PHOTO_ZOOM',
     defaultValue: true,
   );
-  static const channel = MethodChannel('buzz/native_photo_zoom');
+  static const channel = MethodChannel('colmenis/native_photo_zoom');
   static bool _presenting = false;
   static int _session = 0;
 

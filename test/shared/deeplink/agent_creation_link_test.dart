@@ -1,46 +1,49 @@
 import 'dart:convert';
 
-import 'package:buzz/features/agents/agent_creation_draft.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/features/agents/agent_creation_draft.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  group('buzz://agent/new links', () {
+  group('colmenis://agent/new links', () {
     const accepted = {
       'card id': (
-        'buzz://agent/new?card=av_MioTAG6dm7q3Zcm0UV2j8A',
+        'colmenis://agent/new?card=av_MioTAG6dm7q3Zcm0UV2j8A',
         'av_MioTAG6dm7q3Zcm0UV2j8A',
       ),
       'any opaque id': (
-        'buzz://agent/new?card=card.7~x%2Fy%20z',
+        'colmenis://agent/new?card=card.7~x%2Fy%20z',
         'card.7~x/y z',
       ),
     };
     accepted.forEach((label, c) {
       test(label, () {
-        expect(parseBuzzDeepLink(Uri.parse(c.$1)), AgentCreationDeepLink(c.$2));
+        expect(
+          parseColmenisDeepLink(Uri.parse(c.$1)),
+          AgentCreationDeepLink(c.$2),
+        );
       });
     });
 
     const rejected = {
-      'no card': 'buzz://agent/new',
-      'empty card': 'buzz://agent/new?card=',
-      'dot segment': 'buzz://agent/new?card=..',
-      'two cards': 'buzz://agent/new?card=a&card=b',
-      'extra parameter': 'buzz://agent/new?card=a&auto=true',
-      'inline draft (retired format)': 'buzz://agent/new#e30',
-      'card plus fragment': 'buzz://agent/new?card=a#e30',
-      'wrong path': 'buzz://agent/other?card=a',
-      'wrong host': 'buzz://agents/new?card=a',
+      'no card': 'colmenis://agent/new',
+      'empty card': 'colmenis://agent/new?card=',
+      'dot segment': 'colmenis://agent/new?card=..',
+      'two cards': 'colmenis://agent/new?card=a&card=b',
+      'extra parameter': 'colmenis://agent/new?card=a&auto=true',
+      'inline draft (retired format)': 'colmenis://agent/new#e30',
+      'card plus fragment': 'colmenis://agent/new?card=a#e30',
+      'wrong path': 'colmenis://agent/other?card=a',
+      'wrong host': 'colmenis://agents/new?card=a',
       'https share page': 'https://app.builderlab.xyz/a/av_x',
     };
     rejected.forEach((label, uri) {
       test(label, () {
         expect(
-          parseBuzzDeepLink(Uri.parse(uri)),
+          parseColmenisDeepLink(Uri.parse(uri)),
           isNot(isA<AgentCreationDeepLink>()),
         );
       });
@@ -80,7 +83,7 @@ void main() {
         'instructions': 'Reply concisely.',
         'model': 'sonnet-5-5',
         'reasoningEffort': 'high',
-        // Fields Buzz doesn't know are ignored whatever their type, so
+        // Fields Colmenis doesn't know are ignored whatever their type, so
         // Builderlab can add them without breaking older apps.
         'description': {'unexpected': 'shape'},
         'tags': ['ocean', 7],

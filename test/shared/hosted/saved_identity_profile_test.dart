@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
-import 'package:buzz/shared/hosted/saved_identity_profile.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/hosted/saved_identity_profile.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -43,7 +43,7 @@ void main() {
       );
       final inactive = 'wss://inactive.${HostedEnvironment.communitySuffix}';
       FlutterSecureStorage.setMockInitialValues({
-        'buzz_communities': jsonEncode([
+        'colmenis_communities': jsonEncode([
           {
             'name': 'Inactive',
             'relayUrl': inactive,
@@ -72,7 +72,7 @@ void main() {
       expect(notifications, 0);
     },
     skip:
-        !const bool.fromEnvironment('BUZZ_HOSTED_RELAY_AUTH') ||
+        !const bool.fromEnvironment('COLMENIS_HOSTED_RELAY_AUTH') ||
         !HostedEnvironment.enabled,
   );
 
@@ -81,7 +81,7 @@ void main() {
       tester,
     ) async {
       FlutterSecureStorage.setMockInitialValues({
-        'buzz_communities': jsonEncode([
+        'colmenis_communities': jsonEncode([
           for (final host in ['broken.example', 'next.example'])
             {
               'name': host,
@@ -176,7 +176,9 @@ void main() {
           'nsec': keys.nsec,
         },
       ]);
-      FlutterSecureStorage.setMockInitialValues({'buzz_communities': records});
+      FlutterSecureStorage.setMockInitialValues({
+        'colmenis_communities': records,
+      });
       final event =
           jsonDecode(
                 signNostrEvent(
@@ -223,7 +225,7 @@ void main() {
         expect(profile?.avatarUrl, 'https://home.example/avatar.png');
       }
       expect(
-        await const FlutterSecureStorage().read(key: 'buzz_communities'),
+        await const FlutterSecureStorage().read(key: 'colmenis_communities'),
         records,
       );
     });

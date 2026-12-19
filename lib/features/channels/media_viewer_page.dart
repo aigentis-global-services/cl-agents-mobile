@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/buzz_toast.dart';
+import 'package:colmenis/shared/widgets/colmenis_toast.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
@@ -11,13 +11,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../shared/relay/relay.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/concentric_sheet_surface.dart';
 import '../../shared/widgets/page_indicator.dart';
 import '../../shared/widgets/duo_toolbar.dart';
@@ -606,7 +606,7 @@ class MediaImageViewerPage extends HookConsumerWidget {
                                           errorBuilder: (_, _, _) =>
                                               const _MediaLoadFailure(
                                                 message: 'Failed to load image',
-                                                icon: BuzzIcons.imageOff,
+                                                icon: ColmenisIcons.imageOff,
                                               ),
                                         ),
                                       ),

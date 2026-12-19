@@ -86,7 +86,7 @@ void shortcodeReactionTests() {
     final pills = find.byType(ReactionRow);
     expectNoShortcodeText(tester, pills);
     expect(
-      find.descendant(of: pills, matching: find.byIcon(BuzzIcons.sparkles)),
+      find.descendant(of: pills, matching: find.byIcon(ColmenisIcons.sparkles)),
       findsNWidgets(2),
     );
     expect(find.byType(NativeEmojiGlyph), findsOneWidget);
@@ -103,7 +103,7 @@ void shortcodeReactionTests() {
       findsNWidgets(4),
     );
     expect(
-      find.descendant(of: sheet, matching: find.byIcon(BuzzIcons.sparkles)),
+      find.descendant(of: sheet, matching: find.byIcon(ColmenisIcons.sparkles)),
       findsNWidgets(4),
     );
     expect(tester.takeException(), isNull);

@@ -26,12 +26,12 @@ final class NativeProfileSetupCoordinator: NSObject, UIAdaptivePresentationContr
   init(messenger: FlutterBinaryMessenger, scheduleEditorWatchdog: @escaping (@escaping () -> Void) -> Void = {
          DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: $0)
        }, startEditorEngine: @escaping (FlutterEngine) -> Bool = {
-         $0.run(withEntrypoint: "profileAvatarEditorMain", libraryURI: "package:buzz/features/profile/profile_avatar_sheet_app.dart")
+         $0.run(withEntrypoint: "profileAvatarEditorMain", libraryURI: "package:colmenis/features/profile/profile_avatar_sheet_app.dart")
        }, configureEditorEngine: @escaping (FlutterEngine) -> Void) {
     self.scheduleEditorWatchdog = scheduleEditorWatchdog
     self.startEditorEngine = startEditorEngine
     self.configureEditorEngine = configureEditorEngine
-    channel = FlutterMethodChannel(name: "buzz/profile_setup", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "colmenis/profile_setup", binaryMessenger: messenger)
     super.init()
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return }
@@ -121,7 +121,7 @@ final class NativeProfileSetupCoordinator: NSObject, UIAdaptivePresentationContr
     guard startEditorEngine(engine) else {
       restoreProfilePage(controller); return
     }
-    let editorChannel = FlutterMethodChannel(name: "buzz/profile_avatar_sheet", binaryMessenger: engine.binaryMessenger)
+    let editorChannel = FlutterMethodChannel(name: "colmenis/profile_avatar_sheet", binaryMessenger: engine.binaryMessenger)
     avatarChannel = editorChannel
     var ready = false
     var finishing = false
@@ -180,13 +180,13 @@ final class NativeProfileSetupCoordinator: NSObject, UIAdaptivePresentationContr
     GeneratedPluginRegistrant.register(with: engine)
     configureEditorEngine(engine)
     let messenger = engine.binaryMessenger
-    engine.registrar(forPlugin: "BuzzNavigationGlassButton")?.register(NavigationGlassButtonFactory(messenger: messenger), withId: "buzz/navigation_glass")
-    engine.registrar(forPlugin: "BuzzNativeSegmentedControl")?.register(NativeSegmentedControlFactory(messenger: messenger), withId: "buzz/native_segmented_control")
-    engine.registrar(forPlugin: "BuzzNativeSkinToneControl")?.register(NativeSkinToneControlFactory(messenger: messenger), withId: "buzz/native_skin_tone_control")
+    engine.registrar(forPlugin: "ColmenisNavigationGlassButton")?.register(NavigationGlassButtonFactory(messenger: messenger), withId: "colmenis/navigation_glass")
+    engine.registrar(forPlugin: "ColmenisNativeSegmentedControl")?.register(NativeSegmentedControlFactory(messenger: messenger), withId: "colmenis/native_segmented_control")
+    engine.registrar(forPlugin: "ColmenisNativeSkinToneControl")?.register(NativeSkinToneControlFactory(messenger: messenger), withId: "colmenis/native_skin_tone_control")
     let editor = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
     avatarController = editor
-    engine.registrar(forPlugin: "BuzzToastLayer")?.register(ToastLayerFactory(), withId: "buzz/toast_layer")
-    engine.registrar(forPlugin: "BuzzIosNavigationBar")?.register(IosNavigationBarFactory(messenger: messenger, parent: editor), withId: "buzz/ios_navigation_bar")
+    engine.registrar(forPlugin: "ColmenisToastLayer")?.register(ToastLayerFactory(), withId: "colmenis/toast_layer")
+    engine.registrar(forPlugin: "ColmenisIosNavigationBar")?.register(IosNavigationBarFactory(messenger: messenger, parent: editor), withId: "colmenis/ios_navigation_bar")
     editor.isViewOpaque = false
     editor.view.backgroundColor = .clear
     controller.addChild(editor)
@@ -206,7 +206,7 @@ final class NativeProfileSetupCoordinator: NSObject, UIAdaptivePresentationContr
 
   private func updateEditorAppearance(_ controller: NativeProfileSetupController) {
     guard editorReady, let engine = avatarEngine else { return }
-    FlutterMethodChannel(name: "buzz/profile_avatar_theme", binaryMessenger: engine.binaryMessenger)
+    FlutterMethodChannel(name: "colmenis/profile_avatar_theme", binaryMessenger: engine.binaryMessenger)
       .invokeMethod("appearance", arguments: ["dark": controller.appearance["dark"] ?? false])
   }
 

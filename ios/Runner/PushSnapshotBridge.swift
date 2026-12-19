@@ -1,13 +1,13 @@
-import BuzzPushKit
+import ColmenisPushKit
 import Flutter
 import Foundation
 import Intents
 import UserNotifications
 
-final class BuzzPushSnapshotBridge {
+final class ColmenisPushSnapshotBridge {
   private let containerURL: () -> URL?
-  private let endpointGrantStore: BuzzPushEndpointGrantKeychainStore
-  private let interactionDeletionDeadline: BuzzInteractionDeletionDeadline
+  private let endpointGrantStore: ColmenisPushEndpointGrantKeychainStore
+  private let interactionDeletionDeadline: ColmenisInteractionDeletionDeadline
   private let keychainAccessGroup: String?
   // Flutter awaits every call here, and the age-gate restore runs during app
   // launch, when this process is busiest. At utility QoS these replies were the
@@ -15,22 +15,22 @@ final class BuzzPushSnapshotBridge {
   // CI hosts while main-thread work kept moving; user-initiated is the class
   // for work a caller is waiting on.
   private let queue = DispatchQueue(
-    label: "xyz.block.buzz.push-snapshot",
+    label: "com.colmenis.mobile.push-snapshot",
     qos: .userInitiated
   )
-  private lazy var store: BuzzPushPresentationCacheStore? = {
+  private lazy var store: ColmenisPushPresentationCacheStore? = {
     guard let container = containerURL() else { return nil }
-    return BuzzPushPresentationCacheStore(containerURL: container)
+    return ColmenisPushPresentationCacheStore(containerURL: container)
   }()
-  private let ageRestrictionSession = BuzzAgeRestrictionSession()
+  private let ageRestrictionSession = ColmenisAgeRestrictionSession()
 
   init(
     appGroupIdentifier: String?,
-    endpointGrantStore: BuzzPushEndpointGrantKeychainStore,
+    endpointGrantStore: ColmenisPushEndpointGrantKeychainStore,
     keychainAccessGroup: String?,
     containerURL: (() -> URL?)? = nil,
-    interactionDeletionDeadline: BuzzInteractionDeletionDeadline =
-      BuzzInteractionDeletionDeadline(
+    interactionDeletionDeadline: ColmenisInteractionDeletionDeadline =
+      ColmenisInteractionDeletionDeadline(
         timeout: 5,
         deleteAllInteractions: { completion in
           INInteraction.deleteAll(completion: completion)
@@ -58,7 +58,7 @@ final class BuzzPushSnapshotBridge {
     if call.method == "restoreAgeRestrictedNotifications" {
       queue.async { [self] in
         ageRestrictionSession.release()
-        BuzzInteractionCleanupRetry(
+        ColmenisInteractionCleanupRetry(
           containerURL: containerURL(), deletion: interactionDeletionDeadline
         ).retryPending { error in
           Self.complete(result, value: error.map {
@@ -97,7 +97,7 @@ final class BuzzPushSnapshotBridge {
       do {
         guard let self, let container = containerURL() else {
           throw NSError(
-            domain: "BuzzPushSnapshotBridge",
+            domain: "ColmenisPushSnapshotBridge",
             code: 1,
             userInfo: [
               NSLocalizedDescriptionKey: "The age-restriction session container is unavailable."
@@ -110,7 +110,7 @@ final class BuzzPushSnapshotBridge {
         let center = UNUserNotificationCenter.current()
         center.removeAllDeliveredNotifications()
         center.removeAllPendingNotificationRequests()
-        BuzzInteractionCleanupRetry(
+        ColmenisInteractionCleanupRetry(
           containerURL: container, deletion: interactionDeletionDeadline
         ).request { error in
           Self.complete(
@@ -143,7 +143,7 @@ final class BuzzPushSnapshotBridge {
     _ arguments: [String: Any],
     result: @escaping FlutterResult
   ) {
-    let session: BuzzOrganizationSession?
+    let session: ColmenisOrganizationSession?
     if arguments["credential"] is NSNull || arguments["credential"] == nil {
       session = nil
     } else if let origin = arguments["origin"] as? String,
@@ -151,7 +151,7 @@ final class BuzzPushSnapshotBridge {
       credential.utf8.count <= 512,
       let relayHosts = arguments["relayHosts"] as? [String], !relayHosts.isEmpty
     {
-      session = BuzzOrganizationSession(
+      session = ColmenisOrganizationSession(
         origin: origin, credential: credential, relayHosts: relayHosts)
     } else {
       result(
@@ -165,7 +165,7 @@ final class BuzzPushSnapshotBridge {
     }
     queue.async { [weak self] in
       do {
-        try BuzzPushKeychain.replace(
+        try ColmenisPushKeychain.replace(
           organizationSession: session, accessGroup: self?.keychainAccessGroup)
         Self.complete(result, value: nil)
       } catch {
@@ -187,7 +187,7 @@ final class BuzzPushSnapshotBridge {
     _ arguments: [String: Any],
     result: @escaping FlutterResult
   ) {
-    let session: BuzzOrganizationSession?
+    let session: ColmenisOrganizationSession?
     if arguments["credential"] is NSNull || arguments["credential"] == nil {
       session = nil
     } else if let origin = arguments["origin"] as? String,
@@ -196,7 +196,7 @@ final class BuzzPushSnapshotBridge {
       let relayDomains = arguments["relayDomains"] as? [String], !relayDomains.isEmpty,
       let communityDomain = arguments["communityDomain"] as? String, !communityDomain.isEmpty
     {
-      session = BuzzOrganizationSession(
+      session = ColmenisOrganizationSession(
         origin: origin, credential: credential, relayHosts: [], relayDomains: relayDomains,
         communityDomain: communityDomain)
     } else {
@@ -211,9 +211,9 @@ final class BuzzPushSnapshotBridge {
     }
     queue.async { [weak self] in
       do {
-        try BuzzPushKeychain.replace(
+        try ColmenisPushKeychain.replace(
           organizationSession: session, accessGroup: self?.keychainAccessGroup,
-          account: BuzzOrganizationSession.hostedKeychainAccount)
+          account: ColmenisOrganizationSession.hostedKeychainAccount)
         Self.complete(result, value: nil)
       } catch {
         Self.complete(
@@ -234,7 +234,7 @@ final class BuzzPushSnapshotBridge {
   ) {
     guard let communities = arguments["communities"] as? [[String: Any]],
       let signingKeys = arguments["signingKeys"] as? [String: String],
-      communities.count <= BuzzPushPresentationCacheStore.maximumCommunities
+      communities.count <= ColmenisPushPresentationCacheStore.maximumCommunities
     else {
       result(
         FlutterError(
@@ -273,7 +273,7 @@ final class BuzzPushSnapshotBridge {
         let decoded = try JSONDecoder().decode([PushLeaseCommunity].self, from: data)
         // Ordinary snapshot maintenance never changes age access.
         try store.replaceCommunities(decoded)
-        try BuzzPushKeychain.replace(
+        try ColmenisPushKeychain.replace(
           signingKeys: signingKeys,
           accessGroup: self.keychainAccessGroup
         )
@@ -293,13 +293,13 @@ final class BuzzPushSnapshotBridge {
 
   static func relayMetadataPubkey(
     relayURL: String,
-    grants: [BuzzPushEndpointGrantRecord]
+    grants: [ColmenisPushEndpointGrantRecord]
   ) -> String? {
-    guard let origin = BuzzPushPresentationCacheStore.canonicalRelayOrigin(relayURL) else {
+    guard let origin = ColmenisPushPresentationCacheStore.canonicalRelayOrigin(relayURL) else {
       return nil
     }
     return grants.filter {
-      BuzzPushPresentationCacheStore.canonicalRelayOrigin($0.relayOrigin) == origin
+      ColmenisPushPresentationCacheStore.canonicalRelayOrigin($0.relayOrigin) == origin
     }.max {
       $0.generation < $1.generation
     }?.relayMetadataPubkey

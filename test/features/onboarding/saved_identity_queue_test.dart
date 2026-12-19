@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/features/onboarding/saved_identity_card.dart';
-import 'package:buzz/shared/hosted/saved_identity_profile.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/features/onboarding/saved_identity_card.dart';
+import 'package:colmenis/shared/hosted/saved_identity_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +20,7 @@ void main() {
         nostr.Keys(i.toRadixString(16).padLeft(64, '0')),
     ];
     FlutterSecureStorage.setMockInitialValues({
-      'buzz_communities': jsonEncode([
+      'colmenis_communities': jsonEncode([
         for (final key in keys)
           {
             'name': 'Home',

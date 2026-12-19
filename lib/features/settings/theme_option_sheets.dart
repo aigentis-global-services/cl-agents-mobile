@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/modal_presentation.dart';
@@ -11,9 +11,9 @@ import '../../shared/widgets/duo_toolbar.dart';
 import '../../shared/widgets/adaptive_conversation_pane.dart';
 
 const appearanceModeOptions = <({ThemeMode mode, String label, IconData icon})>[
-  (mode: ThemeMode.light, label: 'Light', icon: BuzzIcons.sun),
-  (mode: ThemeMode.dark, label: 'Dark', icon: BuzzIcons.moon),
-  (mode: ThemeMode.system, label: 'System', icon: BuzzIcons.sunMoon),
+  (mode: ThemeMode.light, label: 'Light', icon: ColmenisIcons.sun),
+  (mode: ThemeMode.dark, label: 'Dark', icon: ColmenisIcons.moon),
+  (mode: ThemeMode.system, label: 'System', icon: ColmenisIcons.sunMoon),
 ];
 
 String appearanceModeLabel(ThemeMode mode) =>
@@ -24,7 +24,7 @@ Future<void> showAccentColorPickerSheet({
   required ColorScheme colorScheme,
   required int selectedIndex,
   required ValueChanged<int> onSelected,
-}) => showBuzzModalBottomSheet<void>(
+}) => showColmenisModalBottomSheet<void>(
   context: context,
   title: 'Chat color',
   showDragHandle: true,

@@ -14,6 +14,6 @@ class _JumpToOldestUnreadButton extends StatelessWidget {
       backgroundColor: context.controlSurface,
       foregroundColor: context.colors.onPrimaryContainer,
     ),
-    icon: const Icon(BuzzIcons.chevronUp, size: 20),
+    icon: const Icon(ColmenisIcons.chevronUp, size: 20),
   );
 }

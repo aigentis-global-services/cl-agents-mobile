@@ -116,7 +116,7 @@ class _VideoFileDownload {
         return null;
       }
       final root = await owner.temporaryDirectory();
-      directory = await root.createTemp('buzz-gallery-video-');
+      directory = await root.createTemp('colmenis-gallery-video-');
       if (disposed || stop.isCompleted) return null;
       final extension = uri.path.toLowerCase().endsWith('.mov')
           ? '.mov'

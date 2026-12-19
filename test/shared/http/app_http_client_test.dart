@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/http/app_http_client.dart';
-import 'package:buzz/shared/utils/bounded_fetch.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/utils/bounded_fetch.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

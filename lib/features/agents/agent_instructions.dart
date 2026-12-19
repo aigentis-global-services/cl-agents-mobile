@@ -8,7 +8,11 @@ import '../../shared/community/community_provider.dart';
 import '../../shared/relay/relay.dart';
 import '../../shared/relay/relay_author_provider.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
+
+/// Artifact type, and UUIDv5 name seed, of a channel's agent instructions.
+// Wire format, kept for compatibility with stored events.
+const agentInstructionsArtifactType = 'buzz.agent.instructions';
 
 /// Reads only the selected owner's community-scoped agent configuration.
 final agentInstructionsProvider = FutureProvider.autoDispose
@@ -69,7 +73,7 @@ Future<String?> loadAgentInstructions(
   if (configs.isNotEmpty) {
     final channel = ChannelData.fromEvent(configs.first);
     if (channel.isArchived) return null;
-    final id = const Uuid().v5(channel.id, 'buzz.agent.instructions');
+    final id = const Uuid().v5(channel.id, agentInstructionsArtifactType);
     final artifacts = await query(
       NostrFilter(
         kinds: const [45010],
@@ -85,7 +89,7 @@ Future<String?> loadAgentInstructions(
     if (event.kind != 45010 ||
         event.getTagValue('d') != id ||
         event.getTagValue('h') != channel.id ||
-        event.getTagValue('type') != 'buzz.agent.instructions' ||
+        event.getTagValue('type') != agentInstructionsArtifactType ||
         event.getTagValue('ar') != '1' ||
         !['create', 'update', 'restore'].contains(event.getTagValue('op'))) {
       return null;
@@ -125,7 +129,7 @@ class AgentInstructions extends ConsumerWidget {
     final instructions = ref.watch(agentInstructionsProvider(pubkey));
     return instructions.when(
       loading: () => const Center(
-        child: BuzzLoadingIndicator(semanticLabel: 'Loading instructions'),
+        child: ColmenisLoadingIndicator(semanticLabel: 'Loading instructions'),
       ),
       error: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

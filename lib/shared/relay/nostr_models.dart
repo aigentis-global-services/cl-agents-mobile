@@ -6,7 +6,7 @@ import 'thread_reference.dart';
 
 /// Nostr event kind constants.
 ///
-/// Keep in sync with `crates/buzz-core/src/kind.rs`.
+/// Keep in sync with `crates/colmenis-core/src/kind.rs`.
 abstract final class EventKind {
   /// Kind:0 user profile metadata.
   static const profile = 0;
@@ -66,7 +66,7 @@ abstract final class EventKind {
   static const channelEventKinds = [
     deletion, // 5
     reaction, // 7
-    nip29DeleteEvent, // 9005 — Buzz-native deletion
+    nip29DeleteEvent, // 9005 — Colmenis-native deletion
     ...channelMessageEventKinds,
     40001, // legacy pre-migration stream messages
     streamMessageEdit, // 40003
@@ -202,7 +202,7 @@ class NostrFilter {
   /// Tag filters, e.g. `{'#h': ['channel-id']}`.
   final Map<String, List<String>> tags;
 
-  /// Buzz relay bridge filter extensions (for example NIP-CW `top_level`).
+  /// Colmenis relay bridge filter extensions (for example NIP-CW `top_level`).
   final Map<String, Object?> extensions;
 
   const NostrFilter({
@@ -414,7 +414,7 @@ List<MemberEntry> membersFromEvent(NostrEvent event) {
   ];
 }
 
-/// Parse a Buzz command response from the relay's OK message content.
+/// Parse a Colmenis command response from the relay's OK message content.
 ///
 /// Command kinds (e.g. 41010, 30620, 46020) return `"response:{...}"` in the
 /// OK message. Returns `null` if the message is not a command response or the

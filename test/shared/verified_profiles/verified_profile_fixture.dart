@@ -1,6 +1,6 @@
-import 'package:buzz/shared/crypto/event_signing.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
 final relayKeys = nostr.Keys.generate();

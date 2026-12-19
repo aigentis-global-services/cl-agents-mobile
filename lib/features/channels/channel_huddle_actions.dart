@@ -1,5 +1,10 @@
 part of 'channel_management_provider.dart';
 
+/// Description prefix that marks a Huddle's hidden backing channel. Desktop
+/// matches the same prefix.
+// Wire format, kept for compatibility with stored events.
+const huddleDescriptionPrefix = 'Buzz Huddle (buzz.huddles/v1)';
+
 const _huddleReactionNameMax = 48;
 
 String _clampHuddleReactionName(String name) {
@@ -24,7 +29,7 @@ extension HuddleChannelActions on ChannelActions {
         ttlSeconds: 3600,
         description: parentChannelId == null
             ? null
-            : 'Buzz Huddle (buzz.huddles/v1)\nparent:$parentChannelId',
+            : '$huddleDescriptionPrefix\nparent:$parentChannelId',
       ),
     );
     // The accepted kind:9007 write has already committed creator membership

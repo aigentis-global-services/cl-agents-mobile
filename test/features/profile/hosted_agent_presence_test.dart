@@ -1,8 +1,8 @@
 import 'dart:async';
 import '../../helpers/remote_agents_fixture.dart';
-import 'package:buzz/features/profile/presence_cache_provider.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
+import 'package:colmenis/features/profile/presence_cache_provider.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 

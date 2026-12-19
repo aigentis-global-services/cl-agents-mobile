@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_backup_service.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/hpke_backup.dart';
-import 'package:buzz/shared/hosted/builderlab_build.dart';
-import 'package:buzz/shared/hosted/organization_key_backup.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_backup_service.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/hpke_backup.dart';
+import 'package:colmenis/shared/hosted/builderlab_build.dart';
+import 'package:colmenis/shared/hosted/organization_key_backup.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +40,7 @@ void main() {
   final envelope = Map<String, dynamic>.from(fixture['envelope'] as Map);
   final keys = nostr.Keys(fixture['nostr_secret_key_hex'] as String);
   final organization = Uri.parse('https://block.example.com');
-  const relayHost = 'buzz.block.example.com';
+  const relayHost = 'colmenis.block.example.com';
   final relay = RelayConfig(baseUrl: 'https://$relayHost', nsec: keys.nsec);
   final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
   final pending = HostedBackupService.pendingKey(
@@ -73,11 +73,11 @@ void main() {
           }),
           200,
         ),
-        '/v1/buzz/nostr-identities/current' => http.Response(
+        '/v1/colmenis/nostr-identities/current' => http.Response(
           jsonEncode({'identity': null}),
           200,
         ),
-        '/v1/buzz/identity/assertions' => http.Response(
+        '/v1/colmenis/identity/assertions' => http.Response(
           jsonEncode({
             'assertion': testAssertion('org-token'),
             'nostr_pubkey': keys.public,
@@ -85,7 +85,7 @@ void main() {
           }),
           200,
         ),
-        '/v1/buzz/nsec-backups/status' => http.Response(
+        '/v1/colmenis/nsec-backups/status' => http.Response(
           statusCode == 200
               ? jsonEncode({
                   'current_nostr_pubkey': current,
@@ -94,11 +94,11 @@ void main() {
               : 'Not Found',
           statusCode,
         ),
-        '/v1/buzz/nsec-backups/enrollment' => http.Response(
+        '/v1/colmenis/nsec-backups/enrollment' => http.Response(
           jsonEncode(envelope),
           200,
         ),
-        '/v1/buzz/nsec-backups' => () {
+        '/v1/colmenis/nsec-backups' => () {
           uploads.add(request.body);
           return http.Response(
             uploadCode == 200
@@ -152,7 +152,7 @@ void main() {
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
     await const FlutterSecureStorage().write(
-      key: 'buzz_hosted_session_block_example_com_v1',
+      key: 'colmenis_hosted_session_block_example_com_v1',
       value: jsonEncode({
         'origin': organization.toString(),
         'credential': 'org-secret',
@@ -184,9 +184,9 @@ void main() {
       await Future.wait([assert_(backup), assert_(backup)]);
       await pumpEventQueue(times: 200);
       expect(backupPaths(), [
-        '/v1/buzz/nsec-backups/status',
-        '/v1/buzz/nsec-backups/enrollment',
-        '/v1/buzz/nsec-backups',
+        '/v1/colmenis/nsec-backups/status',
+        '/v1/colmenis/nsec-backups/enrollment',
+        '/v1/colmenis/nsec-backups',
       ]);
       expect(backup.lastFailure, AccountFailure.unavailable);
       expect(await const FlutterSecureStorage().read(key: pending), isNotNull);
@@ -198,8 +198,8 @@ void main() {
       now = now.add(OrganizationKeyBackup.firstRetryDelay);
       await connect(backup);
       expect(backupPaths(), [
-        '/v1/buzz/nsec-backups/status',
-        '/v1/buzz/nsec-backups',
+        '/v1/colmenis/nsec-backups/status',
+        '/v1/colmenis/nsec-backups',
       ]);
       expect(hpke.seals, 1);
       expect(uploads, hasLength(2));
@@ -220,7 +220,7 @@ void main() {
     listed = [keys.public];
     final backup = backupFor(organizationClient());
     await connect(backup);
-    expect(backupPaths(), ['/v1/buzz/nsec-backups/status']);
+    expect(backupPaths(), ['/v1/colmenis/nsec-backups/status']);
     expect(hpke.seals, 0);
     expect(await const FlutterSecureStorage().read(key: pending), isNull);
   });
@@ -230,7 +230,7 @@ void main() {
     final backup = backupFor(organizationClient());
     await connect(backup);
     await connect(backup);
-    expect(backupPaths(), ['/v1/buzz/nsec-backups/status']);
+    expect(backupPaths(), ['/v1/colmenis/nsec-backups/status']);
     expect(backup.lastFailure, AccountFailure.rejected);
   });
 
@@ -254,7 +254,7 @@ void main() {
     statusCode = 200;
     // A relay refusal re-issues at once; that assertion waits.
     await connect(backup);
-    expect(backupPaths(), ['/v1/buzz/nsec-backups/status']);
+    expect(backupPaths(), ['/v1/colmenis/nsec-backups/status']);
     now = now.add(OrganizationKeyBackup.firstRetryDelay);
     await connect(backup);
     expect(uploads, hasLength(1));
@@ -280,7 +280,7 @@ void main() {
           : delay * 2;
     }
     expect(other.lastFailure, HostedBackupFailure.identityMismatch);
-    expect(backupPaths(), List.filled(10, '/v1/buzz/nsec-backups/status'));
+    expect(backupPaths(), List.filled(10, '/v1/colmenis/nsec-backups/status'));
     expect(uploads, hasLength(1));
   });
 

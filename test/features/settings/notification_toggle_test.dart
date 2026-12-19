@@ -1,24 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/community/community_storage.dart';
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/push/push_bootstrap.dart';
-import 'package:buzz/shared/push/push_lease_revocation_outbox.dart';
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/shared/relay/nostr_models.dart';
-import 'package:buzz/shared/relay/signed_event_relay.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
-import 'package:buzz/shared/push/push_relay_capability_provider.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
-import 'package:buzz/shared/relay/app_lifecycle_provider.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/community/community_storage.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/push/push_bootstrap.dart';
+import 'package:colmenis/shared/push/push_lease_revocation_outbox.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/shared/relay/nostr_models.dart';
+import 'package:colmenis/shared/relay/signed_event_relay.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
+import 'package:colmenis/shared/push/push_relay_capability_provider.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/relay/app_lifecycle_provider.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,8 +59,8 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       PackageInfo.setMockInitialValues(
-        appName: 'Buzz',
-        packageName: 'buzz',
+        appName: 'Colmenis',
+        packageName: 'colmenis',
         version: '1.0.0',
         buildNumber: '1',
         buildSignature: '',
@@ -70,8 +70,8 @@ void main() {
       final secure = FakeSecureStorage();
       final storage = CommunityStorage(secure: secure);
       final subscriptions = [
-        BuzzPushSubscription(
-          filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+        ColmenisPushSubscription(
+          filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
           notificationClass: 'default',
         ),
       ];
@@ -89,7 +89,7 @@ void main() {
         'generation': 1,
         'expiresAt': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600,
       };
-      const nativePush = MethodChannel('buzz/push');
+      const nativePush = MethodChannel('colmenis/push');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
@@ -115,14 +115,14 @@ void main() {
             ),
             pushNotificationsEnabled: true,
             pushLeaseInstallationId: 'd' * 32,
-            pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+            pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
               desired: subscriptions,
             ).withAccepted(subscriptions: subscriptions, generation: 7),
           );
       if (outcome == 'unset preference') {
         final saved = community.toJson()..remove('pushNotificationsEnabledV2');
         saved['pushNotificationsEnabled'] = false;
-        secure['buzz_communities'] = jsonEncode([saved]);
+        secure['colmenis_communities'] = jsonEncode([saved]);
       } else {
         await storage.save(community);
       }
@@ -151,7 +151,7 @@ void main() {
               tombstones.add(generation);
               if (outcome == 'failed') throw StateError('relay unavailable');
               if (outcome == 'pending') await cleanup.future;
-              await publishBuzzPushLeaseTombstone(
+              await publishColmenisPushLeaseTombstone(
                 descriptor: _descriptor,
                 installationId: community.pushLeaseInstallationId!,
                 generation: generation!,
@@ -163,18 +163,18 @@ void main() {
                 ).submit,
               );
             }),
-            buzzPushLeaseRevocationStorageProvider.overrideWithValue(
-              BuzzPushLeaseRevocationStorage(secure: FakeSecureStorage()),
+            colmenisPushLeaseRevocationStorageProvider.overrideWithValue(
+              ColmenisPushLeaseRevocationStorage(secure: FakeSecureStorage()),
             ),
             relaySessionProvider.overrideWith(() => session),
             myPubkeyProvider.overrideWithValue(nostr.Keys('1' * 64).public),
-            buzzPushDescriptorFetcherProvider.overrideWithValue((_) async {
+            colmenisPushDescriptorFetcherProvider.overrideWithValue((_) async {
               discoveries++;
               return _descriptor;
             }),
             appLifecycleProvider.overrideWith(_Lifecycle.new),
           ],
-          child: BuzzPushBootstrap(
+          child: ColmenisPushBootstrap(
             child: MaterialApp(
               theme: AppTheme.light(),
               home: ValueListenableBuilder(
@@ -335,7 +335,7 @@ class _Connected extends RelaySessionNotifier {
     NostrEvent event, {
     Duration timeout = const Duration(seconds: 8),
   }) async {
-    expect(event.kind, buzzPushLeaseKind);
+    expect(event.kind, colmenisPushLeaseKind);
     final plaintext = nip44Decrypt(
       getConversationKey('2' * 64, event.pubkey),
       event.content,
@@ -350,7 +350,7 @@ class _Connected extends RelaySessionNotifier {
   SessionState build() => const SessionState(status: SessionStatus.connected);
 }
 
-final _descriptor = BuzzPushLeaseDescriptor(
+final _descriptor = ColmenisPushLeaseDescriptor(
   origin: 'wss://relay.example',
   executorKeyId: 'relay-v1',
   executorPubkey: nostr.Keys('2' * 64).public,

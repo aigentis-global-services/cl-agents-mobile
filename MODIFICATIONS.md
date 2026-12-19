@@ -1,29 +1,36 @@
 # Modifications
 
-This repository is an enterprise fork of Block's `buzz-mobile`
-(Apache-2.0, "Copyright 2026 Block, Inc."). `LICENSE` and all upstream
-copyright headers are unchanged.
+Derived from Block, Inc.'s Buzz (Apache-2.0); renamed and modified by aiGentis.
 
-Modified by aiGentis - Gentis Global Services, 2026. Changes so far, kept to
-configuration and branding so upstream merges stay cheap:
+`LICENSE` and all upstream copyright headers ("Copyright 2026 Block, Inc.")
+are unchanged. Modified by aiGentis - Gentis Global Services, 2026. Colmenis
+Mobile is developed independently; upstream changes are no longer merged.
 
-- Android `applicationId`, iOS bundle identifiers and the browser sign-in
-  callback scheme are `com.colmenis.buzz.mobile` (`com.colmenis.buzz.dev.mobile`
-  for iOS debug). The Android Kotlin `namespace` and package directories keep
-  the upstream `xyz.block.buzz.mobile` name to avoid renaming source trees.
-- The iOS and Android sign-in allow-lists accept only exact Colmenis BuilderLab
-  hosts and the `/api/goose/v1/auth/login` path. Release builds allow only
-  `builderlab.colmenis.ai`; the dev and local hosts are compiled in for Debug
-  builds only (`#if DEBUG` on iOS, `BuildConfig.DEBUG` on Android). The public
-  Builderlab hosts are removed. Dev-host sign-in therefore needs a debug build.
-- Display name is "Colmenis" (iOS `APP_DISPLAY_NAME`, Android `app_name`).
+- Product name: the app, its code and its documentation are named Colmenis.
+  The Dart package is `colmenis` (and `colmenis_secp256k1`), the iOS Swift
+  package is `ColmenisPushKit`, the Android Kotlin package is
+  `com.colmenis.mobile` and the iOS app binary is `Colmenis.app`.
+- App identifiers: Android `applicationId` and the iOS release bundle
+  identifier are `com.colmenis.mobile`; the iOS debug bundle identifier is
+  `com.colmenis.dev.mobile`. App group and keychain access group follow the
+  bundle identifier. The browser sign-in callback scheme is
+  `com.colmenis.mobile`.
+- Deep links use `colmenis://`. Links with the scheme used before the rename
+  still open, because messages already stored on relays carry them.
+- Build-time defines are `COLMENIS_*` (`config/colmenis/*.json`).
+- Builderlab account routes are under `/api/goose/v1/colmenis/`.
+- The iOS and Android sign-in allow-lists accept only exact Colmenis
+  Builderlab hosts and the `/api/goose/v1/auth/login` path. Release builds
+  allow only `builderlab.colmenis.ai`; the dev and local hosts are compiled in
+  for Debug builds only (`#if DEBUG` on iOS, `BuildConfig.DEBUG` on Android).
 - Internal build defines per environment in `config/colmenis/`, with
-  `mobile-run-colmenis` and `mobile-build-android-colmenis` recipes.
-- Default hosted community suffix for builds without a Builderlab is
+  `mobile-run-colmenis` and `mobile-build-android-colmenis` recipes. Default
+  hosted community suffix for builds without a Builderlab is
   `relay.colmenis.ai`.
-- Colmenis rebrand, phase A (REQ-001): user-visible "Buzz" text in Dart and
-  native iOS strings reads "Colmenis"; app icons, adaptive icon, splash
-  screens and the in-app mark and wordmark come from the Colmenis A1 v3.1
-  brand kit; light `primary` is Navy `#0A2431`, the `AppColors` accent and
-  dark-mode `tertiary` are Honey `#DDA04A`. Code identifiers, asset file
-  names, wire strings, storage keys and deep-link schemes are unchanged.
+- Brand (REQ-001): app icons, adaptive icon, splash screens and the in-app
+  mark and wordmark come from the Colmenis A1 v3.1 brand kit; light `primary`
+  is Navy `#0A2431`, the `AppColors` accent and dark-mode `tertiary` are
+  Honey `#DDA04A`.
+- Wire-format values that relays, Builderlab, the push gateway or other
+  clients already store or verify keep their original strings behind named
+  constants. They are listed in [docs/REBRAND_KEEP.md](docs/REBRAND_KEEP.md).

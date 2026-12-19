@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:nostr/nostr.dart' as nostr;

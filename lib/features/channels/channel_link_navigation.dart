@@ -1,5 +1,5 @@
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -37,7 +37,7 @@ final _resolving = <(Object?, RelayConfig, String)>{};
 ///
 /// The loaded list holds member channels and, once loaded, the open
 /// directory. An open channel outside both is read from its own metadata, as
-/// `buzz://` links do, and remembered so the opened page can find it.
+/// `colmenis://` links do, and remembered so the opened page can find it.
 /// Returns null without feedback for a repeated tap while the first one is
 /// resolving, or when the community or identity changed or the user moved to
 /// another page during the lookup.

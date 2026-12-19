@@ -56,7 +56,9 @@ class ConcentricSheetSurface extends HookWidget {
           ?.providesSurface ??
       false;
 
-  static const _surfaceChannel = MethodChannel('buzz/concentric_sheet_surface');
+  static const _surfaceChannel = MethodChannel(
+    'colmenis/concentric_sheet_surface',
+  );
   static const _nativeContentClipRadius = Radii.dialog * 2;
   static const sheetTopRadius = _nativeContentClipRadius - Grid.xxs;
 
@@ -249,14 +251,14 @@ class ConcentricSheetSurface extends HookWidget {
             Positioned.fill(
               child: ExcludeSemantics(
                 child: UiKitView(
-                  viewType: 'buzz/concentric_sheet_surface',
+                  viewType: 'colmenis/concentric_sheet_surface',
                   // Keep the platform view in gesture arbitration. Excluding
                   // it with IgnorePointer leaves UIKit intercepting touches
                   // over Flutter controls after the native surface appears.
                   hitTestBehavior: PlatformViewHitTestBehavior.translucent,
                   onPlatformViewCreated: (viewId) {
                     nativeSurfaceChannel.value = MethodChannel(
-                      'buzz/concentric_sheet_surface/$viewId',
+                      'colmenis/concentric_sheet_surface/$viewId',
                     );
                   },
                   creationParams: <String, Object>{

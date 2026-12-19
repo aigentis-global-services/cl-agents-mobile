@@ -27,7 +27,7 @@ class _MediaViewerBottomControls extends StatelessWidget {
           if (showActions)
             _MediaViewerCircleButton(
               key: const ValueKey('message-media-image-viewer-reply-thread'),
-              icon: BuzzIcons.messageSquareReply,
+              icon: ColmenisIcons.messageSquareReply,
               tooltip: 'Reply in thread',
               onPressed: onReply,
             ),
@@ -54,7 +54,7 @@ class _MediaViewerBottomControls extends StatelessWidget {
           if (showActions)
             _MediaViewerCircleButton(
               key: const ValueKey('message-media-image-viewer-more-actions'),
-              icon: BuzzIcons.ellipsis,
+              icon: ColmenisIcons.ellipsis,
               tooltip: 'More image actions',
               onPressed: onMore,
             ),
@@ -82,9 +82,9 @@ class _MediaViewerCircleButton extends StatelessWidget {
       return Theme(
         data: ThemeData.dark(),
         child: IosGlassNavigationButton(
-          icon: icon == BuzzIcons.x
+          icon: icon == ColmenisIcons.x
               ? IosGlassNavigationIcon.close
-              : icon == BuzzIcons.ellipsis
+              : icon == ColmenisIcons.ellipsis
               ? IosGlassNavigationIcon.more
               : IosGlassNavigationIcon.reply,
           semanticLabel: tooltip,
@@ -134,7 +134,7 @@ class _MediaViewerCloseButton extends StatelessWidget {
       );
     }
     return _MediaViewerCircleButton(
-      icon: BuzzIcons.x,
+      icon: ColmenisIcons.x,
       tooltip: tooltip,
       onPressed: onPressed,
     );

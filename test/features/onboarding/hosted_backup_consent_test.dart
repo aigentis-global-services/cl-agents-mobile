@@ -1,8 +1,8 @@
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -213,7 +213,7 @@ void main() {
     f.bound = null;
     await f.mount(tester);
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buzz/hosted_hpke'),
+      const MethodChannel('colmenis/hosted_hpke'),
       (_) async => false,
     );
     final nativeChannels = <MethodChannel>[];
@@ -222,7 +222,7 @@ void main() {
       (call) async {
         if (call.method == 'create') {
           final id = (call.arguments as Map)['id'];
-          final channel = MethodChannel('buzz/ios_navigation_bar/$id');
+          final channel = MethodChannel('colmenis/ios_navigation_bar/$id');
           nativeChannels.add(channel);
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             channel,
@@ -241,7 +241,7 @@ void main() {
           .read(pendingDeepLinkProvider.notifier)
           .open(
             Uri(
-              scheme: 'buzz',
+              scheme: 'colmenis',
               host: 'nostr-bind',
               queryParameters: {
                 'challenge_id': '12345678-1234-1234-1234-123456789012',
@@ -279,6 +279,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      // No text shows the product's name from before the rename.
       expect(find.textContaining(RegExp(r'\bBuzz\b')), findsNothing);
       expect(await f.store.read(), isNull);
       expect(f.bound, isNull);
@@ -309,7 +310,7 @@ void main() {
       expect(f.bound, isNull);
       // Once the OS supports sealing, creation still requires an explicit tap.
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('buzz/hosted_hpke'),
+        const MethodChannel('colmenis/hosted_hpke'),
         (_) async => true,
       );
       await f.flow.retry();

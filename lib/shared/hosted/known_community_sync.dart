@@ -69,7 +69,7 @@ class KnownCommunitySync extends ChangeNotifier {
   int _failures = 0;
 
   String _key(String subject) =>
-      'buzz_known_communities_v1_${base64Url.encode(utf8.encode('${account.accountOrigin.origin}\n$subject'))}';
+      'colmenis_known_communities_v1_${base64Url.encode(utf8.encode('${account.accountOrigin.origin}\n$subject'))}';
 
   Future<_SyncState> _read(String subject) async {
     final raw = await _storage.read(key: _key(subject));

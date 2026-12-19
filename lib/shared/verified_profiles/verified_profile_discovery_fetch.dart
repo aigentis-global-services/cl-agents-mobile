@@ -1,6 +1,6 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
 import '../relay/nip11_document.dart';
 import '../relay/relay.dart';

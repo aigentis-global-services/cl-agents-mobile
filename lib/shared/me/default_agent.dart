@@ -8,7 +8,7 @@ import '../crypto/nip44.dart';
 import '../relay/relay.dart';
 import 'me_sync.dart';
 
-// Shared with buzz-app's native-sidebar mainAgent record (PR #1665).
+// Shared with colmenis-app's native-sidebar mainAgent record (PR #1665).
 // The relay scopes the wire record; the local cache also includes the account.
 const defaultAgentTag = 'main-agent';
 String defaultAgentCoordinate(String community) => defaultAgentTag;

@@ -126,7 +126,7 @@ Future<String?> _name(
     final theme = utilitySurfaceThemeData(Theme.of(context));
     try {
       return await const MethodChannel(
-        'buzz/profile_text_editor',
+        'colmenis/profile_text_editor',
       ).invokeMethod<String>('presentProject', {
         'title': title,
         'initialValue': initialValue,
@@ -143,7 +143,7 @@ Future<String?> _name(
     }
   }
   if (!context.mounted) return null;
-  return showBuzzModalBottomSheet<String>(
+  return showColmenisModalBottomSheet<String>(
     context: context,
     title: title,
     isScrollControlled: true,

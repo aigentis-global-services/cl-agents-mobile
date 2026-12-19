@@ -5,12 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'accent_colors.dart';
 import 'chat_colors.dart';
+import 'colmenis_theme.dart';
 import 'theme_catalog.dart';
 import 'theme_provider.dart' show effectiveTheme, schemeForAppearanceMode;
 
 const communityThemeDTag = 'community-theme';
 const defaultCommunityTheme = CommunityThemePreference(
-  theme: 'buzz',
+  theme: colmenisThemeName,
   // Seeded without a picker action, so it must stay readable by older clients.
   accent: '#3b82f6', // Cobalt
   followSystem: true,
@@ -72,13 +73,13 @@ class CommunityThemePreference {
 }
 
 class CommunityThemeStorage {
-  static const _prefix = 'buzz-community-theme.v1';
-  static const _outboxPrefix = 'buzz-community-theme-outbox.v1';
-  static const _migrationPrefix = 'buzz-community-theme-migrated.v1';
-  static const _localPreferenceKey = 'buzz-local-theme.v1';
-  static const _legacyModeKey = 'buzz_theme_mode';
-  static const _legacyAccentKey = 'buzz_accent_color';
-  static const _legacySchemeKey = 'buzz_color_scheme';
+  static const _prefix = 'colmenis-community-theme.v1';
+  static const _outboxPrefix = 'colmenis-community-theme-outbox.v1';
+  static const _migrationPrefix = 'colmenis-community-theme-migrated.v1';
+  static const _localPreferenceKey = 'colmenis-local-theme.v1';
+  static const _legacyModeKey = 'colmenis_theme_mode';
+  static const _legacyAccentKey = 'colmenis_accent_color';
+  static const _legacySchemeKey = 'colmenis_color_scheme';
 
   final SharedPreferences prefs;
 
@@ -153,7 +154,8 @@ class CommunityThemeStorage {
         ThemeMode.values.where((value) => value.name == modeName).firstOrNull ??
         ThemeMode.system;
     final storedTheme = prefs.getString(_legacySchemeKey);
-    final theme = findTheme(storedTheme ?? 'buzz')?.name ?? 'buzz';
+    final theme =
+        findTheme(storedTheme ?? colmenisThemeName)?.name ?? colmenisThemeName;
     final legacyAccent = prefs.getInt(_legacyAccentKey);
     final resolvedTheme = switch (mode) {
       ThemeMode.system => schemeForAppearanceMode(theme, mode) ?? theme,

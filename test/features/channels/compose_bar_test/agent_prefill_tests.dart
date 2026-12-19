@@ -97,7 +97,7 @@ void agentPrefillTests() {
     await tester.enterText(find.byType(TextField), '@Scout hi');
     await tester.pumpAndSettle();
     expect(savedDraft()?.text, '@Scout hi');
-    await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+    await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
     await tester.pumpAndSettle();
     expect(sent, [agent]);
     expect(text(), isEmpty);
@@ -184,7 +184,7 @@ void agentPrefillTests() {
     );
     await tester.enterText(find.byType(TextField), '${prefill}hi');
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+    await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
     await tester.pumpAndSettle();
     expect(sent, [first, second]);
   });

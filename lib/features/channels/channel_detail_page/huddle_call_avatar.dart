@@ -231,7 +231,7 @@ class _HuddleCallAvatar extends HookConsumerWidget {
                                 radius: avatarRadius,
                                 backgroundColor: context.controlSurface,
                                 fallback: Icon(
-                                  BuzzIcons.userRound,
+                                  ColmenisIcons.userRound,
                                   size: fallbackIconSize,
                                   color: context.colors.onPrimaryContainer,
                                 ),

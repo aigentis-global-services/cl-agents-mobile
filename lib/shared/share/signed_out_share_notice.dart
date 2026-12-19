@@ -6,7 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../deeplink/deep_link.dart';
 import '../deeplink/pending_deep_link_provider.dart';
-import '../widgets/buzz_toast.dart';
+import '../widgets/colmenis_toast.dart';
 import 'pending_share.dart';
 
 /// Turns away a share that arrives while signed out.
@@ -30,7 +30,7 @@ class SignedOutShareNotice extends HookConsumerWidget {
         }
         ref.read(pendingDeepLinkProvider.notifier).consume();
         unawaited(deletePendingShare(link.shareId));
-        showBuzzToast(context, 'Sign in to share', kind: ToastKind.error);
+        showColmenisToast(context, 'Sign in to share', kind: ToastKind.error);
       });
       return null;
     }, [link]);

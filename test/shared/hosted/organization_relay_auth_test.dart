@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/organization_environment.dart';
-import 'package:buzz/shared/hosted/organization_key_backup.dart';
-import 'package:buzz/shared/hosted/organization_sign_in.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/organization_environment.dart';
+import 'package:colmenis/shared/hosted/organization_key_backup.dart';
+import 'package:colmenis/shared/hosted/organization_sign_in.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -21,7 +21,7 @@ void main() {
     '0000000000000000000000000000000000000000000000000000000000000001',
   );
   final organization = Uri.parse('https://block.example.com');
-  const relayHost = 'buzz.block.example.com';
+  const relayHost = 'colmenis.block.example.com';
   const otherRelayHost = 'other.block.example.com';
   final relay = RelayConfig(baseUrl: 'https://$relayHost', nsec: keys.nsec);
   final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
@@ -65,7 +65,7 @@ void main() {
             }),
             200,
           ),
-          '/api/goose/v1/buzz/nostr-identities/current' => http.Response(
+          '/api/goose/v1/colmenis/nostr-identities/current' => http.Response(
             jsonEncode({
               'identity': nextIdentities.isEmpty
                   ? boundIdentity
@@ -73,7 +73,7 @@ void main() {
             }),
             200,
           ),
-          '/api/goose/v1/buzz/identity/assertions' => http.Response(
+          '/api/goose/v1/colmenis/identity/assertions' => http.Response(
             jsonEncode({
               'assertion': testAssertion(
                 tokenFor(jsonDecode(request.body)['relay_url']),
@@ -91,7 +91,7 @@ void main() {
     );
 
     Future<void> saveSession() => const FlutterSecureStorage().write(
-      key: 'buzz_hosted_session_block_example_com_v1',
+      key: 'colmenis_hosted_session_block_example_com_v1',
       value: jsonEncode({
         'origin': organization.toString(),
         'credential': 'org-secret',
@@ -135,7 +135,7 @@ void main() {
           'Nostr-Federated-Identity': 'Bearer ${testAssertion('org-token')}',
         });
         final issue = requests.last;
-        expect(issue.url.path, '/api/goose/v1/buzz/identity/assertions');
+        expect(issue.url.path, '/api/goose/v1/colmenis/identity/assertions');
         expect(jsonDecode(issue.body), {
           'relay_url': 'wss://$relayHost',
           'nostr_pubkey': keys.public,
@@ -381,7 +381,7 @@ void main() {
       await account.clearLocalSession();
       expect(
         await const FlutterSecureStorage().read(
-          key: 'buzz_hosted_session_block_example_com_v1',
+          key: 'colmenis_hosted_session_block_example_com_v1',
         ),
         isNull,
       );
@@ -403,7 +403,7 @@ void main() {
       expect(await auth.headers(relay, background: true), isEmpty);
       expect(
         requests.map((request) => request.url.path),
-        isNot(contains('/api/goose/v1/buzz/identity/assertions')),
+        isNot(contains('/api/goose/v1/colmenis/identity/assertions')),
       );
     });
 
@@ -674,7 +674,7 @@ void main() {
     'a restore after an offline start shows the session signed in',
     () async {
       await const FlutterSecureStorage().write(
-        key: 'buzz_hosted_session_block_example_com_v1',
+        key: 'colmenis_hosted_session_block_example_com_v1',
         value: jsonEncode({
           'origin': organization.toString(),
           'credential': 'org-secret',

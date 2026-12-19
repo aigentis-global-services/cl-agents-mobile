@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Tag ruleset ("Restrict Mobile Tags") that protects mobile candidate tags. Its
-# bypass actors are the mobile release managers, never the buzz-release-bot App:
+# bypass actors are the mobile release managers, never the colmenis-release-bot App:
 # operators push candidate tags themselves.
 readonly MOBILE_RELEASE_TAG_RULESET_ID=27927752
 
@@ -14,12 +14,12 @@ require_canonical_repository() {
   local origin_url
 
   origin_url="$(git config --get remote.origin.url 2>/dev/null)" || \
-    fail_release_ruleset "origin is required and must point to block/buzz-mobile" || return 1
+    fail_release_ruleset "origin is required and must point to aigentis-global-services/cl-agents-mobile" || return 1
   case "$origin_url" in
-    git@github.com:block/buzz-mobile.git|ssh://git@github.com/block/buzz-mobile.git|https://github.com/block/buzz-mobile.git|https://github.com/block/buzz-mobile)
+    git@github.com:aigentis-global-services/cl-agents-mobile.git|ssh://git@github.com/aigentis-global-services/cl-agents-mobile.git|https://github.com/aigentis-global-services/cl-agents-mobile.git|https://github.com/aigentis-global-services/cl-agents-mobile)
       ;;
     *)
-      fail_release_ruleset "origin must point to canonical block/buzz-mobile, not '$origin_url'" || return 1
+      fail_release_ruleset "origin must point to canonical aigentis-global-services/cl-agents-mobile, not '$origin_url'" || return 1
       ;;
   esac
   # Tags are pushed with `git push origin`, which honors remote.origin.pushurl
@@ -27,7 +27,7 @@ require_canonical_repository() {
   # the same canonical repository that origin fetches from.
   # --all: git push sends to every configured push URL, not just the first.
   [[ "$(git remote get-url --push --all origin)" == "$(git remote get-url origin)" ]] || \
-    fail_release_ruleset "origin pushes somewhere other than it fetches from; remove remote.origin.pushurl or pushInsteadOf so candidate tags reach canonical block/buzz-mobile" || return 1
+    fail_release_ruleset "origin pushes somewhere other than it fetches from; remove remote.origin.pushurl or pushInsteadOf so candidate tags reach canonical aigentis-global-services/cl-agents-mobile" || return 1
 }
 
 require_mobile_release_tag_ruleset() {
@@ -36,7 +36,7 @@ require_mobile_release_tag_ruleset() {
   [[ "$MOBILE_RELEASE_TAG_RULESET_ID" =~ ^[0-9]+$ ]] || \
     fail_release_ruleset "MOBILE_RELEASE_TAG_RULESET_ID in scripts/release-rulesets.sh must be numeric (got '$MOBILE_RELEASE_TAG_RULESET_ID')" || return 1
   command -v gh >/dev/null 2>&1 || fail_release_ruleset "gh is required" || return 1
-  ruleset_endpoint="repos/block/buzz-mobile/rulesets/$MOBILE_RELEASE_TAG_RULESET_ID"
+  ruleset_endpoint="repos/aigentis-global-services/cl-agents-mobile/rulesets/$MOBILE_RELEASE_TAG_RULESET_ID"
 
   state="$(gh api "$ruleset_endpoint" --jq .enforcement)" || \
     fail_release_ruleset "could not verify mobile tag ruleset $MOBILE_RELEASE_TAG_RULESET_ID" || return 1

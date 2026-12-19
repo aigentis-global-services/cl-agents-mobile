@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>BuzzAppGroupIdentifier</key>
-	<string>$(BUZZ_APP_GROUP_IDENTIFIER)</string>
-	<key>BuzzKeychainAccessGroup</key>
-	<string>$(AppIdentifierPrefix)$(BUZZ_KEYCHAIN_ACCESS_GROUP)</string>
+	<key>ColmenisAppGroupIdentifier</key>
+	<string>$(COLMENIS_APP_GROUP_IDENTIFIER)</string>
+	<key>ColmenisKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)$(COLMENIS_KEYCHAIN_ACCESS_GROUP)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -32,9 +32,11 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.buzz.deeplink</string>
+			<string>com.colmenis.deeplink</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>colmenis</string>
+				<!-- Legacy scheme of links stored before the rename. -->
 				<string>buzz</string>
 			</array>
 		</dict>
@@ -42,7 +44,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.buzz.share</string>
+			<string>com.colmenis.share</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(BUNDLE_IDENTIFIER)</string>

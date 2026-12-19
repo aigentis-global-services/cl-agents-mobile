@@ -38,8 +38,8 @@ class SceneDelegate: FlutterSceneDelegate {
 }
 
 /// Owns scanner visibility without replacing Flutter's normal status-bar policy.
-@objc(BuzzFlutterViewController)
-class BuzzFlutterViewController: FlutterViewController {
+@objc(ColmenisFlutterViewController)
+class ColmenisFlutterViewController: FlutterViewController {
   private var scannerHidesStatusBar = false
 
   override var prefersStatusBarHidden: Bool {

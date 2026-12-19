@@ -17,6 +17,10 @@ import 'channels_provider.dart';
 /// The hosting desktop rechecks its live runtime, protection and room access.
 /// Derived from the owned-agent directory an agent DM already loads, so voice
 /// adds no inventory read.
+/// Runtime id that desktop publishes for Codex agents.
+// Wire format, kept for compatibility with stored events.
+const _codexRuntime = 'buzz.codex/codex';
+
 final ownedCodexVoiceAgentsProvider = FutureProvider<Set<String>>((ref) async {
   ref.watch(_voiceInventoryChangesProvider);
   final archived = ref.watch(identityArchivesProvider.future);
@@ -24,7 +28,7 @@ final ownedCodexVoiceAgentsProvider = FutureProvider<Set<String>>((ref) async {
   final hidden = await archived;
   return {
     for (final agent in owned)
-      if (agent.runtime == 'buzz.codex/codex' && !hidden.contains(agent.pubkey))
+      if (agent.runtime == _codexRuntime && !hidden.contains(agent.pubkey))
         agent.pubkey,
   };
 });

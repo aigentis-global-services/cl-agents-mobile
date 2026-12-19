@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../custom_emoji/custom_emoji.dart';
 import '../custom_emoji/custom_emoji_provider.dart';
@@ -17,7 +17,7 @@ import '../emoji/native_emoji_glyph.dart';
 import '../hosted/hosted_relay_auth.dart';
 import '../relay/relay.dart';
 import '../theme/theme.dart';
-import '../widgets/buzz_sheet_header.dart';
+import '../widgets/colmenis_sheet_header.dart';
 import '../widgets/modal_presentation.dart';
 import 'recent_emoji_provider.dart';
 
@@ -69,7 +69,7 @@ void _showFlutterEmojiPicker({
   VoidCallback? onDismiss,
   bool nativeEmojiOnly = false,
 }) {
-  showBuzzModalBottomSheet<void>(
+  showColmenisModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showCloseButton: false,
@@ -235,7 +235,7 @@ class _EmojiPickerContent extends HookConsumerWidget {
       child: Column(
         children: [
           LayoutBuilder(
-            builder: (context, constraints) => BuzzSheetHeader(
+            builder: (context, constraints) => ColmenisSheetHeader(
               showDragHandle: true,
               leading: SizedBox(
                 width: constraints.maxWidth - Grid.gutter * 2 - 44 - Grid.xxs,
@@ -308,7 +308,7 @@ List<_EmojiSection> _buildSections({
         large: large,
         id: 'frequent',
         label: 'Frequently used',
-        icon: BuzzIcons.clock,
+        icon: ColmenisIcons.clock,
         itemCount: recentTiles.length,
         itemBuilder: (context, index) => recentTiles[index],
       ),
@@ -337,7 +337,7 @@ List<_EmojiSection> _buildSections({
         large: large,
         id: 'custom',
         label: 'Custom',
-        icon: BuzzIcons.sparkles,
+        icon: ColmenisIcons.sparkles,
         itemCount: customEmoji.length,
         itemBuilder: (context, index) {
           final entry = customEmoji[index];

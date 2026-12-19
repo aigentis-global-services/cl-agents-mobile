@@ -1,6 +1,6 @@
-# Buzz Mobile
+# Colmenis Mobile
 
-Buzz Mobile is a complete, offline-first Buzz client for iOS and Android. It can be used in concert with desktop Buzz, or as one's first and only Buzz client.
+Colmenis Mobile is a complete, offline-first Colmenis client for iOS and Android. It can be used in concert with desktop Colmenis, or as one's first and only Colmenis client.
 
 This document describes its intended behavior and architecture. For that purpose, this document takes priority over any other document or code. Not all of the documented intents are realized in the implementation yet.
 
@@ -17,7 +17,7 @@ When writing a spec or implementing significant changes or tests, check them for
 
 Mobile and desktop follow shared rules for behavior such as channel ordering, unread state, and autocomplete. Presentation and interaction should suit each platform.
 
-The legacy `desktop/` app in this repository will soon be superseded by [block/buzz-app](https://github.com/block/buzz-app). Never use it as an implementation or design reference for mobile. Written intent takes priority over implementation precedent. A clearer vision or spec developed for mobile can establish the intended shared behavior for desktop too.
+The legacy `desktop/` app in this repository will soon be superseded by [aigentis-global-services/cl-agents-desktop](https://github.com/aigentis-global-services/cl-agents-desktop). Never use it as an implementation or design reference for mobile. Written intent takes priority over implementation precedent. A clearer vision or spec developed for mobile can establish the intended shared behavior for desktop too.
 
 ## Architecture
 
@@ -62,6 +62,6 @@ The following are preferred architectural approaches in service of the experienc
 
 ### Notifications
 
-- Message notifications show the Buzz icon, sender avatar, channel name, and message snippet, subject to privacy choices.
+- Message notifications show the Colmenis icon, sender avatar, channel name, and message snippet, subject to privacy choices.
 - Notifications respect shared preferences and mute state and avoid alerts for activity already known to be read.
 - Opening a notification reaches the relevant community and conversation, including from a cold start. Inaccessible content has a clear explanation.

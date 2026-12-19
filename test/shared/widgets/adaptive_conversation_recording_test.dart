@@ -1,10 +1,10 @@
-import 'package:buzz/features/channels/voice_note_composer_recorder.dart';
-import 'package:buzz/features/channels/voice_note_recording.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
-import 'package:buzz/shared/widgets/app_route_observer.dart';
+import 'package:colmenis/features/channels/voice_note_composer_recorder.dart';
+import 'package:colmenis/features/channels/voice_note_recording.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/app_route_observer.dart';
 import 'package:flutter/material.dart';
 import 'package:duo_kit/duo_kit.dart';
-import 'package:buzz/shared/widgets/modal_presentation.dart';
+import 'package:colmenis/shared/widgets/modal_presentation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -94,7 +94,7 @@ void main() {
       expect(recorder.cancelled, isFalse);
 
       if (rootSheet) {
-        showBuzzModalBottomSheet<void>(
+        showColmenisModalBottomSheet<void>(
           context: detailContext,
           builder: (_) => const Text('Channel details'),
         );

@@ -80,7 +80,7 @@ class _MeChatDraft extends HookConsumerWidget {
     }
 
     Future<void> choose() async {
-      final picked = await showBuzzModalBottomSheet<String>(
+      final picked = await showColmenisModalBottomSheet<String>(
         context: context,
         title: 'Agent',
         isScrollControlled: true,
@@ -206,7 +206,7 @@ class _MeChatDraft extends HookConsumerWidget {
                 isAgent: selected != null,
                 backgroundColor: context.controlSurface,
                 fallback: selected == null
-                    ? const Icon(BuzzIcons.plus, size: 20)
+                    ? const Icon(ColmenisIcons.plus, size: 20)
                     : Text(avatarInitial),
               ),
             ),

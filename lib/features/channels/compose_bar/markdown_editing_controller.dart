@@ -42,13 +42,13 @@ class _MarkdownEditingController extends TextEditingController {
   TextRange? _revealedChip;
   TextRange? _pendingRevealedChip;
 
-  /// Where the composer's Buzz links sit in [text] (URL only, without
+  /// Where the composer's Colmenis links sit in [text] (URL only, without
   /// trailing punctuation), computed once per text.
   String? _linkRangesText;
   List<TextRange> _linkRanges = const [];
 
   static final _linkPattern = RegExp(
-    r'''buzz://(?:message\?|channel/|(?:repo|pr|issue)\?)[^\s<>"']+''',
+    r'''(?:colmenis|buzz)://(?:message\?|channel/|(?:repo|pr|issue)\?)[^\s<>"']+''',
     caseSensitive: false,
   );
   static final _linkTrailingPunctuation = RegExp(r'[.,!?:;)\]}*]+$');
@@ -798,7 +798,7 @@ class _MarkdownEditingController extends TextEditingController {
           WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
-            child: _ComposerBuzzLinkChip(
+            child: _ComposerColmenisLinkChip(
               icon: presentation.$1,
               label: presentation.$2,
               semanticLabel: presentation.$3,
@@ -844,23 +844,23 @@ class _MarkdownEditingController extends TextEditingController {
   (IconData, String, String)? _composerLinkPresentation(String raw) {
     final uri = Uri.tryParse(raw);
     if (uri == null) return null;
-    final link = parseBuzzDeepLink(uri) ?? parseEntityDeepLink(uri);
+    final link = parseColmenisDeepLink(uri) ?? parseEntityDeepLink(uri);
     return switch (link) {
       ChannelDeepLink(:final channelId) => (
-        BuzzIcons.hash,
+        ColmenisIcons.hash,
         _resolvedChannelName(channelId),
         'Channel ${_resolvedChannelName(channelId)}',
       ),
       MessageDeepLink(:final channelId, :final messageId) => (
-        BuzzIcons.messageSquare,
+        ColmenisIcons.messageSquare,
         '${_resolvedChannelName(channelId)} · ${messageId.substring(0, 8)}',
         'Message ${messageId.substring(0, 8)} in channel ${_resolvedChannelName(channelId)}',
       ),
       EntityDeepLink(:final type, :final repository, :final eventId) => (
         switch (type) {
-          'repo' => BuzzIcons.folderGit2,
-          'pr' => BuzzIcons.gitPullRequest,
-          _ => BuzzIcons.circleDot,
+          'repo' => ColmenisIcons.folderGit2,
+          'pr' => ColmenisIcons.gitPullRequest,
+          _ => ColmenisIcons.circleDot,
         },
         type == 'repo'
             ? repository
@@ -952,13 +952,13 @@ class _MarkdownEditingController extends TextEditingController {
   }
 }
 
-class _ComposerBuzzLinkChip extends StatelessWidget {
+class _ComposerColmenisLinkChip extends StatelessWidget {
   final IconData icon;
   final String label;
   final String semanticLabel;
   final TextStyle textStyle;
 
-  const _ComposerBuzzLinkChip({
+  const _ComposerColmenisLinkChip({
     required this.icon,
     required this.label,
     required this.semanticLabel,
@@ -977,7 +977,7 @@ class _ComposerBuzzLinkChip extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: true,
       child: Container(
-        key: ValueKey('composer-buzz-link-chip:$label'),
+        key: ValueKey('composer-colmenis-link-chip:$label'),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
         decoration: BoxDecoration(
           color: context.colors.primary.withValues(alpha: 0.16),
@@ -1043,7 +1043,7 @@ class _ComposerAgentMentionChip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Icon(
-              BuzzIcons.bot,
+              ColmenisIcons.bot,
               size: fontSize * 0.95,
               color: context.colors.primary,
             ),

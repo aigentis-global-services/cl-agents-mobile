@@ -55,7 +55,11 @@ class _MeChatRow extends ConsumerWidget {
                 width: 24,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Icon(BuzzIcons.messageCircle, size: 20, color: color),
+                  child: Icon(
+                    ColmenisIcons.messageCircle,
+                    size: 20,
+                    color: color,
+                  ),
                 ),
               ),
               const SizedBox(width: Grid.inventoryLabelGap),

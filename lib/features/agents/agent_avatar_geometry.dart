@@ -13,9 +13,12 @@ const agentAvatarPreviewSpace = 228.0;
 /// Maximum character preview size.
 const agentAvatarMaxPreviewSize = 440.0;
 
+/// CDN folder of the Bees pack, whose assets share extra transparent padding.
+const _beesCdnPath = '/buzzies/';
+
 /// Asset padding compensation shared by previews and Hero flights.
 double agentCharacterOffset(String? url, {double scale = 1}) =>
-    url?.contains('/buzzies/') == true ? -0.084 * scale : 0;
+    url?.contains(_beesCdnPath) == true ? -0.084 * scale : 0;
 
 /// Shrinks only items near clipped filmstrip edges.
 double agentFilmstripScale({

@@ -27,7 +27,7 @@ import 'read_state_snapshot.dart';
 import '../verified_profiles/verified_profile.dart';
 import 'relay_session_types.dart';
 import 'relay_socket.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 
 export 'relay_session_types.dart';
 

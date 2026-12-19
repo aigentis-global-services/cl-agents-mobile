@@ -4,6 +4,7 @@ import 'package:characters/characters.dart';
 
 /// Desktop-compatible personal project and chat placement record.
 class MeGroups {
+  // Wire format, kept for compatibility with stored events.
   static const tag = 'buzz-me-kit-v1';
   final List<Map<String, dynamic>> groups;
   final Map<String, String> assignments;

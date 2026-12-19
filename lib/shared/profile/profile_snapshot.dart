@@ -10,7 +10,7 @@ import '../theme/theme_provider.dart';
 import 'profile_event_parser.dart';
 import 'user_profile.dart';
 
-const _keyPrefix = 'buzz.profiles.v1';
+const _keyPrefix = 'colmenis.profiles.v1';
 const _version = 1;
 
 /// Profiles beyond these bounds are not stored; they load from the relay.

@@ -21,7 +21,7 @@ class IosGlassThemePagination extends HookWidget {
     required this.inactiveColor,
   });
 
-  static const viewType = 'buzz/theme_pagination_glass';
+  static const viewType = 'colmenis/theme_pagination_glass';
 
   /// The kind of content being paged, announced by VoiceOver.
   final String semanticLabel;

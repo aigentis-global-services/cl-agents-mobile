@@ -130,7 +130,7 @@ Future<void> _deliverShare(
 /// Asks whether a share replaces the draft already in this conversation.
 /// Dismissing keeps the draft and adds to it.
 Future<bool> _confirmReplaceDraft(BuildContext context) async =>
-    await showBuzzDialog<bool>(
+    await showColmenisDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Add to your draft?'),

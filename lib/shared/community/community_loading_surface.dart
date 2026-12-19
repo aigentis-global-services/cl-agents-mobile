@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/theme.dart';
-import '../widgets/buzz_loading_indicator.dart';
+import '../widgets/colmenis_loading_indicator.dart';
 import 'community_avatar.dart';
 
 /// Holds the incoming community at the switch animation's centered position.
@@ -25,7 +25,7 @@ class CommunityLoadingSurface extends StatelessWidget {
           left: 0,
           right: 0,
           child: Center(
-            child: BuzzLoadingIndicator(
+            child: ColmenisLoadingIndicator(
               size: 18,
               color: context.colors.onSecondaryContainer,
               semanticLabel: name == null ? 'Connecting' : 'Loading $name',

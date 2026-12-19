@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:buzz/features/channels/media_viewer_page.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/media_viewer_page.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -141,7 +141,7 @@ Future<_Player> _pumpVideo(
   final oldPath = PathProviderPlatform.instance;
   final player = _Player(size: videoSize);
   // Registered first so it runs after the viewer is disposed. The viewer's
-  // async delete of its buzz-video-* file never completes under FakeAsync.
+  // async delete of its colmenis-video-* file never completes under FakeAsync.
   final temporaryDirectory = Directory.systemTemp.createTempSync(
     'video_controls_test_',
   );
@@ -545,7 +545,7 @@ void main() {
           );
         }
       });
-      const channel = MethodChannel('buzz/concentric_sheet_surface');
+      const channel = MethodChannel('colmenis/concentric_sheet_surface');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
         (call) async => true,
@@ -563,7 +563,7 @@ void main() {
         find.byWidgetPredicate(
           (widget) =>
               widget is UiKitView &&
-              widget.viewType == 'buzz/concentric_sheet_surface',
+              widget.viewType == 'colmenis/concentric_sheet_surface',
         ),
       );
       expect(native, hasLength(3));

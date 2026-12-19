@@ -1,8 +1,8 @@
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/search/search_provider.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/search/search_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Channel rows rank like buzz-app search: match rank, archived half a step
+// Channel rows rank like colmenis-app search: match rank, archived half a step
 // behind, joined channels first on a tie, open channels by name, top eight.
 void main() {
   test('search ranks channels like desktop', () {

@@ -98,7 +98,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
                           if (!channel.isDm &&
                               channel.visibility == 'private') ...[
                             Icon(
-                              BuzzIcons.lock,
+                              ColmenisIcons.lock,
                               size: 14,
                               color: context.colors.onSurfaceVariant,
                               semanticLabel: 'Private channel',
@@ -155,7 +155,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
                         !channel.isDm &&
                         channel.visibility == 'private') ...[
                       Icon(
-                        BuzzIcons.lock,
+                        ColmenisIcons.lock,
                         size: 14,
                         color: context.colors.onSurfaceVariant,
                         semanticLabel: 'Private channel',

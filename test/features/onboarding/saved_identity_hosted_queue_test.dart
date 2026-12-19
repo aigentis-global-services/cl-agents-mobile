@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/features/onboarding/saved_identity_card.dart';
-import 'package:buzz/shared/hosted/saved_identity_profile.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/features/onboarding/saved_identity_card.dart';
+import 'package:colmenis/shared/hosted/saved_identity_profile.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +27,7 @@ void main() {
       ];
       final relay = 'wss://saved.${HostedEnvironment.communitySuffix}';
       FlutterSecureStorage.setMockInitialValues({
-        'buzz_communities': jsonEncode([
+        'colmenis_communities': jsonEncode([
           for (final key in keys)
             {
               'name': 'Saved',
@@ -73,7 +73,7 @@ void main() {
       addTearDown(account.dispose);
       await account.exchange(code: 'code', verifier: 'v' * 43);
       paths.clear();
-      final busy = account.post('/v1/buzz/known-communities/list', {});
+      final busy = account.post('/v1/colmenis/known-communities/list', {});
       await started.future;
       final container = ProviderContainer(
         overrides: [
@@ -107,7 +107,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final active = account.post('/v1/buzz/known-communities/add', {});
+      final active = account.post('/v1/colmenis/known-communities/add', {});
       release.complete();
       await busy;
       await active;
@@ -142,7 +142,7 @@ void main() {
       expect(paths.length, count);
     },
     skip:
-        !const bool.fromEnvironment('BUZZ_HOSTED_RELAY_AUTH') ||
+        !const bool.fromEnvironment('COLMENIS_HOSTED_RELAY_AUTH') ||
         !HostedEnvironment.enabled,
   );
 }

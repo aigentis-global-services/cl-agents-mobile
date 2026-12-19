@@ -20,16 +20,16 @@ enum DeepLinkCommunityPreparation { ready, switched, unavailable, failed }
 ///
 /// Listens to [AppLinks.uriLinkStream], which delivers both the cold-start link
 /// (the URL that launched the app) and links received while running.
-class PendingDeepLinkNotifier extends Notifier<BuzzDeepLink?> {
+class PendingDeepLinkNotifier extends Notifier<ColmenisDeepLink?> {
   @visibleForTesting
   static Stream<Uri>? debugUriStreamOverride;
 
   StreamSubscription<Uri>? _subscription;
-  final Queue<BuzzDeepLink> _waiting = Queue<BuzzDeepLink>();
+  final Queue<ColmenisDeepLink> _waiting = Queue<ColmenisDeepLink>();
   VoidCallback? _pushNotificationListener;
 
   @override
-  BuzzDeepLink? build() {
+  ColmenisDeepLink? build() {
     _waiting.clear();
     final stream = debugUriStreamOverride ?? AppLinks().uriLinkStream;
     _subscription = stream.listen(open);
@@ -51,7 +51,7 @@ class PendingDeepLinkNotifier extends Notifier<BuzzDeepLink?> {
 
   /// Parse and park an incoming URI. Unsupported links are ignored loudly.
   void open(Uri uri) {
-    final link = parseBuzzDeepLink(uri);
+    final link = parseColmenisDeepLink(uri);
     if (link == null) {
       // Unknown links may contain OAuth codes or invite credentials.
       debugPrint('deep-link: ignoring unsupported link');
@@ -94,7 +94,7 @@ class PendingDeepLinkNotifier extends Notifier<BuzzDeepLink?> {
     }
   }
 
-  void _enqueue(BuzzDeepLink link) {
+  void _enqueue(ColmenisDeepLink link) {
     if (state == null) {
       state = link;
     } else {
@@ -104,6 +104,6 @@ class PendingDeepLinkNotifier extends Notifier<BuzzDeepLink?> {
 }
 
 final pendingDeepLinkProvider =
-    NotifierProvider<PendingDeepLinkNotifier, BuzzDeepLink?>(
+    NotifierProvider<PendingDeepLinkNotifier, ColmenisDeepLink?>(
       PendingDeepLinkNotifier.new,
     );

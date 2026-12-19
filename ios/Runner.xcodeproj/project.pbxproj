@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		ACAF00000000000000000001 /* ToastLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACAF00000000000000000002 /* ToastLayer.swift */; };
 		BC0010000000000000000003 /* BrowserAuthBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0010000000000000000004 /* BrowserAuthBridgeTests.swift */; };
-		BC0010000000000000000001 /* BuzzBrowserAuthBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0010000000000000000002 /* BuzzBrowserAuthBridge.swift */; };
+		BC0010000000000000000001 /* ColmenisBrowserAuthBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0010000000000000000002 /* ColmenisBrowserAuthBridge.swift */; };
 		F84380010000000000000001 /* ProfileSetupRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F84380010000000000000002 /* ProfileSetupRecoveryTests.swift */; };
 		BBAA00000000000000000011 /* IdentityFilePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBAA00000000000000000012 /* IdentityFilePlugin.swift */; };
 		BBAA00000000000000000001 /* HostedHpkeBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBAA00000000000000000002 /* HostedHpkeBackup.swift */; };
@@ -24,8 +24,8 @@
 		C0AF00000000000000000071 /* NativeCreateChannelSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0AF00000000000000000072 /* NativeCreateChannelSheet.swift */; };
 		BZZ00000000000000000001 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BZZ00000000000000000006 /* NotificationService.swift */; };
 		BZZ00000000000000000002 /* NotificationService.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BZZ00000000000000000009 /* NotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		BZZ00000000000000000020 /* BuzzPushKit in Frameworks */ = {isa = PBXBuildFile; productRef = BZZ00000000000000000022 /* BuzzPushKit */; };
-		BZZ00000000000000000025 /* BuzzPushKit in Frameworks */ = {isa = PBXBuildFile; productRef = BZZ00000000000000000022 /* BuzzPushKit */; };
+		BZZ00000000000000000020 /* ColmenisPushKit in Frameworks */ = {isa = PBXBuildFile; productRef = BZZ00000000000000000022 /* ColmenisPushKit */; };
+		BZZ00000000000000000025 /* ColmenisPushKit in Frameworks */ = {isa = PBXBuildFile; productRef = BZZ00000000000000000022 /* ColmenisPushKit */; };
 		DCAF00000000000000000001 /* IosNavigationBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCAF00000000000000000002 /* IosNavigationBar.swift */; };
 		DCAF00000000000000000031 /* NavigationTopEdge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCAF00000000000000000032 /* NavigationTopEdge.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
@@ -63,7 +63,7 @@
 		BZZ00000000000000000023 /* PushNativeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BZZ00000000000000000024 /* PushNativeState.swift */; };
 		BZZ00000000000000000026 /* PushEndpointGrantStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BZZ00000000000000000027 /* PushEndpointGrantStore.swift */; };
 		BZZ00000000000000000029 /* PushSnapshotBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BZZ0000000000000000002A /* PushSnapshotBridge.swift */; };
-		BZZ0000000000000000002B /* BuzzCommunicationNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BZZ0000000000000000002C /* BuzzCommunicationNotificationTests.swift */; };
+		BZZ0000000000000000002B /* ColmenisCommunicationNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BZZ0000000000000000002C /* ColmenisCommunicationNotificationTests.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -112,7 +112,7 @@
 /* Begin PBXFileReference section */
 		ACAF00000000000000000002 /* ToastLayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastLayer.swift; sourceTree = "<group>"; };
 		BC0010000000000000000004 /* BrowserAuthBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserAuthBridgeTests.swift; sourceTree = "<group>"; };
-		BC0010000000000000000002 /* BuzzBrowserAuthBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuzzBrowserAuthBridge.swift; sourceTree = "<group>"; };
+		BC0010000000000000000002 /* ColmenisBrowserAuthBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColmenisBrowserAuthBridge.swift; sourceTree = "<group>"; };
 		F84380010000000000000002 /* ProfileSetupRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupRecoveryTests.swift; sourceTree = "<group>"; };
 		BBAA00000000000000000012 /* IdentityFilePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityFilePlugin.swift; sourceTree = "<group>"; };
 		BBAA00000000000000000002 /* HostedHpkeBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostedHpkeBackup.swift; sourceTree = "<group>"; };
@@ -172,7 +172,7 @@
 		BZZ00000000000000000024 /* PushNativeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNativeState.swift; sourceTree = "<group>"; };
 		BZZ00000000000000000027 /* PushEndpointGrantStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointGrantStore.swift; sourceTree = "<group>"; };
 		BZZ0000000000000000002A /* PushSnapshotBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushSnapshotBridge.swift; sourceTree = "<group>"; };
-		BZZ0000000000000000002C /* BuzzCommunicationNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuzzCommunicationNotificationTests.swift; sourceTree = "<group>"; };
+		BZZ0000000000000000002C /* ColmenisCommunicationNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColmenisCommunicationNotificationTests.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7CF2415588E96D5723581BA9 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -198,7 +198,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BZZ00000000000000000020 /* BuzzPushKit in Frameworks */,
+				BZZ00000000000000000020 /* ColmenisPushKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -214,7 +214,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BZZ00000000000000000025 /* BuzzPushKit in Frameworks */,
+				BZZ00000000000000000025 /* ColmenisPushKit in Frameworks */,
 				33ADD70AB275E0EC81295559 /* Pods_Runner.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -231,7 +231,7 @@
 				AB1200132F40400100A17E01 /* NativeMessageImageLoaderTests.swift */,
 				AB12AA022F40400100A17E01 /* NativeEmojiRedirectPolicyTests.swift */,
 				AB1200132F40400100A17E09 /* IdentityFilePluginTests.swift */,
-				BZZ0000000000000000002C /* BuzzCommunicationNotificationTests.swift */,
+				BZZ0000000000000000002C /* ColmenisCommunicationNotificationTests.swift */,
 				331C80A0294A618700263BE5 /* Fixtures */,
 			);
 			path = RunnerTests;
@@ -307,7 +307,7 @@
 				AB1200102F40400100A17E01 /* NativeMessagePresentationCoordinator.swift */,
 				AB1200122F40400100A17E01 /* NativeReactionDetails.swift */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
-				BC0010000000000000000002 /* BuzzBrowserAuthBridge.swift */,
+				BC0010000000000000000002 /* ColmenisBrowserAuthBridge.swift */,
 				BBAA00000000000000000002 /* HostedHpkeBackup.swift */,
 				BBAA00000000000000000012 /* IdentityFilePlugin.swift */,
 				BZZ00000000000000000024 /* PushNativeState.swift */,
@@ -417,7 +417,7 @@
 			);
 			name = Runner;
 			packageProductDependencies = (
-				BZZ00000000000000000022 /* BuzzPushKit */,
+				BZZ00000000000000000022 /* ColmenisPushKit */,
 			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
@@ -437,7 +437,7 @@
 			);
 			name = NotificationService;
 			packageProductDependencies = (
-				BZZ00000000000000000022 /* BuzzPushKit */,
+				BZZ00000000000000000022 /* ColmenisPushKit */,
 			);
 			productName = NotificationService;
 			productReference = BZZ00000000000000000009 /* NotificationService.appex */;
@@ -476,7 +476,7 @@
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
-				BZZ00000000000000000021 /* XCLocalSwiftPackageReference "BuzzPushKit" */,
+				BZZ00000000000000000021 /* XCLocalSwiftPackageReference "ColmenisPushKit" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -650,7 +650,7 @@
 				AB1200032F40400100A17E01 /* NativeMessageImageLoaderTests.swift in Sources */,
 				AB12AA012F40400100A17E01 /* NativeEmojiRedirectPolicyTests.swift in Sources */,
 				AB1200032F40400100A17E09 /* IdentityFilePluginTests.swift in Sources */,
-				BZZ0000000000000000002B /* BuzzCommunicationNotificationTests.swift in Sources */,
+				BZZ0000000000000000002B /* ColmenisCommunicationNotificationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -661,7 +661,7 @@
 				AB1200002F40400100A17E01 /* NativeMessagePresentationCoordinator.swift in Sources */,
 				AB1200022F40400100A17E01 /* NativeReactionDetails.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
-				BC0010000000000000000001 /* BuzzBrowserAuthBridge.swift in Sources */,
+				BC0010000000000000000001 /* ColmenisBrowserAuthBridge.swift in Sources */,
 				BBAA00000000000000000001 /* HostedHpkeBackup.swift in Sources */,
 				BBAA00000000000000000011 /* IdentityFilePlugin.swift in Sources */,
 				BZZ00000000000000000023 /* PushNativeState.swift in Sources */,
@@ -719,17 +719,17 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		BZZ00000000000000000021 /* XCLocalSwiftPackageReference "BuzzPushKit" */ = {
+		BZZ00000000000000000021 /* XCLocalSwiftPackageReference "ColmenisPushKit" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = BuzzPushKit;
+			relativePath = ColmenisPushKit;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		BZZ00000000000000000022 /* BuzzPushKit */ = {
+		BZZ00000000000000000022 /* ColmenisPushKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = BZZ00000000000000000021 /* XCLocalSwiftPackageReference "BuzzPushKit" */;
-			productName = BuzzPushKit;
+			package = BZZ00000000000000000021 /* XCLocalSwiftPackageReference "ColmenisPushKit" */;
+			productName = ColmenisPushKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 
@@ -812,7 +812,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "$(BUZZ_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = "$(COLMENIS_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -820,9 +820,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER)";
-				PRODUCT_NAME = Buzz;
+				PRODUCT_NAME = Colmenis;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -840,13 +840,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				STRIP_PNG_TEXT = NO;
 				MARKETING_VERSION = 1.0;
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).RunnerTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Buzz.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Buzz";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Colmenis.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Colmenis";
 			};
 			name = Debug;
 		};
@@ -861,11 +861,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				STRIP_PNG_TEXT = NO;
 				MARKETING_VERSION = 1.0;
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).RunnerTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Buzz.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Buzz";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Colmenis.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Colmenis";
 			};
 			name = Release;
 		};
@@ -880,11 +880,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				STRIP_PNG_TEXT = NO;
 				MARKETING_VERSION = 1.0;
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).RunnerTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Buzz.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Buzz";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Colmenis.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Colmenis";
 			};
 			name = Profile;
 		};
@@ -1005,7 +1005,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "$(BUZZ_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = "$(COLMENIS_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -1013,9 +1013,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER)";
-				PRODUCT_NAME = Buzz;
+				PRODUCT_NAME = Colmenis;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -1030,7 +1030,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "$(BUZZ_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = "$(COLMENIS_DEVELOPMENT_TEAM)";
 				ENABLE_BITCODE = NO;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -1038,9 +1038,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER)";
-				PRODUCT_NAME = Buzz;
+				PRODUCT_NAME = Colmenis;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -1054,7 +1054,7 @@
 				CODE_SIGN_ENTITLEMENTS = NotificationService/NotificationService.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "$(BUZZ_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = "$(COLMENIS_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NotificationService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -1065,7 +1065,7 @@
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				OTHER_LDFLAGS = "";
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).NotificationService";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1080,7 +1080,7 @@
 				CODE_SIGN_ENTITLEMENTS = NotificationService/NotificationService.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "$(BUZZ_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = "$(COLMENIS_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NotificationService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -1091,7 +1091,7 @@
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				OTHER_LDFLAGS = "";
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).NotificationService";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1106,7 +1106,7 @@
 				CODE_SIGN_ENTITLEMENTS = NotificationService/NotificationService.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "$(BUZZ_DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = "$(COLMENIS_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NotificationService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -1117,7 +1117,7 @@
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				OTHER_LDFLAGS = "";
-				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/BuzzPushKit/Sources/CSecp256k1/include");
+				HEADER_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/ColmenisPushKit/Sources/CSecp256k1/include");
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_IDENTIFIER).NotificationService";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

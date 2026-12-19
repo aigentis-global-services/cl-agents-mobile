@@ -1,6 +1,6 @@
-import 'package:buzz/features/channels/unread_badge/is_high_priority_event.dart';
-import 'package:buzz/features/channels/unread_badge/should_notify_for_event.dart';
-import 'package:buzz/shared/relay/nostr_models.dart';
+import 'package:colmenis/features/channels/unread_badge/is_high_priority_event.dart';
+import 'package:colmenis/features/channels/unread_badge/should_notify_for_event.dart';
+import 'package:colmenis/shared/relay/nostr_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

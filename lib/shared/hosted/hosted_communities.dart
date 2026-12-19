@@ -10,7 +10,7 @@ Future<List<AddCommunityDeepLink>> loadKnownAccountCommunities(
 ) async {
   final subject = account.account?.subject;
   final response = await account.post(
-    '/v1/buzz/known-communities/list',
+    '/v1/colmenis/known-communities/list',
     {},
     expectedSubject: subject,
   );
@@ -50,7 +50,7 @@ Future<List<AddCommunityDeepLink>> loadKnownAccountCommunities(
 Future<List<AddCommunityDeepLink>> loadHostedCommunities(
   BuilderlabAccountClient account,
 ) async {
-  final response = await account.post('/v1/buzz/communities/joined', {});
+  final response = await account.post('/v1/colmenis/communities/joined', {});
   final rows = response['communities'];
   if (response['error'] != null || rows is! List) {
     throw AccountFailure.invalidResponse;

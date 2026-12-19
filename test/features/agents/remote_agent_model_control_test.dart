@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:buzz/features/agents/remote_agent_model_control.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/agents/remote_agent_model_control.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

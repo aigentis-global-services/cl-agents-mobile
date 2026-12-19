@@ -1,4 +1,4 @@
-# Buzz mobile: development task runner
+# Colmenis mobile: development task runner
 
 set dotenv-load := true
 
@@ -34,7 +34,7 @@ mobile-check:
 mobile-test:
     /bin/bash ./scripts/test-mobile-gateway-recipes.sh
     unset GIT_DIR GIT_WORK_TREE; cd {{mobile_dir}} && flutter test
-    unset GIT_DIR GIT_WORK_TREE; cd {{mobile_dir}}/packages/buzz_secp256k1 && dart pub get && dart test
+    unset GIT_DIR GIT_WORK_TREE; cd {{mobile_dir}}/packages/colmenis_secp256k1 && dart pub get && dart test
 
 # Regenerate the emoji dataset asset from desktop's emoji-mart install.
 # Output is committed — rerun after bumping @emoji-mart/data.
@@ -47,8 +47,8 @@ mobile-build-android:
     set -euo pipefail
     ./scripts/mobile-worktree-overrides.sh
     set -- build apk --debug --no-pub
-    if [[ -n "${BUZZ_PUSH_GATEWAY_URL:-}" ]]; then
-        set -- "$@" --dart-define="BUZZ_PUSH_GATEWAY_URL=${BUZZ_PUSH_GATEWAY_URL}"
+    if [[ -n "${COLMENIS_PUSH_GATEWAY_URL:-}" ]]; then
+        set -- "$@" --dart-define="COLMENIS_PUSH_GATEWAY_URL=${COLMENIS_PUSH_GATEWAY_URL}"
     fi
     unset GIT_DIR GIT_WORK_TREE
     cd {{mobile_dir}}
@@ -67,20 +67,20 @@ mobile-dev:
     open -a "$simulator_app"
     sleep 3
     ./scripts/mobile-worktree-overrides.sh
-    gateway_url="${BUZZ_PUSH_GATEWAY_URL:-}"
+    gateway_url="${COLMENIS_PUSH_GATEWAY_URL:-}"
     overrides_file="{{mobile_dir}}/ios/Flutter/AppOverrides.xcconfig"
     if [[ -z "$gateway_url" && -f "$overrides_file" ]]; then
-        gateway_url="$(sed -nE 's/^[[:space:]]*BUZZ_PUSH_GATEWAY_URL[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\1/p' "$overrides_file" | tail -n 1 | sed 's/\$()//g')"
+        gateway_url="$(sed -nE 's/^[[:space:]]*COLMENIS_PUSH_GATEWAY_URL[[:space:]]*=[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\1/p' "$overrides_file" | tail -n 1 | sed 's/\$()//g')"
     fi
     set -- run
     if [[ -n "$gateway_url" ]]; then
-        set -- "$@" --dart-define="BUZZ_PUSH_GATEWAY_URL=${gateway_url}"
+        set -- "$@" --dart-define="COLMENIS_PUSH_GATEWAY_URL=${gateway_url}"
     fi
     cd {{mobile_dir}}
     unset GIT_DIR GIT_WORK_TREE
     flutter "$@"
 
-# Uninstall stale worktree-suffixed Buzz debug installs (production apps kept)
+# Uninstall stale worktree-suffixed Colmenis debug installs (production apps kept)
 mobile-clean:
     ./scripts/mobile-worktree-clean.sh
 

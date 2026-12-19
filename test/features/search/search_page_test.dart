@@ -1,28 +1,28 @@
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
-import 'package:buzz/shared/widgets/frosted_scaffold.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/identity_archives/identity_archives.dart';
-import 'package:buzz/shared/widgets/buzz_agent_icon.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_detail_page.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/compose_bar.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/channels/message_content.dart';
-import 'package:buzz/features/channels/small_avatar.dart';
-import 'package:buzz/features/profile/profile_provider.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/features/search/recent_searches_provider.dart';
-import 'package:buzz/features/search/search_page.dart';
-import 'package:buzz/features/search/search_provider.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/widgets/concentric_sheet_surface.dart';
-import 'package:buzz/shared/widgets/ios_glass_navigation_button.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/frosted_scaffold.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/identity_archives/identity_archives.dart';
+import 'package:colmenis/shared/widgets/colmenis_agent_icon.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_detail_page.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/compose_bar.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/channels/message_content.dart';
+import 'package:colmenis/features/channels/small_avatar.dart';
+import 'package:colmenis/features/profile/profile_provider.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/features/search/recent_searches_provider.dart';
+import 'package:colmenis/features/search/search_page.dart';
+import 'package:colmenis/features/search/search_provider.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/widgets/concentric_sheet_surface.dart';
+import 'package:colmenis/shared/widgets/ios_glass_navigation_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -988,7 +988,7 @@ void main() {
     );
     expect(content.mentionNames, {agentPubkey: 'Helper Bot'});
     expect(content.agentMentionPubkeys, contains(agentPubkey));
-    expect(find.byType(BuzzAgentIcon), findsOneWidget);
+    expect(find.byType(ColmenisAgentIcon), findsOneWidget);
   });
 
   // A hit can come from a channel the loaded list lacks, such as an open
@@ -1128,7 +1128,7 @@ Future<void> _pressNativeFilter(WidgetTester tester, String label) async {
   const viewId = 42;
   view.onPlatformViewCreated!(viewId);
   await tester.pump();
-  const channel = MethodChannel('buzz/navigation_glass/$viewId');
+  const channel = MethodChannel('colmenis/navigation_glass/$viewId');
   await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
     channel.name,
     channel.codec.encodeMethodCall(const MethodCall('pressed')),

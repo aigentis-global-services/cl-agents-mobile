@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/emoji/emoji_picker.dart';
-import 'package:buzz/shared/emoji/recent_emoji_provider.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/emoji/emoji_data.dart';
-import 'package:buzz/shared/emoji/emoji_data_provider.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/shared/emoji/emoji_picker.dart';
+import 'package:colmenis/shared/emoji/recent_emoji_provider.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/emoji/emoji_data.dart';
+import 'package:colmenis/shared/emoji/emoji_data_provider.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -134,8 +134,8 @@ const _customEmoji = [
 ];
 const _relayCustomEmoji = [
   CustomEmoji(
-    shortcode: 'buzzbee',
-    url: 'https://relay.example/media/buzzbee.png',
+    shortcode: 'colmenisbee',
+    url: 'https://relay.example/media/colmenisbee.png',
   ),
 ];
 
@@ -176,7 +176,7 @@ class _FakeCustomEmojiPaletteNotifier extends CustomEmojiPaletteNotifier {
   Future<List<CustomEmoji>> build() => palette;
 }
 
-const _nativeEmojiPickerChannel = MethodChannel('buzz/native_emoji_picker');
+const _nativeEmojiPickerChannel = MethodChannel('colmenis/native_emoji_picker');
 
 void _setMockNativeEmojiPickerHandler(
   Future<Object?> Function(MethodCall call)? handler,
@@ -698,7 +698,7 @@ void main() {
       expect(selected, ['\u{1F525}']);
       expect(
         prefs.getString(
-          'buzz.quick-reaction-emojis.v1:http://localhost:3000:self',
+          'colmenis.quick-reaction-emojis.v1:http://localhost:3000:self',
         ),
         isNull,
       );
@@ -800,8 +800,8 @@ void main() {
             'url': 'https://example.test/parrot.gif',
           },
           {
-            'shortcode': 'buzzbee',
-            'url': 'https://relay.example/media/buzzbee.png',
+            'shortcode': 'colmenisbee',
+            'url': 'https://relay.example/media/colmenisbee.png',
           },
         ]);
         expect(find.byType(EmojiPickerSheet), findsNothing);
@@ -815,7 +815,7 @@ void main() {
         final relayHeaders = await _sendNativeEmojiPickerCall(
           tester,
           'mediaHeaders',
-          'https://relay.example/media/buzzbee.png',
+          'https://relay.example/media/colmenisbee.png',
         );
         expect(
           (relayHeaders as Map<Object?, Object?>)['Authorization'],
@@ -831,7 +831,7 @@ void main() {
         final slowHeaders = _sendNativeEmojiPickerCall(
           tester,
           'mediaHeaders',
-          'https://relay.example/media/buzzbee.png',
+          'https://relay.example/media/colmenisbee.png',
         );
         await tester.pump();
         clock = clock.add(const Duration(seconds: 90));
@@ -862,7 +862,7 @@ void main() {
         await _sendNativeEmojiPickerCall(tester, 'dismissed');
         expect(selected, ['\u{1F525}']);
         expect(dismissals, 1);
-        expect(prefs.getInt('buzz.emoji-picker.skin-tone.v1'), 4);
+        expect(prefs.getInt('colmenis.emoji-picker.skin-tone.v1'), 4);
       } finally {
         _setMockNativeEmojiPickerHandler(null);
         debugDefaultTargetPlatformOverride = previousPlatform;

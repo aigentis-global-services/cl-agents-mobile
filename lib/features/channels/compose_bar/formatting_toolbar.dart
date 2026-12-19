@@ -12,27 +12,27 @@ class _FormattingToolbar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _FormatButton(
-          icon: BuzzIcons.bold,
+          icon: ColmenisIcons.bold,
           tooltip: 'Bold',
           onTap: () => onFormat('**'),
         ),
         _FormatButton(
-          icon: BuzzIcons.italic,
+          icon: ColmenisIcons.italic,
           tooltip: 'Italic',
           onTap: () => onFormat('_'),
         ),
         _FormatButton(
-          icon: BuzzIcons.strikethrough,
+          icon: ColmenisIcons.strikethrough,
           tooltip: 'Strikethrough',
           onTap: () => onFormat('~~'),
         ),
         _FormatButton(
-          icon: BuzzIcons.code,
+          icon: ColmenisIcons.code,
           tooltip: 'Code',
           onTap: () => onFormat('`'),
         ),
         _FormatButton(
-          icon: BuzzIcons.squareCode,
+          icon: ColmenisIcons.squareCode,
           tooltip: 'Code block',
           onTap: () => onFormat('```\n', '\n```'),
         ),

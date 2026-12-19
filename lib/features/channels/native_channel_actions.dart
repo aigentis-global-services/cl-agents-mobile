@@ -21,7 +21,7 @@ class _ChannelSheetRow extends StatelessWidget {
   );
 }
 
-const _channelActionsBridge = MethodChannel('buzz/channel_actions_sheet');
+const _channelActionsBridge = MethodChannel('colmenis/channel_actions_sheet');
 int _channelActionsSession = 0;
 
 class _NativeChannelActions extends HookConsumerWidget {
@@ -133,12 +133,12 @@ class _NativeChannelActions extends HookConsumerWidget {
           entry(
             group.isStarred ? 'Unstar' : 'Star',
             group.onToggleStar,
-            icon: BuzzIcons.star,
+            icon: ColmenisIcons.star,
           ),
           entry(
             group.isUnread ? 'Mark Read' : 'Mark Unread',
             group.onToggleRead,
-            icon: BuzzIcons.checkCheck,
+            icon: ColmenisIcons.checkCheck,
           ),
         ]);
       } else if (group is SheetActionSection) {
@@ -274,23 +274,23 @@ class _NativeChannelActions extends HookConsumerWidget {
 }
 
 String _channelActionSymbol(IconData? icon) => switch (icon) {
-  BuzzIcons.loaderCircle => 'loading',
-  BuzzIcons.triangleAlert => 'warning',
-  BuzzIcons.logIn => 'join',
-  BuzzIcons.pencil => 'pencil',
-  BuzzIcons.plus => 'plus',
-  BuzzIcons.users => 'person.2',
-  BuzzIcons.star => 'star',
-  BuzzIcons.checkCheck => 'checkmark',
-  BuzzIcons.folderInput => 'folder',
-  BuzzIcons.bell => 'bell',
-  BuzzIcons.bellOff => 'bell.slash',
-  BuzzIcons.settings => 'gearshape',
-  BuzzIcons.copy => 'doc.on.doc',
-  BuzzIcons.hash => 'number',
-  BuzzIcons.logOut => 'rectangle.portrait.and.arrow.right',
-  BuzzIcons.archive => 'archivebox',
-  BuzzIcons.archiveRestore => 'archiveRestore',
-  BuzzIcons.trash2 => 'trash',
+  ColmenisIcons.loaderCircle => 'loading',
+  ColmenisIcons.triangleAlert => 'warning',
+  ColmenisIcons.logIn => 'join',
+  ColmenisIcons.pencil => 'pencil',
+  ColmenisIcons.plus => 'plus',
+  ColmenisIcons.users => 'person.2',
+  ColmenisIcons.star => 'star',
+  ColmenisIcons.checkCheck => 'checkmark',
+  ColmenisIcons.folderInput => 'folder',
+  ColmenisIcons.bell => 'bell',
+  ColmenisIcons.bellOff => 'bell.slash',
+  ColmenisIcons.settings => 'gearshape',
+  ColmenisIcons.copy => 'doc.on.doc',
+  ColmenisIcons.hash => 'number',
+  ColmenisIcons.logOut => 'rectangle.portrait.and.arrow.right',
+  ColmenisIcons.archive => 'archivebox',
+  ColmenisIcons.archiveRestore => 'archiveRestore',
+  ColmenisIcons.trash2 => 'trash',
   _ => 'ellipsis',
 };

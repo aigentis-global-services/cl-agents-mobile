@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
-import 'package:buzz/shared/me/me_chat_title.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/me/me_chat_title.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:buzz/shared/me/me_chat_creation.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/me/me_chat_creation.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 
 void main() {
   test('first-message title follows desktop plain-text rules', () {
@@ -14,10 +14,10 @@ void main() {
       ('  Plan\n  my trip  ', 'Plan my trip'),
       ('@Alice help me', '@Alice help me'),
       (
-        'buzz://message?channel=source Plan the next step',
+        'colmenis://message?channel=source Plan the next step',
         'Plan the next step',
       ),
-      ('buzz://message?channel=source', 'Chat'),
+      ('colmenis://message?channel=source', 'Chat'),
       ('### Heading', 'Heading'),
       ('🐝' * 90, '🐝' * 80),
       ('> Ship it Friday\n>\n> ok?\n\nSummarize this', 'Summarize this'),

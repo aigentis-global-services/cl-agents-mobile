@@ -1,13 +1,13 @@
 import 'dart:collection';
 
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/mentions/mention_candidates.dart';
-import 'package:buzz/features/channels/mentions/mention_candidates_provider.dart';
-import 'package:buzz/features/channels/mentions/mention_ranking.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/identity_names/identity_names.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/mentions/mention_candidates.dart';
+import 'package:colmenis/features/channels/mentions/mention_candidates_provider.dart';
+import 'package:colmenis/features/channels/mentions/mention_ranking.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/identity_names/identity_names.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _key(String digit) => digit * 64;

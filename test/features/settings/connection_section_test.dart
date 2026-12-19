@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:buzz/features/pairing/pairing_provider.dart';
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/app_list_card.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/app_list_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,7 +29,7 @@ void main() {
     );
     var hapticCount = 0;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('buzz/haptics'),
+      const MethodChannel('colmenis/haptics'),
       (call) async {
         expect(call.method, 'success');
         hapticCount++;
@@ -38,7 +38,7 @@ void main() {
     );
     addTearDown(
       () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('buzz/haptics'),
+        const MethodChannel('colmenis/haptics'),
         null,
       ),
     );
@@ -132,8 +132,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    final copy = tester.getRect(find.byIcon(BuzzIcons.copy));
-    final chevron = tester.getRect(find.byIcon(BuzzIcons.chevronRight).first);
+    final copy = tester.getRect(find.byIcon(ColmenisIcons.copy));
+    final chevron = tester.getRect(
+      find.byIcon(ColmenisIcons.chevronRight).first,
+    );
     expect(copy.center.dx, closeTo(chevron.center.dx, 0.5));
 
     await tester.tap(find.text('Copy public key (npub)'));

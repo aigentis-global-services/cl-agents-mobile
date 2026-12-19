@@ -3,7 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../theme/theme_extensions.dart';
 
-/// Crisp mobile rendering of desktop BuzzLogoAnimation's v8 loading morph.
+/// Crisp mobile rendering of desktop ColmenisLogoAnimation's v8 loading morph.
 /// Uses its 880ms keyframes and easing, without the desktop noise filter.
 class BeeLoadingMark extends HookWidget {
   const BeeLoadingMark({super.key});

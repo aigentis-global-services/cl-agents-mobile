@@ -1,7 +1,7 @@
-import 'package:buzz/shared/identity_names/identity_names.dart';
-import 'package:buzz/shared/me/me_assistant_names.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/identity_names/identity_names.dart';
+import 'package:colmenis/shared/me/me_assistant_names.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

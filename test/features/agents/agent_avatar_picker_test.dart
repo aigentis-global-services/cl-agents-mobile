@@ -1,13 +1,13 @@
-import 'package:buzz/features/agents/agent_avatar_category.dart';
+import 'package:colmenis/features/agents/agent_avatar_category.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:buzz/features/agents/agent_avatar_choices.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/features/agents/agent_avatar_picker.dart';
-import 'package:buzz/shared/agents/agent_avatar_catalog.dart';
-import 'package:buzz/shared/emoji/emoji_data.dart';
-import 'package:buzz/shared/emoji/emoji_data_provider.dart';
-import 'package:buzz/shared/widgets/avatar_shape.dart';
+import 'package:colmenis/features/agents/agent_avatar_choices.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/features/agents/agent_avatar_picker.dart';
+import 'package:colmenis/shared/agents/agent_avatar_catalog.dart';
+import 'package:colmenis/shared/emoji/emoji_data.dart';
+import 'package:colmenis/shared/emoji/emoji_data_provider.dart';
+import 'package:colmenis/shared/widgets/avatar_shape.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -186,16 +186,16 @@ void main() {
       );
       await tester.tap(find.byKey(ValueKey('agent-avatar-$alternate')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Buzzies'));
-      await tester.tap(find.text('Buzzies'));
+      await tester.ensureVisible(find.text('Bees'));
+      await tester.tap(find.text('Bees'));
       await tester.pumpAndSettle();
       expect(selection.url, character);
       await tester.ensureVisible(find.text(rememberedPack.label));
       await tester.tap(find.text(rememberedPack.label));
       await tester.pumpAndSettle();
       expect(selection.url, agentAvatarCatalog[alternate].url);
-      await tester.ensureVisible(find.text('Buzzies'));
-      await tester.tap(find.text('Buzzies'));
+      await tester.ensureVisible(find.text('Bees'));
+      await tester.tap(find.text('Bees'));
       await tester.pumpAndSettle();
       expect(selection.url, character);
 
@@ -261,8 +261,8 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(selection.color, 0xFFFFE75C);
-      await tester.ensureVisible(find.text('Buzzies'));
-      await tester.tap(find.text('Buzzies'));
+      await tester.ensureVisible(find.text('Bees'));
+      await tester.tap(find.text('Bees'));
       await tester.pumpAndSettle();
       expect(selection.url, character);
       await tester.ensureVisible(find.text('Image'));
@@ -276,7 +276,7 @@ void main() {
         find.byType(AgentAvatarChoices),
       );
 
-      expect(restoredChoices.category.pack, AgentAvatarPack.buzzies);
+      expect(restoredChoices.category.pack, AgentAvatarPack.bees);
       expect(find.byKey(const ValueKey('image-avatar-camera')), findsNothing);
       expect(find.text('Animation'), findsNothing);
       expect(tester.takeException(), isNull);

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/mentions/mention_candidates.dart';
-import 'package:buzz/features/channels/mentions/mention_ranking.dart';
-import 'package:buzz/shared/agents/owned_agent_directory.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/mentions/agent_identity_provider.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/mentions/mention_candidates.dart';
+import 'package:colmenis/features/channels/mentions/mention_ranking.dart';
+import 'package:colmenis/shared/agents/owned_agent_directory.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/mentions/agent_identity_provider.dart';
 
 final userPubkey = 'a' * 64;
 final memberPubkey = 'b' * 64;
@@ -203,7 +203,7 @@ void main() {
         offerOwnedAgents: offer,
       );
 
-      // Members always stay; an earlier Buzz's agent outside the channel is
+      // Members always stay; an earlier Colmenis's agent outside the channel is
       // offered neither from the directory nor from search.
       for (final offer in [false, true]) {
         final candidates = build(offer: offer);

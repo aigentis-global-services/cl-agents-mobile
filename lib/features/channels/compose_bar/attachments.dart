@@ -527,10 +527,10 @@ class _AttachmentTrigger extends StatelessWidget {
               ),
               child: Icon(
                 switch (surface) {
-                  _AttachmentSurface.camera => BuzzIcons.camera,
-                  _AttachmentSurface.photos => BuzzIcons.images,
+                  _AttachmentSurface.camera => ColmenisIcons.camera,
+                  _AttachmentSurface.photos => ColmenisIcons.images,
                   _AttachmentSurface.closed ||
-                  _AttachmentSurface.menu => BuzzIcons.plus,
+                  _AttachmentSurface.menu => ColmenisIcons.plus,
                 },
                 key: ValueKey('attachment-trigger-${surface.name}'),
                 size: 20,
@@ -564,11 +564,11 @@ class _AttachmentMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, VoidCallback)>[
-      (BuzzIcons.camera, 'Camera', onCamera),
-      (BuzzIcons.images, 'Photos', onPhotos),
-      if (!_hasCombinedMediaPicker) (BuzzIcons.video, 'Video', onVideo),
-      (BuzzIcons.mic, 'Voice note', onVoiceNote),
-      (BuzzIcons.file, 'Files', onFiles),
+      (ColmenisIcons.camera, 'Camera', onCamera),
+      (ColmenisIcons.images, 'Photos', onPhotos),
+      if (!_hasCombinedMediaPicker) (ColmenisIcons.video, 'Video', onVideo),
+      (ColmenisIcons.mic, 'Voice note', onVoiceNote),
+      (ColmenisIcons.file, 'Files', onFiles),
     ];
     return SizedBox(
       key: const ValueKey('attachment-menu'),
@@ -722,7 +722,7 @@ class _AttachmentStrip extends StatelessWidget {
                             errorBuilder: (_, _, _) => ColoredBox(
                               color: context.colors.surface,
                               child: Icon(
-                                BuzzIcons.image,
+                                ColmenisIcons.image,
                                 color: context.colors.onSurfaceVariant,
                               ),
                             ),
@@ -737,7 +737,7 @@ class _AttachmentStrip extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    BuzzIcons.file,
+                                    ColmenisIcons.file,
                                     color: context.colors.onSurfaceVariant,
                                   ),
                                   const SizedBox(height: Grid.quarter),
@@ -780,7 +780,7 @@ class _AttachmentStrip extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         icon: Icon(
-                          BuzzIcons.x,
+                          ColmenisIcons.x,
                           size: 14,
                           color: context.colors.onSurface,
                         ),
@@ -810,7 +810,10 @@ class _MemoryAttachmentImage extends HookConsumerWidget {
     if (data == null || data.isEmpty) {
       return ColoredBox(
         color: context.colors.surface,
-        child: Icon(BuzzIcons.image, color: context.colors.onSurfaceVariant),
+        child: Icon(
+          ColmenisIcons.image,
+          color: context.colors.onSurfaceVariant,
+        ),
       );
     }
 
@@ -819,7 +822,10 @@ class _MemoryAttachmentImage extends HookConsumerWidget {
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => ColoredBox(
         color: context.colors.surface,
-        child: Icon(BuzzIcons.image, color: context.colors.onSurfaceVariant),
+        child: Icon(
+          ColmenisIcons.image,
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
     );
   }

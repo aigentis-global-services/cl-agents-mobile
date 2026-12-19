@@ -218,19 +218,19 @@ class _ComposeBarLayout extends HookWidget {
                               key: const ValueKey('standard-actions'),
                               children: [
                                 _ComposeAction(
-                                  icon: BuzzIcons.atSign,
+                                  icon: ColmenisIcons.atSign,
                                   onTap: onMention,
                                 ),
                                 _ComposeAction(
-                                  icon: BuzzIcons.hash,
+                                  icon: ColmenisIcons.hash,
                                   onTap: onChannel,
                                 ),
                                 _ComposeAction(
-                                  icon: BuzzIcons.smilePlus,
+                                  icon: ColmenisIcons.smilePlus,
                                   onTap: onEmoji,
                                 ),
                                 _ComposeAction(
-                                  icon: BuzzIcons.aLargeSmall,
+                                  icon: ColmenisIcons.aLargeSmall,
                                   onTap: onOpenFormatting,
                                 ),
                                 const Spacer(),

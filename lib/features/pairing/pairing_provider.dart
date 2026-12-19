@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
 import '../../shared/auth/auth.dart';
@@ -19,7 +19,8 @@ import '../../shared/relay/relay.dart';
 import '../../shared/security/sensitive_action_authorizer.dart';
 import 'pairing_crypto.dart';
 import 'pairing_socket.dart';
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
+import '../../shared/deeplink/deep_link_scheme.dart';
 
 part 'pairing_provider_helpers.dart';
 part 'pairing_state.dart';
@@ -95,7 +96,7 @@ class PairingNotifier extends Notifier<PairingState> {
     if (trimmed.startsWith('nostrpair://')) {
       return _pairNipAb(trimmed);
     }
-    // Legacy buzz:// flow.
+    // Legacy colmenis:// flow.
     return _pairLegacy(trimmed);
   }
 
@@ -865,7 +866,7 @@ class PairingNotifier extends Notifier<PairingState> {
     );
   }
 
-  // ── Legacy buzz:// flow ───────────────────────────────────────────────
+  // ── Legacy colmenis:// flow ───────────────────────────────────────────────
 
   Future<void> _pairLegacy(String rawInput) async {
     final generation = _pairingGeneration;
@@ -970,8 +971,8 @@ class PairingNotifier extends Notifier<PairingState> {
   Community _parseLegacyInput(String raw) {
     var payload = raw.trim();
 
-    if (payload.startsWith('buzz://')) {
-      payload = payload.substring('buzz://'.length);
+    if (startsWithDeepLink(payload)) {
+      payload = payload.substring(payload.indexOf('://') + 3);
     }
 
     final normalized = base64Url.normalize(payload);

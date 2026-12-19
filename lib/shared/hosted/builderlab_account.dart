@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
 import '../storage/secure_storage.dart';
 
@@ -130,7 +130,7 @@ class BuilderlabAccountClient {
 
   /// Sessions are scoped per origin so staging never reads production state.
   late final _storageKey =
-      'buzz_hosted_session_${accountOrigin.host.replaceAll('.', '_')}_v1';
+      'colmenis_hosted_session_${accountOrigin.host.replaceAll('.', '_')}_v1';
   final http.Client _http;
   final FlutterSecureStorage _storage;
   String? _credential;
@@ -383,7 +383,7 @@ class BuilderlabAccountClient {
   /// Public identity metadata only. Private-key recovery belongs to the identity
   /// storage owner, which must derive and verify the key before any persistence.
   Future<Map<String, dynamic>> currentIdentity() =>
-      post('/v1/buzz/nostr-identities/current', {});
+      post('/v1/colmenis/nostr-identities/current', {});
 
   /// Saves a successfully admitted destination to the same account, even if
   /// another session operation was queued before this request runs.
@@ -391,7 +391,7 @@ class BuilderlabAccountClient {
     String relay, {
     required String expectedSubject,
   }) async {
-    final result = await _post('/v1/buzz/known-communities/add', {
+    final result = await _post('/v1/colmenis/known-communities/add', {
       'community_url': relay,
     }, expectedSubject: expectedSubject);
     if (result['error'] != null) throw AccountFailure.rejected;
@@ -405,14 +405,14 @@ class BuilderlabAccountClient {
     required String expectedSubject,
   }) async {
     final result = await post(
-      '/v1/buzz/known-communities/${removed ? 'remove' : 'add'}',
+      '/v1/colmenis/known-communities/${removed ? 'remove' : 'add'}',
       {'community_url': relay},
       expectedSubject: expectedSubject,
     );
     if (result['error'] != null) throw AccountFailure.rejected;
   }
 
-  /// Authenticated JSON POST to a Buzz account route on the fixed origin. The
+  /// Authenticated JSON POST to a Colmenis account route on the fixed origin. The
   /// credential never leaves this client. A 401 clears the stored session only
   /// when the session check also rejects it; otherwise it is [AccountFailure.denied].
   Future<Map<String, dynamic>> post(
@@ -427,7 +427,7 @@ class BuilderlabAccountClient {
     String? signingKey,
     String? expectedSubject,
   }) {
-    if (!RegExp(r'^/v1/buzz(/[a-z0-9_-]+)+$').hasMatch(path) &&
+    if (!RegExp(r'^/v1/colmenis(/[a-z0-9_-]+)+$').hasMatch(path) &&
         !_beekeeperRoutes.contains(path)) {
       throw ArgumentError.value(
         path,
@@ -476,7 +476,7 @@ class BuilderlabAccountClient {
     String nsec, {
     required String expectedSubject,
   }) => _post(
-    '/v1/buzz/identity/assertions',
+    '/v1/colmenis/identity/assertions',
     {
       'relay_url': relay,
       'nostr_pubkey': AccountIdentityStore.publicKeyForNsec(nsec),
@@ -498,7 +498,7 @@ class BuilderlabAccountClient {
         final pubkey = AccountIdentityStore.publicKeyForNsec(nsec);
         // Never creates a binding: the key must already belong to the account.
         final current = await _request(
-          '/v1/buzz/nostr-identities/current',
+          '/v1/colmenis/nostr-identities/current',
           credential: signedOut.credential,
           body: {},
         );
@@ -507,7 +507,7 @@ class BuilderlabAccountClient {
           throw AccountFailure.denied;
         }
         return _request(
-          '/v1/buzz/identity/assertions',
+          '/v1/colmenis/identity/assertions',
           credential: signedOut.credential,
           body: {'relay_url': relay, 'nostr_pubkey': pubkey},
           signingKey: nsec,

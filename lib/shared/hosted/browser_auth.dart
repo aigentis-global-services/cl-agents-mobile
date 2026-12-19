@@ -55,14 +55,14 @@ class BrowserAuth {
     _owners.add(this);
   }
 
-  static const callback = 'com.colmenis.buzz.mobile:/auth/callback';
+  static const callback = 'com.colmenis.mobile:/auth/callback';
   static final _owners = <BrowserAuth>{};
 
   /// The account origin this owner signs in to.
   final Uri origin;
-  late final _attemptKey = 'buzz_browser_auth_attempt_v1_${origin.host}';
-  late final _intentKey = 'buzz_browser_auth_intent_v1_${origin.host}';
-  static const _channel = MethodChannel('buzz/browser_auth');
+  late final _attemptKey = 'colmenis_browser_auth_attempt_v1_${origin.host}';
+  late final _intentKey = 'colmenis_browser_auth_intent_v1_${origin.host}';
+  static const _channel = MethodChannel('colmenis/browser_auth');
   final FlutterSecureStorage _storage;
   final Future<String?> Function(Uri) _openBrowser;
   final DateTime Function() _now;
@@ -92,13 +92,13 @@ class BrowserAuth {
     _initialized = true;
     final links = AppLinks();
     _links = links.uriLinkStream.listen((uri) {
-      if (uri.scheme == 'com.colmenis.buzz.mobile') {
+      if (uri.scheme == 'com.colmenis.mobile') {
         unawaited(receive(uri).catchError((Object _) {}));
       }
     }, onError: (Object _) => _fail(BrowserAuthFailure.unavailable));
     try {
       final initial = await links.getInitialLink();
-      if (initial != null && initial.scheme == 'com.colmenis.buzz.mobile') {
+      if (initial != null && initial.scheme == 'com.colmenis.mobile') {
         await receive(initial);
       }
     } catch (_) {
@@ -165,7 +165,7 @@ class BrowserAuth {
       return origin.replace(
         path: publicAccount ? '/auth/native' : '/api/goose/v1/auth/login',
         queryParameters: {
-          if (!publicAccount) ...{'type': 'cli', 'product': 'buzz'},
+          if (!publicAccount) ...{'type': 'cli', 'product': 'colmenis'},
           if (!publicAccount && purpose != null) 'purpose': purpose.wire,
           'returnTo': callback,
           'state': state,
@@ -344,7 +344,7 @@ class BrowserAuth {
       return _channel.invokeMethod<String>('start', {
         'url': uri.toString(),
         if (kDebugMode &&
-            const bool.fromEnvironment('BUZZ_DEBUG_PRIVATE_LOGIN'))
+            const bool.fromEnvironment('COLMENIS_DEBUG_PRIVATE_LOGIN'))
           'ephemeral': 'true',
       });
     }

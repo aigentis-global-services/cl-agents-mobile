@@ -1,6 +1,6 @@
-import 'package:buzz/features/onboarding/self_hosted_entry_sheet.dart';
-import 'package:buzz/shared/hosted/device_identity_source.dart';
-import 'package:buzz/shared/hosted/self_hosted_entry.dart';
+import 'package:colmenis/features/onboarding/self_hosted_entry_sheet.dart';
+import 'package:colmenis/shared/hosted/device_identity_source.dart';
+import 'package:colmenis/shared/hosted/self_hosted_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -19,7 +19,7 @@ void main() {
     'native presentation failure opens the usable Flutter join sheet',
     (tester) async {
       FlutterSecureStorage.setMockInitialValues({});
-      const channel = MethodChannel('buzz/community_entry');
+      const channel = MethodChannel('colmenis/community_entry');
       final messenger = tester.binding.defaultBinaryMessenger;
       var presentations = 0;
       messenger.setMockMethodCallHandler(channel, (_) async {

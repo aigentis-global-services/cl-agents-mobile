@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/organization_identity.dart';
-import 'package:buzz/shared/hosted/self_hosted_entry.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/organization_identity.dart';
+import 'package:colmenis/shared/hosted/self_hosted_entry.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -81,7 +81,7 @@ void main() {
       },
     );
     expect(order, ['step-up']);
-    expect(calls, ['/api/goose/v1/buzz/nsec-backups/recovery']);
+    expect(calls, ['/api/goose/v1/colmenis/nsec-backups/recovery']);
     expect(nsec, keys.nsec);
   });
 
@@ -157,7 +157,7 @@ void main() {
 
     test('is false when a community holds a key', () async {
       FlutterSecureStorage.setMockInitialValues({
-        'buzz_communities': jsonEncode([
+        'colmenis_communities': jsonEncode([
           {'name': 'Org', 'nsec': keys.nsec, 'pubkey': keys.public},
         ]),
       });
@@ -166,7 +166,7 @@ void main() {
 
     test('is false when the inventory cannot be read', () async {
       FlutterSecureStorage.setMockInitialValues({
-        'buzz_communities': 'not json',
+        'colmenis_communities': 'not json',
       });
       expect(await deviceNeedsOrganizationRecovery(SelfHostedEntry()), isFalse);
     });

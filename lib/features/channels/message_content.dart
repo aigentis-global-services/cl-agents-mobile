@@ -1,5 +1,5 @@
 import 'message_reply_drag_target.dart';
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -17,7 +17,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -51,7 +51,7 @@ import 'message_content/preview_text.dart';
 import 'message_media.dart';
 import 'message_content/bubble_segments.dart';
 import 'message_content/edited_marker.dart';
-import 'message_content/buzz_link_label.dart';
+import 'message_content/colmenis_link_label.dart';
 import 'message_content/channel_token_pattern.dart';
 import 'message_mention_pill.dart';
 import 'message_gallery.dart';
@@ -291,7 +291,9 @@ class MessageContent extends HookConsumerWidget {
         } else {
           ref
               .read(pendingDeepLinkProvider.notifier)
-              .open(Uri(scheme: 'buzz', host: 'channel', path: channelId));
+              .open(
+                Uri(scheme: deepLinkScheme, host: 'channel', path: channelId),
+              );
         }
       },
       const [],
@@ -701,43 +703,44 @@ class MessageContent extends HookConsumerWidget {
       return link.asWidgetSpan(_buildMedia(context, url, imeta));
     }
     final uri = Uri.tryParse(url);
-    final buzzLink = uri?.scheme == 'buzz'
-        ? parseBuzzDeepLink(uri!) ?? parseEntityDeepLink(uri)
+    final colmenisLink = isDeepLinkScheme(uri?.scheme)
+        ? parseColmenisDeepLink(uri!) ?? parseEntityDeepLink(uri)
         : null;
-    final isBuzzLink =
-        buzzLink is ChannelDeepLink ||
-        buzzLink is MessageDeepLink ||
-        buzzLink is EntityDeepLink;
-    final isCanonicalBuzzLabel = isBuzzLink && text == url;
+    final isColmenisLink =
+        colmenisLink is ChannelDeepLink ||
+        colmenisLink is MessageDeepLink ||
+        colmenisLink is EntityDeepLink;
+    final isCanonicalColmenisLabel = isColmenisLink && text == url;
     String? channelName(String id) =>
         _channelNameForId(resolvedChannelNames, id);
-    final buzzLabel = buzzLinkLabel(buzzLink, channelName);
-    final buzzPresentation = switch (buzzLink) {
+    final colmenisLabel = colmenisLinkLabel(colmenisLink, channelName);
+    final colmenisPresentation = switch (colmenisLink) {
       ChannelDeepLink() => (
-        icon: BuzzIcons.hash,
-        label: buzzLabel!,
-        semanticLabel: 'Open channel $buzzLabel',
+        icon: ColmenisIcons.hash,
+        label: colmenisLabel!,
+        semanticLabel: 'Open channel $colmenisLabel',
         interactive: true,
       ),
       MessageDeepLink(:final channelId, :final messageId) => (
-        icon: BuzzIcons.messageSquare,
-        label: buzzLabel!,
+        icon: ColmenisIcons.messageSquare,
+        label: colmenisLabel!,
         semanticLabel:
-            'Open message ${shortBuzzId(messageId)} in channel ${buzzChannelLabel(channelId, channelName)}',
+            'Open message ${shortColmenisId(messageId)} in channel ${colmenisChannelLabel(channelId, channelName)}',
         interactive: true,
       ),
       EntityDeepLink(:final type, :final repository, :final eventId) => (
         icon: switch (type) {
-          'repo' => BuzzIcons.folderGit2,
-          'pr' => BuzzIcons.gitPullRequest,
-          _ => BuzzIcons.circleDot,
+          'repo' => ColmenisIcons.folderGit2,
+          'pr' => ColmenisIcons.gitPullRequest,
+          _ => ColmenisIcons.circleDot,
         },
-        label: buzzLabel!,
+        label: colmenisLabel!,
         semanticLabel: switch (type) {
           'repo' => 'Repository $repository',
           'pr' =>
-            'Pull request ${shortBuzzId(eventId ?? '')} in repository $repository',
-          _ => 'Issue ${shortBuzzId(eventId ?? '')} in repository $repository',
+            'Pull request ${shortColmenisId(eventId ?? '')} in repository $repository',
+          _ =>
+            'Issue ${shortColmenisId(eventId ?? '')} in repository $repository',
         },
         interactive: false,
       ),
@@ -753,13 +756,13 @@ class MessageContent extends HookConsumerWidget {
       color: context.colors.primary,
       fontWeight: FontWeight.w600,
     );
-    final chip = isCanonicalBuzzLabel && buzzPresentation != null
+    final chip = isCanonicalColmenisLabel && colmenisPresentation != null
         ? _TokenPill(
-            key: ValueKey('buzz-link-chip:$url'),
-            icon: buzzPresentation.icon,
-            interactive: buzzPresentation.interactive,
-            semanticLabel: buzzPresentation.semanticLabel,
-            text: buzzPresentation.label,
+            key: ValueKey('colmenis-link-chip:$url'),
+            icon: colmenisPresentation.icon,
+            interactive: colmenisPresentation.interactive,
+            semanticLabel: colmenisPresentation.semanticLabel,
+            text: colmenisPresentation.label,
             textStyle: baseStyle.copyWith(fontWeight: FontWeight.w600),
           )
         : null;
@@ -771,7 +774,7 @@ class MessageContent extends HookConsumerWidget {
     // and no Open action, but a hold still copies or shares the link.
     // The container keeps the chip's label its own node; without it, the
     // non-interactive chip merges into the surrounding paragraph's label.
-    if (buzzLink is EntityDeepLink) {
+    if (colmenisLink is EntityDeepLink) {
       return link.asWidgetSpan(
         Semantics(
           container: true,
@@ -783,7 +786,7 @@ class MessageContent extends HookConsumerWidget {
                 chip ??
                 Text.rich(
                   TextSpan(
-                    style: isCanonicalBuzzLabel
+                    style: isCanonicalColmenisLabel
                         ? canonicalLabelStyle
                         : authoredLinkStyle,
                     children: [linkText],
@@ -802,8 +805,8 @@ class MessageContent extends HookConsumerWidget {
       // references so detail-page callers can suppress self-navigation.
       // Message and join links still need the top-level authenticated
       // dispatcher.
-      if (uri.scheme == 'buzz') {
-        final deepLink = parseBuzzDeepLink(uri);
+      if (isDeepLinkScheme(uri.scheme)) {
+        final deepLink = parseColmenisDeepLink(uri);
         if (deepLink case ChannelDeepLink(:final channelId)) {
           resolvedChannelTap(channelId);
         } else if (deepLink is MessageDeepLink || deepLink is InviteDeepLink) {
@@ -836,7 +839,8 @@ class MessageContent extends HookConsumerWidget {
 
     // openLink handles only these schemes; the sheet hides Open for others.
     final scheme = Uri.tryParse(url)?.scheme;
-    final canOpen = scheme == 'buzz' || scheme == 'http' || scheme == 'https';
+    final canOpen =
+        isDeepLinkScheme(scheme) || scheme == 'http' || scheme == 'https';
     void showActions() => _showLinkActions(
       context,
       url: url,
@@ -870,7 +874,7 @@ class MessageContent extends HookConsumerWidget {
       ..highlightColor = highlightColor;
     // A canonical label is drawn as its plain text, as before; an authored
     // label keeps its parsed spans (bold, code) in the link style.
-    if (isCanonicalBuzzLabel) {
+    if (isCanonicalColmenisLabel) {
       return TextSpan(
         text: text,
         style: canonicalLabelStyle,
@@ -953,7 +957,7 @@ class _MessageImagePreview extends HookConsumerWidget {
                     ? child
                     : const MediaLoadingPlaceholder(label: 'Loading image'),
                 errorBuilder: (_, _, _) => _MediaPreviewFallback(
-                  icon: BuzzIcons.imageOff,
+                  icon: ColmenisIcons.imageOff,
                   label: 'Image unavailable',
                 ),
               ),
@@ -1166,7 +1170,7 @@ class _MessageCodeBlock extends HookWidget {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 icon: Icon(
-                  isCopied.value ? BuzzIcons.check : BuzzIcons.copy,
+                  isCopied.value ? ColmenisIcons.check : ColmenisIcons.copy,
                   size: 14,
                   color:
                       ink ??

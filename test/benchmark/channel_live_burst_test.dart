@@ -2,8 +2,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/features/channels/channel_messages_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/channel_messages_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -21,7 +21,7 @@ void main() {
         }
       }
     },
-    skip: !const bool.fromEnvironment('BUZZ_RUN_BENCHMARKS'),
+    skip: !const bool.fromEnvironment('COLMENIS_RUN_BENCHMARKS'),
     timeout: const Timeout(Duration(minutes: 3)),
   );
 }

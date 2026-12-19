@@ -1,4 +1,4 @@
-import 'package:buzz/features/pairing/pairing_page/onboarding_wordmark.dart';
+import 'package:colmenis/features/pairing/pairing_page/onboarding_wordmark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/shared/push/dev_push_lease.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
-import 'package:buzz/shared/relay/nostr_models.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
-import 'package:buzz/shared/relay/relay_socket.dart';
-import 'package:buzz/shared/relay/signed_event_relay.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/shared/push/dev_push_lease.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/relay/nostr_models.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/relay/relay_socket.dart';
+import 'package:colmenis/shared/relay/signed_event_relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -27,7 +27,7 @@ void main() {
       final information = _descriptorJson(relay.public);
       (information['push'] as Map<String, dynamic>)['h_grammar'] = grammar;
       expect(
-        BuzzPushLeaseDescriptor.fromRelayInformation(information).origin,
+        ColmenisPushLeaseDescriptor.fromRelayInformation(information).origin,
         descriptor.origin,
       );
     });
@@ -40,24 +40,27 @@ void main() {
         final information = _descriptorJson(relay.public);
         (information['push'] as Map<String, dynamic>)['h_grammar'] =
             'uuid-v4-lowercase';
-        final legacy = BuzzPushLeaseDescriptor.fromRelayInformation(
+        final legacy = ColmenisPushLeaseDescriptor.fromRelayInformation(
           information,
         );
-        final channelFilter = BuzzPushFilter(
+        final channelFilter = ColmenisPushFilter(
           kinds: const [9],
           hTags: const ['fee88e92-da9f-5958-a910-48db3264ad38'],
         );
         var submissions = 0;
         await expectLater(
-          publishBuzzDevPushLease(
+          publishColmenisDevPushLease(
             grant: grant,
             descriptor: legacy,
             nsec: signer.nsec,
             memberPubkey: signer.public,
             subscriptions: [
-              BuzzPushSubscription(
+              ColmenisPushSubscription(
                 filter: ignored
-                    ? BuzzPushFilter(kinds: const [9], pTags: [signer.public])
+                    ? ColmenisPushFilter(
+                        kinds: const [9],
+                        pTags: [signer.public],
+                      )
                     : channelFilter,
                 notificationClass: 'default',
                 ignore: ignored ? [channelFilter] : const [],
@@ -75,7 +78,7 @@ void main() {
                   throw StateError('incompatible lease must not be sent');
                 },
           ),
-          throwsA(isA<BuzzPushChannelGrammarException>()),
+          throwsA(isA<ColmenisPushChannelGrammarException>()),
         );
         expect(submissions, 0);
       },
@@ -86,8 +89,10 @@ void main() {
     final information = _descriptorJson(relay.public);
     (information['push'] as Map<String, dynamic>)['h_grammar'] =
         'uuid-v4-lowercase';
-    final legacy = BuzzPushLeaseDescriptor.fromRelayInformation(information);
-    final subscriptions = buildDesiredBuzzPushSubscriptions(
+    final legacy = ColmenisPushLeaseDescriptor.fromRelayInformation(
+      information,
+    );
+    final subscriptions = buildDesiredColmenisPushSubscriptions(
       myPubkey: signer.public,
       channelIds: const [
         '11111111-1111-4111-8111-111111111111',
@@ -95,32 +100,32 @@ void main() {
       ],
       mutedChannelIds: const ['22222222-2222-4222-8222-222222222222'],
     );
-    final before = buzzPushSubscriptionsFingerprint(subscriptions);
-    validateBuzzPushChannelGrammar(legacy, subscriptions);
-    expect(buzzPushSubscriptionsFingerprint(subscriptions), before);
+    final before = colmenisPushSubscriptionsFingerprint(subscriptions);
+    validateColmenisPushChannelGrammar(legacy, subscriptions);
+    expect(colmenisPushSubscriptionsFingerprint(subscriptions), before);
     expect(legacy.hGrammar, 'uuid-v4-lowercase');
   });
 
-  test('legacy capability does not enable Buzz push', () {
+  test('legacy capability does not enable Colmenis push', () {
     final information = _descriptorJson(relay.public);
     information['supported_extensions'] = ['nip-pl'];
     expect(
-      () => BuzzPushLeaseDescriptor.fromRelayInformation(information),
+      () => ColmenisPushLeaseDescriptor.fromRelayInformation(information),
       throwsFormatException,
     );
   });
 
   test('publishes strict kind-30350 lease and waits for accepted OK', () async {
     Map<String, dynamic>? submitted;
-    final publication = await publishBuzzDevPushLease(
+    final publication = await publishColmenisDevPushLease(
       grant: grant,
       leaseGeneration: 7,
       descriptor: descriptor,
       nsec: signer.nsec,
       memberPubkey: signer.public,
       subscriptions: [
-        BuzzPushSubscription(
-          filter: BuzzPushFilter(
+        ColmenisPushSubscription(
+          filter: ColmenisPushFilter(
             kinds: const [9],
             pTags: [signer.public],
             hTags: const ['fee88e92-da9f-5958-a910-48db3264ad38'],
@@ -152,7 +157,7 @@ void main() {
     expect(publication.eventId, 'accepted-id');
     expect(grant.relayOrigin, descriptor.origin);
     expect(jsonDecode(publication.plaintext)['origin'], descriptor.origin);
-    expect(submitted!['kind'], buzzPushLeaseKind);
+    expect(submitted!['kind'], colmenisPushLeaseKind);
     expect(submitted!['createdAt'], 1752620000);
     expect(submitted!['tags'], [
       ['d', 'c' * 32],
@@ -186,7 +191,7 @@ void main() {
   test('uses the community lease address instead of the endpoint id', () async {
     List<List<String>>? submittedTags;
 
-    await publishBuzzDevPushLease(
+    await publishColmenisDevPushLease(
       grant: grant,
       leaseInstallationId: 'e' * 32,
       descriptor: descriptor,
@@ -214,7 +219,7 @@ void main() {
 
   test('rejects a malformed community lease address', () async {
     await expectLater(
-      publishBuzzDevPushLease(
+      publishColmenisDevPushLease(
         grant: grant,
         leaseInstallationId: 'malformed',
         descriptor: descriptor,
@@ -279,7 +284,7 @@ void main() {
       await _deliverAcknowledgement(acknowledgements, session);
       await rejection;
       final acceptedFuture = relayClient.submit(
-        kind: buzzPushLeaseKind,
+        kind: colmenisPushLeaseKind,
         content: 'restored',
         tags: [
           ['d', 'c' * 32],
@@ -292,7 +297,7 @@ void main() {
       final accepted = await acceptedFuture;
 
       expect(accepted.content, 'saved');
-      expect(events.map((event) => event.kind), [40002, buzzPushLeaseKind]);
+      expect(events.map((event) => event.kind), [40002, colmenisPushLeaseKind]);
       expect(events.every((event) => event.pubkey == signer.public), isTrue);
       for (final event in events) {
         expect(
@@ -313,14 +318,17 @@ void main() {
 
   test('propagates relay rejection instead of accepting locally', () async {
     await expectLater(
-      publishBuzzDevPushLease(
+      publishColmenisDevPushLease(
         grant: grant,
         descriptor: descriptor,
         nsec: signer.nsec,
         memberPubkey: signer.public,
         subscriptions: [
-          BuzzPushSubscription(
-            filter: BuzzPushFilter(kinds: const [9], pTags: [signer.public]),
+          ColmenisPushSubscription(
+            filter: ColmenisPushFilter(
+              kinds: const [9],
+              pTags: [signer.public],
+            ),
             notificationClass: 'default',
           ),
         ],
@@ -345,7 +353,7 @@ void main() {
 
   test('publishes a minimal higher-generation inactive tombstone', () async {
     Map<String, dynamic>? submitted;
-    final publication = await publishBuzzPushLeaseTombstone(
+    final publication = await publishColmenisPushLeaseTombstone(
       descriptor: descriptor,
       installationId: grant.installationId,
       generation: 3,
@@ -379,7 +387,7 @@ void main() {
       'generation': 3,
       'active': false,
     });
-    expect(submitted!['kind'], buzzPushLeaseKind);
+    expect(submitted!['kind'], colmenisPushLeaseKind);
     expect(submitted!['tags'], [
       ['d', grant.installationId],
       ['expiration', '1755212000'],
@@ -412,7 +420,7 @@ void main() {
       test('ignores unrelated top-level ${entry.key}', () {
         final information = _descriptorJson(relay.public)
           ..[entry.key] = entry.value;
-        final parsed = BuzzPushLeaseDescriptor.fromRelayInformation(
+        final parsed = ColmenisPushLeaseDescriptor.fromRelayInformation(
           information,
         );
         expect(parsed.origin, descriptor.origin);
@@ -436,7 +444,7 @@ void main() {
       });
       addTearDown(client.close);
 
-      final parsed = await fetchBuzzPushLeaseDescriptor(
+      final parsed = await fetchColmenisPushLeaseDescriptor(
         'https://tenant.example:8443',
         client: client,
       );
@@ -464,7 +472,8 @@ void main() {
               push[field] = false;
             }
             expect(
-              () => BuzzPushLeaseDescriptor.fromRelayInformation(information),
+              () =>
+                  ColmenisPushLeaseDescriptor.fromRelayInformation(information),
               throwsA(
                 isA<FormatException>().having(
                   (error) => error.message,
@@ -489,7 +498,7 @@ void main() {
           ..addAll(metadata)
           ..['supported_extensions'] = extensions;
         expect(
-          () => BuzzPushLeaseDescriptor.fromRelayInformation(information),
+          () => ColmenisPushLeaseDescriptor.fromRelayInformation(information),
           throwsA(isA<FormatException>()),
         );
       });
@@ -502,7 +511,7 @@ void main() {
         'wss://tenant.example:8443/';
 
     expect(
-      () => BuzzPushLeaseDescriptor.fromRelayInformation(information),
+      () => ColmenisPushLeaseDescriptor.fromRelayInformation(information),
       throwsA(isA<FormatException>()),
     );
   });
@@ -512,7 +521,7 @@ void main() {
     (information['push'] as Map<String, dynamic>)['h_grammar'] = 'opaque';
 
     expect(
-      () => BuzzPushLeaseDescriptor.fromRelayInformation(information),
+      () => ColmenisPushLeaseDescriptor.fromRelayInformation(information),
       throwsA(isA<FormatException>()),
     );
   });
@@ -522,7 +531,7 @@ void main() {
     (information['push'] as Map<String, dynamic>)['future'] = true;
 
     expect(
-      () => BuzzPushLeaseDescriptor.fromRelayInformation(information),
+      () => ColmenisPushLeaseDescriptor.fromRelayInformation(information),
       throwsA(isA<FormatException>()),
     );
   });
@@ -586,8 +595,10 @@ Future<void> _deliverAcknowledgement(
   session.debugHandleMessage(acknowledgements.removeAt(0));
 }
 
-BuzzPushLeaseDescriptor _descriptor(String relayPubkey) =>
-    BuzzPushLeaseDescriptor.fromRelayInformation(_descriptorJson(relayPubkey));
+ColmenisPushLeaseDescriptor _descriptor(String relayPubkey) =>
+    ColmenisPushLeaseDescriptor.fromRelayInformation(
+      _descriptorJson(relayPubkey),
+    );
 
 Map<String, dynamic> _descriptorJson(String relayPubkey) => {
   'supported_extensions': ['nip-er', 'buzz-push-v1'],
@@ -618,13 +629,14 @@ Map<String, dynamic> _descriptorJson(String relayPubkey) => {
   },
 };
 
-BuzzPushEndpointGrant _grant(String relayPubkey) => BuzzPushEndpointGrant(
-  relayOrigin: 'wss://tenant.example:8443',
-  relayPubkey: relayPubkey,
-  installationId: 'c' * 32,
-  endpointGrant: 'opaque-grant',
-  endpointHash: 'd' * 64,
-  endpointEpoch: 1,
-  generation: 1,
-  expiresAt: 1756212000,
-);
+ColmenisPushEndpointGrant _grant(String relayPubkey) =>
+    ColmenisPushEndpointGrant(
+      relayOrigin: 'wss://tenant.example:8443',
+      relayPubkey: relayPubkey,
+      installationId: 'c' * 32,
+      endpointGrant: 'opaque-grant',
+      endpointHash: 'd' * 64,
+      endpointEpoch: 1,
+      generation: 1,
+      expiresAt: 1756212000,
+    );

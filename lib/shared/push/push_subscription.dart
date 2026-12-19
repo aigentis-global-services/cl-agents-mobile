@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-/// User-visible Buzz message kinds. This mirrors
+/// User-visible Colmenis message kinds. This mirrors
 /// `EventKind.channelMessageEventKinds` without importing feature code into
 /// the shared push layer.
-const buzzPushEligibleKinds = [9, 40002, 45001, 45003];
-const buzzPushSelfDirectedKinds = buzzPushEligibleKinds;
-const buzzPushRenderableKinds = buzzPushEligibleKinds;
-const buzzPushChannelKinds = [9];
-const buzzPushChannelChunkSize = 50;
-const buzzPushMaxSubscriptions = 16;
-const buzzPushMaxIgnoreFilters = 8;
-const buzzPushHellthreadParticipantLimit = 20;
+const colmenisPushEligibleKinds = [9, 40002, 45001, 45003];
+const colmenisPushSelfDirectedKinds = colmenisPushEligibleKinds;
+const colmenisPushRenderableKinds = colmenisPushEligibleKinds;
+const colmenisPushChannelKinds = [9];
+const colmenisPushChannelChunkSize = 50;
+const colmenisPushMaxSubscriptions = 16;
+const colmenisPushMaxIgnoreFilters = 8;
+const colmenisPushHellthreadParticipantLimit = 20;
 
 const _supportedNotificationClasses = {'default'};
 const _filterKeys = {'kinds', 'authors', '#p', '#h', '#e'};
@@ -21,16 +21,16 @@ final _channelIdPattern = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
 );
 
-enum BuzzPushLeaseSubscriptionAuthority { desired, accepted }
+enum ColmenisPushLeaseSubscriptionAuthority { desired, accepted }
 
-class BuzzPushFilter {
+class ColmenisPushFilter {
   final List<int> kinds;
   final List<String>? authors;
   final List<String>? pTags;
   final List<String>? hTags;
   final List<String>? eTags;
 
-  BuzzPushFilter({
+  ColmenisPushFilter({
     required Iterable<int> kinds,
     Iterable<String>? authors,
     Iterable<String>? pTags,
@@ -52,9 +52,9 @@ class BuzzPushFilter {
     if (eTags != null) '#e': eTags,
   };
 
-  factory BuzzPushFilter.fromJson(Map<String, dynamic> json) {
+  factory ColmenisPushFilter.fromJson(Map<String, dynamic> json) {
     _rejectUnknownKeys(json, _filterKeys, 'push filter');
-    return BuzzPushFilter(
+    return ColmenisPushFilter(
       kinds: _intList(json, 'kinds'),
       authors: _optionalStringList(json, 'authors'),
       pTags: _optionalStringList(json, '#p'),
@@ -65,7 +65,7 @@ class BuzzPushFilter {
 
   void _validate() {
     if (kinds.isEmpty ||
-        kinds.any((kind) => !buzzPushEligibleKinds.contains(kind))) {
+        kinds.any((kind) => !colmenisPushEligibleKinds.contains(kind))) {
       throw const FormatException('Push filter contains invalid kinds.');
     }
     for (final value in [...?authors, ...?pTags, ...?eTags]) {
@@ -85,33 +85,34 @@ class BuzzPushFilter {
   }
 }
 
-class BuzzPushSuppression {
+class ColmenisPushSuppression {
   final int pTagsMax;
 
-  const BuzzPushSuppression({required this.pTagsMax}) : assert(pTagsMax > 0);
+  const ColmenisPushSuppression({required this.pTagsMax})
+    : assert(pTagsMax > 0);
 
   Map<String, dynamic> toJson() => {'p_tags_max': pTagsMax};
 
-  factory BuzzPushSuppression.fromJson(Map<String, dynamic> json) {
+  factory ColmenisPushSuppression.fromJson(Map<String, dynamic> json) {
     _rejectUnknownKeys(json, const {'p_tags_max'}, 'push suppression');
     final value = json['p_tags_max'];
     if (value is! int || value <= 0) {
       throw const FormatException('p_tags_max must be a positive integer.');
     }
-    return BuzzPushSuppression(pTagsMax: value);
+    return ColmenisPushSuppression(pTagsMax: value);
   }
 }
 
-class BuzzPushSubscription {
-  final BuzzPushFilter filter;
+class ColmenisPushSubscription {
+  final ColmenisPushFilter filter;
   final String notificationClass;
-  final List<BuzzPushFilter> ignore;
-  final BuzzPushSuppression? suppress;
+  final List<ColmenisPushFilter> ignore;
+  final ColmenisPushSuppression? suppress;
 
-  BuzzPushSubscription({
+  ColmenisPushSubscription({
     required this.filter,
     required this.notificationClass,
-    Iterable<BuzzPushFilter> ignore = const [],
+    Iterable<ColmenisPushFilter> ignore = const [],
     this.suppress,
   }) : ignore = List.unmodifiable(ignore) {
     if (!_supportedNotificationClasses.contains(notificationClass)) {
@@ -122,7 +123,7 @@ class BuzzPushSubscription {
         filter.hTags == null) {
       throw const FormatException('Push subscription filter is not narrowed.');
     }
-    if (this.ignore.length > buzzPushMaxIgnoreFilters) {
+    if (this.ignore.length > colmenisPushMaxIgnoreFilters) {
       throw const FormatException(
         'Push subscription has too many ignore filters.',
       );
@@ -137,7 +138,7 @@ class BuzzPushSubscription {
     if (suppress != null) 'suppress': suppress!.toJson(),
   };
 
-  factory BuzzPushSubscription.fromJson(Map<String, dynamic> json) {
+  factory ColmenisPushSubscription.fromJson(Map<String, dynamic> json) {
     _rejectUnknownKeys(json, const {
       'filter',
       'class',
@@ -159,19 +160,21 @@ class BuzzPushSubscription {
         'Push subscription suppress must be an object.',
       );
     }
-    return BuzzPushSubscription(
-      filter: BuzzPushFilter.fromJson(Map<String, dynamic>.from(filter)),
+    return ColmenisPushSubscription(
+      filter: ColmenisPushFilter.fromJson(Map<String, dynamic>.from(filter)),
       notificationClass: notificationClass,
       ignore: [
         for (final raw in ignore as List<dynamic>? ?? const [])
           if (raw is Map)
-            BuzzPushFilter.fromJson(Map<String, dynamic>.from(raw))
+            ColmenisPushFilter.fromJson(Map<String, dynamic>.from(raw))
           else
             throw const FormatException('Malformed push ignore filter.'),
       ],
       suppress: suppress == null
           ? null
-          : BuzzPushSuppression.fromJson(Map<String, dynamic>.from(suppress)),
+          : ColmenisPushSuppression.fromJson(
+              Map<String, dynamic>.from(suppress),
+            ),
     );
   }
 }
@@ -179,10 +182,10 @@ class BuzzPushSubscription {
 /// Desired and relay-accepted lease subscriptions are intentionally separate.
 /// Keeping both sets makes relay rejection or expiry detectable instead of
 /// assuming the desired lease was accepted unchanged.
-class BuzzPushLeaseSubscriptionState {
-  final BuzzPushLeaseSubscriptionAuthority authority;
-  final List<BuzzPushSubscription> desired;
-  final List<BuzzPushSubscription>? accepted;
+class ColmenisPushLeaseSubscriptionState {
+  final ColmenisPushLeaseSubscriptionAuthority authority;
+  final List<ColmenisPushSubscription> desired;
+  final List<ColmenisPushSubscription>? accepted;
 
   /// Monotonic generation of the relay-facing kind-30350 lease.
   final int? acceptedGeneration;
@@ -199,7 +202,7 @@ class BuzzPushLeaseSubscriptionState {
   /// lost is safely superseded without weakening strict relay monotonicity.
   final int? pendingTombstoneGeneration;
 
-  const BuzzPushLeaseSubscriptionState.desired({
+  const ColmenisPushLeaseSubscriptionState.desired({
     this.desired = const [],
     this.accepted,
     this.acceptedGeneration,
@@ -211,15 +214,15 @@ class BuzzPushLeaseSubscriptionState {
                  generationCursor != null &&
                  pendingTombstoneGeneration <= generationCursor),
        ),
-       authority = BuzzPushLeaseSubscriptionAuthority.desired;
+       authority = ColmenisPushLeaseSubscriptionAuthority.desired;
 
-  BuzzPushLeaseSubscriptionState.accepted({
-    required Iterable<BuzzPushSubscription> desired,
-    required Iterable<BuzzPushSubscription> acceptedSubscriptions,
+  ColmenisPushLeaseSubscriptionState.accepted({
+    required Iterable<ColmenisPushSubscription> desired,
+    required Iterable<ColmenisPushSubscription> acceptedSubscriptions,
     required this.acceptedGeneration,
     this.generationCursor,
     this.pendingTombstoneGeneration,
-  }) : authority = BuzzPushLeaseSubscriptionAuthority.accepted,
+  }) : authority = ColmenisPushLeaseSubscriptionAuthority.accepted,
        desired = List.unmodifiable(desired),
        accepted = List.unmodifiable(acceptedSubscriptions) {
     if (acceptedGeneration == null || acceptedGeneration! <= 0) {
@@ -247,26 +250,26 @@ class BuzzPushLeaseSubscriptionState {
     }
   }
 
-  List<BuzzPushSubscription> get authoritative => switch (authority) {
-    BuzzPushLeaseSubscriptionAuthority.desired => desired,
-    BuzzPushLeaseSubscriptionAuthority.accepted => accepted!,
+  List<ColmenisPushSubscription> get authoritative => switch (authority) {
+    ColmenisPushLeaseSubscriptionAuthority.desired => desired,
+    ColmenisPushLeaseSubscriptionAuthority.accepted => accepted!,
   };
 
-  BuzzPushLeaseSubscriptionState withDesired(
-    Iterable<BuzzPushSubscription> subscriptions,
+  ColmenisPushLeaseSubscriptionState withDesired(
+    Iterable<ColmenisPushSubscription> subscriptions,
   ) {
-    final updated = List<BuzzPushSubscription>.unmodifiable(subscriptions);
+    final updated = List<ColmenisPushSubscription>.unmodifiable(subscriptions);
     return switch (authority) {
-      BuzzPushLeaseSubscriptionAuthority.desired =>
-        BuzzPushLeaseSubscriptionState.desired(
+      ColmenisPushLeaseSubscriptionAuthority.desired =>
+        ColmenisPushLeaseSubscriptionState.desired(
           desired: updated,
           accepted: accepted,
           acceptedGeneration: acceptedGeneration,
           generationCursor: generationCursor,
           pendingTombstoneGeneration: pendingTombstoneGeneration,
         ),
-      BuzzPushLeaseSubscriptionAuthority.accepted =>
-        BuzzPushLeaseSubscriptionState.accepted(
+      ColmenisPushLeaseSubscriptionAuthority.accepted =>
+        ColmenisPushLeaseSubscriptionState.accepted(
           desired: updated,
           acceptedSubscriptions: accepted!,
           acceptedGeneration: acceptedGeneration,
@@ -276,10 +279,10 @@ class BuzzPushLeaseSubscriptionState {
     };
   }
 
-  BuzzPushLeaseSubscriptionState withAccepted({
-    required Iterable<BuzzPushSubscription> subscriptions,
+  ColmenisPushLeaseSubscriptionState withAccepted({
+    required Iterable<ColmenisPushSubscription> subscriptions,
     required int generation,
-  }) => BuzzPushLeaseSubscriptionState.accepted(
+  }) => ColmenisPushLeaseSubscriptionState.accepted(
     desired: desired,
     acceptedSubscriptions: subscriptions,
     acceptedGeneration: generation,
@@ -293,23 +296,23 @@ class BuzzPushLeaseSubscriptionState {
         : null,
   );
 
-  BuzzPushLeaseSubscriptionState withReservedGeneration(int generation) {
+  ColmenisPushLeaseSubscriptionState withReservedGeneration(int generation) {
     if (generation <= (generationCursor ?? acceptedGeneration ?? 0)) {
       throw const FormatException(
         'Reserved push lease generation must advance monotonically.',
       );
     }
     return switch (authority) {
-      BuzzPushLeaseSubscriptionAuthority.desired =>
-        BuzzPushLeaseSubscriptionState.desired(
+      ColmenisPushLeaseSubscriptionAuthority.desired =>
+        ColmenisPushLeaseSubscriptionState.desired(
           desired: desired,
           accepted: accepted,
           acceptedGeneration: acceptedGeneration,
           generationCursor: generation,
           pendingTombstoneGeneration: pendingTombstoneGeneration,
         ),
-      BuzzPushLeaseSubscriptionAuthority.accepted =>
-        BuzzPushLeaseSubscriptionState.accepted(
+      ColmenisPushLeaseSubscriptionAuthority.accepted =>
+        ColmenisPushLeaseSubscriptionState.accepted(
           desired: desired,
           acceptedSubscriptions: accepted!,
           acceptedGeneration: acceptedGeneration,
@@ -319,13 +322,13 @@ class BuzzPushLeaseSubscriptionState {
     };
   }
 
-  BuzzPushLeaseSubscriptionState withPendingTombstone(int generation) {
+  ColmenisPushLeaseSubscriptionState withPendingTombstone(int generation) {
     if (generation <= (generationCursor ?? acceptedGeneration ?? 0)) {
       throw const FormatException(
         'Pending push tombstone generation must advance monotonically.',
       );
     }
-    return BuzzPushLeaseSubscriptionState.desired(
+    return ColmenisPushLeaseSubscriptionState.desired(
       desired: desired,
       accepted: accepted,
       acceptedGeneration: acceptedGeneration,
@@ -336,12 +339,12 @@ class BuzzPushLeaseSubscriptionState {
 
   /// Migrates a generation reserved by an older client before the explicit
   /// tombstone journal field existed.
-  BuzzPushLeaseSubscriptionState withPendingTombstoneAtCursor() {
+  ColmenisPushLeaseSubscriptionState withPendingTombstoneAtCursor() {
     final generation = generationCursor;
     if (generation == null || generation <= (acceptedGeneration ?? 0)) {
       return this;
     }
-    return BuzzPushLeaseSubscriptionState.desired(
+    return ColmenisPushLeaseSubscriptionState.desired(
       desired: desired,
       accepted: accepted,
       acceptedGeneration: acceptedGeneration,
@@ -350,12 +353,12 @@ class BuzzPushLeaseSubscriptionState {
     );
   }
 
-  BuzzPushLeaseSubscriptionState withAcceptedTombstone(int generation) {
+  ColmenisPushLeaseSubscriptionState withAcceptedTombstone(int generation) {
     if (generation != pendingTombstoneGeneration ||
         generation < (acceptedGeneration ?? 0)) {
       return this;
     }
-    return BuzzPushLeaseSubscriptionState.desired(
+    return ColmenisPushLeaseSubscriptionState.desired(
       desired: desired,
       acceptedGeneration: generation,
       generationCursor:
@@ -376,7 +379,9 @@ class BuzzPushLeaseSubscriptionState {
       'pendingTombstoneGeneration': pendingTombstoneGeneration,
   };
 
-  factory BuzzPushLeaseSubscriptionState.fromJson(Map<String, dynamic> json) {
+  factory ColmenisPushLeaseSubscriptionState.fromJson(
+    Map<String, dynamic> json,
+  ) {
     _rejectUnknownKeys(json, const {
       'authority',
       'desired',
@@ -424,7 +429,7 @@ class BuzzPushLeaseSubscriptionState {
       );
     }
     return switch (authority) {
-      'desired' => BuzzPushLeaseSubscriptionState.desired(
+      'desired' => ColmenisPushLeaseSubscriptionState.desired(
         desired: desired,
         accepted: accepted,
         acceptedGeneration: acceptedGeneration as int?,
@@ -432,7 +437,7 @@ class BuzzPushLeaseSubscriptionState {
         pendingTombstoneGeneration: pendingTombstoneGeneration as int?,
       ),
       'accepted' when accepted != null && acceptedGeneration is int =>
-        BuzzPushLeaseSubscriptionState.accepted(
+        ColmenisPushLeaseSubscriptionState.accepted(
           desired: desired,
           acceptedSubscriptions: accepted,
           acceptedGeneration: acceptedGeneration,
@@ -447,7 +452,7 @@ class BuzzPushLeaseSubscriptionState {
   }
 }
 
-List<BuzzPushSubscription> buildDesiredBuzzPushSubscriptions({
+List<ColmenisPushSubscription> buildDesiredColmenisPushSubscriptions({
   required String myPubkey,
   Iterable<String> channelIds = const [],
   Iterable<String> mutedChannelIds = const [],
@@ -464,28 +469,28 @@ List<BuzzPushSubscription> buildDesiredBuzzPushSubscriptions({
     for (final id in mutedChannelIds)
       if (normalizedChannelIds.contains(id.toLowerCase())) id.toLowerCase(),
   }.toList()..sort();
-  final mutedIgnoreFilters = <BuzzPushFilter>[];
-  for (final chunk in _chunks(activeMuted, buzzPushChannelChunkSize)) {
+  final mutedIgnoreFilters = <ColmenisPushFilter>[];
+  for (final chunk in _chunks(activeMuted, colmenisPushChannelChunkSize)) {
     mutedIgnoreFilters.add(
-      BuzzPushFilter(kinds: buzzPushChannelKinds, hTags: chunk),
+      ColmenisPushFilter(kinds: colmenisPushChannelKinds, hTags: chunk),
     );
   }
-  if (mutedIgnoreFilters.length + 1 > buzzPushMaxIgnoreFilters) {
+  if (mutedIgnoreFilters.length + 1 > colmenisPushMaxIgnoreFilters) {
     throw const FormatException('Too many muted channels for a push lease.');
   }
 
-  final selfAuthored = BuzzPushFilter(
-    kinds: buzzPushRenderableKinds,
+  final selfAuthored = ColmenisPushFilter(
+    kinds: colmenisPushRenderableKinds,
     authors: [normalizedPubkey],
   );
   final ignores = [selfAuthored, ...mutedIgnoreFilters];
-  const suppression = BuzzPushSuppression(
-    pTagsMax: buzzPushHellthreadParticipantLimit,
+  const suppression = ColmenisPushSuppression(
+    pTagsMax: colmenisPushHellthreadParticipantLimit,
   );
-  final subscriptions = <BuzzPushSubscription>[
-    BuzzPushSubscription(
-      filter: BuzzPushFilter(
-        kinds: buzzPushSelfDirectedKinds,
+  final subscriptions = <ColmenisPushSubscription>[
+    ColmenisPushSubscription(
+      filter: ColmenisPushFilter(
+        kinds: colmenisPushSelfDirectedKinds,
         pTags: [normalizedPubkey],
       ),
       notificationClass: 'default',
@@ -496,30 +501,33 @@ List<BuzzPushSubscription> buildDesiredBuzzPushSubscriptions({
 
   final channels = normalizedChannelIds.difference(activeMuted.toSet()).toList()
     ..sort();
-  for (final chunk in _chunks(channels, buzzPushChannelChunkSize)) {
+  for (final chunk in _chunks(channels, colmenisPushChannelChunkSize)) {
     subscriptions.add(
-      BuzzPushSubscription(
-        filter: BuzzPushFilter(kinds: buzzPushChannelKinds, hTags: chunk),
+      ColmenisPushSubscription(
+        filter: ColmenisPushFilter(
+          kinds: colmenisPushChannelKinds,
+          hTags: chunk,
+        ),
         notificationClass: 'default',
         ignore: ignores,
         suppress: suppression,
       ),
     );
   }
-  if (subscriptions.length > buzzPushMaxSubscriptions) {
+  if (subscriptions.length > colmenisPushMaxSubscriptions) {
     throw const FormatException('Too many channels for a push lease.');
   }
   return List.unmodifiable(subscriptions);
 }
 
-String buzzPushSubscriptionsFingerprint(
-  List<BuzzPushSubscription> subscriptions,
+String colmenisPushSubscriptionsFingerprint(
+  List<ColmenisPushSubscription> subscriptions,
 ) => jsonEncode([
   for (final subscription in subscriptions) subscription.toJson(),
 ]);
 
-String buzzPushSubscriptionStateFingerprint(
-  BuzzPushLeaseSubscriptionState state,
+String colmenisPushSubscriptionStateFingerprint(
+  ColmenisPushLeaseSubscriptionState state,
 ) => jsonEncode(state.toJson());
 
 List<List<String>> _chunks(List<String> values, int size) => [
@@ -555,7 +563,7 @@ List<String>? _optionalStringList(Map<String, dynamic> json, String key) {
   return raw.cast<String>();
 }
 
-List<BuzzPushSubscription> _subscriptionList(
+List<ColmenisPushSubscription> _subscriptionList(
   Object? raw,
   String label, {
   bool allowEmpty = false,
@@ -566,7 +574,7 @@ List<BuzzPushSubscription> _subscriptionList(
   return [
     for (final item in raw)
       if (item is Map)
-        BuzzPushSubscription.fromJson(Map<String, dynamic>.from(item))
+        ColmenisPushSubscription.fromJson(Map<String, dynamic>.from(item))
       else
         throw FormatException('Malformed $label subscription.'),
   ];

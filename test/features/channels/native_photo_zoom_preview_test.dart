@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 
-import 'package:buzz/features/channels/native_photo_zoom_preview.dart';
+import 'package:colmenis/features/channels/native_photo_zoom_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

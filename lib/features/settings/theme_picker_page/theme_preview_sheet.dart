@@ -21,7 +21,7 @@ class _ThemePreviewExperience extends HookConsumerWidget {
       ThemeMode.system => platformBrightness,
     };
     final selectedEntry = findTheme(
-      brightness == Brightness.dark ? buzzDarkThemeName : buzzThemeName,
+      brightness == Brightness.dark ? colmenisDarkThemeName : colmenisThemeName,
     )!;
     final selectedBaseScheme = brightness == Brightness.dark
         ? darkColorScheme
@@ -47,8 +47,8 @@ class _ThemePreviewExperience extends HookConsumerWidget {
           .setPreference(
             CommunityThemePreference(
               theme: draftMode.value == ThemeMode.dark
-                  ? buzzDarkThemeName
-                  : buzzThemeName,
+                  ? colmenisDarkThemeName
+                  : colmenisThemeName,
               accent: chatColorChoices[draftAccent.value].wireValue,
               followSystem: draftMode.value == ThemeMode.system,
             ),
@@ -360,7 +360,7 @@ class _ThemePreviewCloseButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(Radii.dialog),
           ),
         ),
-        icon: const Icon(BuzzIcons.x, size: 24),
+        icon: const Icon(ColmenisIcons.x, size: 24),
       ),
     );
   }
@@ -481,9 +481,9 @@ class _AppearanceCycleAction extends StatelessWidget {
   final VoidCallback onTap;
 
   IconData get _icon => switch (mode) {
-    ThemeMode.light => BuzzIcons.sun,
-    ThemeMode.dark => BuzzIcons.moon,
-    ThemeMode.system => BuzzIcons.sunMoon,
+    ThemeMode.light => ColmenisIcons.sun,
+    ThemeMode.dark => ColmenisIcons.moon,
+    ThemeMode.system => ColmenisIcons.sunMoon,
   };
 
   IosGlassNavigationIcon get _iosIcon => switch (mode) {

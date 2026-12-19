@@ -7,7 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../emoji/emoji_data.dart';
 import '../emoji/emoji_search.dart';
 import '../theme/theme.dart';
-import '../theme/buzz_icons.dart';
+import '../theme/colmenis_icons.dart';
 import 'avatar_background_grid.dart';
 import 'avatar_editor_options.dart';
 import 'avatar_editor_option_button.dart';
@@ -149,7 +149,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                                         borderSide: BorderSide.none,
                                       ),
                                       prefixIcon: const Icon(
-                                        BuzzIcons.search,
+                                        ColmenisIcons.search,
                                         size: 20,
                                       ),
                                       suffixIcon: searchController.text.isEmpty
@@ -158,7 +158,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                                               tooltip: 'Clear search',
                                               onPressed: searchController.clear,
                                               icon: const Icon(
-                                                BuzzIcons.x,
+                                                ColmenisIcons.x,
                                                 size: 18,
                                               ),
                                             ),
@@ -238,7 +238,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                   options: [
                     AvatarEditorOptionButton(
                       key: const ValueKey('emoji-editor-background'),
-                      icon: BuzzIcons.palette,
+                      icon: ColmenisIcons.palette,
                       iosIcon: IosGlassNavigationIcon.palette,
                       label: 'Background',
                       selected: activeSection == EmojiEditorSection.background,
@@ -248,7 +248,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                     ),
                     AvatarEditorOptionButton(
                       key: const ValueKey('emoji-editor-emoji'),
-                      icon: BuzzIcons.smile,
+                      icon: ColmenisIcons.smile,
                       iosIcon: IosGlassNavigationIcon.emoji,
                       label: 'Emoji',
                       selected: activeSection == EmojiEditorSection.emoji,
@@ -301,7 +301,7 @@ class _AvatarSkinToneSelector extends StatelessWidget {
                 Expanded(child: Text(tone.label)),
                 if (index == value)
                   Icon(
-                    BuzzIcons.check,
+                    ColmenisIcons.check,
                     size: 18,
                     color: context.colors.primary,
                   ),

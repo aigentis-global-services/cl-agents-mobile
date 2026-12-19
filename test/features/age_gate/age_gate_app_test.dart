@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
 
-import 'package:buzz/app.dart';
-import 'package:buzz/features/age_gate/age_restriction_page.dart';
-import 'package:buzz/features/age_gate/age_signal_push_bootstrap.dart';
-import 'package:buzz/features/age_gate/age_signal_provider.dart';
-import 'package:buzz/features/channels/unread_badge/unread_badge_provider.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/features/pairing/pairing_provider.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/huddle/huddle.dart';
+import 'package:colmenis/app.dart';
+import 'package:colmenis/features/age_gate/age_restriction_page.dart';
+import 'package:colmenis/features/age_gate/age_signal_push_bootstrap.dart';
+import 'package:colmenis/features/age_gate/age_signal_provider.dart';
+import 'package:colmenis/features/channels/unread_badge/unread_badge_provider.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/huddle/huddle.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import '../../shared/community/community_storage_test.dart'
     show FakeSecureStorage;
-import 'package:buzz/shared/push/push_bootstrap.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/shared/push/push_bootstrap.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -329,7 +329,7 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(HomePage), findsOneWidget);
-      expect(find.byType(BuzzPushBootstrap), findsOneWidget);
+      expect(find.byType(ColmenisPushBootstrap), findsOneWidget);
       expect(relaySession.builds, 1);
       expect(requests, 1);
 
@@ -356,7 +356,7 @@ void main() {
       );
       expect(find.byType(HomePage), restricted ? findsNothing : findsOneWidget);
       expect(
-        find.byType(BuzzPushBootstrap),
+        find.byType(ColmenisPushBootstrap),
         restricted ? findsNothing : findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox.shrink());

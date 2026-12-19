@@ -6,7 +6,7 @@ import '../../shared/theme/theme_provider.dart';
 
 /// Local onboarding belongs to one account, community, and conversation.
 String bestieWelcomeKey(MeSync scope, String channelId) =>
-    'buzz-bestie-welcome.v1:${Uri.encodeComponent(scope.community)}:'
+    'colmenis-bestie-welcome.v1:${Uri.encodeComponent(scope.community)}:'
     '${scope.pubkey}:$channelId';
 
 /// Reads the local welcome independently of the currently selected Bestie.

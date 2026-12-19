@@ -10,7 +10,7 @@ final class NativePhotoZoomCoordinator {
   private var activeSession: Int?
 
   init(messenger: FlutterBinaryMessenger, parentViewController: UIViewController?) {
-    channel = FlutterMethodChannel(name: "buzz/native_photo_zoom", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "colmenis/native_photo_zoom", binaryMessenger: messenger)
     parent = parentViewController
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { result("unavailable"); return }
@@ -651,7 +651,7 @@ private final class NativePhotoPage: UIViewController, UIScrollViewDelegate {
   @objc private func toggleZoom() { scroll.setZoomScale(scroll.zoomScale > 1 ? 1 : 2.5, animated: !UIAccessibility.isReduceMotionEnabled) }
 }
 
-// Native counterpart of BuzzLoadingIndicator: 44pt white quarter arc, 4pt
+// Native counterpart of ColmenisLoadingIndicator: 44pt white quarter arc, 4pt
 // stroke, 10% track and a linear 500ms turn, as used by the Flutter video viewer.
 private final class NativeGalleryLoadingIndicator: UIView {
   private let track = CAShapeLayer()

@@ -175,7 +175,7 @@ HostedFlow createHostedFlow(
 Future<void> offerHostedProfile(
   Ref ref,
   HostedFlow flow,
-  BuzzDeepLink link,
+  ColmenisDeepLink link,
   String pubkey,
   bool Function() isCurrent,
 ) async {

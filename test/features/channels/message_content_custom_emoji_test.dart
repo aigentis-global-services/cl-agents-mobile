@@ -1,8 +1,8 @@
-import 'package:buzz/features/channels/message_content.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_render.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/message_content.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_render.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
@@ -37,7 +37,7 @@ Widget _testable(String content, {List<List<String>> tags = const []}) {
 }
 
 void main() {
-  // Regression: https://github.com/block/buzz/issues/6124
+  // Regression: upstream issue #6124
   //
   // A custom-emoji WidgetSpan inside a link's own WidgetSpan does not paint on
   // iOS, so the whole link renders as nothing. `CustomEmojiMd` opts out of

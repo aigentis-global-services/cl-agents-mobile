@@ -5,8 +5,8 @@ const colmenisNavy = Color(0xFF0A2431);
 const colmenisHoney = Color(0xFFDDA04A);
 const colmenisWhite = Color(0xFFFFFFFF);
 
-// Buzz desktop design-system tokens: neutral surfaces/text and Radix status roles.
-// Source: buzz-app/src/shared/design-system/styles/tokens.css.
+// Colmenis desktop design-system tokens: neutral surfaces/text and Radix status roles.
+// Source: colmenis-app/src/shared/design-system/styles/tokens.css.
 const lightColorScheme = ColorScheme(
   brightness: Brightness.light,
   primary: colmenisNavy,

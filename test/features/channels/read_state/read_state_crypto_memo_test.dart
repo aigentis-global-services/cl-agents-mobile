@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:buzz/shared/crypto/nip44.dart';
-import 'package:buzz/shared/read_state/read_state_format.dart';
-import 'package:buzz/shared/read_state/read_state_manager.dart';
-import 'package:buzz/shared/read_state/read_state_storage.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/crypto/nip44.dart';
+import 'package:colmenis/shared/read_state/read_state_format.dart';
+import 'package:colmenis/shared/read_state/read_state_manager.dart';
+import 'package:colmenis/shared/read_state/read_state_storage.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';

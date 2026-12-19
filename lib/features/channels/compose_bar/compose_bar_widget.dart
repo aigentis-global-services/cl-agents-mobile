@@ -640,7 +640,7 @@ class ComposeBar extends HookConsumerWidget {
       } catch (_) {
         // Nothing was sent and the draft is untouched, so Retry sends it again.
         if (context.mounted) {
-          showBuzzToast(
+          showColmenisToast(
             context,
             'Not sent. Couldn’t check members.',
             kind: ToastKind.error,

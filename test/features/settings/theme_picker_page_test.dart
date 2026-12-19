@@ -1,9 +1,9 @@
-import 'package:buzz/features/settings/theme_picker_page.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/theme_picker_page.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
-import 'package:buzz/shared/widgets/ios_glass_navigation_button.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/ios_glass_navigation_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -117,7 +117,7 @@ void main() {
           expect(modeButton().icon, IosGlassNavigationIcon.sun);
           expect(notifier.preferenceWrites, 0);
           final preview = tester.getRect(
-            find.byKey(const ValueKey('theme-preview-page-$buzzThemeName')),
+            find.byKey(const ValueKey('theme-preview-page-$colmenisThemeName')),
           );
           expect(preview.left, greaterThanOrEqualTo(left ? 76 : 0));
           expect(
@@ -126,7 +126,7 @@ void main() {
           );
           final images = tester.getCenter(
             find.byKey(
-              const ValueKey('theme-device-pair-preview-$buzzThemeName'),
+              const ValueKey('theme-device-pair-preview-$colmenisThemeName'),
             ),
           );
           expect(images.dy, closeTo(size.height / 2, 1));
@@ -188,7 +188,7 @@ void main() {
             chatColorForScheme(lightColorScheme, jade),
           );
           expect(
-            find.byKey(const ValueKey('theme-preview-name-$buzzThemeName')),
+            find.byKey(const ValueKey('theme-preview-name-$colmenisThemeName')),
             findsNothing,
           );
         }
@@ -209,7 +209,7 @@ void main() {
   testWidgets('one Home and Chat pair replaces the theme carousel', (
     tester,
   ) async {
-    await _pumpPicker(tester, prefs: {'buzz_color_scheme': 'dracula'});
+    await _pumpPicker(tester, prefs: {'colmenis_color_scheme': 'dracula'});
     expect(find.byType(PageView), findsNothing);
     expect(find.bySemanticsLabel('Home preview'), findsOneWidget);
     expect(find.bySemanticsLabel('Chat preview'), findsOneWidget);
@@ -250,7 +250,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(notifier.preferenceWrites, 1);
     expect(notifier.lastPreference?.mode, ThemeMode.dark);
-    expect(notifier.lastPreference?.theme, buzzDarkThemeName);
+    expect(notifier.lastPreference?.theme, colmenisDarkThemeName);
     expect(notifier.lastPreference?.accent, chatColorChoices[green].wireValue);
   });
 

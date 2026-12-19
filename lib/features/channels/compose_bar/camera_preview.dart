@@ -207,7 +207,7 @@ class _CameraPlaceholder extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Grid.sm),
           child: isInitializing
-              ? const BuzzLoadingIndicator(
+              ? const ColmenisLoadingIndicator(
                   size: 44,
                   color: Colors.white,
                   semanticLabel: 'Starting camera',
@@ -216,7 +216,7 @@ class _CameraPlaceholder extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      BuzzIcons.cameraOff,
+                      ColmenisIcons.cameraOff,
                       color: Colors.white,
                       size: 28,
                     ),
@@ -309,7 +309,7 @@ class _CameraCloseButton extends StatelessWidget {
           ),
           foregroundColor: Colors.white,
         ),
-        icon: Icon(BuzzIcons.arrowLeft, size: 24),
+        icon: Icon(ColmenisIcons.arrowLeft, size: 24),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:share_plus/share_plus.dart';
@@ -90,7 +90,7 @@ Future<void> showMessageActions({
   final restoreFocusOnCancel = composerFocusNode?.hasFocus ?? false;
   composerFocusNode?.unfocus();
 
-  final selectedAction = await showBuzzModalBottomSheet<bool>(
+  final selectedAction = await showColmenisModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -155,7 +155,7 @@ Future<void> showMessageActions({
                       children: [
                         // Export: take the content out of the conversation.
                         ListTile(
-                          leading: const Icon(BuzzIcons.copy),
+                          leading: const Icon(ColmenisIcons.copy),
                           title: const Text('Copy text'),
                           onTap: () {
                             if (!_selectMessageAction(sheetContext)) return;
@@ -165,7 +165,7 @@ Future<void> showMessageActions({
                           },
                         ),
                         ListTile(
-                          leading: const Icon(BuzzIcons.messageCircle),
+                          leading: const Icon(ColmenisIcons.messageCircle),
                           title: const Text('Start Solo chat'),
                           onTap: () {
                             if (!_selectMessageAction(sheetContext)) return;
@@ -191,7 +191,7 @@ Future<void> showMessageActions({
                     SheetActionSection(
                       children: [
                         ListTile(
-                          leading: const Icon(BuzzIcons.pencil),
+                          leading: const Icon(ColmenisIcons.pencil),
                           title: const Text('Edit message'),
                           onTap: () {
                             if (!_selectMessageAction(sheetContext)) return;
@@ -205,7 +205,7 @@ Future<void> showMessageActions({
                         ),
                         ListTile(
                           leading: Icon(
-                            BuzzIcons.trash2,
+                            ColmenisIcons.trash2,
                             color: sheetContext.colors.error,
                           ),
                           title: Text(
@@ -247,7 +247,7 @@ void showImageActions({
   required bool canManageMessage,
   VoidCallback? onDeleted,
 }) {
-  showBuzzModalBottomSheet<void>(
+  showColmenisModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -269,7 +269,7 @@ void showImageActions({
                 SheetActionSection(
                   children: [
                     ListTile(
-                      leading: const Icon(BuzzIcons.download),
+                      leading: const Icon(ColmenisIcons.download),
                       title: const Text('Save image'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -277,7 +277,7 @@ void showImageActions({
                       },
                     ),
                     ListTile(
-                      leading: const Icon(BuzzIcons.share2),
+                      leading: const Icon(ColmenisIcons.share2),
                       title: const Text('Share image'),
                       onTap: () {
                         final renderBox =
@@ -298,7 +298,7 @@ void showImageActions({
                       },
                     ),
                     ListTile(
-                      leading: const Icon(BuzzIcons.link2),
+                      leading: const Icon(ColmenisIcons.link2),
                       title: const Text('Copy image link'),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -316,7 +316,7 @@ void showImageActions({
                     children: [
                       ListTile(
                         leading: Icon(
-                          BuzzIcons.trash2,
+                          ColmenisIcons.trash2,
                           color: sheetContext.colors.error,
                         ),
                         title: Text(
@@ -400,7 +400,7 @@ String downloadedImageFilename(String imageUrl, String? contentType) {
     'image/webp' => '.webp',
     _ => '.jpg',
   };
-  return 'buzz-${DateTime.now().millisecondsSinceEpoch}$extension';
+  return 'colmenis-${DateTime.now().millisecondsSinceEpoch}$extension';
 }
 
 Future<void> _saveImageToPhotos(WidgetRef ref, String imageUrl) async {
@@ -560,7 +560,7 @@ bool messageActionShowsUnread(
   );
 }
 
-/// Canonical `buzz://message` link for a timeline message, including thread
+/// Canonical `colmenis://message` link for a timeline message, including thread
 /// context when the message is a reply.
 String messageLinkFor({
   required TimelineMessage message,
@@ -597,7 +597,7 @@ class _MarkReadUnreadTile extends ConsumerWidget {
     );
 
     return ListTile(
-      leading: Icon(unread ? BuzzIcons.mailCheck : BuzzIcons.mailOpen),
+      leading: Icon(unread ? ColmenisIcons.mailCheck : ColmenisIcons.mailOpen),
       title: Text(unread ? 'Mark read' : 'Mark unread'),
       onTap: () {
         if (!_selectMessageAction(context)) return;
@@ -638,7 +638,7 @@ class _FollowThreadTile extends ConsumerWidget {
     final following = follows.isFollowing(rootId);
 
     return ListTile(
-      leading: Icon(following ? BuzzIcons.bellOff : BuzzIcons.bellRing),
+      leading: Icon(following ? ColmenisIcons.bellOff : ColmenisIcons.bellRing),
       title: Text(following ? 'Unfollow thread' : 'Follow thread'),
       onTap: () {
         if (!_selectMessageAction(context)) return;
@@ -684,7 +684,7 @@ class _MessageQuickActionsRow extends ConsumerWidget {
     final tiles = <Widget>[
       if (messages != null && startsThreads)
         _MessageQuickActionTile(
-          icon: BuzzIcons.messageSquareReply,
+          icon: ColmenisIcons.messageSquareReply,
           label: 'Reply',
           onTap: () {
             if (!_selectMessageAction(context)) return;
@@ -703,7 +703,7 @@ class _MessageQuickActionsRow extends ConsumerWidget {
           },
         ),
       _MessageQuickActionTile(
-        icon: BuzzIcons.link2,
+        icon: ColmenisIcons.link2,
         label: 'Copy link',
         onTap: () {
           if (!_selectMessageAction(context)) return;
@@ -716,7 +716,7 @@ class _MessageQuickActionsRow extends ConsumerWidget {
       ),
       if (canRemind)
         _MessageQuickActionTile(
-          icon: BuzzIcons.clock,
+          icon: ColmenisIcons.clock,
           label: 'Remind me',
           onTap: () {
             final rootContext = Navigator.of(
@@ -891,7 +891,7 @@ void _showEditSheet({
   required String channelId,
 }) {
   final controller = TextEditingController(text: message.content);
-  showBuzzModalBottomSheet<void>(
+  showColmenisModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -958,7 +958,7 @@ void _confirmDelete({
   required String messageId,
   VoidCallback? onDeleted,
 }) {
-  showBuzzDialog<void>(
+  showColmenisDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('Delete message'),

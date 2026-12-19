@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/community/community_membership_provider.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/community/community_membership_provider.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,8 +55,8 @@ void main() {
     expect(find.text('v0.16.0 (432)'), findsNothing);
     expect(find.byTooltip('Close settings'), findsOneWidget);
     metadata.complete({
-      'appName': 'Buzz',
-      'packageName': 'xyz.block.buzz',
+      'appName': 'Colmenis',
+      'packageName': 'com.colmenis.mobile',
       'version': '0.16.0',
       'buildNumber': '432',
       'buildSignature': '',

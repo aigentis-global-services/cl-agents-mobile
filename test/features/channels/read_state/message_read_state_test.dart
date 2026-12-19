@@ -1,6 +1,6 @@
-import 'package:buzz/shared/read_state/message_read_state.dart';
-import 'package:buzz/shared/read_state/read_state_format.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/shared/read_state/message_read_state.dart';
+import 'package:colmenis/shared/read_state/read_state_format.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ReadStateState _state(

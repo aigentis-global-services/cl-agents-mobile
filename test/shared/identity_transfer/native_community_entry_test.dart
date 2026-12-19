@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/identity_transfer/native_community_entry.dart';
-import 'package:buzz/shared/hosted/device_identity_source.dart';
+import 'package:colmenis/shared/identity_transfer/native_community_entry.dart';
+import 'package:colmenis/shared/hosted/device_identity_source.dart';
 import 'package:nostr/nostr.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('buzz/community_entry');
+  const channel = MethodChannel('colmenis/community_entry');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Completer<bool> dismissed;

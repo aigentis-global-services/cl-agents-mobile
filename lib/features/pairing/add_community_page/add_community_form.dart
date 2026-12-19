@@ -47,7 +47,7 @@ class _AddCommunityForm extends HookWidget {
         enableSuggestions: false,
         decoration: InputDecoration(
           labelText: 'Pairing code',
-          hintText: 'nostrpair://... or buzz://...',
+          hintText: 'nostrpair://... or colmenis://...',
           errorText: error.value ?? errorMessage,
         ),
         onChanged: (_) {

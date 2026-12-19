@@ -16,7 +16,7 @@ bool useCommunityLinkFocus(
   final keyboardReady = useState(false);
   final enteringLinkRef = useRef(enteringLink)..value = enteringLink;
   useEffect(() {
-    const channel = MethodChannel('buzz/community_keyboard');
+    const channel = MethodChannel('colmenis/community_keyboard');
     Timer? fallback;
     var disposed = false;
     void beginOpening() {

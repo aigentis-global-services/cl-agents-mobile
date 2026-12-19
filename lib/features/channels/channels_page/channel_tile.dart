@@ -77,8 +77,8 @@ class _ChannelTile extends ConsumerWidget {
                       alignment: Alignment.centerLeft,
                       child: Icon(
                         channel.visibility == 'private'
-                            ? BuzzIcons.lock
-                            : BuzzIcons.hash,
+                            ? ColmenisIcons.lock
+                            : ColmenisIcons.hash,
                         key: ValueKey('channel-icon-${channel.id}'),
                         size: _kChannelIconSize,
                         color: contentColor,
@@ -145,7 +145,7 @@ class _ChannelTile extends ConsumerWidget {
                     width: _kChannelIconSize,
                     child: Center(
                       child: Icon(
-                        BuzzIcons.bellOff,
+                        ColmenisIcons.bellOff,
                         size: 12,
                         color: navigationMetadataForeground(context),
                       ),

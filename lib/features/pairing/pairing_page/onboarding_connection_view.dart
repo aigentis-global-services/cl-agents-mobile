@@ -136,7 +136,7 @@ class _OnboardingConnectionView extends HookWidget {
                             maintainSize: true,
                             child: _OnboardingChoiceContainer(
                               title: 'Use a pairing code',
-                              icon: BuzzIcons.qrcode,
+                              icon: ColmenisIcons.qrcode,
                               subtitle:
                                   'Paste the pairing code from your desktop app.',
                               onTap: onPairing,
@@ -168,7 +168,7 @@ class _OnboardingConnectionView extends HookWidget {
                             child: _OnboardingChoiceContainer(
                               title: 'Enter a community link',
                               transparent: true,
-                              icon: BuzzIcons.link,
+                              icon: ColmenisIcons.link,
                               subtitle:
                                   'Join a community with its address or invite.',
                               onTap: onCommunityLink,

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
-import 'package:buzz/features/channels/empty_bestie_avatar.dart';
-import 'package:buzz/shared/agents/agent_avatar_catalog.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
+import 'package:colmenis/features/channels/empty_bestie_avatar.dart';
+import 'package:colmenis/shared/agents/agent_avatar_catalog.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

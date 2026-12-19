@@ -1,7 +1,8 @@
 part of '../pairing_page.dart';
 
-// Port of buzz.xyz's BeeSwarm flight model (2026-10-31): wandering heading,
-// periodic darting, separation, home attraction, and soft edge turns.
+// Port of the original product website's BeeSwarm flight model (2026-10-31):
+// wandering heading, periodic darting, separation, home attraction, and soft
+// edge turns.
 class _WebsiteBee {
   Offset position;
   Offset velocity = Offset.zero;

@@ -1,9 +1,9 @@
-import 'package:buzz/features/activity/activity_provider.dart';
-import 'package:buzz/features/activity/feed_item.dart';
-import 'package:buzz/features/activity/inbox_item.dart';
-import 'package:buzz/features/activity/inbox_local_state_provider.dart';
-import 'package:buzz/features/activity/inbox_unread_provider.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/features/activity/activity_provider.dart';
+import 'package:colmenis/features/activity/feed_item.dart';
+import 'package:colmenis/features/activity/inbox_item.dart';
+import 'package:colmenis/features/activity/inbox_local_state_provider.dart';
+import 'package:colmenis/features/activity/inbox_unread_provider.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 

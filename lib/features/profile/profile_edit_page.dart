@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'dart:async';
 import 'package:duo_kit/duo_kit.dart';
 
@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/profile/user_profile.dart';
 import '../../shared/relay/relay.dart';
@@ -16,7 +16,7 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_editor_options_scope.dart';
 import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/duo_toolbar.dart';
@@ -105,7 +105,7 @@ class ProfileEditPage extends HookConsumerWidget {
       required String hintText,
       required Future<void> Function(String value) onSave,
       bool multiline = false,
-    }) => showBuzzModalBottomSheet<void>(
+    }) => showColmenisModalBottomSheet<void>(
       context: context,
       title: title,
       isScrollControlled: true,
@@ -325,7 +325,7 @@ class ProfileEditPage extends HookConsumerWidget {
                         onPressed: isClosingAvatar.value
                             ? null
                             : () => unawaited(closeAvatarEditor()),
-                        icon: const Icon(BuzzIcons.arrowLeft),
+                        icon: const Icon(ColmenisIcons.arrowLeft),
                       )
               : null,
           actions: isEditingAvatar.value
@@ -623,7 +623,7 @@ class _ProfileActionPill extends StatelessWidget {
             vertical: Grid.xxs,
           ),
           child: isBusy
-              ? const BuzzLoadingIndicator(
+              ? const ColmenisLoadingIndicator(
                   size: 18,
                   semanticLabel: 'Saving profile photo',
                 )
@@ -647,7 +647,7 @@ class _EditChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Icon(
-    BuzzIcons.chevronRight,
+    ColmenisIcons.chevronRight,
     size: 18,
     color: context.colors.onSurfaceVariant,
   );

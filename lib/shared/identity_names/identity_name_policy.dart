@@ -111,7 +111,7 @@ class _Row {
 ///
 /// Display policy only: a readable owner or key suffix grants no authority.
 /// Implements contextual identity names v1. Spec and fixtures:
-/// https://github.com/block/buzz-app/blob/92c2fb2/src/bundled/identity-naming/README.md
+/// https://github.com/aigentis-global-services/cl-agents-desktop/blob/92c2fb2/src/bundled/identity-naming/README.md
 /// Omitting [candidates] selects every supplied fact; an empty set selects
 /// none.
 ///

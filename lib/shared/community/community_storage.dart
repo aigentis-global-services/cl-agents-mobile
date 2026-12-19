@@ -12,16 +12,16 @@ import '../storage/serial_queue.dart';
 import 'community.dart';
 
 class CommunityStorage {
-  static const _keyCommunities = 'buzz_communities';
-  static const _keyActiveId = 'buzz_active_community_id';
+  static const _keyCommunities = 'colmenis_communities';
+  static const _keyActiveId = 'colmenis_active_community_id';
 
   // Legacy keys for migration.
-  static const _legacyCommunities = 'buzz_workspaces';
-  static const _legacyActiveId = 'buzz_active_workspace_id';
-  static const _legacyRelayUrl = 'buzz_relay_url';
-  static const _legacyToken = 'buzz_token';
-  static const _legacyPubkey = 'buzz_pubkey';
-  static const _legacyNsec = 'buzz_nsec';
+  static const _legacyCommunities = 'colmenis_workspaces';
+  static const _legacyActiveId = 'colmenis_active_workspace_id';
+  static const _legacyRelayUrl = 'colmenis_relay_url';
+  static const _legacyToken = 'colmenis_token';
+  static const _legacyPubkey = 'colmenis_pubkey';
+  static const _legacyNsec = 'colmenis_nsec';
 
   final FlutterSecureStorage _secure;
 
@@ -110,7 +110,7 @@ class CommunityStorage {
   }
 
   static final _pendingInvites = SerialQueue();
-  static const _pendingInvitePrefix = 'buzz_pending_invite_v1_';
+  static const _pendingInvitePrefix = 'colmenis_pending_invite_v1_';
 
   static String _pendingInviteKey(String relayUrl, String code) {
     final uri = Uri.parse(relayUrl);

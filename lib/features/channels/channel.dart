@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+/// NIP-CL label that marks a private stream as a Solo chat.
+// Wire format, kept for compatibility with stored events.
+const soloChannelLabel = 'buzz.solo';
+
 const Object _sentinel = Object();
 
 /// Shown when a private-channel add is refused, so a missing Invite action
@@ -120,7 +124,7 @@ class Channel {
   bool get isEphemeral => ttlSeconds != null || ttlDeadline != null;
 
   /// Solo presentation is carried by NIP-CL metadata, not project filing.
-  bool get isSolo => isStream && isPrivate && labels.contains('buzz.solo');
+  bool get isSolo => isStream && isPrivate && labels.contains(soloChannelLabel);
 
   /// Solo inventory placement, including old mobile-created chats. Callers
   /// still enforce membership and archive visibility.

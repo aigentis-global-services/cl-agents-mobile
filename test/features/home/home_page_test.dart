@@ -1,33 +1,33 @@
-import 'package:buzz/shared/widgets/mobile_tab_footer_backdrop.dart';
-import 'package:buzz/shared/widgets/navigation_backdrop.dart';
-import 'package:buzz/shared/widgets/ios_glass_navigation_button.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/mobile_tab_footer_backdrop.dart';
+import 'package:colmenis/shared/widgets/navigation_backdrop.dart';
+import 'package:colmenis/shared/widgets/ios_glass_navigation_button.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 
 import 'dart:async';
 
-import 'package:buzz/features/channels/default_agent_launcher.dart';
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/features/channels/me/me_section.dart';
-import 'package:buzz/features/activity/activity_page.dart';
-import 'package:buzz/features/activity/inbox_unread_provider.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_detail_page.dart';
-import 'package:buzz/features/profile/profile_edit_page.dart';
-import 'package:buzz/features/channels/channels_page.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/relay/app_lifecycle_provider.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/shortcuts/home_screen_shortcuts.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/features/home/messages_filters.dart';
-import 'package:buzz/features/home/messages_navigation_bar.dart';
-import 'package:buzz/shared/widgets/ios_message_create_button.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
-import 'package:buzz/features/search/search_page.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/channels/default_agent_launcher.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/features/channels/me/me_section.dart';
+import 'package:colmenis/features/activity/activity_page.dart';
+import 'package:colmenis/features/activity/inbox_unread_provider.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_detail_page.dart';
+import 'package:colmenis/features/profile/profile_edit_page.dart';
+import 'package:colmenis/features/channels/channels_page.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/relay/app_lifecycle_provider.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/shortcuts/home_screen_shortcuts.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/features/home/messages_filters.dart';
+import 'package:colmenis/features/home/messages_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/ios_message_create_button.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/features/search/search_page.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -728,7 +728,7 @@ void main() {
     tester.view.physicalSize = const Size(402, 874);
     addTearDown(tester.view.reset);
     addTearDown(() => pendingHomeScreenShortcut.value = null);
-    const channel = MethodChannel('buzz/home_screen_shortcuts');
+    const channel = MethodChannel('colmenis/home_screen_shortcuts');
     final published = <List<String>>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
@@ -824,7 +824,7 @@ void main() {
 
     // A New DM tap with a New DM picker already open replaces it, and the
     // replacement keeps receiving the native picker's callbacks.
-    const dmBridge = MethodChannel('buzz/add_members_sheet');
+    const dmBridge = MethodChannel('colmenis/add_members_sheet');
     final dmStates = <Map<Object?, Object?>>[];
     final dmCalls = <String>[];
     String? nativeSession;

@@ -112,7 +112,7 @@ void bubbleContentTests() {
         expect(tester.widget<Text>(find.text(label)).style?.color, linkColor);
       }
       expect(
-        tester.widget<BuzzAgentIcon>(find.byType(BuzzAgentIcon)).color,
+        tester.widget<ColmenisAgentIcon>(find.byType(ColmenisAgentIcon)).color,
         linkColor,
       );
       expect(linkStyle(tester, 'Website')?.color, linkColor);

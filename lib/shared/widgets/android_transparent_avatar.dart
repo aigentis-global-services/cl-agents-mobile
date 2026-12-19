@@ -78,13 +78,13 @@ class AndroidTransparentAvatar extends HookWidget {
             Opacity(
               opacity: ready.value ? 1 : 0,
               child: AndroidView(
-                viewType: 'buzz/transparent-avatar',
+                viewType: 'colmenis/transparent-avatar',
                 creationParams: {'url': url.toString()},
                 creationParamsCodec: const StandardMessageCodec(),
                 onPlatformViewCreated: (id) {
                   if (context.mounted) {
                     channel.value = MethodChannel(
-                      'buzz/transparent-avatar/$id',
+                      'colmenis/transparent-avatar/$id',
                     );
                   }
                 },

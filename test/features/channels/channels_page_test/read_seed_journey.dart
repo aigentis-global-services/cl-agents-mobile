@@ -138,7 +138,7 @@ class _ReadSeedStore extends InMemorySharedPreferencesStore {
 
   @override
   Future<bool> setValue(String valueType, String key, Object value) async {
-    if (key.contains('buzz.nip-rs.journal.v1:')) {
+    if (key.contains('colmenis.nip-rs.journal.v1:')) {
       final contexts = (jsonDecode(value as String) as Map)['observed'] as Map;
       if (contexts.isNotEmpty) nonemptySnapshots.add(contexts.length);
     }

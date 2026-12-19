@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:buzz/features/channels/me/me_messages_provider.dart';
+import 'package:colmenis/features/channels/me/me_messages_provider.dart';
 import 'dart:collection';
 import 'dart:convert';
 
@@ -7,11 +7,11 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart' hide test;
 import 'package:flutter_test/flutter_test.dart' as flutter_test show test;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/features/channels/channel_messages_provider.dart';
-import 'package:buzz/features/channels/pending_local_messages_provider.dart';
-import 'package:buzz/features/channels/thread_replies_provider.dart';
-import 'package:buzz/features/channels/timeline_message.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/channel_messages_provider.dart';
+import 'package:colmenis/features/channels/pending_local_messages_provider.dart';
+import 'package:colmenis/features/channels/thread_replies_provider.dart';
+import 'package:colmenis/features/channels/timeline_message.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 
 import '../../helpers/thread_ids.dart';
 

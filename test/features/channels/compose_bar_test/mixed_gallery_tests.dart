@@ -79,7 +79,7 @@ void _mixedGalleryTests() {
         findsOneWidget,
       );
       await _expandComposer(tester);
-      await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+      await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
       await tester.pumpAndSettle();
       expect(service.uploaded, ['image', 'video']);
       expect(service.uploadedVideo, same(video));

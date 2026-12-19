@@ -10,7 +10,7 @@ import 'package:image/image.dart' as image;
 
 import '../theme/theme.dart';
 import 'duo_toolbar.dart';
-import 'buzz_loading_indicator.dart';
+import 'colmenis_loading_indicator.dart';
 import 'frosted_app_bar.dart';
 import 'frosted_scaffold.dart';
 
@@ -203,7 +203,7 @@ class ProfileAvatarCropPage extends HookWidget {
                 )
               : preparedBytes.value == null || dimensions == null
               ? const Center(
-                  child: BuzzLoadingIndicator(
+                  child: ColmenisLoadingIndicator(
                     color: Colors.white,
                     semanticLabel: 'Preparing photo',
                   ),
@@ -424,7 +424,7 @@ class _CropHeaderButton extends StatelessWidget {
         ),
         onPressed: onPressed,
         child: loading
-            ? const BuzzLoadingIndicator(
+            ? const ColmenisLoadingIndicator(
                 size: 18,
                 color: Colors.white,
                 semanticLabel: 'Saving photo',

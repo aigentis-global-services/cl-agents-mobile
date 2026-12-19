@@ -9,12 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image/image.dart' as image;
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../relay/relay.dart';
 import '../theme/theme.dart';
 import '../widgets/avatar_shape.dart';
-import '../widgets/buzz_loading_indicator.dart';
+import '../widgets/colmenis_loading_indicator.dart';
 import '../widgets/ios_glass_navigation_button.dart';
 import 'camera_disposal_barrier.dart';
 
@@ -440,10 +440,13 @@ class ImageAvatarCapture extends HookConsumerWidget {
                             )
                           : Center(
                               child: isInitializing.value
-                                  ? const BuzzLoadingIndicator(
+                                  ? const ColmenisLoadingIndicator(
                                       semanticLabel: 'Starting camera',
                                     )
-                                  : const Icon(BuzzIcons.cameraOff, size: 32),
+                                  : const Icon(
+                                      ColmenisIcons.cameraOff,
+                                      size: 32,
+                                    ),
                             ),
                     ),
                   ),
@@ -502,8 +505,8 @@ class ImageAvatarCapture extends HookConsumerWidget {
                               ),
                               width: sideWidth,
                               icon: isClosing.value
-                                  ? BuzzIcons.camera
-                                  : BuzzIcons.x,
+                                  ? ColmenisIcons.camera
+                                  : ColmenisIcons.x,
                               iosIcon: isClosing.value
                                   ? IosGlassNavigationIcon.camera
                                   : IosGlassNavigationIcon.close,
@@ -577,8 +580,8 @@ class ImageAvatarCapture extends HookConsumerWidget {
                               ),
                               width: sideWidth,
                               icon: isClosing.value
-                                  ? BuzzIcons.images
-                                  : BuzzIcons.switchCamera,
+                                  ? ColmenisIcons.images
+                                  : ColmenisIcons.switchCamera,
                               iosIcon: isClosing.value
                                   ? IosGlassNavigationIcon.photoLibrary
                                   : IosGlassNavigationIcon.rotateCamera,

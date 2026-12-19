@@ -9,12 +9,12 @@ import '../theme/community_theme_preference.dart';
 import 'read_state_format.dart';
 import 'read_state_time.dart';
 
-const _contextsKeyPrefix = 'buzz.channel-read-state.v2';
-const _publishableKeyPrefix = 'buzz.channel-read-state.publishable.v1';
+const _contextsKeyPrefix = 'colmenis.channel-read-state.v2';
+const _publishableKeyPrefix = 'colmenis.channel-read-state.publishable.v1';
 const _sourceCreatedAtKeyPrefix =
-    'buzz.channel-read-state.source-created-at.v1';
-const _clientIdKeyPrefix = 'buzz.nip-rs.client-id';
-const _slotIdKeyPrefix = 'buzz.nip-rs.slot-id';
+    'colmenis.channel-read-state.source-created-at.v1';
+const _clientIdKeyPrefix = 'colmenis.nip-rs.client-id';
+const _slotIdKeyPrefix = 'colmenis.nip-rs.slot-id';
 const _uuid = Uuid();
 
 /// Read marks belong to one community, so every key is scoped by relay as
@@ -109,7 +109,7 @@ class ReadStateStorage {
 
   /// The complete multi-slot journal, saved atomically as one preference.
   Map<String, Object?>? readJournal(String pubkey) {
-    final raw = _prefs.getString('buzz.nip-rs.journal.v1:$pubkey');
+    final raw = _prefs.getString('colmenis.nip-rs.journal.v1:$pubkey');
     if (raw == null) return null;
     final journal = asStringObjectMap(jsonDecode(raw));
     if (journal == null || journal['v'] != 1) {
@@ -124,7 +124,10 @@ class ReadStateStorage {
       if (owner != null && !identical(lane.owner, owner)) {
         throw StateError('Read-state journal writer retired');
       }
-      if (!await _prefs.setString('buzz.nip-rs.journal.v1:$pubkey', encoded)) {
+      if (!await _prefs.setString(
+        'colmenis.nip-rs.journal.v1:$pubkey',
+        encoded,
+      )) {
         throw StateError('Unable to persist read-state journal');
       }
     }

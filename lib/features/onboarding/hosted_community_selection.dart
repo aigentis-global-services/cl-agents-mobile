@@ -12,6 +12,7 @@ import '../../shared/community/community_grid_option.dart';
 import '../../shared/community/community_grid_add.dart';
 import '../../onboarding_app_entry.dart';
 import '../../shared/widgets/onboarding_step_page.dart';
+import '../../shared/deeplink/deep_link_scheme.dart';
 
 /// Community selection is completed before admission reveals Home.
 class HostedCommunitySelection extends HookConsumerWidget {
@@ -83,7 +84,7 @@ class HostedCommunitySelection extends HookConsumerWidget {
                 await WidgetsBinding.instance.endOfFrame;
                 pending.open(
                   Uri(
-                    scheme: 'buzz',
+                    scheme: deepLinkScheme,
                     host: 'add-community',
                     queryParameters: {
                       'relay': community.relayUrl,

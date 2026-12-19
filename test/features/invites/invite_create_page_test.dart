@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:buzz/features/invites/invite_create_page.dart';
-import 'package:buzz/features/invites/invite_create_provider.dart';
-import 'package:buzz/shared/community/community_membership_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
+import 'package:colmenis/features/invites/invite_create_page.dart';
+import 'package:colmenis/features/invites/invite_create_provider.dart';
+import 'package:colmenis/shared/community/community_membership_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:duo_kit/duo_kit.dart';
-import 'package:buzz/shared/widgets/duo_toolbar.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/duo_toolbar.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
 void main() {
@@ -238,8 +238,8 @@ void main() {
             .dx,
       ),
     );
-    expect(tester.widget<Icon>(find.byIcon(BuzzIcons.share2)).size, 22);
-    expect(tester.widget<Icon>(find.byIcon(BuzzIcons.copy)).size, 22);
+    expect(tester.widget<Icon>(find.byIcon(ColmenisIcons.share2)).size, 22);
+    expect(tester.widget<Icon>(find.byIcon(ColmenisIcons.copy)).size, 22);
     final settingsDivider = find.descendant(
       of: find.byKey(const Key('community-invite-link-settings')),
       matching: find.byType(Divider),
@@ -275,7 +275,7 @@ void main() {
       findsNothing,
     );
     expect(find.text('Role'), findsOneWidget);
-    expect(find.byIcon(BuzzIcons.shield), findsNothing);
+    expect(find.byIcon(ColmenisIcons.shield), findsNothing);
     final personDivider = find.descendant(
       of: find.byKey(const Key('community-invite-person-card')),
       matching: find.byType(Divider),
@@ -482,7 +482,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Limit number of uses'), findsNWidgets(2));
-    expect(find.byIcon(BuzzIcons.check), findsOneWidget);
+    expect(find.byIcon(ColmenisIcons.check), findsOneWidget);
     await tester.tap(find.byKey(const Key('community-invite-option-5-uses')));
     await tester.pumpAndSettle();
 
@@ -494,7 +494,7 @@ void main() {
     await tester.tap(find.byKey(const Key('community-invite-expiry-setting')));
     await tester.pumpAndSettle();
     expect(find.text('Expires after'), findsNWidgets(2));
-    expect(find.byIcon(BuzzIcons.check), findsOneWidget);
+    expect(find.byIcon(ColmenisIcons.check), findsOneWidget);
     await tester.tap(find.byKey(const Key('community-invite-option-7-days')));
     await tester.pumpAndSettle();
 

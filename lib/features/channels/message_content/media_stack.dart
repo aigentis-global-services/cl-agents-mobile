@@ -262,7 +262,7 @@ class _MessageImageStack extends HookConsumerWidget {
                         ? child
                         : const MediaLoadingPlaceholder(label: 'Loading image'),
                     errorBuilder: (_, _, _) => const _MediaPreviewFallback(
-                      icon: BuzzIcons.imageOff,
+                      icon: ColmenisIcons.imageOff,
                       label: 'Image unavailable',
                     ),
                   );

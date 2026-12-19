@@ -1,13 +1,13 @@
-import 'package:buzz/features/profile/set_status_sheet.dart';
-import 'package:buzz/features/profile/user_status.dart';
-import 'package:buzz/features/profile/user_status_provider.dart';
-import 'package:buzz/shared/custom_emoji/custom_emoji_provider.dart';
+import 'package:colmenis/features/profile/set_status_sheet.dart';
+import 'package:colmenis/features/profile/user_status.dart';
+import 'package:colmenis/features/profile/user_status_provider.dart';
+import 'package:colmenis/shared/custom_emoji/custom_emoji_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../helpers/widget_helpers.dart';
 
@@ -17,7 +17,7 @@ void main() {
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      const channel = MethodChannel('buzz/profile_text_editor');
+      const channel = MethodChannel('colmenis/profile_text_editor');
       final calls = <Map<dynamic, dynamic>>[];
       final notifier = _RecordingUserStatusNotifier()..failNext = true;
       final expiration = DateTime.now().add(const Duration(days: 3));
@@ -29,7 +29,7 @@ void main() {
             if (calls.length == 4) return null;
             return {
               'text': 'Focused',
-              'emoji': ':buzz:',
+              'emoji': ':colmenis:',
               'duration': 0,
               'expiresAt': expiration.millisecondsSinceEpoch / 1000,
               'clear': false,
@@ -65,7 +65,7 @@ void main() {
       expect(calls, hasLength(2));
       expect(calls.first['text'], 'Old');
       expect(calls[1]['text'], 'Focused');
-      expect(calls[1]['emoji'], ':buzz:');
+      expect(calls[1]['emoji'], ':colmenis:');
       expect(calls[1]['saveError'], true);
       expect(notifier.savedText, 'Focused');
       expect(
@@ -98,7 +98,7 @@ void main() {
     ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      const channel = MethodChannel('buzz/profile_text_editor');
+      const channel = MethodChannel('colmenis/profile_text_editor');
       final calls = <Map<dynamic, dynamic>>[];
       final notifier = _RecordingUserStatusNotifier();
       final expiration = DateTime.now().add(const Duration(days: 1));
@@ -195,7 +195,7 @@ void main() {
     );
   });
 
-  testWidgets('uses Buzz rows, desktop presets, and a real duration', (
+  testWidgets('uses Colmenis rows, desktop presets, and a real duration', (
     tester,
   ) async {
     final statusNotifier = _RecordingUserStatusNotifier();
@@ -250,7 +250,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('\u{1F3AF}'), findsNothing);
-    expect(find.byIcon(BuzzIcons.smilePlus), findsOneWidget);
+    expect(find.byIcon(ColmenisIcons.smilePlus), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
       'Focusing',
@@ -350,7 +350,7 @@ void main() {
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    const channel = MethodChannel('buzz/profile_text_editor');
+    const channel = MethodChannel('colmenis/profile_text_editor');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           channel,

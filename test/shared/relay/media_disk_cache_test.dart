@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:buzz/shared/relay/media_auth.dart';
-import 'package:buzz/shared/relay/media_disk_cache.dart';
-import 'package:buzz/shared/relay/media_image.dart';
+import 'package:colmenis/shared/relay/media_auth.dart';
+import 'package:colmenis/shared/relay/media_disk_cache.dart';
+import 'package:colmenis/shared/relay/media_image.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

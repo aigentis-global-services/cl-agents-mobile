@@ -1,7 +1,7 @@
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/features/invites/invite_join_provider.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/features/invites/invite_join_sheet.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/features/invites/invite_join_provider.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/features/invites/invite_join_sheet.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +13,7 @@ void main() {
   testWidgets(
     'iOS policy recovery dismisses to browser without reporting joined',
     (tester) async {
-      const channel = MethodChannel('buzz/community_entry');
+      const channel = MethodChannel('colmenis/community_entry');
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       var launches = 0;
@@ -97,7 +97,7 @@ void main() {
   testWidgets('native dark Join uses the theme foreground on its accent fill', (
     tester,
   ) async {
-    const channel = MethodChannel('buzz/community_entry');
+    const channel = MethodChannel('colmenis/community_entry');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     Map? config;
@@ -186,7 +186,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text(fixture.label), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('buzz-sheet-drag-handle')),
+        find.byKey(const ValueKey('colmenis-sheet-drag-handle')),
         findsNothing,
       );
       expect(find.byTooltip('Close sheet'), findsNothing);

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/thread_replies_provider.dart';
-import 'package:buzz/features/forum/forum_provider.dart';
-import 'package:buzz/main.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/features/channels/thread_replies_provider.dart';
+import 'package:colmenis/features/forum/forum_provider.dart';
+import 'package:colmenis/main.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

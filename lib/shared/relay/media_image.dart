@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
 import '../hosted/hosted_relay_auth.dart';
 import '../utils/bounded_fetch.dart';
@@ -645,7 +645,7 @@ final _relayBlobPath = RegExp(r'^/media/([0-9a-f]{64})(?:\.[a-z0-9]{1,8})?$');
 /// which keeps transparency, beside the `.thumb.jpg` that every relay
 /// writes. Older relays, and images uploaded before WebP thumbnails, have
 /// only the JPEG. Both are at most 320px on their longer side and still, so
-/// animation is lost. This matches desktop's small avatars (buzz-app
+/// animation is lost. This matches desktop's small avatars (colmenis-app
 /// `mediaUrl`).
 List<String> relayThumbnailUrls(String url, MediaGetAuthService auth) {
   if (!auth.isRelayMediaUrl(url)) return const [];

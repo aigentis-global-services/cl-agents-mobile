@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/hosted/web_connect_binding.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/hosted/web_connect_binding.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
 
 void main() {
   final fields = {
@@ -22,64 +22,64 @@ void main() {
     'callback_url': HostedEnvironment.origin.resolve('/buzz').toString(),
   };
   Uri link(Map<String, String> values) =>
-      Uri(scheme: 'buzz', host: 'nostr-bind', queryParameters: values);
+      Uri(scheme: 'colmenis', host: 'nostr-bind', queryParameters: values);
   final keys = nostr.Keys('1'.padLeft(64, '0'));
   Future<T> withKeys<T>(Future<T> Function(nostr.Keys) operation) =>
       operation(keys);
 
   test('production parser recognizes web links and rejects ambiguous trust', () {
-    expect(parseBuzzDeepLink(link(fields)), isA<NostrBindDeepLink>());
+    expect(parseColmenisDeepLink(link(fields)), isA<NostrBindDeepLink>());
     final otherOrigin = HostedEnvironment.origin.host == 'app.builderlab.xyz'
         ? 'https://app.builderlabstaging.xyz'
         : 'https://app.builderlab.xyz';
     expect(
-      parseBuzzDeepLink(
+      parseColmenisDeepLink(
         link({
           ...fields,
           'origin': otherOrigin,
-          'callback_url': '$otherOrigin/buzz',
+          'callback_url': '$otherOrigin/colmenis',
         }),
       ),
       isNull,
     );
     for (final entry in {
       'origin': 'https://attacker.example',
-      'callback_url': 'https://app.builderlab.xyz/buzz?redirect=evil',
+      'callback_url': 'https://app.builderlab.xyz/colmenis?redirect=evil',
       'nonce': 'short',
       'verification_code': '12345',
       'version': '2',
       'expires_at': '2099-01-01T00:00:00',
     }.entries) {
       expect(
-        parseBuzzDeepLink(link({...fields, entry.key: entry.value})),
+        parseColmenisDeepLink(link({...fields, entry.key: entry.value})),
         isNull,
       );
     }
     expect(
-      parseBuzzDeepLink(Uri.parse('${link(fields)}&nonce=duplicate')),
+      parseColmenisDeepLink(Uri.parse('${link(fields)}&nonce=duplicate')),
       isNull,
     );
-    expect(parseBuzzDeepLink(link({...fields, 'extra': 'value'})), isNull);
+    expect(parseColmenisDeepLink(link({...fields, 'extra': 'value'})), isNull);
     expect(
-      parseBuzzDeepLink(
+      parseColmenisDeepLink(
         Uri.parse(
-          'buzz://add-community?relay=wss%3A%2F%2Fexample.relay.colmenis.ai&name=Example',
+          'colmenis://add-community?relay=wss%3A%2F%2Fexample.relay.colmenis.ai&name=Example',
         ),
       ),
       isA<AddCommunityDeepLink>(),
     );
     expect(
-      parseBuzzDeepLink(
+      parseColmenisDeepLink(
         Uri.parse(
-          'buzz://add-community?relay=wss%3A%2F%2Fexample.com%2Fpath&name=Example',
+          'colmenis://add-community?relay=wss%3A%2F%2Fexample.com%2Fpath&name=Example',
         ),
       ),
       isNull,
     );
     expect(
-      parseBuzzDeepLink(
+      parseColmenisDeepLink(
         Uri.parse(
-          'buzz://add-community?relay=wss%3A%2F%2Fexample.com&name=Example&name=Other',
+          'colmenis://add-community?relay=wss%3A%2F%2Fexample.com&name=Example&name=Other',
         ),
       ),
       isNull,

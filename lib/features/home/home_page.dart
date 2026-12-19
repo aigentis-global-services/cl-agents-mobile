@@ -13,7 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/hosted/organization_environment.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/community/community_membership_provider.dart';
 import '../../shared/community/community_provider.dart';
 import '../../shared/community/community_icon_provider.dart';
@@ -190,7 +190,7 @@ class HomePage extends HookConsumerWidget {
                                 foregroundColor: context.colors.onSurface,
                                 minimumSize: const Size.square(48),
                               ),
-                              icon: const Icon(BuzzIcons.bell),
+                              icon: const Icon(ColmenisIcons.bell),
                               onPressed: openInbox,
                             ),
                       Positioned.fill(

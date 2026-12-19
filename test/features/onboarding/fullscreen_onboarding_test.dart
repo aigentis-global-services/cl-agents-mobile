@@ -1,25 +1,25 @@
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import '../../helpers/two_finger_double_tap.dart';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/features/pairing/add_community_page.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/features/pairing/add_community_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:buzz/shared/community/community_grid_option.dart';
+import 'package:colmenis/shared/community/community_grid_option.dart';
 
 import 'dart:async';
 
-import 'package:buzz/onboarding_app_entry.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
 
-import 'package:buzz/hosted_app_gate.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/hosted_flow_provider.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
-import 'package:buzz/shared/widgets/onboarding_step_page.dart';
-import 'package:buzz/shared/widgets/bee_loading_mark.dart';
+import 'package:colmenis/hosted_app_gate.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/hosted_flow_provider.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/widgets/onboarding_step_page.dart';
+import 'package:colmenis/shared/widgets/bee_loading_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

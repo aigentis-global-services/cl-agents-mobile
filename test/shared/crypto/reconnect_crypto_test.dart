@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel_mutes/channel_mutes_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_provider.dart';
-import 'package:buzz/features/channels/channel_sort/channel_sort_provider.dart';
-import 'package:buzz/features/channels/channel_stars/channel_stars_provider.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/theme/community_theme_provider.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/features/channels/channel_mutes/channel_mutes_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_provider.dart';
+import 'package:colmenis/features/channels/channel_sort/channel_sort_provider.dart';
+import 'package:colmenis/features/channels/channel_stars/channel_stars_provider.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/theme/community_theme_provider.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

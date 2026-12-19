@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../shared/theme/buzz_icons.dart';
+import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/theme/theme.dart';
 import 'channels_provider.dart';
 import 'thread_detail_page.dart';
@@ -223,7 +223,7 @@ class MessageSwipeReply extends HookConsumerWidget {
                                             backgroundColor: Colors.transparent,
                                           ),
                                           Icon(
-                                            BuzzIcons.messageSquareReply,
+                                            ColmenisIcons.messageSquareReply,
                                             size: 22,
                                             color: progress == 1
                                                 ? filledForeground

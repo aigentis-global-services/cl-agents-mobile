@@ -1,6 +1,6 @@
 part of '../pairing_page.dart';
 
-// Colours and bee silhouette from https://buzz.xyz (2026-10-31).
+// Colours and bee silhouette from the original product website (2026-10-31).
 // The bee layer uses the website’s flight model and remains decorative.
 class _WebsiteWelcomeBackground extends HookWidget {
   final Widget child;

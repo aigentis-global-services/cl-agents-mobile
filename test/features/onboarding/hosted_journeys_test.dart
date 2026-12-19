@@ -1,35 +1,35 @@
 import '../../helpers/controllable_pairing_socket.dart';
-import 'package:buzz/shared/widgets/buzz_toast.dart';
-import 'package:buzz/features/onboarding/hosted_reconnect_banner.dart';
-import 'package:buzz/shared/hosted/hosted_community_creation.dart';
-import 'package:buzz/shared/community/community_grid_option.dart';
-import 'package:buzz/shared/hosted/account_identity_store.dart';
-import 'package:buzz/shared/hosted/hosted_flow.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/features/pairing/pairing_provider.dart';
-import 'package:buzz/shared/deeplink/pending_deep_link_provider.dart';
+import 'package:colmenis/shared/widgets/colmenis_toast.dart';
+import 'package:colmenis/features/onboarding/hosted_reconnect_banner.dart';
+import 'package:colmenis/shared/hosted/hosted_community_creation.dart';
+import 'package:colmenis/shared/community/community_grid_option.dart';
+import 'package:colmenis/shared/hosted/account_identity_store.dart';
+import 'package:colmenis/shared/hosted/hosted_flow.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
+import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'package:nostr/nostr.dart' as nostr;
 
-import 'package:buzz/features/profile/profile_setup_page.dart';
-import 'package:buzz/features/profile/profile_setup_avatar_editor.dart';
-import 'package:buzz/features/profile/profile_avatar_draft.dart';
-import 'package:buzz/shared/emoji/emoji_avatar.dart';
-import 'package:buzz/shared/widgets/playing_avatar_image.dart';
-import 'package:buzz/features/pairing/pairing_page.dart';
-import 'package:buzz/hosted_app_gate.dart';
-import 'package:buzz/onboarding_app_entry.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/features/profile/profile_setup_page.dart';
+import 'package:colmenis/features/profile/profile_setup_avatar_editor.dart';
+import 'package:colmenis/features/profile/profile_avatar_draft.dart';
+import 'package:colmenis/shared/emoji/emoji_avatar.dart';
+import 'package:colmenis/shared/widgets/playing_avatar_image.dart';
+import 'package:colmenis/features/pairing/pairing_page.dart';
+import 'package:colmenis/hosted_app_gate.dart';
+import 'package:colmenis/onboarding_app_entry.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/relay/relay_session.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
-import 'package:buzz/shared/relay/media_image.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
-import 'package:buzz/shared/widgets/mobile_tab_footer_backdrop.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/relay/relay_session.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/relay/media_image.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
+import 'package:colmenis/shared/widgets/mobile_tab_footer_backdrop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -195,7 +195,7 @@ void main() {
       // iOS 16 stops before any identity generation, binding or admission.
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('buzz/hosted_hpke'),
+        const MethodChannel('colmenis/hosted_hpke'),
         (_) async => false,
       );
       try {
@@ -208,7 +208,7 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       }
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('buzz/hosted_hpke'),
+        const MethodChannel('colmenis/hosted_hpke'),
         (call) async => call.method == 'isSupported'
             ? true
             : {
@@ -537,7 +537,7 @@ void main() {
             'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
         final notifier = f.container.read(pairingProvider.notifier);
         await notifier.pair(
-          'nostrpair://${transferred.public}?secret=$sessionSecret&relay=wss%3A%2F%2Fpairing.buzz.xyz&v=1',
+          'nostrpair://${transferred.public}?secret=$sessionSecret&relay=wss%3A%2F%2Fpairing.example.com&v=1',
         );
         notifier.setProtectSensitiveActions(false);
         notifier.confirmSas();
@@ -673,7 +673,7 @@ void main() {
       final hosted = f.container.read(builderlabAccountProvider);
       final hostedCredential = await const FlutterSecureStorage().read(
         key:
-            'buzz_hosted_session_'
+            'colmenis_hosted_session_'
             '${hosted.accountOrigin.host.replaceAll('.', '_')}_v1',
       );
       expect(hostedCredential, isNotNull);
@@ -701,7 +701,7 @@ void main() {
       expect(
         await const FlutterSecureStorage().read(
           key:
-              'buzz_hosted_session_'
+              'colmenis_hosted_session_'
               '${hosted.accountOrigin.host.replaceAll('.', '_')}_v1',
         ),
         hostedCredential,
@@ -824,13 +824,13 @@ void main() {
       final feedbackContext = tester.element(
         find.byType(HostedReconnectBanner),
       );
-      showBuzzToast(feedbackContext, 'Copied');
+      showColmenisToast(feedbackContext, 'Copied');
       await f.settle(tester);
       expect(find.text('Copied'), findsOneWidget);
       expect(find.text('Reconnect to Builderlab'), findsNothing);
       expect(find.text('Sign in'), findsNothing);
       var retried = false;
-      showBuzzToast(
+      showColmenisToast(
         feedbackContext,
         'Couldn’t save changes',
         onRetry: () {
@@ -1587,7 +1587,7 @@ void main() {
         await f.mount(tester);
         // Account restoration may resume independently of the Add choices.
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('buzz/hosted_hpke'),
+          const MethodChannel('colmenis/hosted_hpke'),
           (call) async {
             expect(
               call.method,
@@ -1674,7 +1674,7 @@ void main() {
       f.identityStorage.failEnumeration = false;
       expect(
         (await const FlutterSecureStorage().readAll()).keys.where(
-          (key) => key.startsWith('buzz_pending_self_hosted_'),
+          (key) => key.startsWith('colmenis_pending_self_hosted_'),
         ),
         isEmpty,
       );
@@ -1685,7 +1685,7 @@ void main() {
           .read(pendingDeepLinkProvider.notifier)
           .open(
             Uri(
-              scheme: 'buzz',
+              scheme: 'colmenis',
               host: 'join',
               queryParameters: {
                 'relay': saved.relayUrl,
@@ -1854,7 +1854,7 @@ void main() {
       expect(saved.relayUrl, 'wss://new-home.relay.colmenis.ai');
       expect(saved.nsec, f.keys.nsec);
       expect(await f.storage.loadActiveId(), saved.id);
-      expect(f.sent('/v1/buzz/communities'), hasLength(2));
+      expect(f.sent('/v1/colmenis/communities'), hasLength(2));
       expect(f.owned, hasLength(1));
       expect(f.sent('/status'), isEmpty);
       expect(f.browserStarts, 0);

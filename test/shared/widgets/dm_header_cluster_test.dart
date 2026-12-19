@@ -1,4 +1,4 @@
-import 'package:buzz/shared/widgets/dm_header_cluster.dart';
+import 'package:colmenis/shared/widgets/dm_header_cluster.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

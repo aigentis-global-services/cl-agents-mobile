@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:buzz/shared/emoji/emoji_avatar.dart';
-import 'package:buzz/shared/relay/media_auth.dart';
-import 'package:buzz/shared/relay/media_image.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
+import 'package:colmenis/shared/emoji/emoji_avatar.dart';
+import 'package:colmenis/shared/relay/media_auth.dart';
+import 'package:colmenis/shared/relay/media_image.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

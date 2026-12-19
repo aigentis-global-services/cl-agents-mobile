@@ -1,16 +1,16 @@
-import 'package:buzz/shared/widgets/feedback_snackbar.dart';
-import 'package:buzz/shared/widgets/adaptive_conversation_pane.dart';
+import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 
 import 'dart:async';
 
-import 'package:buzz/shared/crypto/event_signing.dart';
+import 'package:colmenis/shared/crypto/event_signing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -201,7 +201,7 @@ class SettingsPage extends HookConsumerWidget {
                             Navigator.of(context).pop();
                           },
                           color: navigationPrimaryForeground(context),
-                          icon: const Icon(BuzzIcons.x),
+                          icon: const Icon(ColmenisIcons.x),
                         ),
                       ),
                 bottomHeight: Grid.xxs,
@@ -254,7 +254,7 @@ class SettingsPage extends HookConsumerWidget {
                       Builder(
                         builder: (rowContext) => AppListRow(
                           key: const Key('settings-sign-out'),
-                          icon: BuzzIcons.logOut,
+                          icon: ColmenisIcons.logOut,
                           title: 'Sign out',
                           titleColor: context.colors.error,
                           onTap: () => confirmSignOut(rowContext, ref),
@@ -335,7 +335,7 @@ class _RowChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Icon(
-      BuzzIcons.chevronRight,
+      ColmenisIcons.chevronRight,
       size: 18,
       color: context.colors.onSurfaceVariant,
     );

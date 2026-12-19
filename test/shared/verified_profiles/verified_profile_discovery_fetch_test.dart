@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/verified_profiles/verified_profile.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile_discovery_fetch.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile_discovery_fetch.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

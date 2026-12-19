@@ -1,5 +1,5 @@
-import 'package:buzz/features/agents/agent_model_picker.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
+import 'package:colmenis/features/agents/agent_model_picker.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

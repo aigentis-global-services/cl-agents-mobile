@@ -1,7 +1,7 @@
-import 'package:buzz/shared/agents/first_agent_bestie.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/agents/first_agent_bestie.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import '../../helpers/remote_agents_fixture.dart';

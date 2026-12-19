@@ -195,7 +195,11 @@ abstract final class _MentionSuggestionInfo {
     return Row(
       children: [
         if (candidate.isAgent) ...[
-          Icon(BuzzIcons.bot, size: 12, color: context.colors.onSurfaceVariant),
+          Icon(
+            ColmenisIcons.bot,
+            size: 12,
+            color: context.colors.onSurfaceVariant,
+          ),
           const SizedBox(width: Grid.half),
           Text('agent', style: style),
         ] else if (isAdmin)
@@ -276,7 +280,7 @@ class _ChannelSuggestions extends StatelessWidget {
               leading: SizedBox.square(
                 dimension: 36,
                 child: Icon(
-                  BuzzIcons.hash,
+                  ColmenisIcons.hash,
                   size: 20,
                   color: context.colors.onSurfaceVariant,
                 ),

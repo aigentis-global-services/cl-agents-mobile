@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/theme.dart';
-import '../theme/buzz_icons.dart';
+import '../theme/colmenis_icons.dart';
 import 'community_grid.dart';
 
 /// Opens the Add Community flow from a community grid.
@@ -29,7 +29,7 @@ class CommunityGridAdd extends StatelessWidget {
                 height: communityGridAvatarSize,
                 color: context.controlSurface.withValues(alpha: 0.5),
                 child: Icon(
-                  BuzzIcons.plus,
+                  ColmenisIcons.plus,
                   size: 32,
                   color: context.colors.onSurfaceVariant,
                 ),

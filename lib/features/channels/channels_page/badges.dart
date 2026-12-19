@@ -16,7 +16,7 @@ class _EphemeralBadge extends StatelessWidget {
         width: _kChannelIconSize,
         child: Center(
           child: Icon(
-            BuzzIcons.clockFading,
+            ColmenisIcons.clockFading,
             key: Key('channel-ephemeral-${channel.id}'),
             size: 16,
             color: context.colors.onSurfaceVariant,
@@ -74,7 +74,11 @@ class _ErrorView extends HookConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(BuzzIcons.wifiOff, size: Grid.xl, color: context.colors.error),
+            Icon(
+              ColmenisIcons.wifiOff,
+              size: Grid.xl,
+              color: context.colors.error,
+            ),
             const SizedBox(height: Grid.xs),
             Text(
               'Could not load channels',
@@ -96,7 +100,7 @@ class _ErrorView extends HookConsumerWidget {
               const SizedBox(height: Grid.xs),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(BuzzIcons.refreshCw),
+                icon: const Icon(ColmenisIcons.refreshCw),
                 label: const Text('Retry'),
               ),
             ],

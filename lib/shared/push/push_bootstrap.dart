@@ -22,8 +22,8 @@ const _pushBootstrapRetryDelay = Duration(seconds: 5);
 const _pushBootstrapMaxRetryDelay = Duration(minutes: 15);
 
 @visibleForTesting
-class BuzzPushAttemptGate {
-  BuzzPushAttemptGate({
+class ColmenisPushAttemptGate {
+  ColmenisPushAttemptGate({
     this.retryDelay = _pushBootstrapRetryDelay,
     this.maxRetryDelay = _pushBootstrapMaxRetryDelay,
     double Function()? jitter,
@@ -116,12 +116,12 @@ class BuzzPushAttemptGate {
 }
 
 @visibleForTesting
-String buzzPushPublicationAttemptKey({
+String colmenisPushPublicationAttemptKey({
   required String communityId,
   required String relayBaseUrl,
   required String token,
-  required BuzzPushLeaseDescriptor descriptor,
-  required List<BuzzPushSubscription> subscriptions,
+  required ColmenisPushLeaseDescriptor descriptor,
+  required List<ColmenisPushSubscription> subscriptions,
 }) => [
   communityId,
   relayBaseUrl,
@@ -129,7 +129,7 @@ String buzzPushPublicationAttemptKey({
   descriptor.executorKeyId,
   descriptor.executorPubkey,
   descriptor.hGrammar,
-  buzzPushSubscriptionsFingerprint(subscriptions),
+  colmenisPushSubscriptionsFingerprint(subscriptions),
 ].join('|');
 
 /// Identifies a pass over pending opt-out tombstones by the communities it
@@ -137,13 +137,13 @@ String buzzPushPublicationAttemptKey({
 /// off runs now instead of waiting out that delay. Not by generation: each
 /// pass advances it, and that must not restart the backoff.
 @visibleForTesting
-String buzzPushTombstoneAttemptKey(Iterable<Community> pending) =>
+String colmenisPushTombstoneAttemptKey(Iterable<Community> pending) =>
     [for (final community in pending) community.id].join('|');
 
 @visibleForTesting
-bool buzzPushLifecycleEnabled({
+bool colmenisPushLifecycleEnabled({
   required Community? community,
-  required BuzzPushLeaseDescriptor? descriptor,
+  required ColmenisPushLeaseDescriptor? descriptor,
 }) =>
     Env.pushGatewayConfigured &&
     community?.pushNotificationsEnabled == true &&
@@ -151,12 +151,12 @@ bool buzzPushLifecycleEnabled({
 
 /// Starts APNs registration when the active community opts in.
 @visibleForTesting
-class BuzzPushRegistrationBootstrap extends HookWidget {
-  const BuzzPushRegistrationBootstrap({
+class ColmenisPushRegistrationBootstrap extends HookWidget {
+  const ColmenisPushRegistrationBootstrap({
     required this.shouldRegister,
     required this.attemptKey,
     required this.child,
-    this.startRegistration = startBuzzPushRegistration,
+    this.startRegistration = startColmenisPushRegistration,
     super.key,
   });
 
@@ -167,7 +167,7 @@ class BuzzPushRegistrationBootstrap extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final attemptGate = useMemoized(BuzzPushAttemptGate.new);
+    final attemptGate = useMemoized(ColmenisPushAttemptGate.new);
     final retry = useState(0);
     useEffect(() => attemptGate.dispose, const []);
     useEffect(() {
@@ -194,7 +194,7 @@ class BuzzPushRegistrationBootstrap extends HookWidget {
 }
 
 @visibleForTesting
-Future<int> publishBuzzPushLeaseRecoverably({
+Future<int> publishColmenisPushLeaseRecoverably({
   required Future<int> Function() reserveGeneration,
   required Future<void> Function(int generation) publish,
   required Future<bool> Function(int generation) markAccepted,
@@ -208,13 +208,13 @@ Future<int> publishBuzzPushLeaseRecoverably({
 }
 
 typedef _PushInputs = ({
-  BuzzPushLeaseRevocationOutbox revocationOutbox,
+  ColmenisPushLeaseRevocationOutbox revocationOutbox,
   SessionState session,
   List<Community> communities,
   RelayConfig config,
   Community? community,
   String? memberPubkey,
-  BuzzPushLeaseDescriptor? descriptor,
+  ColmenisPushLeaseDescriptor? descriptor,
 });
 
 // Convert synchronous provider failures into data before they reach a widget
@@ -224,7 +224,7 @@ final _pushInputsProvider = Provider.autoDispose<AsyncValue<_PushInputs>>((
 ) {
   try {
     return AsyncData((
-      revocationOutbox: ref.watch(buzzPushLeaseRevocationOutboxProvider),
+      revocationOutbox: ref.watch(colmenisPushLeaseRevocationOutboxProvider),
       session: ref.watch(relaySessionProvider),
       communities: ref.watch(communityListProvider).value ?? const [],
       config: ref.watch(relayConfigProvider),
@@ -244,7 +244,7 @@ final _pendingNotificationResponseProvider = FutureProvider.autoDispose<void>((
   ref,
 ) async {
   try {
-    await syncPendingBuzzPushNotificationResponse();
+    await syncPendingColmenisPushNotificationResponse();
   } catch (error, stack) {
     reportPushSetupError('pending notification response', error, stack);
     rethrow;
@@ -252,7 +252,7 @@ final _pendingNotificationResponseProvider = FutureProvider.autoDispose<void>((
 }, retry: pushSetupRetry);
 
 /// Observable startup/synchronization status, independent of core app rendering.
-final buzzPushSetupStatusProvider = Provider.autoDispose<AsyncValue<void>>((
+final colmenisPushSetupStatusProvider = Provider.autoDispose<AsyncValue<void>>((
   ref,
 ) {
   final inputs = ref.watch(_pushInputsProvider);
@@ -264,14 +264,14 @@ final buzzPushSetupStatusProvider = Provider.autoDispose<AsyncValue<void>>((
 });
 
 /// Retries push-owned setup dependencies without resetting the app or session.
-void retryBuzzPushSetup(WidgetRef ref) {
+void retryColmenisPushSetup(WidgetRef ref) {
   // Unrelated setup failures must not dispose a healthy cleanup worker.
   // Reconstruct only a worker whose provider actually failed to initialize.
   try {
-    ref.read(buzzPushLeaseRevocationOutboxProvider);
+    ref.read(colmenisPushLeaseRevocationOutboxProvider);
   } catch (error, stack) {
     reportPushSetupError('revocation worker retry', error, stack);
-    ref.invalidate(buzzPushLeaseRevocationOutboxProvider);
+    ref.invalidate(colmenisPushLeaseRevocationOutboxProvider);
   }
   ref.invalidate(currentRelayPushDescriptorProvider);
   ref.invalidate(pushSubscriptionSyncProvider);
@@ -280,15 +280,15 @@ void retryBuzzPushSetup(WidgetRef ref) {
 }
 
 /// Starts push independently of [child], which stays mounted during failures.
-class BuzzPushBootstrap extends HookConsumerWidget {
-  const BuzzPushBootstrap({required this.child, super.key});
+class ColmenisPushBootstrap extends HookConsumerWidget {
+  const ColmenisPushBootstrap({required this.child, super.key});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inputs = ref.watch(_pushInputsProvider);
-    ref.watch(buzzPushSetupStatusProvider);
+    ref.watch(colmenisPushSetupStatusProvider);
     final failures = useRef(0);
     useEffect(() {
       if (!inputs.hasError) {
@@ -298,7 +298,7 @@ class BuzzPushBootstrap extends HookConsumerWidget {
       final delay = pushSetupRetry(failures.value++, inputs.error!);
       if (delay == null) return null;
       final timer = Timer(delay, () {
-        if (context.mounted) retryBuzzPushSetup(ref);
+        if (context.mounted) retryColmenisPushSetup(ref);
       });
       return timer.cancel;
     }, [inputs]);
@@ -309,22 +309,22 @@ class BuzzPushBootstrap extends HookConsumerWidget {
       children: [
         child,
         if (inputs.asData case final data?)
-          _BuzzPushLifecycle(inputs: data.value),
+          _ColmenisPushLifecycle(inputs: data.value),
       ],
     );
   }
 }
 
-class _BuzzPushLifecycle extends HookConsumerWidget {
-  const _BuzzPushLifecycle({required this.inputs});
+class _ColmenisPushLifecycle extends HookConsumerWidget {
+  const _ColmenisPushLifecycle({required this.inputs});
 
   final _PushInputs inputs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     useListenable(apnsDeviceToken);
-    final publicationAttempt = useMemoized(BuzzPushAttemptGate.new);
-    final tombstoneAttempt = useMemoized(BuzzPushAttemptGate.new);
+    final publicationAttempt = useMemoized(ColmenisPushAttemptGate.new);
+    final tombstoneAttempt = useMemoized(ColmenisPushAttemptGate.new);
     final publicationRetry = useState(0);
     final tombstoneRetry = useState(0);
     final (
@@ -384,7 +384,7 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
             pendingCommunities.isEmpty) {
           return null;
         }
-        final attempt = buzzPushTombstoneAttemptKey(pendingCommunities);
+        final attempt = colmenisPushTombstoneAttemptKey(pendingCommunities);
         if (!tombstoneAttempt.tryBegin(attempt)) return null;
         unawaited(() async {
           try {
@@ -433,7 +433,7 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
     useEffect(
       () {
         if (!_ready(session, config, community, memberPubkey) ||
-            !buzzPushLifecycleEnabled(
+            !colmenisPushLifecycleEnabled(
               community: community,
               descriptor: descriptor,
             ) ||
@@ -444,7 +444,7 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
         final activeDescriptor = descriptor!;
         final state = activeCommunity.pushSubscriptionState;
         if (state.desired.isEmpty) return null;
-        final publicationKey = buzzPushPublicationAttemptKey(
+        final publicationKey = colmenisPushPublicationAttemptKey(
           communityId: activeCommunity.id,
           relayBaseUrl: config.baseUrl,
           token: token,
@@ -486,7 +486,7 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
               if (context.mounted) publicationRetry.value += 1;
             }
 
-            if (error is BuzzPushChannelGrammarException) {
+            if (error is ColmenisPushChannelGrammarException) {
               // Re-fetch capabilities after a relay upgrade without repeatedly
               // enrolling or publishing a lease the old relay cannot accept.
               publicationAttempt.retryAfter(
@@ -516,10 +516,10 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
       ],
     );
 
-    return BuzzPushRegistrationBootstrap(
+    return ColmenisPushRegistrationBootstrap(
       shouldRegister:
           _ready(session, config, community, memberPubkey) &&
-          buzzPushLifecycleEnabled(
+          colmenisPushLifecycleEnabled(
             community: community,
             descriptor: descriptor,
           ),
@@ -541,7 +541,7 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
       memberPubkey != null &&
       memberPubkey.isNotEmpty;
 
-  static Future<BuzzPushEndpointGrant> _publish(
+  static Future<ColmenisPushEndpointGrant> _publish(
     WidgetRef ref,
     RelayConfig config,
     Community community,
@@ -550,11 +550,11 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
   ) async {
     final state = community.pushSubscriptionState;
     final desired = state.desired;
-    final descriptor = await ref.read(buzzPushDescriptorFetcherProvider)(
+    final descriptor = await ref.read(colmenisPushDescriptorFetcherProvider)(
       config.baseUrl,
     );
-    validateBuzzPushChannelGrammar(descriptor, desired);
-    final grant = await enrollBuzzPush(
+    validateColmenisPushChannelGrammar(descriptor, desired);
+    final grant = await enrollColmenisPush(
       config.wsUrl,
       Env.pushGatewayUrl,
       communitiesForSnapshotRefresh:
@@ -564,10 +564,10 @@ class _BuzzPushLifecycle extends HookConsumerWidget {
     // machines. Subscription changes advance only the kind-30350 generation;
     // the opaque grant remains reusable until its own authority changes.
     final notifier = ref.read(communityListProvider.notifier);
-    await publishBuzzPushLeaseRecoverably(
+    await publishColmenisPushLeaseRecoverably(
       reserveGeneration: () =>
           notifier.reservePushLeaseGeneration(community.id),
-      publish: (leaseGeneration) => publishBuzzDevPushLeaseThroughRelay(
+      publish: (leaseGeneration) => publishColmenisDevPushLeaseThroughRelay(
         grant: grant,
         leaseInstallationId: community.pushLeaseInstallationId,
         leaseGeneration: leaseGeneration,

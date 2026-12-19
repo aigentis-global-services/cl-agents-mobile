@@ -1,6 +1,6 @@
-import 'package:buzz/shared/widgets/dm_header_portrait.dart';
-import 'package:buzz/shared/widgets/preset_agent_avatar.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
+import 'package:colmenis/shared/widgets/dm_header_portrait.dart';
+import 'package:colmenis/shared/widgets/preset_agent_avatar.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -208,8 +208,10 @@ void main() {
     ) async {
       if (call.method == 'create') {
         final args = call.arguments as Map;
-        expect(args['viewType'], 'buzz/transparent-avatar');
-        final channel = MethodChannel('buzz/transparent-avatar/${args['id']}');
+        expect(args['viewType'], 'colmenis/transparent-avatar');
+        final channel = MethodChannel(
+          'colmenis/transparent-avatar/${args['id']}',
+        );
         channels.add(channel);
         messenger.setMockMethodCallHandler(channel, (call) async {
           if (call.method == 'isReady') {

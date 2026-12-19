@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/hosted/native_media_headers.dart';
 import '../../shared/theme/theme.dart';
-import '../../shared/widgets/buzz_loading_indicator.dart';
+import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/skeleton.dart';
 import 'voice_note_play_pause_icon.dart';
 import 'voice_note_recording.dart';
@@ -175,14 +175,14 @@ class VoiceNoteAttachment extends HookConsumerWidget {
                   ),
                   icon: state.isLoading
                       ? ExcludeSemantics(
-                          child: BuzzLoadingIndicator(
+                          child: ColmenisLoadingIndicator(
                             size: 18,
                             color: context.colors.onSecondaryContainer,
                           ),
                         )
                       : state.hasError && isRemote
                       ? Icon(
-                          BuzzIcons.refreshCcw,
+                          ColmenisIcons.refreshCcw,
                           key: const ValueKey('voice-note-retry-icon'),
                           size: 18,
                           color: context.colors.onSecondaryContainer,
@@ -273,7 +273,7 @@ class VoiceNoteAttachment extends HookConsumerWidget {
                   padding: EdgeInsets.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                icon: const Icon(BuzzIcons.x, size: 18),
+                icon: const Icon(ColmenisIcons.x, size: 18),
               ),
             ),
           ],

@@ -173,7 +173,7 @@ void combinedReactionTests() {
             expect(image.image, isNotNull);
           } else {
             // A truncated shortcode is illegible in a pill: show sparkles.
-            expect(find.byIcon(BuzzIcons.sparkles), findsOneWidget);
+            expect(find.byIcon(ColmenisIcons.sparkles), findsOneWidget);
             expect(find.text(':custom:'), findsNothing);
           }
           final tray = find.byKey(const ValueKey('combined-reaction-tray'));
@@ -285,7 +285,10 @@ void combinedReactionTests() {
     await tester.tap(find.byKey(const ValueKey('combined-reaction-tray')));
     await tester.pump();
     expect(payload!['canAddReaction'], isTrue);
-    expect(payload!['addReactionIconCodePoint'], BuzzIcons.smilePlus.codePoint);
+    expect(
+      payload!['addReactionIconCodePoint'],
+      ColmenisIcons.smilePlus.codePoint,
+    );
     await NativeMessagePresentation.present('updateProfiles', {
       'requestId': payload!['requestId'],
       'profiles': <String, Object?>{},

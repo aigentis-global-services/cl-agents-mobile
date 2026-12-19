@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/deeplink/deep_link.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/push/push_bridge.dart';
-import 'package:buzz/shared/relay/relay_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/deeplink/deep_link.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/push/push_bridge.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-const _channel = MethodChannel('buzz/push');
+const _channel = MethodChannel('colmenis/push');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +23,7 @@ void main() {
     pushEndpointGrantError.value = null;
     pushCommunitySnapshotError.value = null;
     pendingPushNotificationLink.value = null;
-    installBuzzPushMethodHandler();
+    installColmenisPushMethodHandler();
   });
 
   tearDown(() {
@@ -56,7 +56,7 @@ void main() {
             return null;
           });
 
-      await startBuzzPushRegistration();
+      await startColmenisPushRegistration();
     },
   );
 
@@ -69,7 +69,7 @@ void main() {
           return null;
         });
 
-    await purgeAgeRestrictedBuzzNotifications();
+    await purgeAgeRestrictedColmenisNotifications();
   });
 
   test('reads and exposes persisted endpoint grants on iOS', () async {
@@ -82,7 +82,7 @@ void main() {
       return [_grantMap('opaque-grant')];
     });
 
-    final grants = await readBuzzPushEndpointGrants();
+    final grants = await readColmenisPushEndpointGrants();
 
     expect(grants, hasLength(1));
     expect(grants.single.relayOrigin, 'wss://relay.example');
@@ -122,11 +122,11 @@ void main() {
         fail('Unexpected method ${call.method}');
       });
 
-      final firstGrant = await enrollBuzzPush(
+      final firstGrant = await enrollColmenisPush(
         'wss://relay.example/',
         'https://gateway-one.example/',
       );
-      final secondGrant = await enrollBuzzPush(
+      final secondGrant = await enrollColmenisPush(
         'wss://relay.example/',
         'https://gateway-two.example/',
         communitiesForSnapshotRefresh: [
@@ -316,7 +316,7 @@ void main() {
               'threadRootId': invalidThread,
             },
           );
-      await syncPendingBuzzPushNotificationResponse();
+      await syncPendingColmenisPushNotificationResponse();
       expect(pendingPushNotificationLink.value, isNull);
     });
   }
@@ -399,7 +399,7 @@ void main() {
           };
         });
 
-    await syncPendingBuzzPushNotificationResponse();
+    await syncPendingColmenisPushNotificationResponse();
 
     expect(
       pendingPushNotificationLink.value,

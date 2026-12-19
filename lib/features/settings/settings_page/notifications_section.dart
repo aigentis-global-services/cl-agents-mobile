@@ -4,7 +4,7 @@ bool _notificationsVisible(WidgetRef ref) {
   if (defaultTargetPlatform != TargetPlatform.iOS) return false;
   final community = ref.watch(activeCommunityProvider).value;
   if (community == null) return false;
-  final setup = ref.watch(buzzPushSetupStatusProvider);
+  final setup = ref.watch(colmenisPushSetupStatusProvider);
   final capability = ref.watch(currentRelayPushDescriptorProvider);
   return (!capability.isLoading &&
           !capability.hasError &&
@@ -21,7 +21,7 @@ class _NotificationsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_notificationsVisible(ref)) return const SizedBox.shrink();
     final community = ref.watch(activeCommunityProvider).value!;
-    final setup = ref.watch(buzzPushSetupStatusProvider);
+    final setup = ref.watch(colmenisPushSetupStatusProvider);
     final capability = ref.watch(currentRelayPushDescriptorProvider);
     final hasCapability =
         !capability.isLoading &&
@@ -47,7 +47,7 @@ class _NotificationsSection extends ConsumerWidget {
             title: 'Notification setup failed',
             subtitle:
                 'You can keep using Colmenis. Tap to retry notifications.',
-            onTap: () => retryBuzzPushSetup(ref),
+            onTap: () => retryColmenisPushSetup(ref),
           ),
         MergeSemantics(
           key: const ValueKey('push-notifications-setting'),

@@ -1,7 +1,7 @@
-import 'package:buzz/features/settings/settings_page.dart';
-import 'package:buzz/shared/community/community_membership_provider.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
-import 'package:buzz/shared/theme/theme.dart';
+import 'package:colmenis/features/settings/settings_page.dart';
+import 'package:colmenis/shared/community/community_membership_provider.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,8 +22,8 @@ void main() {
         : const Size(390, 844);
     addTearDown(tester.view.reset);
     PackageInfo.setMockInitialValues(
-      appName: 'Buzz',
-      packageName: 'xyz.block.buzz',
+      appName: 'Colmenis',
+      packageName: 'com.colmenis.mobile',
       version: '0.16.0',
       buildNumber: '432',
       buildSignature: '',

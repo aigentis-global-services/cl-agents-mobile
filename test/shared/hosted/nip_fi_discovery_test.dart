@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/nip_fi_discovery.dart';
+import 'package:colmenis/shared/hosted/nip_fi_discovery.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

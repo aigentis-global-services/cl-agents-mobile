@@ -3,16 +3,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buzz/shared/read_state/read_state_format.dart';
-import 'package:buzz/shared/read_state/read_state_packing.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
-import 'package:buzz/shared/read_state/read_state_manager.dart';
-import 'package:buzz/shared/read_state/read_state_storage.dart';
-import 'package:buzz/shared/relay/relay.dart';
+import 'package:colmenis/shared/read_state/read_state_format.dart';
+import 'package:colmenis/shared/read_state/read_state_packing.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/shared/read_state/read_state_manager.dart';
+import 'package:colmenis/shared/read_state/read_state_storage.dart';
+import 'package:colmenis/shared/relay/relay.dart';
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:buzz/shared/relay/read_state_snapshot.dart';
+import 'package:colmenis/shared/relay/read_state_snapshot.dart';
 
 void main() {
   final corpus =
@@ -628,12 +628,12 @@ class _FailingJournalStore extends InMemorySharedPreferencesStore {
   _FailingJournalStore() : super.empty();
   @override
   Future<bool> setValue(String type, String key, Object value) async {
-    if (key.startsWith('flutter.buzz.nip-rs.journal.v1:')) {
+    if (key.startsWith('flutter.colmenis.nip-rs.journal.v1:')) {
       writes++;
       if (fail) return Future.value(false);
     }
     final result = await super.setValue(type, key, value);
-    if (key.startsWith('flutter.buzz.nip-rs.journal.v1:')) {
+    if (key.startsWith('flutter.colmenis.nip-rs.journal.v1:')) {
       afterSave?.call(value);
     }
     return result;

@@ -22,7 +22,7 @@ class _BuilderlabAccountSection extends ConsumerWidget {
           key: const Key('settings-builderlab-account'),
           title: 'Builderlab account',
           trailing: Icon(
-            BuzzIcons.externalLink,
+            ColmenisIcons.externalLink,
             size: 18,
             color: context.colors.onSurfaceVariant,
           ),

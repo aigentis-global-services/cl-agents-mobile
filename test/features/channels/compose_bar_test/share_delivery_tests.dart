@@ -9,12 +9,12 @@ void shareDeliveryTests() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
-      const MethodChannel('buzz/app_group'),
+      const MethodChannel('colmenis/app_group'),
       (call) async => shares.path,
     );
     addTearDown(
       () => messenger.setMockMethodCallHandler(
-        const MethodChannel('buzz/app_group'),
+        const MethodChannel('colmenis/app_group'),
         null,
       ),
     );
@@ -92,7 +92,7 @@ void shareDeliveryTests() {
       await tester.tap(find.text('Fresh'));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+    await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
     await tester.pumpAndSettle();
     expect(sent, 'Fresh');
 
@@ -174,7 +174,7 @@ void shareDeliveryTests() {
     await tester.tap(find.byTooltip('Remove attachment'));
     await tester.pumpAndSettle();
     sending = Completer<void>();
-    await tester.tap(find.byIcon(BuzzIcons.arrowUp));
+    await tester.tap(find.byIcon(ColmenisIcons.arrowUp));
     await tester.pump();
     expect(sent, 'Still here\n\nFrom Siri!');
     drafts.save(key: 'channel-1', channelId: 'channel-1', text: 'Again');
@@ -203,12 +203,12 @@ void shareDeliveryTests() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
-      const MethodChannel('buzz/app_group'),
+      const MethodChannel('colmenis/app_group'),
       (call) async => shares.path,
     );
     addTearDown(
       () => messenger.setMockMethodCallHandler(
-        const MethodChannel('buzz/app_group'),
+        const MethodChannel('colmenis/app_group'),
         null,
       ),
     );
@@ -305,7 +305,7 @@ void shareDeliveryTests() {
     final firstShare = writeShare(first, const [], 'first.png');
     container
         .read(pendingDeepLinkProvider.notifier)
-        .open(Uri.parse('buzz://share?id=$first'));
+        .open(Uri.parse('colmenis://share?id=$first'));
     await waitForDeletion(firstShare);
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
@@ -316,7 +316,7 @@ void shareDeliveryTests() {
     final secondShare = writeShare(second, const ['Look'], 'second.png');
     container
         .read(pendingDeepLinkProvider.notifier)
-        .open(Uri.parse('buzz://share?id=$second'));
+        .open(Uri.parse('colmenis://share?id=$second'));
     await waitForDeletion(secondShare);
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
@@ -361,7 +361,7 @@ void shareDeliveryTests() {
     final thirdShare = writeShare(third, const ['More'], 'third.png');
     container
         .read(pendingDeepLinkProvider.notifier)
-        .open(Uri.parse('buzz://share?id=$third'));
+        .open(Uri.parse('colmenis://share?id=$third'));
     for (
       var i = 0;
       i < 100 && container.read(pendingDeepLinkProvider) != null;
@@ -388,7 +388,7 @@ void shareDeliveryTests() {
     final fourthShare = writeShare(fourth, const ['Again'], 'fourth.png');
     container
         .read(pendingDeepLinkProvider.notifier)
-        .open(Uri.parse('buzz://share?id=$fourth'));
+        .open(Uri.parse('colmenis://share?id=$fourth'));
     for (
       var i = 0;
       i < 100 && container.read(pendingDeepLinkProvider) != null;
@@ -444,5 +444,5 @@ class _ConnectedShareSession extends RelaySessionNotifier {
 /// Pending links without the platform's launch link stream.
 class _NoLaunchLink extends PendingDeepLinkNotifier {
   @override
-  BuzzDeepLink? build() => null;
+  ColmenisDeepLink? build() => null;
 }

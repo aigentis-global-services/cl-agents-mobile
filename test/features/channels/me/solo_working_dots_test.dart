@@ -1,4 +1,4 @@
-import 'package:buzz/features/channels/me/solo_working_dots.dart';
+import 'package:colmenis/features/channels/me/solo_working_dots.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

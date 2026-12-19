@@ -1,19 +1,19 @@
 import 'package:flutter/services.dart';
-import 'package:buzz/shared/widgets/duo_toolbar.dart';
-import 'package:buzz/shared/widgets/app_list_card.dart';
-import 'package:buzz/shared/widgets/agent_artwork_panel.dart';
-import 'package:buzz/shared/agents/remote_agents.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/me/default_agent.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/shared/widgets/duo_toolbar.dart';
+import 'package:colmenis/shared/widgets/app_list_card.dart';
+import 'package:colmenis/shared/widgets/agent_artwork_panel.dart';
+import 'package:colmenis/shared/agents/remote_agents.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/me/default_agent.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:buzz/features/channels/default_agent_launcher.dart';
-import 'package:buzz/features/agents/agents_page.dart';
-import 'package:buzz/features/agents/agent_card.dart';
-import 'package:buzz/features/profile/user_profile_sheet.dart';
+import 'package:colmenis/features/channels/default_agent_launcher.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
+import 'package:colmenis/features/agents/agent_card.dart';
+import 'package:colmenis/features/profile/user_profile_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:buzz/features/home/home_page.dart';
+import 'package:colmenis/features/home/home_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -121,7 +121,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.byKey(const ValueKey('buzz-sheet-ios-glass-close')),
+          find.byKey(const ValueKey('colmenis-sheet-ios-glass-close')),
           findsNothing,
         );
         final sheetPortal = tester

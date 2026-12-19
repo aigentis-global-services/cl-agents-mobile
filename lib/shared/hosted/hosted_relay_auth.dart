@@ -5,7 +5,7 @@ import 'dart:math' show max;
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:buzz/shared/http/app_http_client.dart';
+import 'package:colmenis/shared/http/app_http_client.dart';
 
 import '../relay/relay_provider.dart';
 import 'builderlab_account.dart';
@@ -116,7 +116,7 @@ class HostedRelayAuth extends ChangeNotifier {
   }
 
   /// Whether this build turns hosted relay auth on.
-  static const configured = bool.fromEnvironment('BUZZ_HOSTED_RELAY_AUTH');
+  static const configured = bool.fromEnvironment('COLMENIS_HOSTED_RELAY_AUTH');
 
   final BuilderlabAccountClient account;
   final BuilderlabAccountClient? organization;

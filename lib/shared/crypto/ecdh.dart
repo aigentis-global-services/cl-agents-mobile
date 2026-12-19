@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:buzz_secp256k1/buzz_secp256k1.dart' as secp256k1;
+import 'package:colmenis_secp256k1/colmenis_secp256k1.dart' as secp256k1;
 
 /// Compute secp256k1 ECDH shared secret (raw x-coordinate, unhashed).
 ///

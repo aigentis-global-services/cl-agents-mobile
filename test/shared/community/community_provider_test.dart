@@ -7,17 +7,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
-import 'package:buzz/shared/channels/channel_list_snapshot.dart';
-import 'package:buzz/shared/channels/open_channel_directory_storage.dart';
-import 'package:buzz/shared/theme/theme_provider.dart';
+import 'package:colmenis/shared/channels/channel_list_snapshot.dart';
+import 'package:colmenis/shared/channels/open_channel_directory_storage.dart';
+import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:buzz/shared/relay/media_disk_cache.dart';
-import 'package:buzz/shared/relay/relay_provider.dart' show RelayConfig;
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/community/community_storage.dart';
-import 'package:buzz/shared/push/push_subscription.dart';
+import 'package:colmenis/shared/relay/media_disk_cache.dart';
+import 'package:colmenis/shared/relay/relay_provider.dart' show RelayConfig;
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/community/community_storage.dart';
+import 'package:colmenis/shared/push/push_subscription.dart';
 import 'package:nostr/nostr.dart' as nostr;
 
 import 'community_storage_test.dart';
@@ -99,13 +99,13 @@ void main() {
       );
       // Seed legacy storage to exercise the same migration path as an app
       // upgrade.
-      fakeSecure['buzz_workspaces'] = jsonEncode([community.toJson()]);
+      fakeSecure['colmenis_workspaces'] = jsonEncode([community.toJson()]);
 
       container = createContainer();
       await container.read(communityListProvider.future);
 
       expect(snapshots.single.single.id, community.id);
-      expect(fakeSecure['buzz_workspaces'], isNull);
+      expect(fakeSecure['colmenis_workspaces'], isNull);
     });
 
     test('skips an unchanged snapshot after provider invalidation', () async {
@@ -178,11 +178,11 @@ void main() {
       () async {
         container = createContainer();
         await container.read(communityListProvider.future);
-        final subscription = BuzzPushSubscription(
-          filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+        final subscription = ColmenisPushSubscription(
+          filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
           notificationClass: 'default',
         );
-        final subscriptionState = BuzzPushLeaseSubscriptionState.desired(
+        final subscriptionState = ColmenisPushLeaseSubscriptionState.desired(
           desired: [subscription],
         ).withAccepted(subscriptions: [subscription], generation: 4);
         final community =
@@ -207,8 +207,8 @@ void main() {
     test('older lease success cannot regress accepted generation', () async {
       container = createContainer();
       await container.read(communityListProvider.future);
-      final subscription = BuzzPushSubscription(
-        filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+      final subscription = ColmenisPushSubscription(
+        filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
         notificationClass: 'default',
       );
       final community =
@@ -217,7 +217,7 @@ void main() {
             relayUrl: 'https://test.example.com',
           ).copyWith(
             pushNotificationsEnabled: true,
-            pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+            pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
               desired: [subscription],
             ).withAccepted(subscriptions: [subscription], generation: 6),
           );
@@ -244,12 +244,12 @@ void main() {
     test('lease success cannot accept stale desired subscriptions', () async {
       container = createContainer();
       await container.read(communityListProvider.future);
-      final original = BuzzPushSubscription(
-        filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+      final original = ColmenisPushSubscription(
+        filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
         notificationClass: 'default',
       );
-      final replacement = BuzzPushSubscription(
-        filter: BuzzPushFilter(kinds: const [9], pTags: ['b' * 64]),
+      final replacement = ColmenisPushSubscription(
+        filter: ColmenisPushFilter(kinds: const [9], pTags: ['b' * 64]),
         notificationClass: 'default',
       );
       final community =
@@ -258,7 +258,7 @@ void main() {
             relayUrl: 'https://test.example.com',
           ).copyWith(
             pushNotificationsEnabled: true,
-            pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+            pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
               desired: [original],
             ),
           );
@@ -292,8 +292,8 @@ void main() {
     test('opt-out tombstones an in-flight first publication', () async {
       container = createContainer();
       await container.read(communityListProvider.future);
-      final subscription = BuzzPushSubscription(
-        filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+      final subscription = ColmenisPushSubscription(
+        filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
         notificationClass: 'default',
       );
       final community =
@@ -302,7 +302,7 @@ void main() {
             relayUrl: 'https://test.example.com',
           ).copyWith(
             pushNotificationsEnabled: true,
-            pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+            pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
               desired: [subscription],
             ),
           );
@@ -328,8 +328,8 @@ void main() {
     test('opt-out persists first and publishes a higher tombstone', () async {
       container = createContainer();
       await container.read(communityListProvider.future);
-      final subscription = BuzzPushSubscription(
-        filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+      final subscription = ColmenisPushSubscription(
+        filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
         notificationClass: 'default',
       );
       final community =
@@ -338,7 +338,7 @@ void main() {
             relayUrl: 'https://test.example.com',
           ).copyWith(
             pushNotificationsEnabled: true,
-            pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+            pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
               desired: [subscription],
             ).withAccepted(subscriptions: [subscription], generation: 7),
           );
@@ -378,8 +378,8 @@ void main() {
         };
         container = createContainer();
         await container.read(communityListProvider.future);
-        final subscription = BuzzPushSubscription(
-          filter: BuzzPushFilter(kinds: const [9], pTags: ['a' * 64]),
+        final subscription = ColmenisPushSubscription(
+          filter: ColmenisPushFilter(kinds: const [9], pTags: ['a' * 64]),
           notificationClass: 'default',
         );
         final community =
@@ -388,7 +388,7 @@ void main() {
               relayUrl: 'https://test.example.com',
             ).copyWith(
               pushNotificationsEnabled: true,
-              pushSubscriptionState: BuzzPushLeaseSubscriptionState.desired(
+              pushSubscriptionState: ColmenisPushLeaseSubscriptionState.desired(
                 desired: [subscription],
               ).withAccepted(subscriptions: [subscription], generation: 7),
             );

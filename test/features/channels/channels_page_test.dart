@@ -1,27 +1,27 @@
-import 'package:buzz/shared/hosted/known_community_sync_provider.dart';
-import 'package:buzz/shared/widgets/ios_message_create_button.dart';
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/known_communities_provider.dart';
-import 'package:buzz/shared/hosted/organization_sign_in.dart';
-import 'package:buzz/features/channels/default_agent_launcher.dart';
-import 'package:buzz/features/agents/agents_page.dart';
+import 'package:colmenis/shared/hosted/known_community_sync_provider.dart';
+import 'package:colmenis/shared/widgets/ios_message_create_button.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/known_communities_provider.dart';
+import 'package:colmenis/shared/hosted/organization_sign_in.dart';
+import 'package:colmenis/features/channels/default_agent_launcher.dart';
+import 'package:colmenis/features/agents/agents_page.dart';
 
 import 'dart:convert';
 
 import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:buzz/shared/read_state/read_state_storage.dart';
-import 'package:buzz/features/home/home_page.dart';
-import 'package:buzz/shared/widgets/app_route_observer.dart';
-import 'package:buzz/features/pairing/pairing_provider.dart';
-import 'package:buzz/shared/community/paired_community_landing.dart';
+import 'package:colmenis/shared/read_state/read_state_storage.dart';
+import 'package:colmenis/features/home/home_page.dart';
+import 'package:colmenis/shared/widgets/app_route_observer.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
+import 'package:colmenis/shared/community/paired_community_landing.dart';
 
 import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buzz/shared/channels/channel_list_snapshot.dart';
+import 'package:colmenis/shared/channels/channel_list_snapshot.dart';
 
 import '../profile/presence_snapshot_test.dart'
     show PresenceTestRelay, presenceEvent;
@@ -29,10 +29,10 @@ import '../profile/presence_snapshot_test.dart'
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:buzz/shared/widgets/buzz_sheet_header.dart';
-import 'package:buzz/shared/widgets/concentric_sheet_surface.dart';
+import 'package:colmenis/shared/widgets/colmenis_sheet_header.dart';
+import 'package:colmenis/shared/widgets/concentric_sheet_surface.dart';
 import 'package:flutter/rendering.dart';
-import 'package:buzz/shared/community/community_membership_provider.dart';
+import 'package:colmenis/shared/community/community_membership_provider.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -40,39 +40,39 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart';
-import 'package:buzz/features/channels/channel_stars/channel_stars_provider.dart';
-import 'package:buzz/features/channels/channel_mutes/channel_mutes_provider.dart';
-import 'package:buzz/features/channels/channel_sort/channel_sort_provider.dart';
-import 'package:buzz/shared/theme/buzz_icons.dart';
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_provider.dart';
-import 'package:buzz/features/channels/channel_sections/channel_sections_storage.dart';
-import 'package:buzz/features/channels/channels_page.dart';
-import 'package:buzz/features/channels/mentions/mention_ranking.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/shared/read_state/read_state_provider.dart';
-import 'package:buzz/features/channels/unread_badge/observed_unread_event.dart';
-import 'package:buzz/features/pairing/pairing_page.dart';
-import 'package:buzz/features/pairing/pairing_qr_scanner.dart';
-import 'package:buzz/features/profile/profile_provider.dart';
-import 'package:buzz/features/profile/presence_cache_provider.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/profile/user_cache_provider.dart';
-import 'package:buzz/shared/utils/string_utils.dart';
-import 'package:buzz/shared/auth/auth.dart';
-import 'package:buzz/shared/community/community_icon_provider.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/me/me_groups.dart';
-import 'package:buzz/shared/me/me_sync.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
-import 'package:buzz/shared/emoji/emoji_avatar.dart';
-import 'package:buzz/shared/widgets/buzz_loading_indicator.dart';
-import 'package:buzz/shared/widgets/frosted_app_bar.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
-import 'package:buzz/shared/widgets/skeleton.dart';
-import 'package:buzz/shared/verified_profiles/verified_profile_directory.dart';
+import 'package:colmenis/features/channels/channel_stars/channel_stars_provider.dart';
+import 'package:colmenis/features/channels/channel_mutes/channel_mutes_provider.dart';
+import 'package:colmenis/features/channels/channel_sort/channel_sort_provider.dart';
+import 'package:colmenis/shared/theme/colmenis_icons.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_provider.dart';
+import 'package:colmenis/features/channels/channel_sections/channel_sections_storage.dart';
+import 'package:colmenis/features/channels/channels_page.dart';
+import 'package:colmenis/features/channels/mentions/mention_ranking.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/shared/read_state/read_state_provider.dart';
+import 'package:colmenis/features/channels/unread_badge/observed_unread_event.dart';
+import 'package:colmenis/features/pairing/pairing_page.dart';
+import 'package:colmenis/features/pairing/pairing_qr_scanner.dart';
+import 'package:colmenis/features/profile/profile_provider.dart';
+import 'package:colmenis/features/profile/presence_cache_provider.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/profile/user_cache_provider.dart';
+import 'package:colmenis/shared/utils/string_utils.dart';
+import 'package:colmenis/shared/auth/auth.dart';
+import 'package:colmenis/shared/community/community_icon_provider.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/me/me_groups.dart';
+import 'package:colmenis/shared/me/me_sync.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
+import 'package:colmenis/shared/emoji/emoji_avatar.dart';
+import 'package:colmenis/shared/widgets/colmenis_loading_indicator.dart';
+import 'package:colmenis/shared/widgets/frosted_app_bar.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/shared/widgets/skeleton.dart';
+import 'package:colmenis/shared/verified_profiles/verified_profile_directory.dart';
 
 import '../../helpers/recipient_directory_session.dart';
 import '../../helpers/thread_ids.dart';
@@ -90,7 +90,7 @@ void main() {
         Platform.environment.containsKey('CREATE_SHEET_SCREENSHOTS')) {
       for (final font in {
         'Inter': 'assets/fonts/InterVariable.ttf',
-        'BuzzTabler': 'assets/fonts/TablerIcons.ttf',
+        'ColmenisTabler': 'assets/fonts/TablerIcons.ttf',
         'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
       }.entries) {
         await (FontLoader(
@@ -384,7 +384,7 @@ void main() {
     await tester.pumpAndSettle();
     final ellipsis = find.descendant(
       of: find.byTooltip('Channels options'),
-      matching: find.byIcon(BuzzIcons.ellipsis),
+      matching: find.byIcon(ColmenisIcons.ellipsis),
     );
     expect(
       tester.getCenter(ellipsis).dx,
@@ -442,8 +442,8 @@ void main() {
     final privateIcon = find.byKey(
       const ValueKey('channel-icon-private-stream'),
     );
-    expect(tester.widget<Icon>(publicIcon).icon, BuzzIcons.hash);
-    expect(tester.widget<Icon>(privateIcon).icon, BuzzIcons.lock);
+    expect(tester.widget<Icon>(publicIcon).icon, ColmenisIcons.hash);
+    expect(tester.widget<Icon>(privateIcon).icon, ColmenisIcons.lock);
     expect(tester.getTopLeft(publicIcon).dx, tester.getTopLeft(privateIcon).dx);
     expect(find.text('private-solo'), findsNothing);
     for (final creator in ['aabb', 'other', 'agent']) {
@@ -504,8 +504,8 @@ void main() {
     expect(find.text('Community'), findsNothing);
     expect(find.byTooltip('Create'), findsOneWidget);
     expect(find.byTooltip('Channels options'), findsOneWidget);
-    expect(find.byIcon(BuzzIcons.ellipsis), findsWidgets);
-    expect(find.byIcon(BuzzIcons.arrowUpDown), findsNothing);
+    expect(find.byIcon(ColmenisIcons.ellipsis), findsWidgets);
+    expect(find.byIcon(ColmenisIcons.arrowUpDown), findsNothing);
     expect(find.byTooltip('DMs options'), findsOneWidget);
 
     // DM identity display: the unnamed counterpart tile renders its
@@ -533,7 +533,7 @@ void main() {
           .getTopRight(
             find.descendant(
               of: find.byTooltip('Channels options'),
-              matching: find.byIcon(BuzzIcons.ellipsis),
+              matching: find.byIcon(ColmenisIcons.ellipsis),
             ),
           )
           .dx,
@@ -792,7 +792,7 @@ void main() {
     expect(soloReads, before + 1);
   });
 
-  testWidgets('keeps the Buzz background fixed behind the channels list', (
+  testWidgets('keeps the Colmenis background fixed behind the channels list', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -1170,7 +1170,7 @@ void main() {
         .first;
     final chevron = find.descendant(
       of: sectionRow,
-      matching: find.byIcon(BuzzIcons.chevronDown),
+      matching: find.byIcon(ColmenisIcons.chevronDown),
     );
     expect(
       tester.getTopLeft(chevron).dx -
@@ -1188,7 +1188,7 @@ void main() {
           .getTopRight(
             find.descendant(
               of: find.byKey(const Key('section-menu-section-1')),
-              matching: find.byIcon(BuzzIcons.ellipsis),
+              matching: find.byIcon(ColmenisIcons.ellipsis),
             ),
           )
           .dx,
@@ -1215,10 +1215,10 @@ void main() {
       );
     }
     for (final icon in [
-      BuzzIcons.pencil,
-      BuzzIcons.arrowUp,
-      BuzzIcons.arrowDown,
-      BuzzIcons.trash2,
+      ColmenisIcons.pencil,
+      ColmenisIcons.arrowUp,
+      ColmenisIcons.arrowDown,
+      ColmenisIcons.trash2,
     ]) {
       expect(
         find.descendant(of: popover, matching: find.byIcon(icon)),
@@ -1254,7 +1254,7 @@ void main() {
     final error = Theme.of(tester.element(popover)).colorScheme.error;
     final deleteText = tester.widget<Text>(find.text('Delete section'));
     final deleteIcon = tester.widget<Icon>(
-      find.descendant(of: popover, matching: find.byIcon(BuzzIcons.trash2)),
+      find.descendant(of: popover, matching: find.byIcon(ColmenisIcons.trash2)),
     );
     expect(deleteText.style?.color, error);
     expect(deleteIcon.color, error);
@@ -1522,7 +1522,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(BuzzSheetHeader), findsNothing);
+      expect(find.byType(ColmenisSheetHeader), findsNothing);
       expect(find.text('Community settings'), findsOneWidget);
       expect(find.text('Invite'), findsOneWidget);
       expect(find.text('Appearance'), findsOneWidget);
@@ -1638,7 +1638,7 @@ void main() {
         (tester) async {
           debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          const channel = MethodChannel('buzz/confirmation_dialog');
+          const channel = MethodChannel('colmenis/confirmation_dialog');
           final answer = Completer<bool>();
           final calls = <MethodCall>[];
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -1929,11 +1929,14 @@ void main() {
 
     expect(find.text('Rename'), findsNothing);
     expect(
-      find.descendant(of: options, matching: find.byIcon(BuzzIcons.ellipsis)),
+      find.descendant(
+        of: options,
+        matching: find.byIcon(ColmenisIcons.ellipsis),
+      ),
       findsNothing,
     );
     expect(find.text('Edit'), findsOneWidget);
-    expect(find.byIcon(BuzzIcons.trash2), findsNothing);
+    expect(find.byIcon(ColmenisIcons.trash2), findsNothing);
     expect(
       tester.getSize(find.byKey(const Key('community-switcher-avatar-alpha'))),
       const Size.square(88),
@@ -1972,14 +1975,14 @@ void main() {
     expect(
       find.descendant(
         of: activeSelection,
-        matching: find.byIcon(BuzzIcons.check),
+        matching: find.byIcon(ColmenisIcons.check),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: inactiveSelection,
-        matching: find.byIcon(BuzzIcons.check),
+        matching: find.byIcon(ColmenisIcons.check),
       ),
       findsNothing,
     );
@@ -1994,7 +1997,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Done'), findsOneWidget);
-    expect(find.byIcon(BuzzIcons.trash2), findsNWidgets(2));
+    expect(find.byIcon(ColmenisIcons.trash2), findsNWidgets(2));
     expect(activeSelection, findsNothing);
     expect(inactiveSelection, findsNothing);
 
@@ -2162,7 +2165,7 @@ void main() {
           .transform
           .storage[0];
       expect(opacity(), 0);
-      expect(find.byIcon(BuzzIcons.check), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.check), findsOneWidget);
       await tester.tap(find.text('Edit'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -2178,14 +2181,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getCenter(badge), center);
       expect(opacity(), 0);
-      expect(find.byIcon(BuzzIcons.check), findsOneWidget);
-      expect(find.byIcon(BuzzIcons.trash2), findsNothing);
+      expect(find.byIcon(ColmenisIcons.check), findsOneWidget);
+      expect(find.byIcon(ColmenisIcons.trash2), findsNothing);
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
       expect(tester.getCenter(badge), center);
       expect(opacity(), 1);
       expect(scale(), 1);
-      expect(find.byIcon(BuzzIcons.trash2), findsNWidgets(2));
+      expect(find.byIcon(ColmenisIcons.trash2), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     },
   );
@@ -2231,7 +2234,7 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pump();
 
-    expect(find.byIcon(BuzzIcons.trash2), findsOneWidget);
+    expect(find.byIcon(ColmenisIcons.trash2), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const Key('community-switcher-badge-alpha'))),
       const Size.square(36),
@@ -2566,7 +2569,9 @@ void main() {
           await tester.pump();
           expect(notifier.switchedIds, ['bravo']);
           final loader = find.byKey(const Key('community-switch-loading'));
-          final loadingIndicator = tester.widget<BuzzLoadingIndicator>(loader);
+          final loadingIndicator = tester.widget<ColmenisLoadingIndicator>(
+            loader,
+          );
           final loaderContext = tester.element(loader);
           expect(loadingIndicator.size, 18);
           expect(
@@ -2621,7 +2626,7 @@ void main() {
             expect(
               find.descendant(
                 of: find.byKey(Key('community-switcher-selection-$id')),
-                matching: find.byIcon(BuzzIcons.check),
+                matching: find.byIcon(ColmenisIcons.check),
               ),
               id == 'alpha' ? findsOneWidget : findsNothing,
             );
@@ -3583,7 +3588,7 @@ void main() {
         16,
       );
       expect(
-        find.descendant(of: aliceChip, matching: find.byIcon(BuzzIcons.x)),
+        find.descendant(of: aliceChip, matching: find.byIcon(ColmenisIcons.x)),
         findsNothing,
       );
       expect(find.bySemanticsLabel('Remove Alice'), findsOneWidget);
@@ -3975,7 +3980,7 @@ void main() {
     );
     final options = find.descendant(
       of: find.byTooltip('Channels options'),
-      matching: find.byIcon(BuzzIcons.ellipsis),
+      matching: find.byIcon(ColmenisIcons.ellipsis),
     );
     expect(tester.widget<Icon>(options).color, const Color(0xFFC7C7C7));
     expect(

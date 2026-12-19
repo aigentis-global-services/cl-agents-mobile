@@ -1,4 +1,4 @@
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

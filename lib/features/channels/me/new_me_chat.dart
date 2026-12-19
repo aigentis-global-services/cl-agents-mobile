@@ -5,7 +5,7 @@ part of 'me_page.dart';
 Future<void> _openNewMeChat(BuildContext context, WidgetRef ref) =>
     _openMeChatDraft(context, ref);
 
-/// Draft key of the New chat composer, which a share to the plain Buzz icon
+/// Draft key of the New chat composer, which a share to the plain Colmenis icon
 /// fills.
 const newSoloComposerKey = 'new-solo';
 
@@ -153,7 +153,7 @@ Future<Channel> _createMeChat(
       name: name,
       channelType: 'stream',
       visibility: 'private',
-      labels: const ['buzz.solo'],
+      labels: const [soloChannelLabel],
       waitForChannelList: false,
     ),
     hasAgent: () async {

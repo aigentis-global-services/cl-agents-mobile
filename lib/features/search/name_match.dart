@@ -1,6 +1,6 @@
 /// Channel name matching for search.
 ///
-/// Ported from buzz-app `src/features/search/match.ts` (`matchName`), so a
+/// Ported from colmenis-app `src/features/search/match.ts` (`matchName`), so a
 /// query finds the same channels, in the same order, as desktop search.
 library;
 

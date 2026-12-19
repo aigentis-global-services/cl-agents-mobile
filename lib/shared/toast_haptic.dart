@@ -10,7 +10,9 @@ Future<void> toastHaptic(ToastKind kind) async {
     if (kind != ToastKind.generic &&
         !kIsWeb &&
         defaultTargetPlatform == TargetPlatform.iOS) {
-      await const MethodChannel('buzz/haptics').invokeMethod<void>(kind.name);
+      await const MethodChannel(
+        'colmenis/haptics',
+      ).invokeMethod<void>(kind.name);
       return;
     }
     switch (kind) {

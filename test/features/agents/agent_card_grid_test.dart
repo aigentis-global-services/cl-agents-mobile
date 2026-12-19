@@ -1,11 +1,11 @@
 import 'dart:ui' show SemanticsAction;
 
-import 'package:buzz/features/agents/agent_card.dart';
-import 'package:buzz/features/agents/agent_card_grid.dart';
-import 'package:buzz/shared/theme/theme.dart';
-import 'package:buzz/shared/widgets/avatar_image.dart';
-import 'package:buzz/shared/widgets/avatar_shape.dart';
-import 'package:buzz/shared/widgets/progressive_animated_avatar.dart';
+import 'package:colmenis/features/agents/agent_card.dart';
+import 'package:colmenis/features/agents/agent_card_grid.dart';
+import 'package:colmenis/shared/theme/theme.dart';
+import 'package:colmenis/shared/widgets/avatar_image.dart';
+import 'package:colmenis/shared/widgets/avatar_shape.dart';
+import 'package:colmenis/shared/widgets/progressive_animated_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

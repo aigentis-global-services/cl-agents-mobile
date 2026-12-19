@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:buzz/features/channels/channel.dart';
-import 'package:buzz/features/channels/channel_management_provider.dart';
-import 'package:buzz/features/channels/channels_provider.dart';
-import 'package:buzz/features/profile/profile_provider.dart';
-import 'package:buzz/features/search/recent_searches_provider.dart';
-import 'package:buzz/features/search/search_page.dart';
-import 'package:buzz/features/search/search_provider.dart';
-import 'package:buzz/shared/channels/open_channel_directory_storage.dart';
-import 'package:buzz/shared/identity_archives/identity_archives.dart';
-import 'package:buzz/shared/profile/user_profile.dart';
-import 'package:buzz/shared/relay/relay.dart';
-import 'package:buzz/shared/widgets/buzz_loading_indicator.dart';
+import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/channels_provider.dart';
+import 'package:colmenis/features/profile/profile_provider.dart';
+import 'package:colmenis/features/search/recent_searches_provider.dart';
+import 'package:colmenis/features/search/search_page.dart';
+import 'package:colmenis/features/search/search_provider.dart';
+import 'package:colmenis/shared/channels/open_channel_directory_storage.dart';
+import 'package:colmenis/shared/identity_archives/identity_archives.dart';
+import 'package:colmenis/shared/profile/user_profile.dart';
+import 'package:colmenis/shared/relay/relay.dart';
+import 'package:colmenis/shared/widgets/colmenis_loading_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -44,7 +44,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final spinner = find.byType(BuzzLoadingIndicator);
+    final spinner = find.byType(ColmenisLoadingIndicator);
     final unjoined = find.byKey(
       const ValueKey('search-channel-row-4things-id'),
     );
@@ -268,7 +268,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final spinner = find.byType(BuzzLoadingIndicator);
+    final spinner = find.byType(ColmenisLoadingIndicator);
     final failed = find.byKey(const Key('search-channels-failed'));
     final retry = find.widgetWithText(TextButton, 'Retry channels');
     final unjoined = find.byKey(
@@ -503,7 +503,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final spinner = find.byType(BuzzLoadingIndicator);
+    final spinner = find.byType(ColmenisLoadingIndicator);
 
     // The real refresh reads memberships before it marks the directory
     // loading. Messages and people finishing first must not stop the spinner.

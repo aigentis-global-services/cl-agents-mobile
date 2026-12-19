@@ -1,22 +1,22 @@
 import 'package:flutter/widgets.dart';
-import 'package:buzz/shared/hosted/account_community_sync_status.dart';
+import 'package:colmenis/shared/hosted/account_community_sync_status.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:buzz/features/pairing/pairing_provider.dart';
+import 'package:colmenis/features/pairing/pairing_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../helpers/controllable_pairing_socket.dart';
-import 'package:buzz/features/channels/channels_page.dart';
-import 'package:buzz/shared/community/community_icon_provider.dart';
-import 'package:buzz/shared/hosted/hosted_environment.dart';
+import 'package:colmenis/features/channels/channels_page.dart';
+import 'package:colmenis/shared/community/community_icon_provider.dart';
+import 'package:colmenis/shared/hosted/hosted_environment.dart';
 import '../../helpers/widget_helpers.dart';
-import 'package:buzz/shared/auth/auth_provider.dart';
-import 'package:buzz/shared/community/community.dart';
-import 'package:buzz/shared/community/community_provider.dart';
-import 'package:buzz/shared/community/community_storage.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/hosted_relay_auth.dart';
-import 'package:buzz/shared/hosted/known_community_sync.dart';
-import 'package:buzz/shared/hosted/known_community_sync_provider.dart';
+import 'package:colmenis/shared/auth/auth_provider.dart';
+import 'package:colmenis/shared/community/community.dart';
+import 'package:colmenis/shared/community/community_provider.dart';
+import 'package:colmenis/shared/community/community_storage.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/hosted_relay_auth.dart';
+import 'package:colmenis/shared/hosted/known_community_sync.dart';
+import 'package:colmenis/shared/hosted/known_community_sync_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -275,7 +275,7 @@ void main() {
         }
       });
       await notifier.pair(
-        'nostrpair://${nostr.Keys(sourceSecret).public}?secret=$sessionSecret&relay=wss%3A%2F%2Fpairing.buzz.xyz&v=1',
+        'nostrpair://${nostr.Keys(sourceSecret).public}?secret=$sessionSecret&relay=wss%3A%2F%2Fpairing.example.com&v=1',
       );
       notifier.setProtectSensitiveActions(false);
       notifier.confirmSas();
@@ -384,7 +384,7 @@ void main() {
       final sessions = FakeSecureStorage();
       await sessions.write(
         key:
-            'buzz_hosted_session_${HostedEnvironment.origin.host.replaceAll('.', '_')}_v1',
+            'colmenis_hosted_session_${HostedEnvironment.origin.host.replaceAll('.', '_')}_v1',
         value: 'not json',
       );
       final account = BuilderlabAccountClient(
@@ -451,7 +451,7 @@ void main() {
     () async {
       if (!HostedEnvironment.enabled) return;
       final sessionKey =
-          'buzz_hosted_session_${HostedEnvironment.origin.host.replaceAll('.', '_')}_v1';
+          'colmenis_hosted_session_${HostedEnvironment.origin.host.replaceAll('.', '_')}_v1';
       final sessions = FakeSecureStorage();
       final expiry = DateTime.now()
           .add(const Duration(days: 1))

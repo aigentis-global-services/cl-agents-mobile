@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:buzz/shared/hosted/browser_auth.dart';
-import 'package:buzz/shared/hosted/builderlab_account.dart';
-import 'package:buzz/shared/hosted/organization_sign_in.dart';
+import 'package:colmenis/shared/hosted/browser_auth.dart';
+import 'package:colmenis/shared/hosted/builderlab_account.dart';
+import 'package:colmenis/shared/hosted/organization_sign_in.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +13,7 @@ import 'package:http/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final organization = Uri.parse('https://block.example.com');
-  const orgSessionKey = 'buzz_hosted_session_block_example_com_v1';
+  const orgSessionKey = 'colmenis_hosted_session_block_example_com_v1';
   final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
@@ -351,7 +351,7 @@ void main() {
   test('a failed intent cleanup still leaves sign-in signed in', () async {
     late Uri login;
     var reconnects = 0;
-    final storage = _FailingDeleteStorage('buzz_browser_auth_intent_v1_');
+    final storage = _FailingDeleteStorage('colmenis_browser_auth_intent_v1_');
     final signIn = OrganizationSignIn(
       account: BuilderlabAccountClient(
         accountOrigin: organization,
@@ -381,7 +381,7 @@ void main() {
   });
 
   test('a failed cancel cleanup still leaves the busy state', () async {
-    final storage = _FailingDeleteStorage('buzz_browser_auth_attempt_v1_');
+    final storage = _FailingDeleteStorage('colmenis_browser_auth_attempt_v1_');
     final signIn = OrganizationSignIn(
       account: BuilderlabAccountClient(
         accountOrigin: organization,
@@ -535,7 +535,7 @@ class _CountingStorage extends FlutterSecureStorage {
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) {
-    if (key.startsWith('buzz_browser_auth_attempt_v1_')) attempts++;
+    if (key.startsWith('colmenis_browser_auth_attempt_v1_')) attempts++;
     return super.write(key: key, value: value);
   }
 }

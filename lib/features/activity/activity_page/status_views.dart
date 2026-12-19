@@ -118,25 +118,28 @@ class _EmptyFilterState extends StatelessWidget {
   Widget build(BuildContext context) {
     if (unreadOnly) {
       return const _EmptySurface(
-        icon: BuzzIcons.mailOpen,
+        icon: ColmenisIcons.mailOpen,
         message: 'No unread messages',
         detail: 'Turn off the unread filter to see read messages.',
       );
     }
     final (icon, message) = switch (filter) {
-      InboxFilter.dm => (BuzzIcons.messageSquare, 'No direct messages yet'),
-      InboxFilter.mention => (BuzzIcons.atSign, 'No mentions yet'),
-      InboxFilter.thread => (BuzzIcons.messageSquare, 'No thread replies yet'),
+      InboxFilter.dm => (ColmenisIcons.messageSquare, 'No direct messages yet'),
+      InboxFilter.mention => (ColmenisIcons.atSign, 'No mentions yet'),
+      InboxFilter.thread => (
+        ColmenisIcons.messageSquare,
+        'No thread replies yet',
+      ),
       InboxFilter.needsAction => (
-        BuzzIcons.circleAlert,
+        ColmenisIcons.circleAlert,
         'Nothing needs your action',
       ),
       InboxFilter.activity => (
-        BuzzIcons.activity,
+        ColmenisIcons.activity,
         'No recent channel activity',
       ),
-      InboxFilter.agentActivity => (BuzzIcons.bot, 'No agent updates'),
-      _ => (BuzzIcons.bell, 'No activity yet'),
+      InboxFilter.agentActivity => (ColmenisIcons.bot, 'No agent updates'),
+      _ => (ColmenisIcons.bell, 'No activity yet'),
     };
     return _EmptySurface(icon: icon, message: message);
   }
@@ -154,7 +157,7 @@ class _ErrorView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            BuzzIcons.triangleAlert,
+            ColmenisIcons.triangleAlert,
             size: Grid.lg,
             color: context.colors.error,
           ),
@@ -168,7 +171,7 @@ class _ErrorView extends StatelessWidget {
           const SizedBox(height: Grid.xs),
           FilledButton.icon(
             onPressed: () => unawaited(onRetry()),
-            icon: const Icon(BuzzIcons.refreshCcw, size: 16),
+            icon: const Icon(ColmenisIcons.refreshCcw, size: 16),
             label: const Text('Retry'),
           ),
         ],

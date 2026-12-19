@@ -29,6 +29,7 @@ class CustomEmoji {
 const int kindEmojiSet = 30030;
 
 /// d-tag for a member's own custom emoji set.
+// Wire format, kept for compatibility with stored events.
 const String customEmojiSetDTag = 'buzz:custom-emoji';
 
 final RegExp _shortcodeRe = RegExp(r'^[a-z0-9_-]+$');

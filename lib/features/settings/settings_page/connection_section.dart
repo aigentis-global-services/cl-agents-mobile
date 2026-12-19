@@ -137,7 +137,7 @@ class _IdentityRow extends StatelessWidget {
       child: AppListRow(
         title: 'Copy public key (npub)',
         trailing: Icon(
-          BuzzIcons.copy,
+          ColmenisIcons.copy,
           size: 18,
           color: context.colors.onSurfaceVariant,
         ),

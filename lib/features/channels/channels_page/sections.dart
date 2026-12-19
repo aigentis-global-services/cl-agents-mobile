@@ -191,7 +191,7 @@ class _CustomSectionHeader extends StatelessWidget {
                   key: ValueKey('section-menu-${section.id}'),
                   tooltip: '${section.name} options',
                   icon: Icon(
-                    BuzzIcons.ellipsis,
+                    ColmenisIcons.ellipsis,
                     size: 14,
                     color: navigationAccessoryForeground(context),
                   ),
@@ -206,7 +206,7 @@ class _CustomSectionHeader extends StatelessWidget {
                           value: 'rename',
                           padding: _sectionMenuItemPadding,
                           child: _SectionMenuItemContent(
-                            icon: BuzzIcons.pencil,
+                            icon: ColmenisIcons.pencil,
                             label: 'Rename section',
                           ),
                         ),
@@ -215,7 +215,7 @@ class _CustomSectionHeader extends StatelessWidget {
                           enabled: !isFirst,
                           padding: _sectionMenuItemPadding,
                           child: const _SectionMenuItemContent(
-                            icon: BuzzIcons.arrowUp,
+                            icon: ColmenisIcons.arrowUp,
                             label: 'Move up',
                           ),
                         ),
@@ -224,7 +224,7 @@ class _CustomSectionHeader extends StatelessWidget {
                           enabled: !isLast,
                           padding: _sectionMenuItemPadding,
                           child: const _SectionMenuItemContent(
-                            icon: BuzzIcons.arrowDown,
+                            icon: ColmenisIcons.arrowDown,
                             label: 'Move down',
                           ),
                         ),
@@ -233,7 +233,7 @@ class _CustomSectionHeader extends StatelessWidget {
                           value: 'delete',
                           padding: _sectionMenuItemPadding,
                           child: _SectionMenuItemContent(
-                            icon: BuzzIcons.trash2,
+                            icon: ColmenisIcons.trash2,
                             label: 'Delete section',
                             color: context.colors.error,
                           ),
@@ -465,7 +465,7 @@ class _EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              BuzzIcons.messagesSquare,
+              ColmenisIcons.messagesSquare,
               size: Grid.xl,
               color: context.colors.onSurfaceVariant,
             ),
@@ -554,7 +554,7 @@ class _SectionHeader extends StatelessWidget {
                     key: ValueKey('sort-menu-$label'),
                     tooltip: '$label options',
                     icon: Icon(
-                      BuzzIcons.ellipsis,
+                      ColmenisIcons.ellipsis,
                       size: 14,
                       color: navigationAccessoryForeground(context),
                     ),
@@ -633,7 +633,7 @@ class _SectionChevron extends StatelessWidget {
       turns: expanded ? 0 : -0.25,
       duration: reducedMotion ? Duration.zero : sectionExpandDuration,
       curve: sectionExpandCurve,
-      child: Icon(BuzzIcons.chevronDown, size: 14, color: color),
+      child: Icon(ColmenisIcons.chevronDown, size: 14, color: color),
     );
   }
 }

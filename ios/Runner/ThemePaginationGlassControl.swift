@@ -272,7 +272,7 @@ final class ThemePaginationGlassControlPlatformView: NSObject, FlutterPlatformVi
   ) {
     control = ThemePaginationControl(frame: frame)
     channel = FlutterMethodChannel(
-      name: "buzz/theme_pagination_glass/\(viewId)",
+      name: "colmenis/theme_pagination_glass/\(viewId)",
       binaryMessenger: messenger
     )
     super.init()

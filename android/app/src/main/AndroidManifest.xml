@@ -44,11 +44,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Handle buzz:// deep links (e.g. buzz://message?channel=…&id=…). -->
+            <!-- Handle colmenis:// deep links (e.g. colmenis://message?channel=…&id=…). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="colmenis"/>
+                <!-- Legacy scheme of links stored before the rename. -->
                 <data android:scheme="buzz"/>
             </intent-filter>
             <!-- Auth callbacks have an independent Dart consumer and PKCE state. -->
@@ -56,7 +58,7 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="com.colmenis.buzz.mobile"/>
+                <data android:scheme="com.colmenis.mobile"/>
             </intent-filter>
             <!-- Disable Flutter's built-in deeplink handler; app_links owns
                  incoming URLs so they can be routed with app state in Dart. -->

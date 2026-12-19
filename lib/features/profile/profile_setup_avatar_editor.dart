@@ -118,7 +118,7 @@ class ProfileSetupAvatarEditor extends HookConsumerWidget {
     final closeRef = useRef(close)..value = close;
     useEffect(() {
       if (anchoredPreview == null) return null;
-      const channel = MethodChannel('buzz/profile_avatar_sheet');
+      const channel = MethodChannel('colmenis/profile_avatar_sheet');
       channel.setMethodCallHandler((call) async {
         final reduceMotion = MediaQuery.disableAnimationsOf(context);
         if (call.method == 'done') doneRef.value?.call();
@@ -164,7 +164,7 @@ class ProfileSetupAvatarEditor extends HookConsumerWidget {
     }, const []);
     useEffect(() {
       if (anchoredPreview == null) return null;
-      const channel = MethodChannel('buzz/profile_avatar_sheet');
+      const channel = MethodChannel('colmenis/profile_avatar_sheet');
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
           channel.invokeMethod<void>('controls', {

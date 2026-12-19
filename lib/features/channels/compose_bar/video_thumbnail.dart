@@ -20,7 +20,7 @@ class _PendingVideoThumbnail extends HookConsumerWidget {
         if (poster.data case final bytes? when bytes.isNotEmpty)
           Image.memory(bytes, fit: BoxFit.cover, excludeFromSemantics: true),
         const Center(
-          child: Icon(BuzzIcons.video, color: Colors.white, size: 24),
+          child: Icon(ColmenisIcons.video, color: Colors.white, size: 24),
         ),
       ],
     );

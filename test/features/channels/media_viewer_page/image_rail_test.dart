@@ -1,6 +1,6 @@
-import 'package:buzz/features/channels/media_viewer_page.dart';
-import 'package:buzz/shared/widgets/duo_toolbar.dart';
-import 'package:buzz/shared/widgets/ios_navigation_bar.dart';
+import 'package:colmenis/features/channels/media_viewer_page.dart';
+import 'package:colmenis/shared/widgets/duo_toolbar.dart';
+import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

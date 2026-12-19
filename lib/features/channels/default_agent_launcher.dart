@@ -16,7 +16,7 @@ import '../../shared/widgets/agent_navigation_icon.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/preset_agent_avatar.dart';
 import '../../shared/widgets/navigation_button_surface.dart';
-import '../../shared/widgets/buzz_callout.dart';
+import '../../shared/widgets/colmenis_callout.dart';
 import 'first_agent_callout.dart';
 import 'empty_bestie_avatar.dart';
 import 'bestie_conversation.dart';
@@ -100,7 +100,7 @@ class DefaultAgentLauncher extends HookConsumerWidget {
       }
     }
 
-    return BuzzCallout(
+    return ColmenisCallout(
       message: 'Create your first agent',
       visible: showCallout,
       // Give people a moment with Home before inviting them.
