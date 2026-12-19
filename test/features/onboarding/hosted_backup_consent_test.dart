@@ -279,7 +279,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining(RegExp(r'\bColmenis\b')), findsNothing);
+      // No text shows the product's name from before the rename.
+      expect(find.textContaining(RegExp(r'\bBuzz\b')), findsNothing);
       expect(await f.store.read(), isNull);
       expect(f.bound, isNull);
       expect(f.sent('/verify'), isEmpty);
