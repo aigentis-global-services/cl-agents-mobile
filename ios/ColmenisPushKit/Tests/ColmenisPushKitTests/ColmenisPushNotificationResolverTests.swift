@@ -167,7 +167,7 @@ final class ColmenisPushNotificationResolverTests: XCTestCase {
               return URLSession(configuration: configuration)
             })), "\(code)")
 
-      XCTAssertEqual(result.body, "Hello Colmenis")
+      XCTAssertEqual(result.body, "Hello Buzz")
       XCTAssertEqual(retrySessions, 1)
       let queries = URLProtocolStub.requests.prefix(2)
       XCTAssertEqual(queries.map { $0.url?.path }, ["/query", "/query"])
@@ -383,7 +383,7 @@ final class ColmenisPushNotificationResolverTests: XCTestCase {
     XCTAssertNotEqual(result.title, Self.gatewayBody)
     XCTAssertNotEqual(result.body, Self.gatewayBody)
     XCTAssertEqual(result.title, "")
-    XCTAssertEqual(result.body, "Hello Colmenis")
+    XCTAssertEqual(result.body, "Hello Buzz")
     XCTAssertNil(result.subtitle)
     // Grouping keeps the key delivered notifications already use.
     XCTAssertEqual(
@@ -1677,8 +1677,10 @@ final class ColmenisPushNotificationResolverTests: XCTestCase {
     )
   }
 
+  // Signed test vector: its content is part of the signature, so it keeps the
+  // original text.
   private static let fixtureEvent = #"""
-    {"kind":9,"created_at":1785551670,"tags":[["h","123e4567-e89b-42d3-a456-426614174000"]],"content":"  Hello   [Colmenis](https://colmenis.block.xyz)  ","pubkey":"c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5","id":"233ccf24ec7c94808f9ef08b0c986b6df1bc3843ff72a9f8d016e2a77c77429b","sig":"d39dcd413839b872ed75a979b2c1542247fde636709966905c9e424e227a43897dc67b71ec84178a3faad0634f9bcdf0b48a56ebac84a2ac6e58124b8b6476e6"}
+    {"kind":9,"created_at":1785551670,"tags":[["h","123e4567-e89b-42d3-a456-426614174000"]],"content":"  Hello   [Buzz](https://buzz.block.xyz)  ","pubkey":"c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5","id":"233ccf24ec7c94808f9ef08b0c986b6df1bc3843ff72a9f8d016e2a77c77429b","sig":"d39dcd413839b872ed75a979b2c1542247fde636709966905c9e424e227a43897dc67b71ec84178a3faad0634f9bcdf0b48a56ebac84a2ac6e58124b8b6476e6"}
     """#
 
   static func response(
