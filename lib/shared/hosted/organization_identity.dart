@@ -1,5 +1,6 @@
 import 'builderlab_account.dart';
 import 'hosted_identity_service.dart';
+import 'self_hosted_entry.dart';
 
 /// The organization account's bound identity, which its relay admits and
 /// nothing else. Null when the account has no binding yet: the tenant binds
@@ -52,4 +53,13 @@ Future<String?> recoverOrganizationKey(
     rethrow;
   }
   return openRecoveredBackups(recovered)?[bound]?.keys.nsec;
+}
+
+/// Whether this device holds no key of any account, so entering the
+/// organization will need its backup recovered. Then the first sign-in asks
+/// for the recovery step-up itself and the member logs in once. An unreadable
+/// inventory answers false: a plain sign-in, with the step-up as fallback.
+Future<bool> deviceNeedsOrganizationRecovery(SelfHostedEntry entry) async {
+  final inventory = await entry.choices();
+  return inventory.complete && inventory.choices.isEmpty;
 }

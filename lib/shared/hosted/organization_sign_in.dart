@@ -38,11 +38,25 @@ class OrganizationSignIn extends ChangeNotifier {
     required this.account,
     required this.browser,
     required this.reconnect,
-  });
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final BuilderlabAccountClient account;
   final BrowserAuth browser;
   final Future<void> Function() reconnect;
+  final DateTime Function() _now;
+
+  /// BuilderLab honors a recovery for five minutes after the step-up sign-in.
+  /// Using four leaves room for the exchange and the recovery request.
+  static const _allowanceLifetime = Duration(minutes: 4);
+
+  /// Whether the attempt in flight was started with `purpose=nsec_recovery`.
+  bool _attemptCarriesStepUp = false;
+
+  /// When the saved session's one recovery allowance, if it has one, stops
+  /// being trusted. Cleared once spent, and by anything that replaces or ends
+  /// the session.
+  DateTime? _allowanceUntil;
 
   OrganizationSessionStatus status = OrganizationSessionStatus.checking;
 
@@ -109,23 +123,29 @@ class OrganizationSignIn extends ChangeNotifier {
     }
   }
 
-  Future<void> signIn() =>
+  /// With [forRecovery], the sign-in is started with `purpose=nsec_recovery`,
+  /// so its session already holds the one recovery allowance and
+  /// [stepUpForRecovery] needs no second login. For a device without the
+  /// account's key, where recovery is expected.
+  Future<void> signIn({bool forRecovery = false}) =>
       // An unreadable saved session blocks every exchange, and its subject is
       // unknown. Signing in again explicitly replaces only that session.
       _begin(
         clear:
             _retiring ||
             (failure == AccountFailure.storage && account.account == null),
+        forRecovery: forRecovery,
       );
 
   /// Drops only the organization session and signs in again, for an account
   /// the relay refuses for this key. The hosted account is untouched.
   Future<void> changeAccount() => _begin(clear: true);
 
-  Future<void> _begin({required bool clear}) async {
+  Future<void> _begin({required bool clear, bool forRecovery = false}) async {
     if (_disposed || status == OrganizationSessionStatus.signingIn) return;
     // Busy before any await, so a second tap cannot start another attempt.
     final attempt = _nextAttempt();
+    _attemptCarriesStepUp = forRecovery;
     failure = null;
     _set(OrganizationSessionStatus.signingIn);
     if (clear) {
@@ -141,7 +161,9 @@ class OrganizationSignIn extends ChangeNotifier {
       if (_disposed || attempt != _attempt) return;
     }
     try {
-      await browser.start(const {'purpose': 'organization'});
+      await browser.start(const {
+        'purpose': 'organization',
+      }, purpose: forRecovery ? BrowserAuthPurpose.nsecRecovery : null);
     } on BrowserAuthFailure catch (error) {
       if (attempt != _attempt) return;
       failure = error;
@@ -156,6 +178,11 @@ class OrganizationSignIn extends ChangeNotifier {
   /// another account (whose session is never saved). The member's current
   /// session is kept until the new one replaces it. Each recovery needs its
   /// own step-up: a retry calls this again.
+  ///
+  /// When the saved session came from a sign-in that already carried the
+  /// purpose, within the allowance's lifetime and not yet used, that sign-in
+  /// is the step-up: this returns true and spends it, so the next call logs
+  /// in again.
   Future<bool> stepUpForRecovery() async {
     if (_disposed ||
         _retiring ||
@@ -163,7 +190,11 @@ class OrganizationSignIn extends ChangeNotifier {
         status == OrganizationSessionStatus.signingIn) {
       return false;
     }
+    final until = _allowanceUntil;
+    _allowanceUntil = null;
+    if (until != null && _now().isBefore(until)) return true;
     final attempt = _nextAttempt();
+    _attemptCarriesStepUp = false;
     final steppedUp = _stepUp = Completer<bool>();
     failure = null;
     _set(OrganizationSessionStatus.signingIn);
@@ -184,6 +215,7 @@ class OrganizationSignIn extends ChangeNotifier {
   Future<void> signOut() async {
     if (_disposed) return;
     final attempt = _nextAttempt();
+    _allowanceUntil = null;
     failure = null;
     _set(OrganizationSessionStatus.checking);
     try {
@@ -234,6 +266,12 @@ class OrganizationSignIn extends ChangeNotifier {
       failure = error;
     }
     if (_disposed || attempt != _attempt) return;
+    // Only this sign-in's session holds an allowance, and only when it asked
+    // for one. A step-up spends its own, in the recovery that follows.
+    _allowanceUntil = _attemptCarriesStepUp
+        ? _now().add(_allowanceLifetime)
+        : null;
+    _attemptCarriesStepUp = false;
     _set(OrganizationSessionStatus.signedIn);
     // Recovery must not wait for the relay to reconnect.
     _settleStepUp(true);

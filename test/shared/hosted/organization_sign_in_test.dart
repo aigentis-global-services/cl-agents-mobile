@@ -123,7 +123,7 @@ void main() {
     late List<String> credentials;
     late String exchangedSubject;
 
-    OrganizationSignIn signedInMember() {
+    OrganizationSignIn signedInMember({DateTime Function()? now}) {
       logins = [];
       credentials = [];
       exchangedSubject = 'member';
@@ -160,6 +160,7 @@ void main() {
           },
         ),
         reconnect: () async {},
+        now: now,
       );
     }
 
@@ -228,6 +229,84 @@ void main() {
       expect(await stepUp, isFalse);
       expect(signIn.failure, BrowserAuthFailure.restartLogin);
       signIn.dispose();
+    });
+
+    group('sign-in that already carries the recovery step-up', () {
+      var clock = DateTime.utc(2026, 12, 18, 19);
+
+      Future<OrganizationSignIn> recoverySignedIn() async {
+        clock = DateTime.utc(2026, 12, 18, 19);
+        final signIn = signedInMember(now: () => clock);
+        await signIn.initialize();
+        await signIn.signIn(forRecovery: true);
+        expect(logins.last.queryParameters['purpose'], 'nsec_recovery');
+        await signIn.browser.receive(callback(logins.last, 'code'));
+        await pumpEventQueue();
+        expect(signIn.status, OrganizationSessionStatus.signedIn);
+        return signIn;
+      }
+
+      test('a plain sign-in sends no purpose', () async {
+        final signIn = await signedIn();
+        expect(logins.first.queryParameters.containsKey('purpose'), isFalse);
+        signIn.dispose();
+      });
+
+      test('recovery reuses it without a second browser login', () async {
+        final signIn = await recoverySignedIn();
+        final logged = logins.length;
+        expect(await signIn.stepUpForRecovery(), isTrue);
+        expect(logins, hasLength(logged));
+        expect(signIn.status, OrganizationSessionStatus.signedIn);
+        signIn.dispose();
+      });
+
+      test('each such sign-in allows one recovery', () async {
+        final signIn = await recoverySignedIn();
+        expect(await signIn.stepUpForRecovery(), isTrue);
+        final logged = logins.length;
+        final second = signIn.stepUpForRecovery();
+        await pumpEventQueue();
+        expect(logins, hasLength(logged + 1));
+        expect(logins.last.queryParameters['purpose'], 'nsec_recovery');
+        await signIn.browser.receive(callback(logins.last, 'again'));
+        expect(await second, isTrue);
+        signIn.dispose();
+      });
+
+      test('falls back to a step-up once the allowance is stale', () async {
+        final signIn = await recoverySignedIn();
+        clock = clock.add(const Duration(minutes: 4, seconds: 1));
+        final logged = logins.length;
+        final stepUp = signIn.stepUpForRecovery();
+        await pumpEventQueue();
+        expect(logins, hasLength(logged + 1));
+        await signIn.browser.receive(callback(logins.last, 'fresh'));
+        expect(await stepUp, isTrue);
+        signIn.dispose();
+      });
+
+      test('a later plain sign-in drops the allowance', () async {
+        final signIn = await recoverySignedIn();
+        await signIn.changeAccount();
+        await signIn.browser.receive(callback(logins.last, 'plain'));
+        await pumpEventQueue();
+        expect(logins.last.queryParameters.containsKey('purpose'), isFalse);
+        final logged = logins.length;
+        final stepUp = signIn.stepUpForRecovery();
+        await pumpEventQueue();
+        expect(logins, hasLength(logged + 1));
+        await signIn.browser.receive(callback(logins.last, 'step'));
+        expect(await stepUp, isTrue);
+        signIn.dispose();
+      });
+
+      test('signing out drops the allowance', () async {
+        final signIn = await recoverySignedIn();
+        await signIn.signOut();
+        expect(await signIn.stepUpForRecovery(), isFalse);
+        signIn.dispose();
+      });
     });
 
     test('needs a signed-in member', () async {
