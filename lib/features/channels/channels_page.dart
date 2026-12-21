@@ -18,7 +18,10 @@ import '../../shared/hosted/known_community_sync_provider.dart';
 import '../../shared/hosted/known_community_address.dart';
 import '../../shared/hosted/account_community_sync_status.dart';
 import '../../shared/hosted/organization_environment.dart';
+import '../../shared/hosted/organization_directory.dart';
+import '../../shared/hosted/organization_selection.dart';
 import '../../shared/hosted/organization_sign_in.dart';
+import 'organization_switcher.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -69,6 +72,7 @@ import '../profile/presence_cache_provider.dart';
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../onboarding_app_entry.dart';
+import '../../organization_app_entry.dart';
 import '../pairing/pairing_provider.dart';
 import 'channel.dart';
 import 'ios_create_channel_sheet.dart';
@@ -530,6 +534,10 @@ class ChannelsPage extends HookConsumerWidget {
       Widget menu(BuildContext _) => _CommunityMenuSheet(
         canInvite: canInvite,
         onSwitchCommunity: openCommunityGrid,
+        onSwitchOrganization:
+            hasOrganizationChoice(ref.read(organizationDirectoryProvider).value)
+            ? () => unawaited(showOrganizationSwitcher(context, ref))
+            : null,
         invitePageBuilder: communityInvitePageBuilder,
         appearancePageBuilder: communityAppearancePageBuilder,
       );

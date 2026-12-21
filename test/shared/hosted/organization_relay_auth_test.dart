@@ -28,17 +28,22 @@ void main() {
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-  test('organization relays match only the configured host', () {
-    bool matches(String url) =>
-        OrganizationEnvironment.matches(Uri.parse(url), [relayHost]);
-    expect(matches('wss://$relayHost'), isTrue);
-    expect(matches('https://$relayHost/'), isTrue);
-    expect(matches('wss://$relayHost:443'), isTrue);
-    expect(matches('wss://team.$relayHost'), isFalse);
-    expect(matches('wss://$relayHost:8443'), isFalse);
-    expect(matches('wss://$relayHost/path'), isFalse);
-    expect(matches('ws://$relayHost'), isFalse);
-  });
+  test(
+    'organization relays match the configured domain and its subdomains',
+    () {
+      bool matches(String url) =>
+          OrganizationEnvironment.matches(Uri.parse(url), [relayHost]);
+      expect(matches('wss://$relayHost'), isTrue);
+      expect(matches('https://$relayHost/'), isTrue);
+      expect(matches('wss://$relayHost:443'), isTrue);
+      expect(matches('wss://team.$relayHost'), isTrue);
+      expect(matches('wss://team.$relayHost.evil.test'), isFalse);
+      expect(matches('wss://not$relayHost'), isFalse);
+      expect(matches('wss://$relayHost:8443'), isFalse);
+      expect(matches('wss://$relayHost/path'), isFalse);
+      expect(matches('ws://$relayHost'), isFalse);
+    },
+  );
 
   group('organization relay assertions', () {
     late List<http.Request> requests;
@@ -443,7 +448,7 @@ void main() {
       await saveSession();
       final auth = relayAuth(organizationClient());
       for (final other in [
-        'https://team.$relayHost',
+        'https://$relayHost.evil.test',
         'https://other.example.com',
       ]) {
         final config = RelayConfig(baseUrl: other, nsec: keys.nsec);

@@ -4,12 +4,16 @@ class _CommunityMenuSheet extends StatelessWidget {
   const _CommunityMenuSheet({
     required this.canInvite,
     required this.onSwitchCommunity,
+    this.onSwitchOrganization,
     this.invitePageBuilder,
     this.appearancePageBuilder,
   });
 
   final bool canInvite;
   final VoidCallback onSwitchCommunity;
+
+  /// Set when the member belongs to several organizations.
+  final VoidCallback? onSwitchOrganization;
   final WidgetBuilder? invitePageBuilder;
   final WidgetBuilder? appearancePageBuilder;
 
@@ -27,6 +31,13 @@ class _CommunityMenuSheet extends StatelessWidget {
       // Let the menu finish dismissing before the grid starts its entrance.
       if (route != null) await route.completed;
       onSwitchCommunity();
+    }
+
+    Future<void> openOrganizationSwitcher() async {
+      final route = ModalRoute.of(context);
+      Navigator.of(context).pop();
+      if (route != null) await route.completed;
+      onSwitchOrganization?.call();
     }
 
     return SafeArea(
@@ -63,19 +74,25 @@ class _CommunityMenuSheet extends StatelessWidget {
                     ),
                 ],
               ),
-            // An internal build reaches only its organization's community.
-            if (!OrganizationEnvironment.enabled)
-              AppListCard(
-                children: [
+            AppListCard(
+              children: [
+                if (onSwitchOrganization != null)
                   AppListRow(
-                    key: const Key('community-menu-switch'),
-                    icon: ColmenisIcons.arrowLeftRight,
-                    title: 'Switch Community',
+                    key: const Key('community-menu-switch-organization'),
+                    icon: ColmenisIcons.users,
+                    title: 'Switch Organization',
                     trailing: const Icon(ColmenisIcons.chevronRight, size: 18),
-                    onTap: openSwitcher,
+                    onTap: openOrganizationSwitcher,
                   ),
-                ],
-              ),
+                AppListRow(
+                  key: const Key('community-menu-switch'),
+                  icon: ColmenisIcons.arrowLeftRight,
+                  title: 'Switch Community',
+                  trailing: const Icon(ColmenisIcons.chevronRight, size: 18),
+                  onTap: openSwitcher,
+                ),
+              ],
+            ),
           ],
         ),
       ),

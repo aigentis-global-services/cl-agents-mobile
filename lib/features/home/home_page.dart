@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:duo_kit/duo_kit.dart';
 
 import '../../shared/widgets/adaptive_conversation_pane.dart';
@@ -11,7 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../shared/hosted/organization_environment.dart';
+import '../../shared/hosted/organization_selection.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/community/community_membership_provider.dart';
@@ -25,6 +27,7 @@ import '../../shared/widgets/mobile_tab_footer_backdrop.dart';
 import '../activity/activity_page.dart';
 import '../activity/inbox_unread_provider.dart';
 import '../channels/channels_page.dart';
+import '../channels/organization_switcher.dart';
 import '../search/search_page.dart';
 import 'home_screen_shortcut_host.dart';
 import 'messages_filters.dart';
@@ -117,6 +120,13 @@ class HomePage extends HookConsumerWidget {
     final communityIcon = community == null
         ? null
         : ref.watch(communityIconPresentationProvider(community.relayUrl));
+    // Only a member of several organizations has a choice to make; the
+    // directory is empty without an organization session.
+    final organizationChoice = ref.watch(
+      organizationDirectoryProvider.select(
+        (directory) => hasOrganizationChoice(directory.value),
+      ),
+    );
     final role = ref.watch(currentCommunityRoleProvider).unwrapPrevious();
     final canInvite = role.hasError || canManageCommunityInvites(role.value);
     void openPage(WidgetBuilder builder) =>
@@ -137,13 +147,18 @@ class HomePage extends HookConsumerWidget {
           2 * (defaultTargetPlatform == TargetPlatform.iOS ? 44 : 48) + Grid.xs,
       messagesActionsBuilder: (openSwitcher, avatarKey) {
         final moreActions = [
-          // An internal build reaches only its organization's community.
-          if (!OrganizationEnvironment.enabled)
+          if (organizationChoice)
             (
-              label: 'Switch community',
-              symbol: 'arrow.left.arrow.right',
-              onPressed: openSwitcher,
+              label: 'Switch organization',
+              symbol: 'person.2',
+              onPressed: () =>
+                  unawaited(showOrganizationSwitcher(context, ref)),
             ),
+          (
+            label: 'Switch community',
+            symbol: 'arrow.left.arrow.right',
+            onPressed: openSwitcher,
+          ),
           if (canInvite && communityInvitePageBuilder != null)
             (
               label: 'Invite',
@@ -249,9 +264,7 @@ class HomePage extends HookConsumerWidget {
             child: defaultTargetPlatform == TargetPlatform.iOS
                 ? IosMessageCreateButton(
                     actions: moreActions,
-                    dividerBefore: OrganizationEnvironment.enabled
-                        ? const {}
-                        : const {1},
+                    dividerBefore: organizationChoice ? const {2} : const {1},
                     icon: 'more',
                     avatarUrl: communityIcon,
                     avatarInitial: communityName.isEmpty
@@ -266,9 +279,7 @@ class HomePage extends HookConsumerWidget {
                     label: 'Community menu',
                     backgroundColor: context.colors.surfaceContainerHighest,
                     actions: moreActions,
-                    dividerBefore: OrganizationEnvironment.enabled
-                        ? const {}
-                        : const {1},
+                    dividerBefore: organizationChoice ? const {2} : const {1},
                     width: 48,
                     height: 48,
                     trigger: CommunityAvatar(

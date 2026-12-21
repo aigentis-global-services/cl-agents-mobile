@@ -93,6 +93,25 @@ class CommunitySwitcherPage extends HookConsumerWidget {
     final known = ref.watch(knownCommunitiesProvider);
     final knownAsync = known.isReloading ? known.unwrapPrevious() : known;
     final activeId = ref.watch(activeCommunityProvider).value?.id;
+    // An internal build lists the communities of the selected organization,
+    // from the organization's Builderlab, instead of the public account's.
+    final internal = OrganizationEnvironment.enabled;
+    final directory = internal
+        ? ref.watch(organizationDirectoryProvider).value
+        : null;
+    final activeOrganization = internal
+        ? ref.watch(activeOrganizationProvider)
+        : null;
+    bool shows(String relayUrl) =>
+        directory == null || directory.showsRelay(activeOrganization, relayUrl);
+    final accountCommunities = internal
+        ? [
+            for (final community
+                in directory?.communities ??
+                    const <OrganizationCommunityEntry>[])
+              if (shows(community.relayUrl)) community.link,
+          ]
+        : knownAsync.value ?? <AddCommunityDeepLink>[];
     final isEditing = useState(false);
     final openingAccountCommunity = useState(false);
     final flight = useState<_CommunityFlight?>(
@@ -314,6 +333,22 @@ class CommunitySwitcherPage extends HookConsumerWidget {
     Future<void> openAccountCommunity(AddCommunityDeepLink community) async {
       if (openingAccountCommunity.value) return;
       openingAccountCommunity.value = true;
+      if (internal) {
+        final navigator = Navigator.of(context, rootNavigator: true);
+        final route = ModalRoute.of(context);
+        Navigator.of(context).pop();
+        if (route != null) await route.completed;
+        if (!navigator.mounted) return;
+        unawaited(
+          navigator.push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  OrganizationAppEntry(targetRelay: community.relayUrl),
+            ),
+          ),
+        );
+        return;
+      }
       final hosted = HostedEnvironment.supportsRelay(
         Uri.parse(community.relayUrl),
       );
@@ -434,40 +469,40 @@ class CommunitySwitcherPage extends HookConsumerWidget {
                 data: (communities) => CommunityGrid(
                   children: [
                     for (final community in communities)
-                      CommunityGridOption(
-                        id: community.id,
-                        name: community.pickerName,
-                        relayUrl: community.relayUrl,
-                        // Keep the current-community marker stable
-                        // while the selected avatar leaves the grid.
-                        isActive:
-                            community.id ==
-                            (flight.value == null
-                                ? activeId
-                                : flight.value!.previousCommunityId),
-                        enabled: !isEditing.value,
-                        hidden: flight.value?.community.id == community.id,
-                        onSelect: (origin) =>
-                            selectCommunity(community, origin),
-                        badge: _CommunityGridAction(
+                      if (shows(community.relayUrl))
+                        CommunityGridOption(
                           id: community.id,
                           name: community.pickerName,
+                          relayUrl: community.relayUrl,
+                          // Keep the current-community marker stable
+                          // while the selected avatar leaves the grid.
                           isActive:
                               community.id ==
                               (flight.value == null
                                   ? activeId
                                   : flight.value!.previousCommunityId),
-                          isEditing: isEditing.value,
-                          onRemove: () => _confirmRemoveCommunity(
-                            context,
-                            ref,
-                            community,
-                            closeSheetAfterRemoval: community.id == activeId,
+                          enabled: !isEditing.value,
+                          hidden: flight.value?.community.id == community.id,
+                          onSelect: (origin) =>
+                              selectCommunity(community, origin),
+                          badge: _CommunityGridAction(
+                            id: community.id,
+                            name: community.pickerName,
+                            isActive:
+                                community.id ==
+                                (flight.value == null
+                                    ? activeId
+                                    : flight.value!.previousCommunityId),
+                            isEditing: isEditing.value,
+                            onRemove: () => _confirmRemoveCommunity(
+                              context,
+                              ref,
+                              community,
+                              closeSheetAfterRemoval: community.id == activeId,
+                            ),
                           ),
                         ),
-                      ),
-                    for (final community
-                        in knownAsync.value ?? <AddCommunityDeepLink>[])
+                    for (final community in accountCommunities)
                       if (!communities.any(
                         (saved) =>
                             relayIdentity(saved.relayUrl) ==
@@ -479,19 +514,26 @@ class CommunitySwitcherPage extends HookConsumerWidget {
                           relayUrl: community.relayUrl,
                           enabled: !isEditing.value,
                           onSelect: (_) => openAccountCommunity(community),
-                          badge: _CommunityGridAction(
-                            id: community.relayUrl,
-                            name: community.name,
-                            isActive: false,
-                            isEditing: isEditing.value,
-                            onRemove: () => _confirmRemoveAccountCommunity(
-                              context,
-                              ref,
-                              community,
-                            ),
-                          ),
+                          // The organization decides which communities a
+                          // member belongs to; the app cannot unlist them.
+                          badge: internal
+                              ? null
+                              : _CommunityGridAction(
+                                  id: community.relayUrl,
+                                  name: community.name,
+                                  isActive: false,
+                                  isEditing: isEditing.value,
+                                  onRemove: () =>
+                                      _confirmRemoveAccountCommunity(
+                                        context,
+                                        ref,
+                                        community,
+                                      ),
+                                ),
                         ),
-                    CommunityGridAdd(onTap: addCommunity),
+                    // Members join through their organization, never by QR code
+                    // or community link.
+                    if (!internal) CommunityGridAdd(onTap: addCommunity),
                   ],
                 ),
               ),

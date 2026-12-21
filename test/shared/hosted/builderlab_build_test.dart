@@ -27,6 +27,16 @@ void main() {
     expect(internal.distribution, BuilderlabDistribution.internal);
     expect(internal.relayDomains, ['colmenis.example.org']);
 
+    // An internal build reaches one host per community, under any number of
+    // organization relay domains.
+    final several = BuilderlabBuild.parse(
+      distribution: 'internal',
+      url: 'https://id.example.org',
+      relays: 'relay.example.org, relay.example.net',
+    );
+    expect(several.distribution, BuilderlabDistribution.internal);
+    expect(several.relayDomains, ['relay.example.org', 'relay.example.net']);
+
     for (final (distribution, url, relays) in [
       ('public', 'https://id.example.org', ''),
       ('public', '', relays),
@@ -39,11 +49,6 @@ void main() {
       ('public', 'https://id.example.org', 'wss://$relays'),
       ('public', 'https://id.example.org', '*.example.org'),
       ('public', 'https://id.example.org', 'localhost'),
-      (
-        'internal',
-        'https://id.example.org',
-        'colmenis.example.org,b.example.org',
-      ),
       ('internal', 'https://app.builderlab.xyz', 'colmenis.example.org'),
     ]) {
       expect(

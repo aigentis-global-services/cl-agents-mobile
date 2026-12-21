@@ -72,7 +72,7 @@ The time of the last observed [desktop activity](#desktop-activity) plus the dur
 
 ### Internal build
 
-A mobile app an organization distributes only to its own members, for example through device management. It uses only that organization's Builderlab and reaches only that organization's community.
+A mobile app an organization distributes only to its own members, for example through device management. It uses only that organization's Builderlab and reaches only the communities that Builderlab lists for the member, in one or more of the member's organizations.
 
 _Avoid_: Dogfood build, enterprise build, org build
 

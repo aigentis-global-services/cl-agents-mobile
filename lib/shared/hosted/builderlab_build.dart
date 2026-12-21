@@ -46,8 +46,9 @@ abstract final class BuilderlabBuild {
   static Uri? get origin => _config.origin;
 
   /// `COLMENIS_BUILDERLAB_RELAYS`: comma-separated DNS domains whose relays use
-  /// this build's Builderlab session. A public build also matches their
-  /// subdomains; an internal build matches only these exact hosts.
+  /// this build's Builderlab session. Both kinds of build match each domain
+  /// and its subdomains: an internal build's communities each have their own
+  /// host under the organization's relay domain.
   static List<String> get relayDomains => _config.relayDomains;
 
   /// Matches a configured domain and its subdomains, never a string suffix.
@@ -104,11 +105,6 @@ abstract final class BuilderlabBuild {
         .singleOrNull;
     if (kind == null) {
       throw StateError('COLMENIS_DISTRIBUTION must be internal or public');
-    }
-    // An internal build reaches one organization community and has no
-    // switcher, so a second relay could strand its members there.
-    if (kind == BuilderlabDistribution.internal && domains.length != 1) {
-      throw StateError('An internal build takes exactly one relay host');
     }
     final uri = Uri.parse(url);
     if (uri.scheme != 'https' ||

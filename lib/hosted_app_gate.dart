@@ -119,7 +119,7 @@ class HostedAppGate extends HookConsumerWidget {
               builder: (context) => AlertDialog(
                 title: const Text('Community unavailable'),
                 content: const Text(
-                  'This app connects only to your organization’s community.',
+                  'This app connects only to your organization’s communities.',
                 ),
                 actions: [
                   TextButton(
