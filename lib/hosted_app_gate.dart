@@ -20,6 +20,7 @@ import 'shared/hosted/hosted_environment.dart';
 import 'shared/hosted/hosted_relay_auth.dart';
 import 'shared/hosted/organization_environment.dart';
 import 'features/onboarding/hosted_reconnect_banner.dart';
+import 'features/onboarding/organization_invitation.dart';
 import 'features/onboarding/organization_sign_in_banner.dart';
 
 import 'shared/hosted/hosted_flow_provider.dart';
@@ -109,6 +110,12 @@ class HostedAppGate extends HookConsumerWidget {
     return DeepLinkDispatcher(
       dispatchMessageLinks: authenticated && !visible,
       onboardingHandler: (routeContext, link) async {
+        if (link is OrganizationInvitationDeepLink) {
+          if (routeContext.mounted) {
+            await openOrganizationInvitation(routeContext, ref, link);
+          }
+          return true;
+        }
         final relay = link.relayUrl;
         if (relay != null &&
             OrganizationEnvironment.enabled &&

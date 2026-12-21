@@ -316,6 +316,63 @@ void main() {
     expect(await harness.saved(), isEmpty);
   }, skip: skip);
 
+  testWidgets('an account with no organization sees what to do, not a join', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    // Tall enough that every control is on screen without scrolling.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final domain = OrganizationEnvironment.relayHosts.first;
+    final tenant = _Tenant()
+      ..needsOrganization = true
+      ..joined = [];
+    final harness = _Harness(tester, tenant);
+    await harness.open();
+    await harness.signIn();
+
+    expect(find.byKey(const Key('no-organization-title')), findsOneWidget);
+    expect(find.textContaining('desktop or web'), findsOneWidget);
+    expect(find.text('Sign in'), findsNothing);
+    expect(harness.probes, isEmpty);
+    expect(await harness.saved(), isEmpty);
+
+    // The invitation was accepted elsewhere: checking again joins.
+    tenant
+      ..needsOrganization = false
+      ..joined = ['acme-general.$domain'];
+    await tester.tap(find.byKey(const Key('no-organization-check-again')));
+    await tester.pumpAndSettle();
+    await harness.settle();
+    expect(
+      (await harness.joinedCommunity()).relayUrl,
+      'wss://acme-general.$domain',
+    );
+  }, skip: skip);
+
+  testWidgets('Sign out on that screen returns to Sign in', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    // Tall enough that every control is on screen without scrolling.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final tenant = _Tenant()
+      ..needsOrganization = true
+      ..joined = [];
+    final harness = _Harness(tester, tenant);
+    await harness.open();
+    await harness.signIn();
+    expect(find.byKey(const Key('no-organization-title')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('no-organization-sign-out')));
+    await harness.settle();
+
+    expect(find.byKey(const Key('no-organization-title')), findsNothing);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(harness.accounts.last.account, isNull);
+  }, skip: skip);
+
   test('communities on other relays stay stored but hidden and are never '
       'queried', () async {
     FlutterSecureStorage.setMockInitialValues({});
@@ -371,6 +428,9 @@ class _Tenant {
   /// a Builderlab that predates organizations does.
   List<String>? joined;
 
+  /// The account belongs to no organization yet, as `me` reports it.
+  var needsOrganization = false;
+
   /// The session of the latest step-up sign-in, which may recover once.
   String? recoveryTicket;
 
@@ -394,7 +454,12 @@ class _Tenant {
           'expires_at': expiry.toIso8601String(),
         };
       case '/v1/auth/me':
-        result = {'subject': 'member', 'expires_at': expiry.toIso8601String()};
+        result = {
+          'subject': 'member',
+          'expires_at': expiry.toIso8601String(),
+          if (needsOrganization)
+            'account_status': 'ACCOUNT_STATUS_NEEDS_ORGANIZATION',
+        };
       case '/v1/colmenis/communities/joined':
         final hosts = joined;
         if (hosts == null) return http.Response('{}', 404);

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'features/onboarding/no_organization_page.dart';
 import 'features/onboarding/self_hosted_entry_sheet.dart';
 import 'features/pairing/pairing_page.dart';
 import 'shared/auth/auth_provider.dart';
@@ -40,6 +41,9 @@ class OrganizationAppEntry extends HookConsumerWidget {
     final joinRequested = useRef(false);
     final adding = targetRelay != null;
     final autoJoined = useRef(false);
+    // The account belongs to no organization, so there is nothing to join.
+    final needsOrganization = useState(false);
+    final checking = useState(false);
 
     Future<void> join() async {
       if (joining.value) return;
@@ -51,6 +55,10 @@ class OrganizationAppEntry extends HookConsumerWidget {
       final account = ref.read(organizationAccountProvider)!;
       final storage = ref.read(communityStorageProvider);
       try {
+        if (!adding && account.account?.needsOrganization == true) {
+          needsOrganization.value = true;
+          return;
+        }
         final relay = await _entryRelay(account, targetRelay);
         if (!current()) return;
         if (relay == null) {
@@ -138,6 +146,25 @@ class OrganizationAppEntry extends HookConsumerWidget {
       }
     }
 
+    // Reads the account again, for example after the member accepted an
+    // invitation in the browser, and joins once an organization exists.
+    Future<void> recheck() async {
+      if (checking.value) return;
+      checking.value = true;
+      try {
+        final current = await ref.read(organizationAccountProvider)!.restore();
+        if (!context.mounted) return;
+        if (current != null && !current.needsOrganization) {
+          needsOrganization.value = false;
+          unawaited(join());
+        }
+      } on AccountFailure {
+        // Offline or unavailable: the member stays here and can retry.
+      } finally {
+        if (context.mounted) checking.value = false;
+      }
+    }
+
     // This landing shows only without the organization's community, so the
     // member has signed out: end the session rather than reuse it.
     useEffect(() {
@@ -160,6 +187,7 @@ class OrganizationAppEntry extends HookConsumerWidget {
       }
       if (signIn.status == OrganizationSessionStatus.signedOut) {
         joinRequested.value = false;
+        needsOrganization.value = false;
       }
       return null;
     }, [signIn.status]);
@@ -186,6 +214,16 @@ class OrganizationAppEntry extends HookConsumerWidget {
           null => null,
           final code => 'Couldn’t sign in ($code). Try again.',
         };
+
+    if (needsOrganization.value &&
+        signIn.status == OrganizationSessionStatus.signedIn) {
+      return NoOrganizationPage(
+        email: ref.read(organizationAccountProvider)?.account?.email,
+        checking: checking.value,
+        onCheckAgain: () => unawaited(recheck()),
+        onSignOut: () => unawaited(signIn.signOut()),
+      );
+    }
 
     return PairingPage(
       connectionLanding: true,

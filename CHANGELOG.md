@@ -16,3 +16,6 @@ the fork is kept in git.
 - Internal builds accept several relay domains, one host per community, and
   offer organization and community selectors that switch without signing out
   (ADR 0001 amendment).
+- Internal builds show a screen for a signed-in account with no organization:
+  organizations are created on desktop or web, and an invitation link can be
+  pasted or opened from `colmenis://organization-invitation` (COL-319).

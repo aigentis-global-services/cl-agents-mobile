@@ -9,11 +9,13 @@ library;
 
 import '../relay/relay_validation.dart';
 import '../hosted/hosted_environment.dart';
+import '../hosted/organization_environment.dart';
 import 'deep_link_scheme.dart';
 
 export 'deep_link_scheme.dart';
 
 part 'agent_creation_link.dart';
+part 'organization_invitation_link.dart';
 part 'share_link.dart';
 
 /// A parsed deep link supported by the app.
@@ -307,6 +309,7 @@ ColmenisDeepLink? parseColmenisDeepLink(Uri uri) =>
     parseNostrBindDeepLink(uri) ??
     parseAddCommunityDeepLink(uri) ??
     parseInviteDeepLink(uri) ??
+    parseOrganizationInvitationDeepLink(uri) ??
     parseChannelDeepLink(uri) ??
     parseMessageDeepLink(uri) ??
     parseShareDeepLink(uri);

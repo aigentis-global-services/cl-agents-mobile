@@ -47,8 +47,14 @@ class BuilderlabAccount {
     required this.expiresAt,
     this.email,
     this.needsAccountSetup = false,
+    this.needsOrganization = false,
   });
   final bool needsAccountSetup;
+
+  /// The account belongs to no organization and holds no community
+  /// (`ACCOUNT_STATUS_NEEDS_ORGANIZATION`). Organizations are created on
+  /// desktop or web; mobile only waits for an invitation to be accepted.
+  final bool needsOrganization;
   final String subject;
   final String? email;
   final DateTime expiresAt;
@@ -370,13 +376,14 @@ class BuilderlabAccountClient {
       throw AccountFailure.invalidResponse;
     }
     if (!parsed.isAfter(DateTime.now().toUtc())) throw AccountFailure.signedOut;
-    final needsSetup =
-        result['account_status'] == 'ACCOUNT_STATUS_NEEDS_DETAILS';
+    final status = result['account_status'];
+    final needsSetup = status == 'ACCOUNT_STATUS_NEEDS_DETAILS';
     return BuilderlabAccount(
       subject: subject,
       email: result['email'] is String ? result['email'] as String : null,
       expiresAt: parsed,
       needsAccountSetup: needsSetup,
+      needsOrganization: status == 'ACCOUNT_STATUS_NEEDS_ORGANIZATION',
     );
   }
 

@@ -108,6 +108,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     if (widget.onboardingHandler != null &&
         (link is InviteDeepLink ||
             link is NostrBindDeepLink ||
+            link is OrganizationInvitationDeepLink ||
             link is AddCommunityDeepLink)) {
       unawaited(_dispatchOnboarding(link));
       return;
