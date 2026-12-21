@@ -26,3 +26,9 @@ An internal build used to take exactly one relay host and had no switcher. The o
 - The active organization is derived from the active community (the organization whose host prefix, or whose `organization_id` when the Builderlab reports it, owns the community). Choosing another organization switches to one of its communities, saved on the device or entered through the organization's admission flow, so it never signs out.
 - Communities no listed organization claims, and every community while the Builderlab cannot list organizations, stay visible: a Builderlab that predates the organization routes keeps working as a single-community build.
 - Joining stays by organization only: there is still no QR pairing and no community link. Members enter communities the Builderlab lists for them.
+
+### A member with no organization
+
+A signed-in account that belongs to no organization and holds no community (`account_status: ACCOUNT_STATUS_NEEDS_ORGANIZATION` on `v1/auth/me`) gets a screen instead of a join: organizations are created in the desktop and web apps, never on mobile (v1). The screen offers "Check again" (re-reads the account, and again when the app returns to the foreground), "Sign out", and an invitation link field.
+
+An invitation is accepted in the browser, on a page of the build's Builderlab or of the single sign-on host beside it (`builderlab.<domain>` pairs with `sso.<domain>`). The app opens such a page only after the member confirms, from a pasted link or from `colmenis://organization-invitation?url=<HTTPS page>`, and never reads, stores or forwards the invitation's token. No universal link is registered yet, so a tapped email link opens the browser, not the app. The app lists no pending invitations: `v1/colmenis/organizations/list` returns only active memberships and no route lists the caller's invitations.
