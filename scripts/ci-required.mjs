@@ -1,6 +1,8 @@
 // Aggregates the lanes behind "CI required".
 //
-// Every lane must succeed. The one exception is for hosted macOS capacity:
+// Every lane the change selected must succeed (scripts/ci-changes.mjs; a lane
+// the selection turned off must report "skipped", which is accepted only for
+// that reason). The one exception is for hosted macOS capacity:
 // on pull requests, the macOS lane passes with a warning when GitHub cancelled
 // its jobs before any runner picked them up (no runner name and zero steps),
 // because nothing was tested and nothing failed. Pushes to main and the
@@ -23,13 +25,16 @@ export function neverStarted(job) {
 }
 
 // results: { LANE: "success" | "failure" | "cancelled" | "skipped" }
+// selected: { LANE: false } for lanes the change selection turned off; a lane
+//   missing here counts as selected
 // jobs: GitHub API jobs of this run attempt (only read for cancelled macOS lanes)
 // strict: true outside pull requests
-export function evaluate({ results, jobs = [], strict }) {
+export function evaluate({ results, selected = {}, jobs = [], strict }) {
   const failures = [];
   const warnings = [];
   for (const [lane, result] of Object.entries(results)) {
     if (result === "success") continue;
+    if (selected[lane] === false && result === "skipped") continue;
     const prefix = MACOS_LANES[lane];
     if (!strict && prefix && result === "cancelled") {
       const matrix = jobs.filter((job) => job.name.startsWith(prefix));
@@ -76,6 +81,10 @@ async function main() {
   const results = Object.fromEntries(
     lanes.map((lane) => [lane, process.env[lane]]),
   );
+  // <LANE>_SELECTED=false marks a lane the change selection turned off.
+  const selected = Object.fromEntries(
+    lanes.map((lane) => [lane, process.env[`${lane}_SELECTED`] !== "false"]),
+  );
   const strict = process.env.GITHUB_EVENT_NAME !== "pull_request";
   const needsJobs =
     !strict &&
@@ -90,7 +99,12 @@ async function main() {
         token: process.env.GITHUB_TOKEN,
       })
     : [];
-  const { ok, failures, warnings } = evaluate({ results, jobs, strict });
+  const { ok, failures, warnings } = evaluate({
+    results,
+    selected,
+    jobs,
+    strict,
+  });
   for (const warning of warnings) console.log(`::warning::${warning}`);
   for (const failure of failures) console.log(`::error::${failure}`);
   if (!ok) process.exitCode = 1;
