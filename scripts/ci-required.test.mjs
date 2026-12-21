@@ -5,7 +5,12 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { evaluate } from "./ci-required.mjs";
 
-const green = { MOBILE: "success", MOBILE_SWIFT: "success" };
+const green = {
+  CHANGES: "success",
+  MOBILE: "success",
+  ANDROID: "success",
+  MOBILE_SWIFT: "success",
+};
 const unstarted = (name) => ({
   name,
   conclusion: "cancelled",
@@ -100,6 +105,30 @@ test("PR: failure, skipped, no matching jobs, and Linux cancellations are never 
     );
 });
 
+test("a lane the change selection turned off may be skipped", () => {
+  for (const strict of [true, false]) {
+    const result = evaluate({
+      results: { ...green, ANDROID: "skipped", MOBILE_SWIFT: "skipped" },
+      selected: { ANDROID: false, MOBILE_SWIFT: false },
+      strict,
+    });
+    assert.equal(result.ok, true);
+  }
+});
+
+test("a selected lane that was skipped, or an unselected one that failed, fails", () => {
+  for (const [results, selected] of [
+    [{ ...green, MOBILE: "skipped" }, { ANDROID: false }],
+    [{ ...green, ANDROID: "failure" }, { ANDROID: false }],
+    [{ ...green, ANDROID: "cancelled" }, { ANDROID: false }],
+  ])
+    assert.equal(
+      evaluate({ results, selected, strict: false }).ok,
+      false,
+      JSON.stringify(results),
+    );
+});
+
 test("strict (main, schedule): unstarted Swift jobs fail", () => {
   const result = evaluate({
     results: swiftCancelled,
@@ -113,7 +142,13 @@ test("CLI on a strict event rejects every unsuccessful lane offline", () => {
   const run = (env) =>
     spawnSync(
       process.execPath,
-      ["scripts/ci-required.mjs", "MOBILE", "MOBILE_SWIFT"],
+      [
+        "scripts/ci-required.mjs",
+        "CHANGES",
+        "MOBILE",
+        "ANDROID",
+        "MOBILE_SWIFT",
+      ],
       {
         cwd: fileURLToPath(new URL("..", import.meta.url)),
         env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: "push", ...env },
@@ -122,6 +157,14 @@ test("CLI on a strict event rejects every unsuccessful lane offline", () => {
       },
     );
   assert.equal(run(green).status, 0);
+  assert.equal(
+    run({ ...green, ANDROID: "skipped", ANDROID_SELECTED: "false" }).status,
+    0,
+  );
+  assert.equal(
+    run({ ...green, ANDROID: "skipped", ANDROID_SELECTED: "true" }).status,
+    1,
+  );
   for (const lane of Object.keys(green))
     for (const result of ["failure", "skipped", "cancelled", ""])
       assert.equal(
@@ -137,9 +180,9 @@ test("ci.yml wires the gate to every lane and keeps the Swift job names", () => 
     "utf8",
   );
   assert.match(workflow, /name: Mobile Swift \(\$\{\{ matrix\.name \}\}\)/);
-  assert.match(workflow, /needs: \[mobile, mobile-swift\]/);
+  assert.match(workflow, /needs: \[changes, mobile, android, mobile-swift\]/);
   assert.match(
     workflow,
-    /run: node scripts\/ci-required\.mjs MOBILE MOBILE_SWIFT$/m,
+    /run: node scripts\/ci-required\.mjs CHANGES MOBILE ANDROID MOBILE_SWIFT$/m,
   );
 });
