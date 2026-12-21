@@ -205,6 +205,8 @@ Future<Set<String>> liveCommunityAgents(
   };
 }
 
+const _registerPath = '/v3/beekeeper/register-agent';
+
 /// Owner-side registry client for Builderlab remote agents, using the same
 /// account and Beekeeper contracts as desktop.
 class RemoteAgentController extends ChangeNotifier {
@@ -303,6 +305,7 @@ class RemoteAgentController extends ChangeNotifier {
     if (busy || _disposed) return false;
     busy = true;
     account.lastRejectedRequest = null;
+    account.lastRefusal = null;
     failure = '';
     final operation = ++_operation;
     notifyListeners();
@@ -313,6 +316,19 @@ class RemoteAgentController extends ChangeNotifier {
       // Account failures never carry credentials or response bodies.
       failure = switch (error) {
         AccountFailure.signedOut => 'Sign in to Builderlab again.',
+        AccountFailure.rejected
+            when account.lastRejectedRequest?.path == _registerPath &&
+                account.lastRejectedRequest?.status == 404 =>
+          'This community is not available to your account.',
+        AccountFailure.denied
+            when account.lastRefusal?.path == _registerPath &&
+                account.lastRefusal?.code == 'organization_suspended' =>
+          "This community's organization is suspended.",
+        AccountFailure.denied
+            when account.lastRefusal?.path == _registerPath &&
+                account.lastRefusal?.code == 'authorization_denied' =>
+          'Guests cannot create agents in this community, and your account '
+              'may lack remote agent access.',
         AccountFailure.rejected when account.lastRejectedRequest != null =>
           'Builderlab rejected ${account.lastRejectedRequest!.path.split('/').last} '
               '(HTTP ${account.lastRejectedRequest!.status}). Retry this setup.',
@@ -685,13 +701,20 @@ class RemoteAgentController extends ChangeNotifier {
 
       final Map<String, dynamic> result;
       try {
-        result = await account.post('/v3/beekeeper/register-agent', {
+        result = await account.post(_registerPath, {
           'agent_name': setup['name'],
           if (setup['picture'] != null) 'agent_picture_url': setup['picture'],
           'idempotency_key': setup['request'],
+          'community_url': RelayConfig(
+            baseUrl: setup['community'] as String,
+          ).wsUrl,
         });
       } on AccountFailure catch (failure) {
-        if (failure == AccountFailure.rejected) await refused();
+        // Both refusals happen before an identity is allocated.
+        if (failure == AccountFailure.rejected ||
+            failure == AccountFailure.denied) {
+          await refused();
+        }
         rethrow;
       }
       if (!hasStatus(result, 'UNATTESTED', 1) &&
