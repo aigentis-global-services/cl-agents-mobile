@@ -277,6 +277,45 @@ void main() {
     expect(await harness.saved(), isEmpty);
   }, skip: skip);
 
+  testWidgets('Sign in enters the first community the organization lists', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final domain = OrganizationEnvironment.relayHosts.first;
+    final tenant = _Tenant()
+      ..joined = ['acme-general.$domain', 'acme-random.$domain'];
+    final harness = _Harness(tester, tenant);
+    await harness.open();
+    await harness.signIn();
+
+    final joined = await harness.joinedCommunity();
+    expect(joined.relayUrl, 'wss://acme-general.$domain');
+    expect(
+      harness.probes.single.headers['Nostr-Federated-Identity'],
+      'Bearer ${testAssertion('assertion-${joined.pubkey}')}',
+    );
+  }, skip: skip);
+
+  testWidgets('a member with no community is told to ask an administrator', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final tenant = _Tenant()..joined = [];
+    final harness = _Harness(tester, tenant);
+    await harness.open();
+    await harness.signIn();
+
+    expect(
+      find.text(
+        'You are not a member of any community in your organization yet. '
+        'Ask an administrator to add you.',
+      ),
+      findsOneWidget,
+    );
+    expect(harness.probes, isEmpty);
+    expect(await harness.saved(), isEmpty);
+  }, skip: skip);
+
   test('communities on other relays stay stored but hidden and are never '
       'queried', () async {
     FlutterSecureStorage.setMockInitialValues({});
@@ -328,6 +367,10 @@ class _Tenant {
   var refusedRecoveries = 0;
   var sessions = 0;
 
+  /// The hosts `communities/joined` lists for the member; null answers 404, as
+  /// a Builderlab that predates organizations does.
+  List<String>? joined;
+
   /// The session of the latest step-up sign-in, which may recover once.
   String? recoveryTicket;
 
@@ -352,6 +395,20 @@ class _Tenant {
         };
       case '/v1/auth/me':
         result = {'subject': 'member', 'expires_at': expiry.toIso8601String()};
+      case '/v1/colmenis/communities/joined':
+        final hosts = joined;
+        if (hosts == null) return http.Response('{}', 404);
+        result = {
+          'communities': [
+            for (final host in hosts)
+              {
+                'id': host,
+                'name': host.split('.').first,
+                'normalized_host': host,
+                'archived_at': null,
+              },
+          ],
+        };
       case '/v1/colmenis/nostr-identities/current':
         result = {
           'identity': bound == null ? null : {'pubkey_hex': bound},

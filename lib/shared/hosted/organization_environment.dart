@@ -14,17 +14,18 @@ abstract final class OrganizationEnvironment {
   /// `https://organization.example.com`.
   static Uri? get origin => enabled ? BuilderlabBuild.origin : null;
 
-  /// Relay domains that trust this tenant. The first is the organization's
-  /// community, which the build's sign-in joins.
+  /// Relay domains that trust this tenant. Each organization community has its
+  /// own host under one of them (`<prefix>-<community>.<domain>`).
   static List<String> get relayHosts =>
       enabled ? BuilderlabBuild.relayDomains : const [];
 
   /// Whether this build attaches its organization session's assertions here.
   static bool protects(Uri relay) => matches(relay, relayHosts);
 
-  /// Only the exact configured hosts, never their subdomains.
+  /// A plain origin on a configured domain or one of its subdomains, never a
+  /// string suffix. The Builderlab still admits only hosts of communities the
+  /// account belongs to.
   @visibleForTesting
   static bool matches(Uri relay, List<String> hosts) =>
-      BuilderlabBuild.matchesRelay(relay, hosts) &&
-      hosts.contains(relay.host.toLowerCase());
+      BuilderlabBuild.matchesRelay(relay, hosts);
 }

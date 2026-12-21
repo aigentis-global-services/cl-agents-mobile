@@ -1386,8 +1386,12 @@ final class ColmenisPushNotificationResolverTests: XCTestCase {
     }
     wait(for: [raced], timeout: 2)
 
-    // Hosts are exact: a subdomain or another port is not the organization relay.
-    for relay in ["https://evil.relay.org.example", "https://relay.org.example:8443"] {
+    // Domains match with their subdomains only: another port, a longer domain or a
+    // lookalike suffix is not the organization relay.
+    for relay in [
+      "https://relay.org.example:8443", "https://relay.org.example.evil.test",
+      "https://notrelay.org.example",
+    ] {
       URLProtocolStub.reset()
       let issuer = ColmenisRelayAssertionIssuer(
         session: URLSession(configuration: configuration), loadSession: { organization })

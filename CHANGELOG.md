@@ -13,3 +13,6 @@ the fork is kept in git.
 - Build-time defines are `COLMENIS_*`.
 - Adopt the Colmenis mobile asset kit v1 and sign in once on a device without
   the account key.
+- Internal builds accept several relay domains, one host per community, and
+  offer organization and community selectors that switch without signing out
+  (ADR 0001 amendment).

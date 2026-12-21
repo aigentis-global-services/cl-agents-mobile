@@ -14,7 +14,8 @@ public struct ColmenisOrganizationSession: Codable, Equatable, Sendable {
   public let origin: String
   /// The account session credential, sent only to [origin].
   public let credential: String
-  /// Exact relay hosts that trust this organization. Subdomains and other ports never match.
+  /// Relay domains that trust this organization: each domain and its subdomains match, the way
+  /// every organization community has its own host under them. Other ports never match.
   public let relayHosts: [String]
   /// Hosted only: a relay host must be a subdomain of [communityDomain] and equal to or under
   /// one of these, matching the app's `HostedEnvironment.requiresAuth` and `supportsRelay`.
@@ -74,7 +75,7 @@ public struct ColmenisOrganizationSession: Codable, Equatable, Sendable {
       relayURL.port == nil || relayURL.port == 443,
       let host = relayURL.host?.lowercased()
     else { return false }
-    if relayHosts.contains(host) { return true }
+    if relayHosts.contains(where: { host == $0 || host.hasSuffix(".\($0)") }) { return true }
     guard let communityDomain, host.hasSuffix(".\(communityDomain)") else { return false }
     return relayDomains.contains { host == $0 || host.hasSuffix(".\($0)") }
   }

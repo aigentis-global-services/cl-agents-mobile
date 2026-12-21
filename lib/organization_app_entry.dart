@@ -10,15 +10,24 @@ import 'shared/auth/auth_provider.dart';
 import 'shared/community/community.dart';
 import 'shared/community/community_provider.dart';
 import 'shared/hosted/account_identity_store.dart';
+import 'shared/hosted/builderlab_account.dart';
+import 'shared/hosted/organization_directory.dart';
 import 'shared/hosted/hosted_relay_auth.dart';
 import 'shared/hosted/organization_environment.dart';
 import 'shared/hosted/organization_sign_in.dart';
 import 'shared/hosted/organization_identity.dart';
 
 /// An internal build's landing: one "Sign in" that goes to the organization's
-/// single sign-on, then joins the organization's community.
+/// single sign-on, then joins one of the member's communities.
+///
+/// With a [targetRelay], it instead enters that community of a signed-in member (the
+/// organization and community selectors use it) and never ends the session.
 class OrganizationAppEntry extends HookConsumerWidget {
-  const OrganizationAppEntry({super.key});
+  const OrganizationAppEntry({super.key, this.targetRelay});
+
+  /// The `wss://` community to enter. Null on the landing, which enters the
+  /// first community the organization lists for the member.
+  final String? targetRelay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,7 +38,8 @@ class OrganizationAppEntry extends HookConsumerWidget {
     final joinFailed = useState<_JoinFailure?>(null);
     // Set by a tap, so restoring a saved session never joins on its own.
     final joinRequested = useRef(false);
-    final relay = 'wss://${OrganizationEnvironment.relayHosts.first}';
+    final adding = targetRelay != null;
+    final autoJoined = useRef(false);
 
     Future<void> join() async {
       if (joining.value) return;
@@ -41,6 +51,12 @@ class OrganizationAppEntry extends HookConsumerWidget {
       final account = ref.read(organizationAccountProvider)!;
       final storage = ref.read(communityStorageProvider);
       try {
+        final relay = await _entryRelay(account, targetRelay);
+        if (!current()) return;
+        if (relay == null) {
+          joinFailed.value = _JoinFailure.noCommunity;
+          return;
+        }
         final bound = await organizationBoundPubkey(account);
         if (!current()) return;
         Community community;
@@ -112,6 +128,7 @@ class OrganizationAppEntry extends HookConsumerWidget {
           (item) => item.id == community.id && item.nsec == community.nsec,
         )) {
           await entry.complete(community);
+          if (adding && context.mounted) Navigator.of(context).pop();
         }
       } catch (error) {
         debugPrint('Organization community entry failed: $error');
@@ -124,12 +141,18 @@ class OrganizationAppEntry extends HookConsumerWidget {
     // This landing shows only without the organization's community, so the
     // member has signed out: end the session rather than reuse it.
     useEffect(() {
-      unawaited(signIn.signOut());
+      if (!adding) unawaited(signIn.signOut());
       return null;
     }, [signIn]);
 
     useEffect(() {
-      if (joinRequested.value &&
+      // Entering a chosen community needs no further tap once signed in.
+      final autoJoin =
+          adding &&
+          !autoJoined.value &&
+          signIn.status == OrganizationSessionStatus.signedIn;
+      if (autoJoin) autoJoined.value = true;
+      if ((joinRequested.value || autoJoin) &&
           signIn.status == OrganizationSessionStatus.signedIn) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) unawaited(join());
@@ -154,6 +177,9 @@ class OrganizationAppEntry extends HookConsumerWidget {
                 'Sign in on a device that has it, then try again.',
           _JoinFailure.stepUpExpired =>
             'Your sign-in to restore your identity expired. Sign in again.',
+          _JoinFailure.noCommunity =>
+            'You are not a member of any community in your organization yet. '
+                'Ask an administrator to add you.',
           null => null,
         } ??
         switch (signIn.failureCode) {
@@ -164,6 +190,8 @@ class OrganizationAppEntry extends HookConsumerWidget {
     return PairingPage(
       connectionLanding: true,
       showConnectionOptions: false,
+      addingCommunity: adding,
+      onWelcomeBack: adding ? () => Navigator.of(context).maybePop() : null,
       accountStatus: status,
       signInBusy: busy,
       onSignIn: () {
@@ -195,4 +223,21 @@ class OrganizationAppEntry extends HookConsumerWidget {
   }
 }
 
-enum _JoinFailure { failed, notRestored, stepUpExpired }
+enum _JoinFailure { failed, notRestored, stepUpExpired, noCommunity }
+
+/// The community to enter: [requested], else the first the organization lists
+/// for the member. Null when it lists none. A Builderlab that cannot list them
+/// leaves the build's configured relay host, which is itself the community of
+/// a single-community organization.
+Future<String?> _entryRelay(
+  BuilderlabAccountClient account,
+  String? requested,
+) async {
+  if (requested != null) return requested;
+  try {
+    final communities = await loadOrganizationCommunities(account);
+    return communities.firstOrNull?.relayUrl;
+  } on AccountFailure {
+    return 'wss://${OrganizationEnvironment.relayHosts.first}';
+  }
+}
