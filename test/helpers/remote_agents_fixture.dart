@@ -61,6 +61,7 @@ class FakeRegistry extends BuilderlabAccountClient {
   bool rejectRegistration = false;
   bool loseRegistration = false;
   bool refuseRegistration = false;
+  ({int status, String? code})? refusal;
   Object deleteStatus = 1;
   final calls = <String>[];
   final bodies = <String, Map<String, dynamic>>{};
@@ -107,6 +108,15 @@ class FakeRegistry extends BuilderlabAccountClient {
         if (failListing) throw StateError('Registry unavailable.');
         return {'status': 1, 'agents': listed};
       case '/v3/beekeeper/register-agent':
+        final refused = refusal;
+        if (refused != null) {
+          if (refused.status == 403) {
+            lastRefusal = (path: path, code: refused.code);
+            throw AccountFailure.denied;
+          }
+          lastRejectedRequest = (path: path, status: refused.status);
+          throw AccountFailure.rejected;
+        }
         if (refuseRegistration) throw AccountFailure.rejected;
         if (rejectRegistration) {
           return {'status': 'REGISTER_AGENT_STATUS_NAME_TAKEN'};

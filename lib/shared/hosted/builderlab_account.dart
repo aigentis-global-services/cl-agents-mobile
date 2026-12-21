@@ -101,6 +101,10 @@ class BuilderlabAccountClient {
   /// Safe request diagnostics: no headers, credentials, bodies or user data.
   ({String path, int status})? lastRejectedRequest;
 
+  /// The path and stable `error.code` of the last 403, for callers that word
+  /// a refusal by route. No bodies or user data.
+  ({String path, String? code})? lastRefusal;
+
   /// Runs [operation], giving it the clock hint of the last refusal (403) that
   /// its own requests to any account client received: how many minutes the
   /// local clock looked off from the server's `Date` when its headers arrived,
@@ -658,6 +662,7 @@ class BuilderlabAccountClient {
       }
       if (response.statusCode == 401) throw AccountFailure.signedOut;
       if (response.statusCode == 403) {
+        lastRefusal = (path: path, code: _refusalCode(response));
         throw _refusalCode(response) == 'step_up_required'
             ? AccountFailure.stepUpRequired
             : AccountFailure.denied;

@@ -103,6 +103,36 @@ void main() {
   }
 
   test(
+    'registration names the community and explains community refusals',
+    () async {
+      final registry = FakeRegistry(bound: fakeOwner.public);
+      final controller = await _controller(registry);
+      final community = _community();
+      Future<bool> create() => controller.create(
+        community,
+        'Scout',
+        modelId: 'test-model',
+        reasoningEffort: 'high',
+      );
+      final refusals = <(int?, String?, String)>[
+        (404, null, 'not available to your account'),
+        (403, 'authorization_denied', 'Guests cannot create agents'),
+        (403, 'organization_suspended', 'organization is suspended'),
+      ];
+      for (final (status, code, message) in refusals) {
+        registry.refusal = (status: status!, code: code);
+        expect(await create(), isFalse);
+        expect(controller.failure, contains(message));
+        expect(
+          registry.bodies['/v3/beekeeper/register-agent']?['community_url'],
+          RelayConfig(baseUrl: community.relayUrl).wsUrl,
+        );
+        expect(controller.canDiscardPending, isTrue);
+      }
+    },
+  );
+
+  test(
     'model changes save model and effort and confirm server readback',
     () async {
       final (controller, registry) = await editableAgent();
