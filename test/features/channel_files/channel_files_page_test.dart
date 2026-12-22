@@ -14,7 +14,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 
 import 'channel_files_fakes.dart';
 
-const _me = 'a1' * 32;
+final _me = 'a1' * 32;
 
 final _channel = Channel(
   id: 'chan-1',

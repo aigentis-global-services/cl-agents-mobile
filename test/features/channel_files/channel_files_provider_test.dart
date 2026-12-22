@@ -139,9 +139,7 @@ void main() {
     final s = _setup(uploader: (_) async => _blob('a.bin', type: 'image/png'));
     await pumpEventQueue();
 
-    await _notifier(
-      s.container,
-    ).upload(_xfile('a.bin'), folder: '/');
+    await _notifier(s.container).upload(_xfile('a.bin'), folder: '/');
 
     expect(s.api.calls.single, 'put /a.bin image/png 42');
   });
@@ -155,9 +153,7 @@ void main() {
       await pumpEventQueue();
 
       await expectLater(
-        _notifier(
-          s.container,
-        ).upload(_xfile('a.pdf'), folder: '/'),
+        _notifier(s.container).upload(_xfile('a.pdf'), folder: '/'),
         throwsA(
           isA<ChannelFilesException>().having(
             (e) => e.kind,
@@ -180,9 +176,7 @@ void main() {
     );
 
     await expectLater(
-      _notifier(
-        s.container,
-      ).upload(_xfile('a.pdf'), folder: '/'),
+      _notifier(s.container).upload(_xfile('a.pdf'), folder: '/'),
       throwsA(
         isA<ChannelFilesException>().having(
           (e) => e.kind,
@@ -199,9 +193,7 @@ void main() {
     await pumpEventQueue();
 
     await expectLater(
-      _notifier(
-        s.container,
-      ).upload(_xfile('..'), folder: '/'),
+      _notifier(s.container).upload(_xfile('..'), folder: '/'),
       throwsA(isA<ChannelFilesException>()),
     );
     expect(s.api.calls, isEmpty);
