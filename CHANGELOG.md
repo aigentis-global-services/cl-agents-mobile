@@ -5,6 +5,12 @@ the fork is kept in git.
 
 ## Unreleased
 
+- Channels get a Files screen (channel details, Files): folders and breadcrumbs,
+  upload from the document picker, new folder, rename or move, delete with
+  confirmation, download and open, indexing state badges, live updates, and
+  for owners and admins the knowledge switch and the upload setting. Guests and
+  archived channels are read-only. It talks to the relay's channel-files routes
+  (`docs/architecture/channel-knowledge-adr.md` in the workspace).
 - Rename the app, its packages, identifiers and documentation to Colmenis.
   Android and iOS app identifiers change to `com.colmenis.mobile`
   (`com.colmenis.dev.mobile` for iOS debug builds), so the app installs as a

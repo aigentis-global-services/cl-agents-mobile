@@ -126,6 +126,10 @@ void main() {
             200,
             scrollable: find.byType(Scrollable).last,
           );
+          // scrollUntilVisible stops once the row's edge shows; bring its
+          // center inside the 600 px test viewport before tapping.
+          await tester.ensureVisible(find.text('Archive channel'));
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Archive channel'));
         }
         await tester.pumpAndSettle();

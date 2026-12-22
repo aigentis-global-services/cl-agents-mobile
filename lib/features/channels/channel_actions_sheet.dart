@@ -30,6 +30,7 @@ import '../../shared/widgets/ios_glass_navigation_button.dart';
 import '../../shared/widgets/tabler_star_icon.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/duo_toolbar.dart';
+import '../channel_files/channel_files_page.dart';
 import 'channel.dart';
 import 'add_members_sheet.dart';
 import 'channel_identity_names_provider.dart';
