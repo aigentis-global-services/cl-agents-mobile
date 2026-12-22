@@ -32,8 +32,9 @@ String? validateSegment(String name) {
   if (_controlCharacters.hasMatch(name)) {
     return "A name can't contain control characters.";
   }
-  if (utf8.encode(name).length > _maxSegmentBytes)
+  if (utf8.encode(name).length > _maxSegmentBytes) {
     return 'That name is too long.';
+  }
   return null;
 }
 

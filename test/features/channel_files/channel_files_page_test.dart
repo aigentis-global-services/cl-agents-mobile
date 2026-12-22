@@ -76,7 +76,7 @@ class _Harness {
               size: 9,
               type: 'application/pdf',
               uploaded: 1,
-              filename: file.name,
+              filename: 'plan.pdf',
             ),
           ),
         ],
