@@ -254,6 +254,10 @@ class ChannelDetailsPage extends HookConsumerWidget {
       return () => scrollController.removeListener(updateCollapsedTitle);
     }, [scrollController, displayName]);
 
+    // Files are a member feature of channels; DMs have no file area (D84).
+    final showFiles = resolvedChannel.isMember && !resolvedChannel.isDm;
+    Future<void> openFiles() => showChannelFilesPage(context, resolvedChannel);
+
     Future<void> openMembers() => showColmenisModalBottomSheet<void>(
       context: context,
       title: 'Members',
@@ -404,6 +408,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
             ),
           SheetActionSection(
             children: [
+              if (showFiles) action('Files', ColmenisIcons.folder, openFiles),
               if (!personalChat)
                 action(
                   'Move to section…',
@@ -689,6 +694,14 @@ class ChannelDetailsPage extends HookConsumerWidget {
           key: const ValueKey('channel-details-channel-card'),
           verticalPadding: _channelDetailsSectionPadding,
           children: [
+            if (showFiles)
+              AppListRow(
+                key: const ValueKey('channel-details-files-row'),
+                icon: ColmenisIcons.folder,
+                title: 'Files',
+                trailing: const _ChannelDetailsChevron(),
+                onTap: openFiles,
+              ),
             if (!personalChat)
               AppListRow(
                 icon: ColmenisIcons.folderInput,
