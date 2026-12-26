@@ -43,6 +43,8 @@ void main() {
       controller.relayAuth.dispose();
       registry.dispose();
     });
+    // As the Agents page does: the registry is loaded before drafts are read.
+    await controller.run(controller.refresh);
     return (controller, registry);
   }
 
