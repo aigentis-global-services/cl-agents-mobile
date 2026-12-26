@@ -170,14 +170,24 @@ class ChannelFilePermissions {
   /// Upload, new folder, rename and move.
   bool get canWrite => !archived && (isElevated || _membersWrite);
 
-  /// Delete: any entry for owners and admins, own files for members.
-  bool canDelete(ChannelFileEntry entry) {
+  /// Delete: any entry for owners and admins. A member deletes its own
+  /// file, or a folder when it uploaded every entry in it; [tree] holds the
+  /// entries read so far, and a folder with nothing of the member's in it
+  /// stays closed to them.
+  bool canDelete(
+    ChannelFileEntry entry, {
+    Iterable<ChannelFileEntry> tree = const [],
+  }) {
     if (archived) return false;
     if (isElevated) return true;
-    return _membersWrite &&
-        !entry.folder &&
-        pubkey != null &&
-        entry.uploadedBy == pubkey!.toLowerCase();
+    final me = pubkey?.toLowerCase();
+    if (!_membersWrite || me == null) return false;
+    if (!entry.folder) return entry.uploadedBy == me;
+    final below = tree.where(
+      (other) =>
+          other.path == entry.path || other.path.startsWith('${entry.path}/'),
+    );
+    return below.isNotEmpty && below.every((other) => other.uploadedBy == me);
   }
 
   /// Knowledge switch and the write setting.
@@ -191,6 +201,15 @@ enum ChannelFilesErrorKind {
   tooLarge,
   invalidPath,
   quotaExceeded,
+
+  /// The blob is unknown to the relay, or was not uploaded by this person.
+  invalidBlob,
+
+  /// The size sent with the entry differs from the stored blob.
+  sizeMismatch,
+
+  /// A move or delete would touch more entries than the relay allows.
+  tooManyEntries,
   other,
 }
 
@@ -211,6 +230,10 @@ class ChannelFilesException implements Exception {
       'too_large' => ChannelFilesErrorKind.tooLarge,
       'invalid_path' => ChannelFilesErrorKind.invalidPath,
       'quota_exceeded' => ChannelFilesErrorKind.quotaExceeded,
+      'invalid_blob' => ChannelFilesErrorKind.invalidBlob,
+      'size_mismatch' => ChannelFilesErrorKind.sizeMismatch,
+      'too_many_entries' => ChannelFilesErrorKind.tooManyEntries,
+      // Admission refusals and 400s carry a message, not a code.
       _ => switch (status) {
         403 => ChannelFilesErrorKind.forbidden,
         404 => ChannelFilesErrorKind.notFound,
@@ -249,6 +272,12 @@ class ChannelFilesException implements Exception {
       "That name isn't allowed. Avoid slashes and control characters, and keep it short.",
     ChannelFilesErrorKind.quotaExceeded =>
       "This channel's file storage is full. Delete files to free space.",
+    ChannelFilesErrorKind.invalidBlob =>
+      "The upload didn't reach the relay. Upload the file again.",
+    ChannelFilesErrorKind.sizeMismatch =>
+      "The upload didn't finish intact. Upload the file again.",
+    ChannelFilesErrorKind.tooManyEntries =>
+      'That folder holds too many files to change at once. Work on smaller folders inside it.',
     ChannelFilesErrorKind.other => "Couldn't complete that. Try again.",
   };
 

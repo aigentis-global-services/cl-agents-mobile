@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:colmenis/features/channel_files/channel_file_models.dart';
@@ -92,6 +93,36 @@ void main() {
     expect(_state(s.container).settings?.knowledge, isTrue);
     expect(s.session.filters.single.kinds, [30624]);
     expect(s.session.filters.single.tags['#h'], [_channel]);
+    // The events are live only; there is nothing to resume from.
+    expect(s.session.resumeSince, isFalse);
+    expect(s.api.listPrefixes, ['/']);
+  });
+
+  test('reads the tree again when the live stream comes back', () async {
+    final s = _setup(entries: [_file('/a.pdf')]);
+    await pumpEventQueue();
+    // Missed while disconnected: the relay does not store the events.
+    s.api.entries.add(_file('/b.pdf', sha: 'cc'));
+
+    s.session.onStatus!(RelaySubscriptionStatus.ready);
+    await pumpEventQueue();
+
+    expect(s.api.listPrefixes, ['/', '/']);
+    expect(_state(s.container).entries.keys, containsAll(['/a.pdf', '/b.pdf']));
+  });
+
+  test('a live change during a read survives its older answer', () async {
+    final s = _setup(entries: [_file('/a.pdf')]);
+    await pumpEventQueue();
+    s.api.listGate = Completer<void>();
+
+    final reading = _notifier(s.container).refresh();
+    await pumpEventQueue();
+    s.session.onEvent!(fileEvent(_channel, '/a.pdf', deleted: true));
+    s.api.listGate!.complete();
+    await reading;
+
+    expect(_state(s.container).entries, isEmpty);
   });
 
   test('a refused read keeps the error for the screen', () async {
@@ -296,6 +327,60 @@ void main() {
       expect(s.api.listPrefixes.length, reads);
     });
 
+    test('a new entry comes from the event content, without a read', () async {
+      final s = _setup(entries: [_file('/a.pdf')]);
+      await pumpEventQueue();
+      final reads = s.api.listPrefixes.length;
+
+      s.session.onEvent!(
+        fileEvent(
+          _channel,
+          '/docs/b.pdf',
+          sha: 'cc',
+          state: 'pending',
+          entry: {
+            'path': '/docs/b.pdf',
+            'name': 'b.pdf',
+            'folder': false,
+            'sha256': 'cc',
+            'size': 5,
+            'mime': 'application/pdf',
+            'uploaded_by': 'AB',
+            'created_at': '2026-12-01T10:00:00Z',
+            'updated_at': '2026-12-01T10:00:00Z',
+            'index_state': 'pending',
+          },
+        ),
+      );
+      s.session.onEvent!(
+        fileEvent(
+          _channel,
+          '/empty',
+          folder: true,
+          state: 'off',
+          entry: {
+            'path': '/empty',
+            'name': 'empty',
+            'folder': true,
+            'sha256': null,
+            'size': 0,
+            'mime': null,
+            'uploaded_by': 'ab',
+            'created_at': '2026-12-01T10:00:00Z',
+            'updated_at': '2026-12-01T10:00:00Z',
+            'index_state': 'off',
+          },
+        ),
+      );
+
+      final entries = _state(s.container).entries;
+      expect(entries['/docs/b.pdf']?.uploadedBy, 'ab');
+      expect(entries['/docs/b.pdf']?.indexState, FileIndexState.pending);
+      expect(entries['/docs/b.pdf']?.updatedAt, DateTime.utc(2026, 12, 1, 10));
+      expect(entries['/empty']?.folder, isTrue);
+      expect(s.api.listPrefixes.length, reads);
+    });
+
     test('a tombstone removes the file', () async {
       final s = _setup(entries: [_file('/a.pdf')]);
       await pumpEventQueue();
@@ -305,7 +390,7 @@ void main() {
       expect(_state(s.container).entries, isEmpty);
     });
 
-    test('a new file or version reads the folder again', () async {
+    test('a new file without readable content reads the tree again', () async {
       final s = _setup(entries: [_file('/a.pdf')]);
       await pumpEventQueue();
       s.api.entries.add(_file('/b.pdf', sha: 'cc'));

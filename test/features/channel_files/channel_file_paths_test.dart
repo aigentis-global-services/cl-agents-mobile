@@ -125,6 +125,40 @@ void main() {
       expect(p('member').canManageSettings, isFalse);
     });
 
+    test('members delete a folder only when everything in it is theirs', () {
+      const folder = ChannelFileEntry(
+        path: '/f',
+        name: 'f',
+        folder: true,
+        uploadedBy: 'me',
+      );
+      const own = ChannelFileEntry(path: '/f/a', name: 'a', uploadedBy: 'me');
+      const other = ChannelFileEntry(
+        path: '/f/b',
+        name: 'b',
+        uploadedBy: 'you',
+      );
+      const beside = ChannelFileEntry(
+        path: '/fx',
+        name: 'fx',
+        uploadedBy: 'you',
+      );
+
+      expect(
+        p('member').canDelete(folder, tree: [folder, own, beside]),
+        isTrue,
+      );
+      expect(
+        p('member').canDelete(folder, tree: [folder, own, other]),
+        isFalse,
+      );
+      expect(p('member').canDelete(folder), isFalse);
+      expect(
+        p('member', write: 'admins').canDelete(folder, tree: [folder, own]),
+        isFalse,
+      );
+    });
+
     test('guests, agents and unknown roles are read-only', () {
       for (final role in ['guest', 'bot', null]) {
         expect(p(role).canWrite, isFalse);

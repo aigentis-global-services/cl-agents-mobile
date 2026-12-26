@@ -48,10 +48,12 @@ class _Harness {
     List<ChannelFileEntry> entries = const [],
     ChannelFileSettings settings = const ChannelFileSettings(),
     Channel? channel,
+    this.supported = true,
   }) : api = FakeChannelFilesApi(entries: entries, settingsValue: settings),
        channel = channel ?? _channel;
 
   final String role;
+  final bool supported;
   final Channel channel;
   final FakeChannelFilesApi api;
   XFile? picked;
@@ -61,6 +63,7 @@ class _Harness {
       ProviderScope(
         overrides: [
           channelFilesApiProvider.overrideWithValue(api),
+          channelFilesSupportedProvider.overrideWith((ref) async => supported),
           relaySessionProvider.overrideWith(FakeFilesRelaySession.new),
           currentPubkeyProvider.overrideWithValue(_me),
           channelMembersProvider(channel.id).overrideWith(
@@ -88,6 +91,24 @@ class _Harness {
 }
 
 void main() {
+  testWidgets('a relay without channel files says so instead of listing', (
+    tester,
+  ) async {
+    final h = _Harness(
+      role: 'owner',
+      entries: [_file('/b.pdf')],
+      supported: false,
+    );
+    await h.pump(tester);
+
+    expect(
+      find.byKey(const ValueKey('channel-files-unsupported')),
+      findsOneWidget,
+    );
+    expect(find.text('b.pdf'), findsNothing);
+    expect(find.byKey(const ValueKey('channel-files-upload')), findsNothing);
+  });
+
   testWidgets('lists the root with folders first and opens a folder', (
     tester,
   ) async {

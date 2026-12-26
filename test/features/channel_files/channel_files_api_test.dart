@@ -137,9 +137,29 @@ void main() {
     expect(jsonDecode(patch.body), {'knowledge': false});
   });
 
+  test('the relay advertises channel files in NIP-11', () {
+    expect(
+      channelFilesAdvertised({
+        'supported_extensions': ['buzz-push-v1', 'colmenis-channel-files'],
+      }),
+      isTrue,
+    );
+    expect(
+      channelFilesAdvertised({
+        'supported_extensions': ['buzz-push-v1'],
+      }),
+      isFalse,
+    );
+    expect(channelFilesAdvertised({'name': 'relay'}), isFalse);
+    expect(channelFilesAdvertised(null), isFalse);
+  });
+
   test('download returns the redirect location without following it', () async {
     final api = _api((request) async {
       expect(request.followRedirects, isFalse);
+      expect(request.url.path, '/api/channels/c/files/download');
+      expect(request.url.queryParameters['path'], '/a.pdf');
+      expect(_tag(_proof(request), 'u'), request.url.toString());
       return http.Response(
         '',
         302,
@@ -162,18 +182,27 @@ void main() {
       422: ('invalid_path', ChannelFilesErrorKind.invalidPath),
       507: ('quota_exceeded', ChannelFilesErrorKind.quotaExceeded),
     };
-    for (final entry in cases.entries) {
-      test('${entry.key} becomes ${entry.value.$2}', () async {
-        final api = _api(
-          (_) async => _json({'error': entry.value.$1}, entry.key),
-        );
+    // The relay answers several 422 codes; each must keep its own meaning.
+    const cases422 = {
+      'invalid_blob': ChannelFilesErrorKind.invalidBlob,
+      'size_mismatch': ChannelFilesErrorKind.sizeMismatch,
+      'too_many_entries': ChannelFilesErrorKind.tooManyEntries,
+    };
+    final all = [
+      for (final entry in cases.entries)
+        (entry.key, entry.value.$1, entry.value.$2),
+      for (final entry in cases422.entries) (422, entry.key, entry.value),
+    ];
+    for (final (status, code, kind) in all) {
+      test('$status $code becomes $kind', () async {
+        final api = _api((_) async => _json({'error': code}, status));
 
         await expectLater(
           api.createFolder('c', '/x'),
           throwsA(
             isA<ChannelFilesException>()
-                .having((e) => e.kind, 'kind', entry.value.$2)
-                .having((e) => e.status, 'status', entry.key),
+                .having((e) => e.kind, 'kind', kind)
+                .having((e) => e.status, 'status', status),
           ),
         );
       });
