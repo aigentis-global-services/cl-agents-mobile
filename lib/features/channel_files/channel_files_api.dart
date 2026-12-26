@@ -4,6 +4,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../shared/hosted/hosted_relay_auth.dart';
+import '../../shared/identity_archives/identity_archives.dart'
+    show relayInformationClientProvider;
+import '../../shared/relay/nip11_document.dart';
 import '../../shared/relay/relay.dart';
 import 'channel_file_models.dart';
 
@@ -282,4 +285,32 @@ final channelFilesApiProvider = Provider<ChannelFilesApi>((ref) {
     nsec: config.nsec,
     pubkey: ref.watch(myPubkeyProvider),
   );
+});
+
+/// NIP-11 extension a relay advertises when it serves channel files.
+const channelFilesExtension = 'colmenis-channel-files';
+
+/// Whether a NIP-11 document advertises [channelFilesExtension].
+bool channelFilesAdvertised(Object? information) {
+  if (information is! Map) return false;
+  final extensions = information['supported_extensions'];
+  return extensions is List && extensions.contains(channelFilesExtension);
+}
+
+/// Whether the community's relay serves channel files, from its NIP-11
+/// document. A document that does not advertise them reads as false; a
+/// document that cannot be read reads as true, so a slow or flaky link never
+/// hides the feature and the routes answer for themselves.
+final channelFilesSupportedProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
+  final baseUrl = ref.watch(relayConfigProvider.select((c) => c.baseUrl));
+  final client = ref.watch(relayInformationClientProvider);
+  final Object? information;
+  try {
+    information = await fetchNip11Document(client, Uri.parse(baseUrl));
+  } catch (_) {
+    return true;
+  }
+  return channelFilesAdvertised(information);
 });

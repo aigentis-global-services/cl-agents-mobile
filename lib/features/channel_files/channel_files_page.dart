@@ -128,6 +128,27 @@ class ChannelFilesPage extends HookConsumerWidget {
       );
     });
 
+    final supported =
+        ref.watch(channelFilesSupportedProvider).asData?.value ?? true;
+    if (!supported) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Files · #${channel.name}')),
+        body: Center(
+          key: const ValueKey('channel-files-unsupported'),
+          child: Padding(
+            padding: const EdgeInsets.all(Grid.gutter * 2),
+            child: Text(
+              "This community's relay doesn't support channel files yet.",
+              textAlign: TextAlign.center,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final children = childrenOf(state.entries.values, folder.value);
 
     return PopScope(
@@ -262,7 +283,11 @@ class ChannelFilesPage extends HookConsumerWidget {
                   showIndexState: state.settings?.knowledge ?? false,
                   canEdit: permissions.canWrite && !_isImplied(entry, state),
                   canDelete:
-                      permissions.canDelete(entry) && !_isImplied(entry, state),
+                      permissions.canDelete(
+                        entry,
+                        tree: state.entries.values,
+                      ) &&
+                      !_isImplied(entry, state),
                   onTap: () =>
                       entry.folder ? onFolder(entry.path) : onOpen(entry),
                   onOpen: () => onOpen(entry),

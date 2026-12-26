@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
@@ -99,8 +100,10 @@ String mimeForUpload(String blobType, String name) {
 
 /// Keeps one channel's file tree and its settings, and applies live changes.
 ///
-/// The tree is read once over HTTP; the relay's kind 30624 events then keep
-/// it current, so nothing polls.
+/// The relay announces each change with a kind 30624 event but does not
+/// store them, so the tree is read over HTTP on open and again each time the
+/// live stream comes back after a reconnect; the events keep it current in
+/// between, so nothing polls.
 class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
   ChannelFilesNotifier(this.channelId);
 
@@ -110,12 +113,24 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
   final _reloading = <String>{};
   final _reloadAgain = <String>{};
 
+  /// Live events that arrived while a full read was in flight; replayed over
+  /// its answer, which may predate them.
+  List<NostrEvent>? _heldDuringRefresh;
+  int _refreshesInFlight = 0;
+
+  /// Readiness reports from the live stream; every one after the first
+  /// means it came back after a gap whose events are lost.
+  int _streamReadies = 0;
+
   ChannelFilesApi get _api => ref.read(channelFilesApiProvider);
 
   @override
   ChannelFilesState build() {
     ref.watch(channelFilesApiProvider);
     _loadedPrefixes.clear();
+    _heldDuringRefresh = null;
+    _refreshesInFlight = 0;
+    _streamReadies = 0;
     ref.onDispose(() {
       _unsubscribe?.call();
       _unsubscribe = null;
@@ -136,7 +151,7 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
     try {
       final unsubscribe = await ref
           .read(relaySessionProvider.notifier)
-          .subscribe(
+          .subscribeWithStatus(
             NostrFilter(
               kinds: const [channelFileEventKind],
               tags: {
@@ -145,6 +160,15 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
               limit: 0,
             ),
             _onFileEvent,
+            // Nothing is stored to resume from; only live events count.
+            resumeSince: false,
+            onStatusChanged: (status) {
+              if (status != RelaySubscriptionStatus.ready || !ref.mounted) {
+                return;
+              }
+              // The first readiness is the open, read by [_start].
+              if (++_streamReadies > 1) unawaited(refresh());
+            },
           );
       if (!ref.mounted) {
         unsubscribe();
@@ -166,19 +190,21 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
     }
   }
 
-  /// Reads the whole tree again.
+  /// Reads the whole tree again (the listing is recursive).
   Future<void> refresh() async {
+    final held = _heldDuringRefresh ??= [];
+    _refreshesInFlight++;
     try {
-      final entries = await _api.list(channelId);
+      final listed = await _api.list(channelId);
       if (!ref.mounted) return;
       _loadedPrefixes
         ..clear()
         ..add(channelFilesRoot);
-      state = state.copyWith(
-        entries: {for (final entry in entries) entry.path: entry},
-        loading: false,
-        error: null,
-      );
+      final entries = {for (final entry in listed) entry.path: entry};
+      for (final event in held) {
+        _applyFileEvent(entries, event);
+      }
+      state = state.copyWith(entries: entries, loading: false, error: null);
     } on ChannelFilesException catch (error) {
       if (ref.mounted) state = state.copyWith(loading: false, error: error);
     } catch (_) {
@@ -187,6 +213,10 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
           loading: false,
           error: const ChannelFilesException(ChannelFilesErrorKind.other),
         );
+      }
+    } finally {
+      if (_refreshesInFlight > 0 && --_refreshesInFlight == 0) {
+        _heldDuringRefresh = null;
       }
     }
   }
@@ -227,6 +257,23 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
 
   void _onFileEvent(NostrEvent event) {
     if (event.kind != channelFileEventKind || !ref.mounted) return;
+    final held = _heldDuringRefresh;
+    if (held != null) held.add(event);
+    final entries = Map<String, ChannelFileEntry>.of(state.entries);
+    final reloadFrom = _applyFileEvent(entries, event);
+    if (reloadFrom == null) {
+      state = state.copyWith(entries: entries);
+    } else {
+      unawaited(_reload(reloadFrom));
+    }
+  }
+
+  /// Applies one kind 30624 event to [entries]. Returns the folder to read
+  /// again when the event says something changed but not what.
+  String? _applyFileEvent(
+    Map<String, ChannelFileEntry> entries,
+    NostrEvent event,
+  ) {
     String? tag(String name) {
       for (final t in event.tags) {
         if (t.length >= 2 && t[0] == name) return t[1];
@@ -234,18 +281,24 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
       return null;
     }
 
-    if (tag('h') != channelId) return;
+    if (tag('h') != channelId) return null;
     final d = tag('d');
     final prefix = '$channelId:';
-    if (d == null || !d.startsWith(prefix)) return;
+    if (d == null || !d.startsWith(prefix)) return null;
     final path = d.substring(prefix.length);
-    final entries = Map<String, ChannelFileEntry>.of(state.entries);
 
-    if (event.tags.any((t) => t.isNotEmpty && t[0] == 'deleted')) {
-      if (entries.remove(path) != null) {
-        state = state.copyWith(entries: entries);
-      }
-      return;
+    // A tombstone: deleted, moved away or replaced.
+    if (tag('deleted') == 'true' ||
+        event.tags.any((t) => t.length == 1 && t[0] == 'deleted')) {
+      entries.remove(path);
+      return null;
+    }
+
+    // The content is the entry, as the listing serves it.
+    final entry = _entryOf(event.content);
+    if (entry != null && entry.path == path) {
+      entries[path] = entry;
+      return null;
     }
 
     final known = entries[path];
@@ -258,17 +311,29 @@ class ChannelFilesNotifier extends Notifier<ChannelFilesState> {
             ? null
             : FileIndexState.parse(tag('state')),
       );
-      state = state.copyWith(entries: entries);
-      return;
+      return null;
     }
 
-    // A new file, or a new version: the event lacks name and uploader, so
-    // read the nearest folder already loaded.
+    // Without a readable entry, read the nearest folder already loaded.
     var folder = parentOfPath(path);
     while (folder != channelFilesRoot && !_loadedPrefixes.contains(folder)) {
       folder = parentOfPath(folder);
     }
-    unawaited(_reload(folder));
+    return folder;
+  }
+
+  static ChannelFileEntry? _entryOf(String content) {
+    if (content.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(content);
+      if (decoded is! Map<String, dynamic> || decoded['path'] is! String) {
+        return null;
+      }
+      return ChannelFileEntry.fromJson(decoded);
+    } catch (_) {
+      // Not an entry this client can read; the caller falls back.
+      return null;
+    }
   }
 
   /// Uploads [file] into [folder] and returns the new entry.

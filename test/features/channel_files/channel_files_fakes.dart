@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:colmenis/features/channel_files/channel_file_models.dart';
 import 'package:colmenis/features/channel_files/channel_file_paths.dart';
@@ -18,6 +19,10 @@ class FakeChannelFilesApi implements ChannelFilesApi {
   /// Thrown by the next mutating call, then cleared.
   ChannelFilesException? failNext;
   ChannelFilesException? failList;
+
+  /// When set, a listing takes its snapshot, then waits for this before
+  /// answering, as a slow relay answer that predates later changes.
+  Completer<void>? listGate;
   final calls = <String>[];
   final listPrefixes = <String>[];
 
@@ -37,7 +42,9 @@ class FakeChannelFilesApi implements ChannelFilesApi {
     listPrefixes.add(prefix);
     final error = failList;
     if (error != null) throw error;
-    return entries.where((e) => isPathUnder(e.path, prefix)).toList();
+    final snapshot = entries.where((e) => isPathUnder(e.path, prefix)).toList();
+    await listGate?.future;
+    return snapshot;
   }
 
   @override
@@ -126,6 +133,8 @@ class FakeChannelFilesApi implements ChannelFilesApi {
 class FakeFilesRelaySession extends RelaySessionNotifier {
   final filters = <NostrFilter>[];
   void Function(NostrEvent)? onEvent;
+  void Function(RelaySubscriptionStatus status)? onStatus;
+  bool? resumeSince;
   int unsubscribed = 0;
 
   @override
@@ -141,6 +150,24 @@ class FakeFilesRelaySession extends RelaySessionNotifier {
     this.onEvent = onEvent;
     return () => unsubscribed++;
   }
+
+  /// Reports the first EOSE at once, as the relay session does before the
+  /// returned future completes; a test calls [onStatus] for a reconnect.
+  @override
+  Future<void Function()> subscribeWithStatus(
+    NostrFilter filter,
+    void Function(NostrEvent) onEvent, {
+    void Function(String message)? onClosed,
+    required void Function(RelaySubscriptionStatus status) onStatusChanged,
+    bool resumeSince = true,
+  }) async {
+    filters.add(filter);
+    this.onEvent = onEvent;
+    onStatus = onStatusChanged;
+    this.resumeSince = resumeSince;
+    onStatusChanged(RelaySubscriptionStatus.ready);
+    return () => unsubscribed++;
+  }
 }
 
 NostrEvent fileEvent(
@@ -150,6 +177,8 @@ NostrEvent fileEvent(
   String? state,
   int? size,
   bool deleted = false,
+  bool folder = false,
+  Map<String, Object?>? entry,
 }) => NostrEvent(
   id: 'evt-$path-${state ?? 'x'}',
   pubkey: 'relay',
@@ -161,8 +190,10 @@ NostrEvent fileEvent(
     if (sha != null) ['x', sha],
     if (state != null) ['state', state],
     if (size != null) ['size', '$size'],
-    if (deleted) ['deleted'],
+    if (folder) ['folder', 'true'],
+    if (deleted) ['deleted', 'true'],
   ],
-  content: '',
+  // The relay sends the entry JSON as the content.
+  content: entry == null ? '' : jsonEncode(entry),
   sig: '',
 );
