@@ -122,48 +122,52 @@ class FakeRegistry extends BuilderlabAccountClient {
       case '/v3/beekeeper/update-agent-draft':
       case '/v3/beekeeper/approve-agent-draft':
       case '/v3/beekeeper/reject-agent-draft':
-        final refused = draftRefusal;
-        if (refused != null) {
-          if (refused.status == 403) {
-            lastRefusal = (path: path, code: refused.code);
-            lastRefusalReason = refused.reason;
+        final draftRefused = draftRefusal;
+        if (draftRefused != null) {
+          if (draftRefused.status == 403) {
+            lastRefusal = (path: path, code: draftRefused.code);
+            lastRefusalReason = draftRefused.reason;
             throw AccountFailure.denied;
           }
-          lastRejectedRequest = (path: path, status: refused.status);
-          lastRejectionCode = refused.code;
+          lastRejectedRequest = (path: path, status: draftRefused.status);
+          lastRejectionCode = draftRefused.code;
           throw AccountFailure.rejected;
         }
-        final row = draftRows.firstWhere(
+        final draftRow = draftRows.firstWhere(
           (d) => d['draft_id'] == body['draft_id'],
         );
-        final changes = body['changes'] as Map<String, dynamic>?;
-        final form = {
-          ...(row['form'] ?? row['payload']) as Map<String, dynamic>,
-          ...?changes,
+        final draftChanges = body['changes'] as Map<String, dynamic>?;
+        final draftForm = {
+          ...(draftRow['form'] ?? draftRow['payload']) as Map<String, dynamic>,
+          ...?draftChanges,
         };
-        final status = path.endsWith('reject-agent-draft')
+        final draftStatus = path.endsWith('reject-agent-draft')
             ? 'rejected'
             : path.endsWith('approve-agent-draft')
             ? 'approved'
             : 'pending';
-        final stored = {...row, 'status': status, 'form': form};
-        if (status == 'pending') {
+        final draftStored = {
+          ...draftRow,
+          'status': draftStatus,
+          'form': draftForm,
+        };
+        if (draftStatus == 'pending') {
           draftRows = [
             for (final d in draftRows)
-              if (d['draft_id'] == row['draft_id']) stored else d,
+              if (d['draft_id'] == draftRow['draft_id']) draftStored else d,
           ];
-          return {'draft': stored};
+          return {'draft': draftStored};
         }
         draftRows = [
           for (final d in draftRows)
-            if (d['draft_id'] != row['draft_id']) d,
+            if (d['draft_id'] != draftRow['draft_id']) d,
         ];
         return {
-          'draft': stored,
-          if (status == 'approved')
+          'draft': draftStored,
+          if (draftStatus == 'approved')
             'agent': {
               'agent_id': 'agent',
-              'agent_name': form['agent_name'],
+              'agent_name': draftForm['agent_name'],
               'agent_pubkey': fakeAgent,
               'status': 'unattested',
             },

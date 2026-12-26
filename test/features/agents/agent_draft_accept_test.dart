@@ -1,4 +1,4 @@
-import 'package:colmenis/features/channels/channel_management_actions.dart';
+import 'package:colmenis/features/channels/channel_management_provider.dart';
 import 'package:colmenis/shared/hosted/account_identity_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

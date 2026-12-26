@@ -627,9 +627,9 @@ class RemoteAgentController extends ChangeNotifier {
     requireStatus(readback, 'SUCCESS', 1);
     final rows = readback['agents'];
     if (rows is! List) throw StateError('Invalid agent listing.');
-    agents = [for (final row in rows) Map<String, dynamic>.from(row as Map)]
-        .where((row) => !deletedAgents.contains(row['agent_pubkey']))
-        .toList();
+    agents = [
+      for (final row in rows) Map<String, dynamic>.from(row as Map),
+    ].where((row) => !deletedAgents.contains(row['agent_pubkey'])).toList();
     final saved = agents
         .where((row) => row['agent_pubkey'] == pubkey)
         .firstOrNull;
@@ -768,8 +768,9 @@ class RemoteAgentController extends ChangeNotifier {
           'agent_name': setup['name'],
           if (setup['picture'] != null) 'agent_picture_url': setup['picture'],
           'idempotency_key': setup['request'],
-          'community_url': RelayConfig(baseUrl: setup['community'] as String)
-              .wsUrl,
+          'community_url': RelayConfig(
+            baseUrl: setup['community'] as String,
+          ).wsUrl,
         });
       } on AccountFailure catch (failure) {
         // Both refusals happen before an identity is allocated.

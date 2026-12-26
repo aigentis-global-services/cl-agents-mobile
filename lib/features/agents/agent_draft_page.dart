@@ -5,13 +5,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../shared/agents/agent_draft_routes.dart';
 import '../../shared/agents/agent_drafts.dart';
 import '../../shared/agents/remote_agents.dart';
+import '../../shared/community/community.dart';
 import '../../shared/community/community_provider.dart';
 import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/sheet_action_section.dart';
-import '../channels/channel_management_actions.dart';
+import '../channels/channel_management_provider.dart';
 import '../channels/channels_provider.dart';
 import 'agent_model_picker.dart';
 
@@ -123,8 +124,9 @@ class AgentDraftPage extends HookConsumerWidget {
         return;
       }
       current.value = saved;
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(const SnackBar(content: Text('Proposal saved.')));
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(const SnackBar(content: Text('Proposal saved.')));
     }
 
     Future<void> accept() async {
@@ -149,8 +151,11 @@ class AgentDraftPage extends HookConsumerWidget {
         final pubkey = approval.agentPubkey;
         var attempted = false;
         if (pubkey != null && channels.isNotEmpty) {
+          // Awaited: nothing here watches the community, so it may still load.
+          final active = await ref
+              .read(activeCommunityProvider.future)
+              .then<Community?>((value) => value, onError: (_) => null);
           if (!context.mounted) return;
-          final active = ref.read(activeCommunityProvider).asData?.value;
           final host = draft.communityHost;
           attempted =
               active != null &&
