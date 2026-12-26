@@ -1,10 +1,13 @@
 import 'dart:async';
+
 import 'package:duo_kit/duo_kit.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+
 import '../../shared/widgets/adaptive_conversation_pane.dart';
 import '../../shared/widgets/duo_toolbar.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -33,6 +36,7 @@ import '../channels/channel_detail_page.dart';
 import '../channels/channel_management_provider.dart';
 import '../profile/user_profile_sheet.dart';
 import 'agent_creation_draft.dart';
+import 'agent_drafts_page.dart';
 import 'create_agent_page.dart';
 import 'agent_card.dart';
 import 'remote_agent_model_control.dart';
@@ -435,8 +439,20 @@ class AgentsPage extends HookConsumerWidget {
             ownedDirectory.isLoading ||
             registered.connectionState != ConnectionState.done);
 
+    // Pending proposals load once the registry has, quietly: a server
+    // without drafts leaves the entry out.
+    final draftsReady =
+        supportsRemoteAgents(community) && controller.loadedForCurrentAccount;
+    useEffect(() {
+      if (draftsReady) unawaited(controller.refreshDrafts());
+      return null;
+    }, [draftsReady, community?.id, controller.account.account?.subject]);
+
     Future<void> refresh() async {
       await controller.run(controller.refresh);
+      if (supportsRemoteAgents(community)) {
+        unawaited(controller.refreshDrafts());
+      }
       if (context.mounted) {
         attempt.value++;
         ref.invalidate(ownedAgentDirectoryProvider);
@@ -717,6 +733,30 @@ class AgentsPage extends HookConsumerWidget {
                       destructiveAction: signingIn,
                       onSignIn: () => unawaited(
                         signingIn ? flow.leave() : flow.reconnectAccount(),
+                      ),
+                    ),
+                  ),
+                if (controller.drafts.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: ListTile(
+                      key: const Key('pending-proposals'),
+                      leading: const Icon(Icons.lightbulb_outline),
+                      title: const Text('Pending proposals'),
+                      subtitle: const Text('Agents proposed for you to review'),
+                      trailing: Badge(
+                        label: Text('${controller.drafts.length}'),
+                        child: const Icon(Icons.chevron_right),
+                      ),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => AgentDraftsPage(
+                            controller: controller,
+                            onResolved: () {
+                              ref.invalidate(agentDirectoryProvider);
+                              ref.invalidate(ownedAgentDirectoryProvider);
+                            },
+                          ),
+                        ),
                       ),
                     ),
                   ),

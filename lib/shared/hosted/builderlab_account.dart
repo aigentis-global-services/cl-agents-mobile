@@ -105,6 +105,14 @@ class BuilderlabAccountClient {
   /// a refusal by route. No bodies or user data.
   ({String path, String? code})? lastRefusal;
 
+  /// The stable `error.reason` of the last 403, when it names one (for
+  /// example `agent_creation`). Cleared with [lastRefusal] by callers.
+  String? lastRefusalReason;
+
+  /// The stable `error.code` of the last 400/404/409/422 rejection, when the
+  /// body names one (for example `draft_expired`). No bodies or user data.
+  String? lastRejectionCode;
+
   /// Runs [operation], giving it the clock hint of the last refusal (403) that
   /// its own requests to any account client received: how many minutes the
   /// local clock looked off from the server's `Date` when its headers arrived,
@@ -123,7 +131,20 @@ class BuilderlabAccountClient {
   // The local wall clock, compared with a refusal's `Date`.
   final DateTime Function() _now;
 
+  /// Runs [operation] with its Builderlab requests naming [host] (a
+  /// community host, no scheme) in `x-colmenis-community`.
+  static Future<T> inCommunity<T>(
+    String host,
+    Future<T> Function() operation,
+  ) => runZoned(operation, zoneValues: {_communityHeaderKey: host});
+
+  static const _communityHeaderKey = #colmenisCommunityHeader;
+
   static const _beekeeperRoutes = {
+    '/v3/beekeeper/list-agent-drafts',
+    '/v3/beekeeper/update-agent-draft',
+    '/v3/beekeeper/approve-agent-draft',
+    '/v3/beekeeper/reject-agent-draft',
     '/v3/beekeeper/get-model-catalog',
     '/v3/beekeeper/register-agent',
     '/v3/beekeeper/update-agent',
@@ -136,7 +157,10 @@ class BuilderlabAccountClient {
   /// apiece), so they get room for many full agents; every other route keeps
   /// the default bound.
   static int _responseLimit(String path) =>
-      path == '/v3/beekeeper/list-agents' ? 4 * 1024 * 1024 : 65536;
+      path == '/v3/beekeeper/list-agents' ||
+          path == '/v3/beekeeper/list-agent-drafts'
+      ? 4 * 1024 * 1024
+      : 65536;
 
   /// Sessions are scoped per origin so staging never reads production state.
   late final _storageKey =
@@ -621,6 +645,10 @@ class BuilderlabAccountClient {
       if (body != null) {
         request.headers['Content-Type'] = 'application/json';
         request.headers['Origin'] = accountOrigin.toString();
+        final community = Zone.current[_communityHeaderKey];
+        if (community is String && community.isNotEmpty) {
+          request.headers['x-colmenis-community'] = community;
+        }
         request.body = jsonEncode(body);
         if (signingKey != null) {
           request.headers['Authorization'] = buildNip98AuthHeader(
@@ -663,12 +691,14 @@ class BuilderlabAccountClient {
       if (response.statusCode == 401) throw AccountFailure.signedOut;
       if (response.statusCode == 403) {
         lastRefusal = (path: path, code: _refusalCode(response));
+        lastRefusalReason = _errorField(response, 'reason');
         throw _refusalCode(response) == 'step_up_required'
             ? AccountFailure.stepUpRequired
             : AccountFailure.denied;
       }
       if (const {400, 404, 409, 422}.contains(response.statusCode)) {
         lastRejectedRequest = (path: path, status: response.statusCode);
+        lastRejectionCode = _refusalCode(response);
         throw AccountFailure.rejected;
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -688,12 +718,16 @@ class BuilderlabAccountClient {
 
   /// A 403 body's `error.code`, or null when it has none. Never logged: only
   /// the stable code is compared.
-  static String? _refusalCode(http.Response response) {
+  static String? _refusalCode(http.Response response) =>
+      _errorField(response, 'code');
+
+  /// A string field of the error envelope, or null. Never logged.
+  static String? _errorField(http.Response response, String field) {
     try {
       final value = jsonDecode(utf8.decode(response.bodyBytes));
       final error = value is Map ? value['error'] : null;
-      final code = error is Map ? error['code'] : null;
-      return code is String ? code : null;
+      final text = error is Map ? error[field] : null;
+      return text is String ? text : null;
     } catch (_) {
       return null;
     }
