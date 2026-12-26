@@ -62,6 +62,16 @@ class FakeRegistry extends BuilderlabAccountClient {
   bool loseRegistration = false;
   bool refuseRegistration = false;
   ({int status, String? code})? refusal;
+
+  /// Pending drafts `list-agent-drafts` returns, as the runtime's JSON.
+  List<Map<String, dynamic>> draftRows = [];
+
+  /// Makes every draft route fail like the runtime: a 403 with its `code` and
+  /// `reason`, or a 400/404/409/422 with its `code`.
+  ({int status, String? code, String? reason})? draftRefusal;
+  Map<String, dynamic>? recommendation;
+  String? recommendationUnavailable;
+  bool failDraftList = false;
   Object deleteStatus = 1;
   final calls = <String>[];
   final bodies = <String, Map<String, dynamic>>{};
@@ -103,6 +113,60 @@ class FakeRegistry extends BuilderlabAccountClient {
         return {
           'models': models,
           'recommended_selection': ?recommendedSelection,
+          'recommendation': ?recommendation,
+          'recommendation_unavailable': ?recommendationUnavailable,
+        };
+      case '/v3/beekeeper/list-agent-drafts':
+        if (failDraftList) throw AccountFailure.unavailable;
+        return {'drafts': draftRows};
+      case '/v3/beekeeper/update-agent-draft':
+      case '/v3/beekeeper/approve-agent-draft':
+      case '/v3/beekeeper/reject-agent-draft':
+        final refused = draftRefusal;
+        if (refused != null) {
+          if (refused.status == 403) {
+            lastRefusal = (path: path, code: refused.code);
+            lastRefusalReason = refused.reason;
+            throw AccountFailure.denied;
+          }
+          lastRejectedRequest = (path: path, status: refused.status);
+          lastRejectionCode = refused.code;
+          throw AccountFailure.rejected;
+        }
+        final row = draftRows.firstWhere(
+          (d) => d['draft_id'] == body['draft_id'],
+        );
+        final changes = body['changes'] as Map<String, dynamic>?;
+        final form = {
+          ...(row['form'] ?? row['payload']) as Map<String, dynamic>,
+          ...?changes,
+        };
+        final status = path.endsWith('reject-agent-draft')
+            ? 'rejected'
+            : path.endsWith('approve-agent-draft')
+            ? 'approved'
+            : 'pending';
+        final stored = {...row, 'status': status, 'form': form};
+        if (status == 'pending') {
+          draftRows = [
+            for (final d in draftRows)
+              if (d['draft_id'] == row['draft_id']) stored else d,
+          ];
+          return {'draft': stored};
+        }
+        draftRows = [
+          for (final d in draftRows)
+            if (d['draft_id'] != row['draft_id']) d,
+        ];
+        return {
+          'draft': stored,
+          if (status == 'approved')
+            'agent': {
+              'agent_id': 'agent',
+              'agent_name': form['agent_name'],
+              'agent_pubkey': fakeAgent,
+              'status': 'unattested',
+            },
         };
       case '/v3/beekeeper/list-agents':
         if (failListing) throw StateError('Registry unavailable.');

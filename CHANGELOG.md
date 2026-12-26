@@ -5,6 +5,15 @@ the fork is kept in git.
 
 ## Unreleased
 
+- Agents lists pending agent proposals (drafts that an agent submitted on your
+  behalf) with a count badge. A new-agent proposal opens as an editable form
+  (name, purpose, instructions, channels, model and effort, with the catalog's
+  recommendation and each model's availability) that you can save, accept or
+  reject; accepting creates and attests the agent and adds it to the listed
+  channels. An agent change opens as a read-only review with Approve and
+  Reject. It talks to the runtime's `*-agent-draft` Beekeeper routes and the
+  recommendation fields of `get-model-catalog` (`docs/server-contract.md` in
+  the workspace, COL-447 and COL-448).
 - Channels get a Files screen (channel details, Files): folders and breadcrumbs,
   upload from the document picker, new folder, rename or move, delete with
   confirmation, download and open, indexing state badges, live updates, and

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../community/community.dart';
+import 'agent_drafts.dart';
 import 'first_agent_bestie.dart';
 import '../me/default_agent.dart';
 import '../me/me_sync.dart';
@@ -239,6 +240,10 @@ class RemoteAgentController extends ChangeNotifier {
   /// hand off to that exact agent rather than infer it from other state.
   String? created;
   Set<String> deletedAgents = {};
+
+  /// The signed-in person's pending agent drafts, oldest first. Empty until
+  /// [refreshDrafts] reads them, and when the server serves none.
+  List<AgentDraft> drafts = [];
   String? _scope;
   String? _loadedRelay;
   bool _disposed = false;
@@ -279,6 +284,7 @@ class RemoteAgentController extends ChangeNotifier {
     owner = null;
     pending = null;
     deletedAgents = {};
+    drafts = [];
     listingFailed = false;
     registryLoaded = false;
     _scope = null;
@@ -306,6 +312,8 @@ class RemoteAgentController extends ChangeNotifier {
     busy = true;
     account.lastRejectedRequest = null;
     account.lastRefusal = null;
+    account.lastRefusalReason = null;
+    account.lastRejectionCode = null;
     failure = '';
     final operation = ++_operation;
     notifyListeners();
@@ -314,29 +322,31 @@ class RemoteAgentController extends ChangeNotifier {
       return true;
     } catch (error) {
       // Account failures never carry credentials or response bodies.
-      failure = switch (error) {
-        AccountFailure.signedOut => 'Sign in to Builderlab again.',
-        AccountFailure.rejected
-            when account.lastRejectedRequest?.path == _registerPath &&
-                account.lastRejectedRequest?.status == 404 =>
-          'This community is not available to your account.',
-        AccountFailure.denied
-            when account.lastRefusal?.path == _registerPath &&
-                account.lastRefusal?.code == 'organization_suspended' =>
-          "This community's organization is suspended.",
-        AccountFailure.denied
-            when account.lastRefusal?.path == _registerPath &&
-                account.lastRefusal?.code == 'authorization_denied' =>
-          'Guests cannot create agents in this community, and your account '
-              'may lack remote agent access.',
-        AccountFailure.rejected when account.lastRejectedRequest != null =>
-          'Builderlab rejected ${account.lastRejectedRequest!.path.split('/').last} '
-              '(HTTP ${account.lastRejectedRequest!.status}). Retry this setup.',
-        AccountFailure() => 'Builderlab: ${error.name}. Try again.',
-        AccountIdentityFailure() => 'Colmenis identity: ${error.name}.',
-        StateError() => error.message,
-        _ => 'Operation failed (${error.runtimeType}). Try again.',
-      };
+      failure =
+          agentDraftFailure(error, account) ??
+          switch (error) {
+            AccountFailure.signedOut => 'Sign in to Builderlab again.',
+            AccountFailure.rejected
+                when account.lastRejectedRequest?.path == _registerPath &&
+                    account.lastRejectedRequest?.status == 404 =>
+              'This community is not available to your account.',
+            AccountFailure.denied
+                when account.lastRefusal?.path == _registerPath &&
+                    account.lastRefusal?.code == 'organization_suspended' =>
+              "This community's organization is suspended.",
+            AccountFailure.denied
+                when account.lastRefusal?.path == _registerPath &&
+                    account.lastRefusal?.code == 'authorization_denied' =>
+              'Guests cannot create agents in this community, and your account '
+                  'may lack remote agent access.',
+            AccountFailure.rejected when account.lastRejectedRequest != null =>
+              'Builderlab rejected ${account.lastRejectedRequest!.path.split('/').last} '
+                  '(HTTP ${account.lastRejectedRequest!.status}). Retry this setup.',
+            AccountFailure() => 'Builderlab: ${error.name}. Try again.',
+            AccountIdentityFailure() => 'Colmenis identity: ${error.name}.',
+            StateError() => error.message,
+            _ => 'Operation failed (${error.runtimeType}). Try again.',
+          };
       return false;
     } finally {
       if (operation == _operation && !_disposed) {
@@ -495,23 +505,76 @@ class RemoteAgentController extends ChangeNotifier {
   }
 
   /// Loads the authenticated service's supported model and effort choices.
-  Future<List<RemoteAgentModel>> modelCatalog() async {
+  Future<List<RemoteAgentModel>> modelCatalog() async =>
+      (await modelCatalogFor()).models;
+
+  /// Loads the catalog with its optional recommendation. [purpose] (`chat`,
+  /// `code`, `analysis` or `fast`) and [locale] (`es` or `en`) steer the
+  /// recommendation; [communityHost] names the community to offer models for.
+  Future<AgentModelCatalog> modelCatalogFor({
+    String? purpose,
+    String? locale,
+    String? communityHost,
+  }) async {
     final subject = account.account?.subject;
     if (subject == null) throw AccountFailure.signedOut;
-    final result = await account.post(
+    Future<Map<String, dynamic>> request() => account.post(
       '/v3/beekeeper/get-model-catalog',
-      {},
+      {'purpose': ?purpose, 'locale': ?locale},
       expectedSubject: subject,
     );
+    final result = communityHost == null
+        ? await request()
+        : await BuilderlabAccountClient.inCommunity(communityHost, request);
     if (account.account?.subject != subject) {
       throw AccountFailure.differentAccount;
     }
     final rows = result['models'];
     if (rows is! List) throw StateError('Could not load available models.');
     final recommended = result['recommended_selection'];
-    return rows
-        .map((row) => RemoteAgentModel.fromJson(row, recommended: recommended))
-        .toList();
+    final recommendation = AgentModelRecommendation.tryParse(
+      result['recommendation'],
+    );
+    final unavailable = result['recommendation_unavailable'];
+    return AgentModelCatalog(
+      models: rows
+          .map(
+            (row) => RemoteAgentModel.fromJson(row, recommended: recommended),
+          )
+          .toList(),
+      recommendation: recommendation,
+      recommendationUnavailable: recommendation == null && unavailable is String
+          ? unavailable
+          : null,
+    );
+  }
+
+  /// Reads the caller's pending agent drafts. Quiet by design: a server
+  /// without drafts, or an outage, leaves the list empty rather than failing
+  /// the Agents page.
+  Future<void> refreshDrafts() async {
+    final subject = account.account?.subject;
+    if (subject == null) {
+      if (drafts.isNotEmpty) {
+        drafts = [];
+        _notify();
+      }
+      return;
+    }
+    final List<AgentDraft> listed;
+    try {
+      final result = await account.post(
+        '/v3/beekeeper/list-agent-drafts',
+        {},
+        expectedSubject: subject,
+      );
+      if (account.account?.subject != subject) return;
+      listed = parseAgentDrafts(result['drafts']);
+    } catch (_) {
+      return;
+    }
+    drafts = listed;
+    _notify();
   }
 
   /// Saves only an active agent owned by this account, then verifies readback.
@@ -564,9 +627,9 @@ class RemoteAgentController extends ChangeNotifier {
     requireStatus(readback, 'SUCCESS', 1);
     final rows = readback['agents'];
     if (rows is! List) throw StateError('Invalid agent listing.');
-    agents = [
-      for (final row in rows) Map<String, dynamic>.from(row as Map),
-    ].where((row) => !deletedAgents.contains(row['agent_pubkey'])).toList();
+    agents = [for (final row in rows) Map<String, dynamic>.from(row as Map)]
+        .where((row) => !deletedAgents.contains(row['agent_pubkey']))
+        .toList();
     final saved = agents
         .where((row) => row['agent_pubkey'] == pubkey)
         .firstOrNull;
@@ -705,9 +768,8 @@ class RemoteAgentController extends ChangeNotifier {
           'agent_name': setup['name'],
           if (setup['picture'] != null) 'agent_picture_url': setup['picture'],
           'idempotency_key': setup['request'],
-          'community_url': RelayConfig(
-            baseUrl: setup['community'] as String,
-          ).wsUrl,
+          'community_url': RelayConfig(baseUrl: setup['community'] as String)
+              .wsUrl,
         });
       } on AccountFailure catch (failure) {
         // Both refusals happen before an identity is allocated.
@@ -1013,6 +1075,10 @@ class RemoteAgentModel {
     required this.name,
     required this.efforts,
     this.recommendedEffort,
+    this.purposes = const [],
+    this.costTier,
+    this.description,
+    this.available = true,
   });
   final String id;
   final String name;
@@ -1021,6 +1087,20 @@ class RemoteAgentModel {
   /// Set when the service recommends this model, at this effort, for new
   /// agents. Creation guidance only; it never replaces a saved choice.
   final String? recommendedEffort;
+
+  /// What the model suits (`chat`, `code`, `analysis`, `fast`); empty when the
+  /// catalog makes no claim.
+  final List<String> purposes;
+
+  /// `low`, `medium` or `high`, when the catalog says.
+  final String? costTier;
+
+  /// One sentence about the model, when the catalog has one.
+  final String? description;
+
+  /// False when the community's budget (or a health check) rules the model
+  /// out right now. Catalogs without the field offer every model.
+  final bool available;
 
   /// [recommended] is the catalog's optional `recommended_selection`; a
   /// malformed one, or one naming a pair this model lacks, is ignored.
@@ -1050,6 +1130,20 @@ class RemoteAgentModel {
       recommendedEffort: efforts.contains(recommendedEffort)
           ? recommendedEffort as String
           : null,
+      purposes: [
+        if (value['purposes'] is List)
+          for (final purpose in value['purposes'] as List)
+            if (purpose is String && purpose.isNotEmpty) purpose,
+      ],
+      costTier: value['cost_tier'] is String && value['cost_tier'] != ''
+          ? value['cost_tier'] as String
+          : null,
+      description:
+          value['description'] is String &&
+              (value['description'] as String).trim().isNotEmpty
+          ? (value['description'] as String).trim()
+          : null,
+      available: value['available'] is bool ? value['available'] as bool : true,
     );
   }
 }
