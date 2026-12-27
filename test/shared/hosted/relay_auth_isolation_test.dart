@@ -91,6 +91,8 @@ void main() {
       final auth = HostedRelayAuth(
         client(stall: false),
         organization: client(stall: true),
+        // The active community owns the recovery prompt.
+        activeConfig: () => hostedRelay,
         organizationRelay: (relay) =>
             BuilderlabBuild.matchesRelay(relay, [relayHost]),
         enabled: true,
