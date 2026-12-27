@@ -487,7 +487,7 @@ void main() {
       test('the first e tag names the target', () {
         final result = formatTimeline([
           _textMsg(id: threadIdA, content: 'a', pubkey: 'alice'),
-          _textMsg(id: threadIdB, content: 'b', pubkey: 'mallory'),
+          _textMsg(id: threadIdBroadcast, content: 'b', pubkey: 'mallory'),
           NostrEvent(
             id: 'e1',
             pubkey: 'mallory',
@@ -496,7 +496,7 @@ void main() {
             tags: [
               ['h', 'ch1'],
               ['e', threadIdA],
-              ['e', threadIdB],
+              ['e', threadIdBroadcast],
             ],
             content: 'forged',
             sig: '',
