@@ -14,6 +14,7 @@ the fork is kept in git.
   Reject. It talks to the runtime's `*-agent-draft` Beekeeper routes and the
   recommendation fields of `get-model-catalog` (`docs/server-contract.md` in
   the workspace, COL-447 and COL-448).
+- A relay request that started under a previous login can no longer present its saved key with the next account's relay assertion: identity lookups and assertion requests are bound to the login that was current when they were requested, and a result that arrives after a sign-out or account switch is dropped instead of reused. Ported from block/buzz-mobile 66118797 (#343, with the login-bound request check of #366).
 - Channels get a Files screen (channel details, Files): folders and breadcrumbs,
   upload from the document picker, new folder, rename or move, delete with
   confirmation, download and open, indexing state badges, live updates, and
