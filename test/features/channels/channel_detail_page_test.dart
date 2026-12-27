@@ -246,10 +246,11 @@ NostrEvent _edit({
   required String id,
   required String targetId,
   required String content,
+  String pubkey = 'alice',
   int createdAt = 2000,
 }) => NostrEvent(
   id: id,
-  pubkey: 'abc123',
+  pubkey: pubkey,
   createdAt: createdAt,
   kind: EventKind.streamMessageEdit,
   tags: [
@@ -13657,6 +13658,7 @@ void main() {
         _edit(
           id: 'edit3',
           targetId: 'reply1',
+          pubkey: 'bob',
           content: 'Fixed',
           createdAt: 1120,
         ),

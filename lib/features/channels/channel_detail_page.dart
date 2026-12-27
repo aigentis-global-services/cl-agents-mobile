@@ -1,5 +1,6 @@
 import '../../shared/widgets/duo_toolbar.dart';
 import 'composer_geometry.dart';
+import 'edit_authority.dart';
 import 'message_author_visibility.dart';
 
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
@@ -656,11 +657,16 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
     // changes. Format only when the events themselves change: the notifier
     // publishes a new list for every event change.
     final events = messagesState.value ?? const <NostrEvent>[];
+    final relayPubkey = useEditRelayKey(ref, events);
     final timelineMessages = useMemoized(
       () => resolvedChannel.isForum
           ? <TimelineMessage>[]
-          : formatTimeline(events, currentPubkey: currentPubkey),
-      [events, currentPubkey, resolvedChannel.isForum],
+          : formatTimeline(
+              events,
+              currentPubkey: currentPubkey,
+              relayPubkey: relayPubkey,
+            ),
+      [events, currentPubkey, relayPubkey, resolvedChannel.isForum],
     );
     final timelineEntries = buildMainTimelineEntries(
       // End events still update the original card through allMessages.

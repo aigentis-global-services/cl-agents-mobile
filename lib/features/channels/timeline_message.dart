@@ -344,9 +344,14 @@ VoidCallback? debugOnFormatTimeline;
 ///
 /// Mirrors the desktop's `formatTimelineMessages` logic.
 /// [currentPubkey] is used to determine if the current user has reacted.
+/// An edit applies only when its signer signed the original message or, for
+/// a message the relay signed on someone's behalf, is the author that message
+/// names. [relayPubkey] is the relay's signing key; without it the second
+/// case is not recognized and such edits are ignored. See [editsNeedRelayKey].
 List<TimelineMessage> formatTimeline(
   List<NostrEvent> events, {
   String? currentPubkey,
+  String? relayPubkey,
 }) {
   assert(() {
     debugOnFormatTimeline?.call();
@@ -368,13 +373,20 @@ List<TimelineMessage> formatTimeline(
   }
 
   // 2. Build edit map: targetId → latest edit content.
+  final targets = {for (final event in events) event.id.toLowerCase(): event};
   final edits = <String, _Edit>{};
   for (final event in events) {
     if (event.kind != EventKind.streamMessageEdit) continue;
     if (deletedIds.contains(event.id)) continue;
 
-    final targetId = _lastETag(event.tags);
+    final targetId = _firstEditTarget(event.tags);
     if (targetId == null || deletedIds.contains(targetId)) continue;
+    // Anyone can publish a kind 40003 naming any message: apply it only from
+    // an author allowed to edit that message.
+    final target = targets[targetId];
+    if (target == null || !_mayEditMessage(event, target, relayPubkey)) {
+      continue;
+    }
 
     // Greatest (created_at, id) wins, as the relay resolves effective edits
     // (docs/effective-message-edits.md), whatever order [events] is in.
@@ -497,7 +509,7 @@ List<TimelineMessage> formatTimeline(
     if (event.kind == EventKind.streamMessage ||
         event.kind == EventKind.streamMessageV2 ||
         event.kind == EventKind.streamMessageDiff) {
-      final edit = edits[event.id];
+      final edit = edits[event.id.toLowerCase()];
       final effectiveTags = edit?.tags ?? event.tags;
       // Include both notify (`p`) and reference-only (`mention`) tags —
       // mirrors desktop's resolveMentionNames, so names in messages sent
@@ -760,7 +772,60 @@ class _Edit {
   });
 }
 
-/// Get the last `e` tag value (reaction/edit target convention).
+/// The message an edit targets: its first `e` tag, lowercased.
+String? _firstEditTarget(List<List<String>> tags) {
+  for (final tag in tags) {
+    if (tag.length >= 2 && tag[0] == 'e' && tag[1].isNotEmpty) {
+      return tag[1].toLowerCase();
+    }
+  }
+  return null;
+}
+
+bool _mayEditMessage(NostrEvent edit, NostrEvent target, String? relayPubkey) {
+  final signer = edit.pubkey.toLowerCase();
+  final original = target.pubkey.toLowerCase();
+  if (signer == original) return true;
+  // A message the relay signed names its author in an `actor` or `p` tag.
+  // The tag counts only once the signer is known to be the relay.
+  return relayPubkey != null &&
+      original == relayPubkey.toLowerCase() &&
+      signer == _attributedAuthor(target);
+}
+
+/// The author a relay-signed [target] names: its `actor`, else first `p`.
+String? _attributedAuthor(NostrEvent target) {
+  final actor = target.getTagValue('actor');
+  if (actor != null && actor.isNotEmpty) return actor.toLowerCase();
+  for (final tag in target.tags) {
+    if (tag.length >= 2 && tag[0] == 'p' && tag[1].isNotEmpty) {
+      return tag[1].toLowerCase();
+    }
+  }
+  return null;
+}
+
+/// Whether judging the edits in [events] needs the relay's signing key: an
+/// edit signed by someone other than the original's signer, on a message that
+/// names an author. Without such an edit the key is never looked up.
+bool editsNeedRelayKey(List<NostrEvent> events) {
+  Map<String, NostrEvent>? targets;
+  for (final edit in events) {
+    if (edit.kind != EventKind.streamMessageEdit) continue;
+    final targetId = _firstEditTarget(edit.tags);
+    if (targetId == null) continue;
+    targets ??= {for (final event in events) event.id.toLowerCase(): event};
+    final target = targets[targetId];
+    if (target == null ||
+        edit.pubkey.toLowerCase() == target.pubkey.toLowerCase()) {
+      continue;
+    }
+    if (_attributedAuthor(target) != null) return true;
+  }
+  return false;
+}
+
+/// Get the last `e` tag value (reaction target convention).
 String? _lastETag(List<List<String>> tags) {
   for (var i = tags.length - 1; i >= 0; i--) {
     final tag = tags[i];

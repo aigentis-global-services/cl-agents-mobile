@@ -108,11 +108,12 @@ NostrEvent _edit({
   required String id,
   required String targetId,
   required String content,
+  String pubkey = 'alice',
   int createdAt = 2000,
   List<List<String>> extraTags = const [],
 }) => NostrEvent(
   id: id,
-  pubkey: 'alice',
+  pubkey: pubkey,
   createdAt: createdAt,
   kind: EventKind.streamMessageEdit,
   tags: [
@@ -446,6 +447,190 @@ void main() {
       expect(result, hasLength(1));
       expect(result[0].content, 'edited');
       expect(result[0].edited, true);
+    });
+
+    group('edit authority', () {
+      test('an edit signed by someone else is ignored', () {
+        final result = formatTimeline([
+          _textMsg(id: threadIdA, content: 'original'),
+          _edit(
+            id: 'e1',
+            targetId: threadIdA,
+            content: 'forged',
+            pubkey: 'mallory',
+          ),
+        ]);
+        expect(result.single.content, 'original');
+        expect(result.single.edited, false);
+      });
+
+      test('a forged newer edit never hides the signer\'s own edit', () {
+        final result = formatTimeline([
+          _textMsg(id: threadIdA, content: 'original'),
+          _edit(
+            id: 'e1',
+            targetId: threadIdA,
+            content: 'mine',
+            createdAt: 2000,
+          ),
+          _edit(
+            id: 'e2',
+            targetId: threadIdA,
+            content: 'forged',
+            pubkey: 'mallory',
+            createdAt: 3000,
+          ),
+        ]);
+        expect(result.single.content, 'mine');
+      });
+
+      test('the first e tag names the target', () {
+        final result = formatTimeline([
+          _textMsg(id: threadIdA, content: 'a', pubkey: 'alice'),
+          _textMsg(id: threadIdB, content: 'b', pubkey: 'mallory'),
+          NostrEvent(
+            id: 'e1',
+            pubkey: 'mallory',
+            createdAt: 2000,
+            kind: EventKind.streamMessageEdit,
+            tags: [
+              ['h', 'ch1'],
+              ['e', threadIdA],
+              ['e', threadIdB],
+            ],
+            content: 'forged',
+            sig: '',
+          ),
+        ]);
+        expect(result.map((m) => m.content), ['a', 'b']);
+      });
+
+      test('the signer comparison ignores hex case', () {
+        final result = formatTimeline([
+          _textMsg(id: threadIdA, content: 'original', pubkey: 'ABCD'),
+          _edit(
+            id: 'e1',
+            targetId: threadIdA,
+            content: 'edited',
+            pubkey: 'abcd',
+          ),
+        ]);
+        expect(result.single.content, 'edited');
+      });
+
+      group('messages the relay signed for an author', () {
+        final relayMessage = _textMsg(
+          id: threadIdA,
+          content: 'original',
+          pubkey: 'relay-key',
+          extraTags: [
+            ['actor', 'alice'],
+          ],
+        );
+
+        test('the named author can edit once the relay key is known', () {
+          final events = [
+            relayMessage,
+            _edit(id: 'e1', targetId: threadIdA, content: 'edited'),
+          ];
+          expect(
+            formatTimeline(events, relayPubkey: 'relay-key').single.content,
+            'edited',
+          );
+          // Without the key the tag proves nothing.
+          expect(formatTimeline(events).single.content, 'original');
+          expect(
+            formatTimeline(events, relayPubkey: 'other-key').single.content,
+            'original',
+          );
+        });
+
+        test('someone else is still refused', () {
+          final result = formatTimeline([
+            relayMessage,
+            _edit(
+              id: 'e1',
+              targetId: threadIdA,
+              content: 'forged',
+              pubkey: 'mallory',
+            ),
+          ], relayPubkey: 'relay-key');
+          expect(result.single.content, 'original');
+        });
+
+        test('a p tag names the author when there is no actor tag', () {
+          final result = formatTimeline([
+            _textMsg(
+              id: threadIdA,
+              content: 'original',
+              pubkey: 'relay-key',
+              extraTags: [
+                ['p', 'alice'],
+              ],
+            ),
+            _edit(id: 'e1', targetId: threadIdA, content: 'edited'),
+          ], relayPubkey: 'relay-key');
+          expect(result.single.content, 'edited');
+        });
+
+        test('a message a member signed cannot name another editor', () {
+          final result = formatTimeline([
+            _textMsg(
+              id: threadIdA,
+              content: 'original',
+              pubkey: 'bob',
+              extraTags: [
+                ['actor', 'mallory'],
+              ],
+            ),
+            _edit(
+              id: 'e1',
+              targetId: threadIdA,
+              content: 'forged',
+              pubkey: 'mallory',
+            ),
+          ], relayPubkey: 'relay-key');
+          expect(result.single.content, 'original');
+        });
+      });
+
+      test('the relay key is needed only for cross-signer edits', () {
+        final named = _textMsg(
+          id: threadIdA,
+          content: 'x',
+          pubkey: 'relay-key',
+          extraTags: [
+            ['actor', 'alice'],
+          ],
+        );
+        expect(editsNeedRelayKey([named]), isFalse);
+        expect(
+          editsNeedRelayKey([
+            named,
+            _edit(id: 'e1', targetId: threadIdA, content: 'y'),
+          ]),
+          isTrue,
+        );
+        expect(
+          editsNeedRelayKey([
+            named,
+            _edit(
+              id: 'e1',
+              targetId: threadIdA,
+              content: 'y',
+              pubkey: 'relay-key',
+            ),
+          ]),
+          isFalse,
+        );
+        expect(
+          editsNeedRelayKey([
+            _textMsg(id: threadIdA, content: 'x'),
+            _edit(id: 'e1', targetId: threadIdA, content: 'y', pubkey: 'bob'),
+          ]),
+          isFalse,
+        );
+      });
     });
 
     test('applies edit tags for custom emoji rendering', () {
