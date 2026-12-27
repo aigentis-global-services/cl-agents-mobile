@@ -3,8 +3,8 @@ import 'package:http/http.dart' as http;
 import 'locale_resolution.dart';
 
 /// Adds `Accept-Language` (D107.4) so BuilderLab and runtime answer in the
-/// language the app shows. Sends nothing while Spanish is off (D116), and
-/// never overrides a header the caller set.
+/// language the app shows. Always sends the UI language, `en` while
+/// Spanish is off (D116), and never overrides a header the caller set.
 class AcceptLanguageClient extends http.BaseClient {
   AcceptLanguageClient(this._inner, {String? Function()? language})
     : _language = language ?? (() => ActiveLocale.acceptLanguage);

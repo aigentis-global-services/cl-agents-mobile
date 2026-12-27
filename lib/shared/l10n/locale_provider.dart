@@ -68,6 +68,6 @@ final appLocaleProvider = Provider<Locale>((ref) {
     deviceLocales: ref.watch(deviceLocalesProvider),
     spanishEnabled: enabled,
   );
-  ActiveLocale.update(locale, sendsAcceptLanguage: enabled);
+  ActiveLocale.update(locale);
   return locale;
 });

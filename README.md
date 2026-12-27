@@ -126,8 +126,8 @@ authentication, and enable relay enforcement last.
 Spanish (Mexico) support follows the workspace ADR `docs/architecture/localization-adr.md`.
 `--dart-define=COLMENIS_LOCALIZATION_ES=true` turns on the Idioma setting
 (Sistema, Español, English) and device-language detection; `config/colmenis/dev.json`
-sets it. It defaults off: the app stays English, shows no Idioma setting and sends no
-`Accept-Language` header, until the sign-in, channels and settings flows are translated.
+sets it. It defaults off: the app stays English, shows no Idioma setting and sends
+`Accept-Language: en` on BuilderLab requests, until the sign-in, channels and settings flows are translated.
 
 - Catalogs: `lib/l10n/app_en.arb` (template, English source) and `lib/l10n/app_es.arb`.
   Keys are lowerCamelCase by area, each with an `@key` description. `flutter pub get`
