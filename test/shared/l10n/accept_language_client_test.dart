@@ -1,4 +1,5 @@
 import 'package:colmenis/shared/l10n/accept_language_client.dart';
+import 'package:colmenis/shared/l10n/locale_resolution.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -25,6 +26,19 @@ void main() {
 
   test('adds the language tag', () async {
     expect((await sent(language: 'es'))['accept-language'], 'es');
+  });
+
+  test('defaults to the active UI language, en with Spanish off', () async {
+    ActiveLocale.reset();
+    late Map<String, String> seen;
+    final client = AcceptLanguageClient(
+      MockClient((request) async {
+        seen = request.headers;
+        return http.Response('', 200);
+      }),
+    );
+    await client.get(Uri.https('builderlab.example.org', '/x'));
+    expect(seen['accept-language'], 'en');
   });
 
   test('adds nothing when the tag is null', () async {

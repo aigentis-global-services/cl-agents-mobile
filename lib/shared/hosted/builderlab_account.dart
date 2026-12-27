@@ -78,7 +78,7 @@ class BuilderlabAccountClient {
     this.onSessionChanged,
     DateTime Function() now = DateTime.now,
   }) : _now = now,
-       // Accept-Language (D107.4); nothing is sent while Spanish is off.
+       // Accept-Language (D107.4); always the UI language (en while Spanish is off).
        _http = AcceptLanguageClient(httpClient ?? newAppHttpClient()),
        _storage = storage ?? defaultStorage,
        accountOrigin = accountOrigin ?? origin;

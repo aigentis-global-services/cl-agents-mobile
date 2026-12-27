@@ -59,10 +59,10 @@ String acceptLanguageTag(Locale locale) => locale.languageCode;
 /// (HTTP clients and formatters that have no `BuildContext`).
 ///
 /// `appLocaleProvider` is the only writer. The defaults are what the app does
-/// with Spanish off: English and no `Accept-Language` header.
+/// with Spanish off: English, and `Accept-Language: en`.
 abstract final class ActiveLocale {
   static Locale _locale = _english;
-  static String? _acceptLanguage;
+  static String _acceptLanguage = 'en';
 
   /// The UI language.
   static Locale get locale => _locale;
@@ -70,15 +70,16 @@ abstract final class ActiveLocale {
   /// The regional locale for `intl`.
   static String get formattingName => formattingLocaleName(_locale);
 
-  /// The `Accept-Language` value, or null while Spanish is off (D116).
-  static String? get acceptLanguage => _acceptLanguage;
+  /// The `Accept-Language` value: always the UI language, `en` while Spanish
+  /// is off (D116), so the server never answers in another language.
+  static String get acceptLanguage => _acceptLanguage;
 
   /// Records the language the provider resolved.
-  static void update(Locale locale, {required bool sendsAcceptLanguage}) {
+  static void update(Locale locale) {
     _locale = locale;
-    _acceptLanguage = sendsAcceptLanguage ? acceptLanguageTag(locale) : null;
+    _acceptLanguage = acceptLanguageTag(locale);
   }
 
   /// Back to the Spanish-off defaults, for tests.
-  static void reset() => update(_english, sendsAcceptLanguage: false);
+  static void reset() => update(_english);
 }

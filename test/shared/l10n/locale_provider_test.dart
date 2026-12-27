@@ -31,17 +31,22 @@ Future<ProviderContainer> _container({
 }
 
 void main() {
+  test('before any provider runs the header is already en', () {
+    ActiveLocale.reset();
+    expect(ActiveLocale.acceptLanguage, 'en');
+  });
+
   setUp(ActiveLocale.reset);
   tearDown(ActiveLocale.reset);
 
-  test('flag off: always English and no Accept-Language', () async {
+  test('flag off: always English, and Accept-Language says en', () async {
     final container = await _container(
       enabled: false,
       stored: {'colmenis-locale.v1': 'es'},
       device: const [Locale('es', 'MX')],
     );
     expect(container.read(appLocaleProvider), const Locale('en'));
-    expect(ActiveLocale.acceptLanguage, isNull);
+    expect(ActiveLocale.acceptLanguage, 'en');
   });
 
   test('flag on: System follows the device', () async {
