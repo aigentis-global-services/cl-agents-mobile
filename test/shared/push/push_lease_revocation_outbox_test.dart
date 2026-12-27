@@ -290,6 +290,35 @@ void main() {
     expect(await storage.loadAll(), isEmpty);
   });
 
+  test('settles once every pending revocation is published', () async {
+    var offline = true;
+    final outbox = _outbox(
+      storage: storage,
+      clock: clock,
+      scheduler: scheduler,
+      publisher: (_) async {
+        if (offline) throw StateError('offline');
+      },
+    );
+    // Nothing pending: settled at once.
+    await outbox.whenSettled();
+
+    await outbox.enqueue(_record(keys: keys, clock: clock));
+    var settled = false;
+    unawaited(outbox.whenSettled().then((_) => settled = true));
+    await outbox.trigger();
+    await pumpEventQueue();
+    // A failed attempt waits for its retry, so the push stop is not done.
+    expect(settled, isFalse);
+
+    offline = false;
+    clock.seconds = (await storage.loadAll()).single.nextAttemptAt;
+    await outbox.trigger();
+    await pumpEventQueue();
+    expect(settled, isTrue);
+    expect(await storage.loadAll(), isEmpty);
+  });
+
   test('failure reserves durable backoff and restart waits for it', () async {
     var failedCalls = 0;
     final first = _outbox(

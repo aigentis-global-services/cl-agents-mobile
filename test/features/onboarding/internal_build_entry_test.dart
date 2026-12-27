@@ -140,9 +140,32 @@ void main() {
       final second = await harness.joinedCommunity();
       expect(second.pubkey, first.pubkey);
       expect(tenant.recoveries, 0);
+      // The session sign-out retired is revoked on the server, not only
+      // forgotten here.
+      expect(tenant.loggedOut, ['session-0']);
     },
     skip: skip,
   );
+
+  testWidgets('an account without access is told to contact an administrator', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final tenant = _Tenant();
+    final harness = _Harness(tester, tenant, refuseSignIn: true);
+    await harness.open();
+    await harness.signIn();
+
+    expect(
+      find.text(
+        'Your account doesn’t have access to Colmenis. '
+        'Contact your administrator.',
+      ),
+      findsOneWidget,
+    );
+    expect(tenant.sessions, 0);
+    expect(await harness.saved(), isEmpty);
+  }, skip: skip);
 
   // Each row starts signed out with [stored] communities on other relays,
   // which an internal build keeps but hides.
@@ -424,6 +447,9 @@ class _Tenant {
   var refusedRecoveries = 0;
   var sessions = 0;
 
+  /// Session credentials revoked with `v1/auth/logout`.
+  final loggedOut = <String>[];
+
   /// The hosts `communities/joined` lists for the member; null answers 404, as
   /// a Builderlab that predates organizations does.
   List<String>? joined;
@@ -478,10 +504,30 @@ class _Tenant {
         result = {
           'identity': bound == null ? null : {'pubkey_hex': bound},
         };
+      case '/v1/colmenis/nostr-identities/challenge':
+        result = {
+          'challenge_id': '00000000-0000-4000-8000-000000000001',
+          'nonce': 'n' * 43,
+          'verification_code': '123456',
+          'origin': OrganizationEnvironment.origin!.toString(),
+          'expires_at': expiry.toIso8601String(),
+        };
+      case '/v1/colmenis/nostr-identities/verify':
+        final body = jsonDecode(request.body) as Map;
+        final event = jsonDecode(body['signed_payload'] as String) as Map;
+        final pubkey = event['pubkey'] as String;
+        bound ??= pubkey;
+        if (bound != pubkey) return http.Response('{}', 409);
+        result = {
+          'identity': {'pubkey_hex': pubkey},
+        };
+      case '/v1/auth/logout':
+        loggedOut.add(request.headers['X-BB-Session-Credential']!);
+        return http.Response('', 204);
       case '/v1/colmenis/identity/assertions':
         final pubkey =
             (jsonDecode(request.body) as Map)['nostr_pubkey'] as String;
-        bound ??= pubkey;
+        // The issuer binds no key on a bare assertion request.
         if (bound != pubkey) return http.Response('{}', 403);
         result = {
           'assertion': testAssertion('assertion-$pubkey'),
@@ -555,12 +601,21 @@ class _Tenant {
 }
 
 class _Harness {
-  _Harness(this.tester, this.tenant, {this.cancelStepUp = false});
+  _Harness(
+    this.tester,
+    this.tenant, {
+    this.cancelStepUp = false,
+    this.refuseSignIn = false,
+  });
   final WidgetTester tester;
   final _Tenant tenant;
 
   /// The member dismisses the step-up sign-in's browser.
   final bool cancelStepUp;
+
+  /// Builderlab refuses the sign-in with `access_denied`, as for an account
+  /// without the role that grants access.
+  final bool refuseSignIn;
   final relay = 'wss://${OrganizationEnvironment.relayHosts.first}';
   final browserUrls = <Uri>[];
   final probes = <({Community community, Map<String, String> headers})>[];
@@ -620,14 +675,18 @@ class _Harness {
           organizationSignInProvider.overrideWith((ref) {
             final signIn = OrganizationSignIn(
               account: ref.watch(organizationAccountProvider)!,
-              browser: _Browser((url) {
-                browserUrls.add(url);
-                if (url.queryParameters['purpose'] == 'nsec_recovery') {
-                  if (cancelStepUp) {
-                    throw PlatformException(code: 'cancelled');
+              browser: _Browser(
+                (url) {
+                  browserUrls.add(url);
+                  if (url.queryParameters['purpose'] == 'nsec_recovery') {
+                    if (cancelStepUp) {
+                      throw PlatformException(code: 'cancelled');
+                    }
                   }
-                }
-              }, origin: origin),
+                },
+                origin: origin,
+                refuse: refuseSignIn,
+              ),
               reconnect: () async {},
             );
             ref.onDispose(signIn.dispose);
@@ -695,7 +754,7 @@ class _SignedInGate extends ConsumerWidget {
 }
 
 class _Browser extends BrowserAuth {
-  _Browser(void Function(Uri) onStart, {super.origin})
+  _Browser(void Function(Uri) onStart, {super.origin, bool refuse = false})
     : super(
         openBrowser: (uri) async {
           onStart(uri);
@@ -703,9 +762,12 @@ class _Browser extends BrowserAuth {
               .replace(
                 queryParameters: {
                   'state': uri.queryParameters['state']!,
-                  'code': uri.queryParameters['purpose'] == 'nsec_recovery'
-                      ? stepUpCode
-                      : 'synthetic-code',
+                  if (refuse)
+                    'error': 'access_denied'
+                  else
+                    'code': uri.queryParameters['purpose'] == 'nsec_recovery'
+                        ? stepUpCode
+                        : 'synthetic-code',
                 },
               )
               .toString();

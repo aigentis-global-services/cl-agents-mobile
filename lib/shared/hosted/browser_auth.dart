@@ -15,7 +15,17 @@ import 'hosted_environment.dart';
 import 'organization_environment.dart';
 
 /// Safe to show as a generic retry prompt. Never carries a URL or server text.
-enum BrowserAuthFailure { restartLogin, cancelled, unavailable, storage }
+enum BrowserAuthFailure {
+  restartLogin,
+  cancelled,
+  unavailable,
+  storage,
+
+  /// Builderlab refused the sign-in with `error=access_denied`: the account
+  /// lacks the access its organization grants, so signing in again cannot
+  /// help until an administrator gives it.
+  accessDenied,
+}
 
 /// Why a sign-in is started, sent to the organization's login as `purpose`.
 /// An ordinary sign-in sends none.
@@ -247,6 +257,10 @@ class BrowserAuth {
         }
         if (generation != _generation) return;
         final code = query['code']?.single;
+        if (query['error']?.single == 'access_denied') {
+          fail(BrowserAuthFailure.accessDenied);
+          return;
+        }
         if (query.containsKey('error') ||
             code == null ||
             code.isEmpty ||

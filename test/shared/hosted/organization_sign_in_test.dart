@@ -118,6 +118,85 @@ void main() {
     signIn.dispose();
   });
 
+  test(
+    'signing out revokes the session once its push stops are done',
+    () async {
+      await const FlutterSecureStorage().write(
+        key: orgSessionKey,
+        value: jsonEncode({
+          'origin': organization.toString(),
+          'credential': 'org-secret',
+          'subject': 'member',
+          'expires_at': expiry.toIso8601String(),
+        }),
+      );
+      final logouts = <String>[];
+      final pushStops = Completer<void>();
+      final signIn = OrganizationSignIn(
+        account: BuilderlabAccountClient(
+          accountOrigin: organization,
+          httpClient: MockClient((request) async {
+            if (request.url.path.endsWith('/v1/auth/logout')) {
+              logouts.add(request.headers['X-BB-Session-Credential']!);
+              return http.Response('', 204);
+            }
+            return me();
+          }),
+        ),
+        browser: BrowserAuth(
+          origin: organization,
+          openBrowser: (_) async => null,
+        ),
+        reconnect: () async {},
+        pushStopsSettled: () => pushStops.future,
+      );
+      addTearDown(signIn.dispose);
+      await signIn.initialize();
+      expect(signIn.status, OrganizationSessionStatus.signedIn);
+
+      await signIn.signOut();
+      await pumpEventQueue();
+      expect(signIn.status, OrganizationSessionStatus.signedOut);
+      // Push stops still pending may use the signed-out session.
+      expect(logouts, isEmpty);
+      pushStops.complete();
+      await pumpEventQueue();
+      expect(logouts, ['org-secret']);
+    },
+  );
+
+  test('a sign-in Builderlab refuses for want of access says so', () async {
+    final logins = <Uri>[];
+    final signIn = OrganizationSignIn(
+      account: BuilderlabAccountClient(
+        accountOrigin: organization,
+        httpClient: MockClient((request) async => me()),
+      ),
+      browser: BrowserAuth(
+        origin: organization,
+        openBrowser: (uri) async {
+          logins.add(uri);
+          return null;
+        },
+      ),
+      reconnect: () async {},
+    );
+    addTearDown(signIn.dispose);
+    await signIn.initialize();
+    await signIn.signIn();
+    await signIn.browser.receive(
+      Uri.parse(BrowserAuth.callback).replace(
+        queryParameters: {
+          'state': logins.last.queryParameters['state']!,
+          'error': 'access_denied',
+        },
+      ),
+    );
+    await pumpEventQueue();
+    expect(signIn.status, OrganizationSessionStatus.signedOut);
+    expect(signIn.failure, BrowserAuthFailure.accessDenied);
+  });
+
   group('recovery step-up', () {
     late List<Uri> logins;
     late List<String> credentials;

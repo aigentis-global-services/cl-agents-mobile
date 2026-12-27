@@ -253,6 +253,7 @@ class ColmenisPushLeaseRevocationOutbox {
   void Function()? _cancelWake;
   bool _started = false;
   bool _disposed = false;
+  final _settledWaiters = <Completer<void>>[];
 
   Future<T> _serialize<T>(Future<T> Function() operation) {
     final result = _storageTail.then((_) => operation());
@@ -261,6 +262,35 @@ class ColmenisPushLeaseRevocationOutbox {
       onError: (Object _, StackTrace _) {},
     );
     return result;
+  }
+
+  /// Completes once no revocation waits to be published: each one was
+  /// accepted or its lease expired. One waiting to retry a failed attempt
+  /// keeps it open. A sign-out revokes its session after this.
+  Future<void> whenSettled() {
+    final waiter = Completer<void>();
+    unawaited(
+      _serialize(() async {
+        _settledWaiters.add(waiter);
+        _settleIfIdle(await storage.loadAll());
+      }).catchError((Object error, StackTrace stackTrace) {
+        reportError(error, stackTrace);
+      }),
+    );
+    return waiter.future;
+  }
+
+  void _settleIfIdle(List<ColmenisPushLeaseRevocationRecord> records) {
+    final currentSeconds = now().millisecondsSinceEpoch ~/ 1000;
+    final pending = records.any(
+      (record) =>
+          record.expiresAt == null || record.expiresAt! > currentSeconds,
+    );
+    if (pending || _settledWaiters.isEmpty) return;
+    for (final waiter in _settledWaiters) {
+      if (!waiter.isCompleted) waiter.complete();
+    }
+    _settledWaiters.clear();
   }
 
   Future<void> enqueue(ColmenisPushLeaseRevocationRecord record) async {
@@ -395,6 +425,7 @@ class ColmenisPushLeaseRevocationOutbox {
       if (active.length != records.length) {
         await storage.replaceAll(active);
       }
+      _settleIfIdle(active);
       return null;
     }
     final record = due.first;
@@ -437,6 +468,7 @@ class ColmenisPushLeaseRevocationOutbox {
               record.generation == attempted.generation + 1,
         );
         await storage.replaceAll(records);
+        _settleIfIdle(records);
       });
 
   void _scheduleNextWake() {

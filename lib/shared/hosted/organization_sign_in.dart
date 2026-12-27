@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import '../push/push_lease_revocation_outbox.dart';
 
 import '../relay/relay_provider.dart';
 import '../relay/relay_session.dart';
@@ -27,6 +28,8 @@ final organizationSignInProvider = Provider<OrganizationSignIn?>((ref) {
         await ref.read(relaySessionProvider.notifier).reconnect();
       }
     },
+    pushStopsSettled: () =>
+        ref.read(colmenisPushLeaseRevocationOutboxProvider).whenSettled(),
   );
   ref.onDispose(signIn.dispose);
   unawaited(signIn.initialize());
@@ -38,12 +41,17 @@ class OrganizationSignIn extends ChangeNotifier {
     required this.account,
     required this.browser,
     required this.reconnect,
+    this.pushStopsSettled,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
   final BuilderlabAccountClient account;
   final BrowserAuth browser;
   final Future<void> Function() reconnect;
+
+  /// Completes once no push stop still needs the session that signed out.
+  /// Without it, an ended session is revoked at once.
+  final Future<void> Function()? pushStopsSettled;
   final DateTime Function() _now;
 
   /// BuilderLab honors a recovery for five minutes after the step-up sign-in.
@@ -158,6 +166,7 @@ class OrganizationSignIn extends ChangeNotifier {
         return;
       }
       _retiring = false;
+      _revokeEndedSession();
       if (_disposed || attempt != _attempt) return;
     }
     try {
@@ -221,6 +230,7 @@ class OrganizationSignIn extends ChangeNotifier {
     try {
       await account.clearLocalSession();
       _retiring = false;
+      _revokeEndedSession();
     } on AccountFailure catch (error) {
       _retiring = true;
       if (attempt != _attempt) return;
@@ -229,6 +239,12 @@ class OrganizationSignIn extends ChangeNotifier {
     if (attempt != _attempt) return;
     _set(_currentStatus());
   }
+
+  /// Revokes the session just cleared on the server once the push stops
+  /// that follow a sign-out no longer need it. Never delays the caller.
+  void _revokeEndedSession() => unawaited(
+    account.revokeSignedOutSession(pushStopsDone: pushStopsSettled?.call()),
+  );
 
   Future<void> cancel() async {
     _nextAttempt();

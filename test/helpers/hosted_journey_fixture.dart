@@ -373,13 +373,31 @@ class HostedJourneyFixture {
             ? null
             : {'pubkey_hex': organizationBound},
       };
+    } else if (path.endsWith('/nostr-identities/challenge')) {
+      result = {
+        'challenge_id': '00000000-0000-4000-8000-000000000001',
+        'nonce': 'n' * 43,
+        'verification_code': '123456',
+        'origin': organizationOrigin.toString(),
+        'expires_at': expiry,
+      };
+    } else if (path.endsWith('/nostr-identities/verify')) {
+      final body = jsonDecode(request.body) as Map;
+      final event = jsonDecode(body['signed_payload'] as String) as Map;
+      final pubkey = event['pubkey'] as String;
+      if (organizationBound != null && organizationBound != pubkey) {
+        return http.Response('{}', 409);
+      }
+      organizationBound = pubkey;
+      result = {
+        'identity': {'pubkey_hex': pubkey},
+      };
     } else if (path.endsWith('/identity/assertions')) {
       final body = jsonDecode(request.body) as Map;
-      if (organizationBound != null &&
-          body['nostr_pubkey'] != organizationBound) {
+      // The issuer binds no key on a bare assertion request.
+      if (body['nostr_pubkey'] != organizationBound) {
         return http.Response('{}', 403);
       }
-      organizationBound ??= body['nostr_pubkey'] as String;
       result = {
         'assertion': testAssertion('organization-assertion'),
         'nostr_pubkey': organizationBound,
