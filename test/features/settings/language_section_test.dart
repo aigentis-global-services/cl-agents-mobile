@@ -1,7 +1,6 @@
 import 'package:colmenis/features/settings/settings_page.dart';
 import 'package:colmenis/l10n/app_localizations.dart';
 import 'package:colmenis/shared/l10n/locale_provider.dart';
-import 'package:colmenis/shared/l10n/locale_resolution.dart';
 import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

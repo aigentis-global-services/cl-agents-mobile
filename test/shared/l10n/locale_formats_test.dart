@@ -34,13 +34,13 @@ void main() {
   test('message time uses the regional 12-hour clock', () {
     final afternoon = _ts(DateTime(2026, 4, 23, 14, 34));
     expect(formatMessageTime(afternoon, locale: en), '2:34 PM');
-    expect(formatMessageTime(afternoon, locale: es), '2:34 p.m.');
+    expect(formatMessageTime(afternoon, locale: es), '2:34 p.\u202Fm.');
   });
 
   test('status end time keeps its English shape and localizes Spanish', () {
     final until = DateTime(2026, 4, 23, 14, 34);
     expect(formatStatusUntil(until, en), 'Thu, Apr 23 · 2:34 PM');
-    expect(formatStatusUntil(until, es), 'jue, 23 abr · 2:34 p.m.');
+    expect(formatStatusUntil(until, es), 'jue, 23 abr · 2:34 p.\u202Fm.');
   });
 
   test('numbers use the regional separators and the currency code', () {

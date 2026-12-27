@@ -1,5 +1,4 @@
 import 'package:colmenis/shared/l10n/locale_provider.dart';
-import 'package:colmenis/shared/l10n/locale_resolution.dart';
 import 'package:colmenis/shared/theme/theme_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
