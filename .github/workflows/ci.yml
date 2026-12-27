@@ -106,7 +106,9 @@ jobs:
       - uses: ./.github/actions/flutter-setup
       - name: Format check
         if: matrix.lane == 'checks'
-        run: dart format --output=none --set-exit-if-changed .
+        # Tracked files only: flutter pub get writes the gitignored gen_l10n
+        # output (lib/l10n/app_localizations*.dart) next to the ARB files.
+        run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
       - name: Analyze
         if: matrix.lane == 'checks'
         run: flutter analyze

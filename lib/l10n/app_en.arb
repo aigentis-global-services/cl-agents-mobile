@@ -1,0 +1,48 @@
+{
+  "@@locale": "en",
+  "errorAuthorizationDeniedAgentCreation": "You do not have permission to create agents in this community.",
+  "@errorAuthorizationDeniedAgentCreation": {
+    "description": "403 authorization_denied with reason agent_creation."
+  },
+  "errorLimitReachedMaxAgentsPerMember": "{limit, plural, one{You reached the limit of {limit} agent.} other{You reached the limit of {limit} agents.}}",
+  "@errorLimitReachedMaxAgentsPerMember": {
+    "description": "409 limit_reached with reason max_agents_per_member; limit is error.limit.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOrganizationSuspended": "The organization of this community is suspended.",
+  "@errorOrganizationSuspended": {
+    "description": "403 organization_suspended."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language name in its own language. Not translated."
+  },
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Language name in its own language. Not translated."
+  },
+  "languageSystem": "System",
+  "@languageSystem": {
+    "description": "Idioma option that follows the device language."
+  },
+  "settingsClose": "Close settings",
+  "@settingsClose": {
+    "description": "Label of the button that closes the settings page."
+  },
+  "settingsLanguageTitle": "Language",
+  "@settingsLanguageTitle": {
+    "description": "Title of the settings section that chooses the app language (Idioma)."
+  },
+  "settingsSignOut": "Sign out",
+  "@settingsSignOut": {
+    "description": "Row that signs the person out."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings page."
+  }
+}

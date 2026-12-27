@@ -1,13 +1,11 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
+
+import '../../shared/l10n/locale_formats.dart';
 
 // Re-export shortPubkey so existing callers continue to compile.
 export '../../shared/utils/string_utils.dart' show shortPubkey;
-
-final _weekdayFormat = DateFormat('EEEE');
-final _weekdayMonthDayFormat = DateFormat('EEEE, MMMM d');
-final _monthDayYearFormat = DateFormat('MMMM d, y');
-final _messageTimeFormat = DateFormat('h:mm a', 'en_US');
 
 /// Days in a week, past which the weekday name stops being unambiguous.
 const _weekdayBandDays = 7;
@@ -34,8 +32,14 @@ const _weekdayBandDays = 7;
 /// month the same header. And there is no ordinal suffix ("March 31", never
 /// "March 31st"), which the standard does ask for.
 ///
-/// [now] is exposed for testing; production callers should omit it.
-String formatDayHeading(int unixSeconds, {@visibleForTesting DateTime? now}) {
+/// [now] is exposed for testing; production callers should omit it. [locale]
+/// defaults to the language the app shows; the words "Today" and "Yesterday"
+/// move to the catalog with COL-298.
+String formatDayHeading(
+  int unixSeconds, {
+  @visibleForTesting DateTime? now,
+  Locale? locale,
+}) {
   final date = DateTime.fromMillisecondsSinceEpoch(
     unixSeconds * 1000,
     isUtc: true,
@@ -49,12 +53,12 @@ String formatDayHeading(int unixSeconds, {@visibleForTesting DateTime? now}) {
   // relay ahead of this device) must not be labelled with a weekday that reads
   // as the recent past.
   if (dayDiff > 1 && dayDiff < _weekdayBandDays) {
-    return _weekdayFormat.format(date);
+    return weekdayFormat(locale).format(date);
   }
 
   return date.year == now.year
-      ? _weekdayMonthDayFormat.format(date)
-      : _monthDayYearFormat.format(date);
+      ? weekdayMonthDayFormat(locale).format(date)
+      : monthDayYearFormat(locale).format(date);
 }
 
 /// Whole calendar days from [date] to [now], in local time. Rounded rather than
@@ -102,10 +106,10 @@ String relativeTime(int unixSeconds) {
 /// bubble on a narrow screen with the day divider a short scroll away, so this
 /// is the compact side of that split — not an oversight. Change it only
 /// alongside a layout that has room for a date.
-String formatMessageTime(int unixSeconds) {
+String formatMessageTime(int unixSeconds, {Locale? locale}) {
   final date = DateTime.fromMillisecondsSinceEpoch(
     unixSeconds * 1000,
     isUtc: true,
   ).toLocal();
-  return _messageTimeFormat.format(date);
+  return messageTimeFormat(locale).format(date);
 }

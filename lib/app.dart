@@ -50,6 +50,8 @@ import 'features/profile/profile_text_editor.dart';
 import 'features/settings/settings_page.dart';
 import 'features/settings/theme_picker_page.dart';
 import 'shared/auth/auth.dart';
+import 'shared/l10n/l10n.dart';
+import 'shared/l10n/locale_provider.dart';
 import 'shared/deeplink/pending_deep_link_provider.dart';
 import 'shared/emoji/emoji_burst.dart';
 import 'shared/relay/relay.dart';
@@ -474,6 +476,11 @@ class App extends HookConsumerWidget {
       navigatorKey: _mobileRootNavigatorKey,
       navigatorObservers: [appRouteObserver],
       title: 'Colmenis',
+      locale: ref.watch(appLocaleProvider),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: supportedAppLocales(
+        spanishEnabled: ref.watch(spanishLocalizationEnabledProvider),
+      ),
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,

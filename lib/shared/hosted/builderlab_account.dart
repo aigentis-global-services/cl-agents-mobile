@@ -16,6 +16,7 @@ import 'bounded_http_response.dart';
 import 'clock_hint.dart';
 import '../relay/relay_session.dart';
 import 'account_identity_store.dart';
+import '../l10n/accept_language_client.dart';
 
 /// Errors contain no response bodies, credentials, or recovered private keys.
 /// Only [AccountFailure.signedOut] means "no session"; every other failure
@@ -77,7 +78,8 @@ class BuilderlabAccountClient {
     this.onSessionChanged,
     DateTime Function() now = DateTime.now,
   }) : _now = now,
-       _http = httpClient ?? newAppHttpClient(),
+       // Accept-Language (D107.4); nothing is sent while Spanish is off.
+       _http = AcceptLanguageClient(httpClient ?? newAppHttpClient()),
        _storage = storage ?? defaultStorage,
        accountOrigin = accountOrigin ?? origin;
 

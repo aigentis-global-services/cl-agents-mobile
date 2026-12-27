@@ -1,0 +1,13 @@
+{
+  "@@locale": "es",
+  "errorAuthorizationDeniedAgentCreation": "No tienes permiso para crear agentes en esta comunidad.",
+  "errorLimitReachedMaxAgentsPerMember": "{limit, plural, one{Llegaste al límite de {limit} agente.} other{Llegaste al límite de {limit} agentes.}}",
+  "errorOrganizationSuspended": "La organización de esta comunidad está suspendida.",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageSystem": "Sistema",
+  "settingsClose": "Cerrar ajustes",
+  "settingsLanguageTitle": "Idioma",
+  "settingsSignOut": "Cerrar sesión",
+  "settingsTitle": "Ajustes"
+}
