@@ -37,6 +37,7 @@ import 'channel_identity_names_provider.dart';
 import 'channel_link_navigation.dart';
 import 'channel_messages_provider.dart';
 import 'channel_typing_provider.dart';
+import 'edit_authority.dart';
 import 'inline_agent_typing.dart';
 import '../../shared/me/me_assistants.dart';
 import 'thread_replies_provider.dart';
@@ -161,11 +162,17 @@ class ThreadDetailPage extends HookConsumerWidget {
     // Loading/error states can still carry replies from the last query.
     // whenData drops that retained value during retries.
     final replyEvents = repliesState.value;
+    final editEvents = useMemoized(
+      () => [...?replyEvents, ...liveChannelEvents],
+      [replyEvents, liveChannelEvents],
+    );
+    final relayPubkey = useEditRelayKey(ref, editEvents);
     final fetchedReplies = replyEvents == null
         ? null
         : formatTimeline(
             mergeThreadEvents(replyEvents, liveChannelEvents),
             currentPubkey: currentPubkey,
+            relayPubkey: relayPubkey,
           );
     final hasFetchedReplies = fetchedReplies != null;
     // A terminal query error cannot produce a more authoritative list. Keep
@@ -182,7 +189,11 @@ class ThreadDetailPage extends HookConsumerWidget {
         ? _provisionalThreadMessages(
             allMessages,
             fetchedReplies ??
-                formatTimeline(liveChannelEvents, currentPubkey: currentPubkey),
+                formatTimeline(
+                  liveChannelEvents,
+                  currentPubkey: currentPubkey,
+                  relayPubkey: relayPubkey,
+                ),
             liveChannelEvents,
           )
         : [

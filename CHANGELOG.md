@@ -34,3 +34,4 @@ the fork is kept in git.
 - Internal builds show a screen for a signed-in account with no organization:
   organizations are created on desktop or web, and an invitation link can be
   pasted or opened from `colmenis://organization-invitation` (COL-319).
+- Message edits (kind 40003) now apply only when the edit is signed by the original message's signer, or by the author a relay-signed message names (`actor` or first `p` tag, once the relay's NIP-11 signing key confirms the relay signed it). A third party's edit can no longer change how someone else's message renders, and an edit's target is its first `e` tag. Owner edits of an agent's messages are not applied yet. Ported by hand, security behaviour only, from block/buzz-mobile ca0e4423 (block/buzz#9887).
