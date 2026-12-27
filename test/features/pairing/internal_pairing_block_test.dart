@@ -42,9 +42,8 @@ void main() {
         WidgetHelpers.testable(
           child: PairingPage(
             connectionLanding: true,
+            showConnectionOptions: false,
             onSignIn: signIn,
-            onPairing: () {},
-            onScan: () {},
           ),
         ),
       );
@@ -56,6 +55,7 @@ void main() {
     ) async {
       await openLanding(tester);
       await twoFingerDoubleTap(tester, const Offset(196, 400));
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Use a pairing code'), findsOneWidget);
     });
 
@@ -64,6 +64,7 @@ void main() {
     ) async {
       await openLanding(tester, signIn: () {});
       await twoFingerDoubleTap(tester, const Offset(196, 400));
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Use a pairing code'), findsNothing);
     });
   });
