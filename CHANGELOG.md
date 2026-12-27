@@ -5,6 +5,7 @@ the fork is kept in git.
 
 ## Unreleased
 
+- A relay request that started under a previous login can no longer present its saved key with the next account's relay assertion: identity lookups and assertion requests are bound to the login that was current when they were requested, and a result that arrives after a sign-out or account switch is dropped instead of reused. Ported from block/buzz-mobile 66118797 (#343, with the login-bound request check of #366).
 - Agents lists pending agent proposals (drafts that an agent submitted on your
   behalf) with a count badge. A new-agent proposal opens as an editable form
   (name, purpose, instructions, channels, model and effort, with the catalog's

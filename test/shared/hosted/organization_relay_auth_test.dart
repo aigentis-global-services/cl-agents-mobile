@@ -55,6 +55,10 @@ void main() {
     // Verify answers 409 `pubkey_already_bound`, as for a key another
     // account holds.
     late bool keyBoundElsewhere;
+    // Holds the first request whose path ends with [heldPath] until released.
+    String? heldPath;
+    late Completer<void> held;
+    late Completer<void> holding;
     const challengeId = '00000000-0000-4000-8000-000000000001';
     final nonce = 'n' * 43;
 
@@ -67,6 +71,12 @@ void main() {
         requests.add(request);
         expect(request.url.origin, organization.origin);
         expect(request.headers['X-BB-Session-Credential'], 'org-secret');
+        final path = heldPath;
+        if (path != null && request.url.path.endsWith(path)) {
+          heldPath = null;
+          holding.complete();
+          await held.future;
+        }
         return switch (request.url.path) {
           '/api/goose/v1/auth/me' => http.Response(
             jsonEncode({
@@ -167,6 +177,57 @@ void main() {
       assertionLifetime = 120;
       tokenFor = (_) => 'org-token';
       keyBoundElsewhere = false;
+      heldPath = null;
+      held = Completer<void>();
+      holding = Completer<void>();
+    });
+
+    test('an identity lookup that finishes after a login change stops without '
+        'asking for an assertion', () async {
+      await saveSession();
+      boundIdentity = {'pubkey_hex': keys.public};
+      final account = organizationClient();
+      final auth = relayAuth(account);
+      heldPath = '/nostr-identities/current';
+      final first = auth.headers(relay);
+      final outcome = expectLater(first, throwsA(AccountFailure.denied));
+      await holding.future;
+      // Sign-out replaces the login while the lookup is in flight.
+      await account.clearLocalSession();
+      held.complete();
+      await outcome;
+      expect(
+        requests.where((r) => r.url.path.endsWith('/assertions')),
+        isEmpty,
+      );
+      expect(auth.cachedHeaders(relay), isNull);
+      // A caller from the next login makes its own lookup and assertion.
+      await saveSession();
+      expect(await account.restore(), isNotNull);
+      expect(await auth.headers(relay), contains('Nostr-Federated-Identity'));
+      expect(
+        requests.where((r) => r.url.path.endsWith('/assertions')),
+        hasLength(1),
+      );
+    });
+
+    test('an assertion that arrives after a login change never reaches the '
+        'caller or the cache', () async {
+      await saveSession();
+      boundIdentity = {'pubkey_hex': keys.public};
+      final account = organizationClient();
+      final auth = relayAuth(account);
+      heldPath = '/identity/assertions';
+      final first = auth.headers(relay);
+      final outcome = expectLater(first, throwsA(AccountFailure.denied));
+      await holding.future;
+      await account.clearLocalSession();
+      held.complete();
+      await outcome;
+      expect(auth.cachedHeaders(relay), isNull);
+      await saveSession();
+      expect(await account.restore(), isNotNull);
+      expect(auth.cachedHeaders(relay), isNull);
     });
 
     test(
