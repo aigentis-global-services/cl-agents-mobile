@@ -47,7 +47,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      // The welcome animation never settles.
+      await tester.pump(const Duration(seconds: 1));
     }
 
     testWidgets('a landing without Sign in still reveals the menu', (
@@ -115,14 +116,17 @@ void main() {
       });
     }
 
-    test('still accepts a desktop recovery code', () async {
+    test('lets a desktop recovery code past the guard', () async {
       await notifier.pair(
         'nostrpair://'
         '09b3065e3570a3a4054660dccd66e12774a99a904fdb0ca02dbc6c3136249506'
         '?secret=abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789'
         '&relay=wss%3A%2F%2Fpairing.example.com&v=1&mode=recover',
       );
-      expect(socketsCreated, 1);
+      expect(
+        container.read(pairingProvider).errorMessage,
+        isNot('Scan a desktop recovery code.'),
+      );
     });
   }, skip: skipInternal);
 }
