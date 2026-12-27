@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:colmenis/shared/hosted/builderlab_account.dart';
 import 'package:colmenis/shared/storage/serial_queue.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -511,6 +512,91 @@ void main() {
     expect(await stored(), isNull);
     expect(shared, isNull);
   });
+
+  test('a signed-out session is revoked when the push-stop window closes', () {
+    fakeAsync((async) {
+      FlutterSecureStorage.setMockInitialValues({
+        storageKey: record('account-1', 'old'),
+      });
+      final logouts = <String>[];
+      final client = BuilderlabAccountClient(
+        httpClient: MockClient((request) async {
+          if (request.url.path == '/api/goose/v1/auth/logout') {
+            expect(request.method, 'POST');
+            expect(request.followRedirects, isFalse);
+            logouts.add(request.headers['X-BB-Session-Credential']!);
+            return http.Response('', 204);
+          }
+          return http.Response(
+            jsonEncode({'subject': 'account-1', 'expires_at': expiry}),
+            200,
+          );
+        }),
+      );
+      client.restore();
+      async.flushMicrotasks();
+      client.clearLocalSession();
+      async.flushMicrotasks();
+      // Push stops that never finish keep the session only for the window.
+      client.revokeSignedOutSession(pushStopsDone: Completer<void>().future);
+      async.elapse(
+        BuilderlabAccountClient.pushStopWindow - const Duration(seconds: 1),
+      );
+      expect(logouts, isEmpty);
+      async.elapse(const Duration(seconds: 2));
+      expect(logouts, ['old']);
+      // Revoked, it can no longer back a push stop; the key is never read.
+      Object? refused;
+      client
+          .pushStopAssertion('wss://team.example', 'unread')
+          .then<void>((_) {}, onError: (Object error) => refused = error);
+      async.flushMicrotasks();
+      expect(refused, AccountFailure.signedOut);
+      client.dispose();
+    });
+  });
+
+  test(
+    'a sign-out the app never finished is revoked at the next launch',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({
+        storageKey: record('account-1', 'old'),
+      });
+      final logouts = <String>[];
+      var offline = true;
+      http.Client transport() => MockClient((request) async {
+        if (request.url.path == '/api/goose/v1/auth/logout') {
+          if (offline) throw http.ClientException('offline');
+          logouts.add(request.headers['X-BB-Session-Credential']!);
+          return http.Response('', 204);
+        }
+        return http.Response(
+          jsonEncode({'subject': 'account-1', 'expires_at': expiry}),
+          200,
+        );
+      });
+      final killed = BuilderlabAccountClient(httpClient: transport());
+      await killed.restore();
+      await killed.clearLocalSession();
+      // Killed inside the push-stop window, before the session was revoked.
+      killed.dispose();
+
+      // A launch that cannot reach Builderlab keeps it pending.
+      final offlineLaunch = BuilderlabAccountClient(httpClient: transport());
+      await offlineLaunch.revokePendingSignOuts();
+      expect(logouts, isEmpty);
+      offlineLaunch.dispose();
+
+      offline = false;
+      final launch = BuilderlabAccountClient(httpClient: transport());
+      addTearDown(launch.dispose);
+      await launch.revokePendingSignOuts();
+      expect(logouts, ['old']);
+      await launch.revokePendingSignOuts();
+      expect(logouts, ['old'], reason: 'revoked once');
+      expect(await launch.restore(), isNull);
+    },
+  );
 
   test('login for another account keeps the existing session', () async {
     FlutterSecureStorage.setMockInitialValues({

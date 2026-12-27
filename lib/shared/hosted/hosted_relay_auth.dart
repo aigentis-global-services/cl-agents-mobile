@@ -9,6 +9,7 @@ import 'package:colmenis/shared/http/app_http_client.dart';
 
 import '../relay/relay_provider.dart';
 import 'builderlab_account.dart';
+import 'account_identity_binding.dart';
 import 'account_identity_store.dart';
 import 'hosted_environment.dart';
 import 'nip_fi_discovery.dart';
@@ -31,6 +32,8 @@ final builderlabAccountProvider = Provider<BuilderlabAccountClient>((ref) {
     ),
   );
   ref.onDispose(account.dispose);
+  // Created once per launch: revoke what a killed sign-out left live.
+  unawaited(account.revokePendingSignOuts());
   return account;
 });
 
@@ -49,6 +52,8 @@ final organizationAccountProvider = Provider<BuilderlabAccountClient?>((ref) {
     ),
   );
   ref.onDispose(account.dispose);
+  // Created once per launch: revoke what a killed sign-out left live.
+  unawaited(account.revokePendingSignOuts());
   return account;
 });
 
@@ -396,8 +401,16 @@ class HostedRelayAuth extends ChangeNotifier {
         // one the user discarded. Only foreground use chooses the identity.
         throw AccountFailure.denied;
       } else if (identity == null && identical(account, organization)) {
-        // The organization's issuer binds the proven key on first issuance;
-        // that binding is how a member's existing key joins the organization.
+        // The issuer never binds a key on a bare assertion request, so the
+        // member proves this key with the kind 24243 ceremony first, as the
+        // public build's hosted flow does. That binding is how a member's
+        // existing key joins the organization.
+        await bindAccountIdentity(
+          account,
+          config.nsec!,
+          expectedSubject: session.subject,
+        );
+        if (!identical(session, account.account)) throw AccountFailure.denied;
       } else if (identity == null) {
         // Issuance can create a binding. Reconnect must not silently give a
         // different, unbound hosted account this community's saved identity.

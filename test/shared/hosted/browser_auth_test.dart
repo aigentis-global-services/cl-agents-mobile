@@ -120,6 +120,48 @@ void main() {
     },
   );
 
+  test(
+    'a refused sign-in is told apart from a retryable callback error',
+    () async {
+      late Uri login;
+      final auth = BrowserAuth(
+        openBrowser: (uri) async {
+          login = uri;
+          return null;
+        },
+      );
+      final codes = <BrowserAuthCode>[];
+      final failures = <BrowserAuthFailure>[];
+      auth.codes.listen(codes.add);
+      auth.failures.listen(failures.add);
+      await auth.start({'relay': 'wss://example.relay.colmenis.ai'});
+      final state = login.queryParameters['state']!;
+      // Builderlab answers `access_denied` when the account lacks the role
+      // that grants access: signing in again cannot help.
+      await auth.receive(
+        Uri.parse('${BrowserAuth.callback}?error=access_denied&state=$state'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(codes, isEmpty);
+      expect(failures, [BrowserAuthFailure.accessDenied]);
+      failures.clear();
+      // Any other error stays a retry.
+      await auth.receive(
+        Uri.parse('${BrowserAuth.callback}?error=server_error&state=$state'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(failures, [BrowserAuthFailure.restartLogin]);
+      failures.clear();
+      // Only the attempt's own callback can report the refusal.
+      await auth.receive(
+        Uri.parse('${BrowserAuth.callback}?error=access_denied&state=wrong'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(failures, isNot(contains(BrowserAuthFailure.accessDenied)));
+      await auth.dispose();
+    },
+  );
+
   test('expiry and cancel preserve destination but prevent exchange', () async {
     var now = DateTime.utc(2026);
     late Uri login;

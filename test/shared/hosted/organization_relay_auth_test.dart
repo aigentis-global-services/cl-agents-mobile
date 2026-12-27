@@ -52,6 +52,11 @@ void main() {
     late List<Object?> nextIdentities;
     late int assertionLifetime;
     late String Function(String relayUrl) tokenFor;
+    // Verify answers 409 `pubkey_already_bound`, as for a key another
+    // account holds.
+    late bool keyBoundElsewhere;
+    const challengeId = '00000000-0000-4000-8000-000000000001';
+    final nonce = 'n' * 43;
 
     BuilderlabAccountClient organizationClient({
       Future<void> Function(String?)? onSessionChanged,
@@ -78,6 +83,40 @@ void main() {
             }),
             200,
           ),
+          '/api/goose/v1/colmenis/nostr-identities/challenge' => http.Response(
+            jsonEncode({
+              'challenge_id': challengeId,
+              'nonce': nonce,
+              'verification_code': '123456',
+              'origin': organization.toString(),
+              'expires_at': expiry.toIso8601String(),
+            }),
+            200,
+          ),
+          '/api/goose/v1/colmenis/nostr-identities/verify' => () {
+            if (keyBoundElsewhere) {
+              return http.Response(
+                jsonEncode({
+                  'error': {'code': 'pubkey_already_bound'},
+                }),
+                409,
+              );
+            }
+            final event =
+                jsonDecode(jsonDecode(request.body)['signed_payload'] as String)
+                    as Map;
+            boundIdentity ??= {'pubkey_hex': event['pubkey']};
+            return http.Response(jsonEncode({'identity': boundIdentity}), 200);
+          }(),
+          // The issuer binds no key on a bare assertion request.
+          '/api/goose/v1/colmenis/identity/assertions'
+              when boundIdentity == null =>
+            http.Response(
+              jsonEncode({
+                'error': {'code': 'binding_mismatch'},
+              }),
+              403,
+            ),
           '/api/goose/v1/colmenis/identity/assertions' => http.Response(
             jsonEncode({
               'assertion': testAssertion(
@@ -127,6 +166,7 @@ void main() {
       nextIdentities = [];
       assertionLifetime = 120;
       tokenFor = (_) => 'org-token';
+      keyBoundElsewhere = false;
     });
 
     test(
@@ -154,6 +194,61 @@ void main() {
         );
       },
     );
+
+    test('an unbound key is bound with the challenge ceremony before its first '
+        'assertion', () async {
+      await saveSession();
+      final auth = relayAuth(organizationClient());
+      expect(await auth.headers(relay), {
+        'Nostr-Federated-Identity': 'Bearer ${testAssertion('org-token')}',
+      });
+      expect(
+        requests.map((r) => r.url.path.split('/v1/colmenis/').last),
+        containsAllInOrder([
+          'nostr-identities/current',
+          'nostr-identities/challenge',
+          'nostr-identities/verify',
+          'identity/assertions',
+        ]),
+      );
+      final challenge = requests.firstWhere(
+        (r) => r.url.path.endsWith('/challenge'),
+      );
+      expect(jsonDecode(challenge.body), {'origin': organization.toString()});
+      final verify = requests.firstWhere((r) => r.url.path.endsWith('/verify'));
+      final body = jsonDecode(verify.body) as Map;
+      expect(body['challenge_id'], challengeId);
+      expect(body['nonce'], nonce);
+      final event = jsonDecode(body['signed_payload'] as String) as Map;
+      expect(event['kind'], 24243);
+      expect(event['pubkey'], keys.public);
+      expect(
+        {for (final tag in event['tags'] as List) tag[0]: tag[1]},
+        {
+          'challenge_id': challengeId,
+          'nonce': nonce,
+          'verification_code': '123456',
+          'audience': 'buzz:nostr-identity',
+          'action': 'bind_nostr_identity',
+          'protocol': 'buzz-nostr-identity',
+          'version': '1',
+          'origin': organization.toString(),
+          'expires_at': expiry.toIso8601String(),
+        },
+      );
+      expect(boundIdentity, {'pubkey_hex': keys.public});
+    });
+
+    test('a key another account holds is refused before issuance', () async {
+      await saveSession();
+      keyBoundElsewhere = true;
+      final auth = relayAuth(organizationClient());
+      await expectLater(auth.headers(relay), throwsA(AccountFailure.rejected));
+      expect(
+        requests.where((r) => r.url.path.endsWith('/assertions')),
+        isEmpty,
+      );
+    });
 
     test('the issuer chooses the lifetime of an unexpired assertion', () async {
       await saveSession();

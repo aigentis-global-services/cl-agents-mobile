@@ -77,6 +77,29 @@ void main() {
           jsonEncode({'identity': null}),
           200,
         ),
+        // An unbound account proves its key before the first assertion.
+        '/v1/colmenis/nostr-identities/challenge' => http.Response(
+          jsonEncode({
+            'challenge_id': '00000000-0000-4000-8000-000000000001',
+            'nonce': 'n' * 43,
+            'verification_code': '123456',
+            'origin': organization.toString(),
+            'expires_at': expiry.toIso8601String(),
+          }),
+          200,
+        ),
+        '/v1/colmenis/nostr-identities/verify' => http.Response(
+          jsonEncode({
+            'identity': {
+              'pubkey_hex':
+                  (jsonDecode(
+                        jsonDecode(request.body)['signed_payload'] as String,
+                      )
+                      as Map)['pubkey'],
+            },
+          }),
+          200,
+        ),
         '/v1/colmenis/identity/assertions' => http.Response(
           jsonEncode({
             'assertion': testAssertion('org-token'),

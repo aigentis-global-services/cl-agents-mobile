@@ -187,6 +187,16 @@ class BuilderlabAccountClient {
   static const pushStopWindow = Duration(minutes: 10);
   bool _disposed = false;
 
+  /// Signed-out sessions not yet revoked with `v1/auth/logout`. Kept in
+  /// secure storage so a sign-out the app never finished, for example
+  /// because it was killed inside [pushStopWindow], is revoked at the next
+  /// launch by [revokePendingSignOuts].
+  late final _pendingLogoutKey =
+      'colmenis_hosted_pending_logout_${accountOrigin.host.replaceAll('.', '_')}_v1';
+
+  // Completed by [dispose], so a revocation waiting for the window stops.
+  final _windowWaits = <Completer<void>>{};
+
   BuilderlabAccount? get account => _account;
 
   /// The signed-in subject, notifying when an account signs in, out or changes.
@@ -605,6 +615,7 @@ class BuilderlabAccountClient {
         credential: signedOut,
         until: DateTime.now().add(pushStopWindow),
       );
+      await _rememberPendingLogout(signedOut);
     }
     _credential = null;
     _unshared = null;
@@ -614,6 +625,130 @@ class BuilderlabAccountClient {
       _sessionGeneration.value++;
     }
   }
+
+  /// Ends the session that last signed out with `v1/auth/logout`, once
+  /// [pushStopsDone] completes or [pushStopWindow] closes, whichever comes
+  /// first; at once without [pushStopsDone]. Push stops cannot use it
+  /// afterwards. A request that fails leaves it to [revokePendingSignOuts].
+  Future<void> revokeSignedOutSession({Future<void>? pushStopsDone}) async {
+    final signedOut = _signedOut;
+    if (signedOut == null || _disposed) return;
+    // One revocation per session, however many sign-outs ask for it.
+    if (!_revoking.add(signedOut.credential)) return;
+    try {
+      await _revokeAfterPushStops(signedOut, pushStopsDone);
+    } finally {
+      _revoking.remove(signedOut.credential);
+    }
+  }
+
+  final _revoking = <String>{};
+
+  Future<void> _revokeAfterPushStops(
+    ({String credential, DateTime until}) signedOut,
+    Future<void>? pushStopsDone,
+  ) async {
+    final remaining = signedOut.until.difference(DateTime.now());
+    if (pushStopsDone != null && remaining > Duration.zero) {
+      final windowClosed = Completer<void>();
+      _windowWaits.add(windowClosed);
+      final timer = Timer(remaining, () {
+        if (!windowClosed.isCompleted) windowClosed.complete();
+      });
+      try {
+        await Future.any([
+          pushStopsDone.then<void>((_) {}, onError: (Object _) {}),
+          windowClosed.future,
+        ]);
+      } finally {
+        timer.cancel();
+        _windowWaits.remove(windowClosed);
+      }
+    }
+    if (_disposed) return;
+    if (_signedOut?.credential == signedOut.credential) _signedOut = null;
+    await _logout(signedOut.credential);
+  }
+
+  /// Revokes the sessions whose sign-out the app never finished. Call once
+  /// at launch; a session still serving push stops in this run is skipped.
+  Future<void> revokePendingSignOuts() async {
+    if (_disposed) return;
+    final List<String> pending;
+    try {
+      pending = await _storageQueue.run(_readPendingLogouts);
+    } catch (_) {
+      return;
+    }
+    for (final credential in pending) {
+      if (_disposed) return;
+      if (credential == _signedOut?.credential) continue;
+      await _logout(credential);
+    }
+  }
+
+  /// `POST v1/auth/logout` for [credential], with no body. Any answer but an
+  /// error means the server no longer holds it (204, or a redirect); so does
+  /// 401. Otherwise it stays pending for the next launch.
+  Future<void> _logout(String credential) async {
+    if (_disposed) return;
+    var revoked = false;
+    try {
+      final request =
+          http.Request(
+              'POST',
+              accountOrigin.replace(path: '$_prefix/v1/auth/logout'),
+            )
+            ..followRedirects = false
+            ..headers['X-BB-Session-Credential'] = credential;
+      final response = await _http
+          .send(request)
+          .timeout(const Duration(seconds: 30));
+      await response.stream.drain<void>();
+      revoked = response.statusCode < 400 || response.statusCode == 401;
+    } catch (_) {
+      // Offline or unavailable: retried at the next launch.
+    }
+    if (revoked) await _forgetPendingLogout(credential);
+  }
+
+  Future<List<String>> _readPendingLogouts() async {
+    final saved = await _storage.read(key: _pendingLogoutKey);
+    if (saved == null) return [];
+    final value = jsonDecode(saved);
+    return value is List ? value.whereType<String>().toList() : [];
+  }
+
+  /// Best effort: a session left unrecorded still expires on its own.
+  Future<void> _rememberPendingLogout(String credential) async {
+    try {
+      final pending = await _readPendingLogouts();
+      if (pending.contains(credential)) return;
+      await _storage.write(
+        key: _pendingLogoutKey,
+        value: jsonEncode([...pending, credential]),
+      );
+    } catch (_) {
+      // Unrecorded: only this run's revocation ends it early.
+    }
+  }
+
+  Future<void> _forgetPendingLogout(String credential) => _storageQueue.run(
+    () async {
+      try {
+        final rest = (await _readPendingLogouts())
+            .where((pending) => pending != credential)
+            .toList();
+        if (rest.isEmpty) {
+          await _storage.delete(key: _pendingLogoutKey);
+        } else {
+          await _storage.write(key: _pendingLogoutKey, value: jsonEncode(rest));
+        }
+      } catch (_) {
+        // A second revocation at the next launch is harmless.
+      }
+    },
+  );
 
   Future<void> _unshare() async {
     final share = onSessionChanged;
@@ -735,6 +870,9 @@ class BuilderlabAccountClient {
 
   void dispose() {
     _disposed = true;
+    for (final wait in _windowWaits) {
+      if (!wait.isCompleted) wait.complete();
+    }
     _credential = null;
     _signedOut = null;
     _account = null;

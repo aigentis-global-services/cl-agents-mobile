@@ -11,6 +11,7 @@ import 'shared/auth/auth_provider.dart';
 import 'shared/community/community.dart';
 import 'shared/community/community_provider.dart';
 import 'shared/hosted/account_identity_store.dart';
+import 'shared/hosted/browser_auth.dart';
 import 'shared/hosted/builderlab_account.dart';
 import 'shared/hosted/organization_directory.dart';
 import 'shared/hosted/hosted_relay_auth.dart';
@@ -210,9 +211,15 @@ class OrganizationAppEntry extends HookConsumerWidget {
                 'Ask an administrator to add you.',
           null => null,
         } ??
-        switch (signIn.failureCode) {
-          null => null,
-          final code => 'Couldn’t sign in ($code). Try again.',
+        switch (signIn.failure) {
+          // Signing in again cannot help: only an administrator can.
+          BrowserAuthFailure.accessDenied =>
+            'Your account doesn’t have access to Colmenis. '
+                'Contact your administrator.',
+          _ => switch (signIn.failureCode) {
+            null => null,
+            final code => 'Couldn’t sign in ($code). Try again.',
+          },
         };
 
     if (needsOrganization.value &&
