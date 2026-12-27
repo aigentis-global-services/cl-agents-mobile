@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../helpers/controllable_pairing_socket.dart';
-import '../../helpers/two_finger_double_tap.dart';
 import '../../helpers/widget_helpers.dart';
 
 /// The `internal` build admits identities only through organization SSO.
@@ -55,7 +54,7 @@ void main() {
       tester,
     ) async {
       await openLanding(tester);
-      await twoFingerDoubleTap(tester, const Offset(196, 400));
+      await _twoFingerDoubleTap(tester, const Offset(196, 400));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Use a pairing code'), findsOneWidget);
     });
@@ -64,7 +63,7 @@ void main() {
       tester,
     ) async {
       await openLanding(tester, signIn: () {});
-      await twoFingerDoubleTap(tester, const Offset(196, 400));
+      await _twoFingerDoubleTap(tester, const Offset(196, 400));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Use a pairing code'), findsNothing);
     });
@@ -129,4 +128,21 @@ void main() {
       );
     });
   }, skip: skipInternal);
+}
+
+/// The shared helper settles at the end, which the welcome animation never
+/// does, so this one pumps a fixed time instead.
+Future<void> _twoFingerDoubleTap(WidgetTester tester, Offset position) async {
+  for (final time in [100, 200]) {
+    final first = await tester.createGesture();
+    final second = await tester.createGesture();
+    await first.down(position, timeStamp: Duration(milliseconds: time));
+    await second.down(
+      position + const Offset(40, 0),
+      timeStamp: Duration(milliseconds: time + 5),
+    );
+    await first.up(timeStamp: Duration(milliseconds: time + 20));
+    await second.up(timeStamp: Duration(milliseconds: time + 25));
+  }
+  await tester.pump(const Duration(milliseconds: 500));
 }
