@@ -45,6 +45,7 @@ import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/read_state/read_state_provider.dart';
 import '../../shared/read_state/read_state_time.dart';
 import '../../shared/widgets/covered_route_keyboard_insets.dart';
+import '../../shared/l10n/l10n.dart';
 
 part 'channel_details_page.dart';
 part 'native_channel_actions.dart';

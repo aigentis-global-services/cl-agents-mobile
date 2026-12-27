@@ -1,0 +1,9 @@
+# gen_l10n configuration (ADR localization-adr.md, D105/D106).
+# English is the template and the source language; Spanish is a translation.
+# The generated Dart (lib/l10n/app_localizations*.dart) is not committed:
+# `flutter pub get` produces it, as it does in CI.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

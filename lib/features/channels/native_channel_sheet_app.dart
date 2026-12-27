@@ -57,6 +57,8 @@ class _ChannelSheetApp extends HookWidget {
       ),
     );
     return MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: supportedAppLocales(),
       debugShowCheckedModeBanner: false,
       theme: theme,
       home: ChannelSheetContent(

@@ -17,6 +17,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../shared/auth/auth.dart';
 import '../../shared/identity_transfer/nsec_export_sheet.dart';
+import '../../shared/l10n/l10n.dart';
+import '../../shared/l10n/locale_provider.dart';
 import '../../shared/clipboard_utils.dart';
 import '../../shared/hosted/hosted_environment.dart';
 import '../../shared/hosted/sign_out.dart';
@@ -37,6 +39,7 @@ import '../../shared/widgets/immediate_page_route.dart';
 
 part 'settings_page/profile_section.dart';
 part 'settings_page/status_section.dart';
+part 'settings_page/language_section.dart';
 part 'settings_page/connection_section.dart';
 part 'settings_page/notifications_section.dart';
 part 'settings_page/builderlab_account_section.dart';
@@ -86,6 +89,9 @@ class SettingsPage extends HookConsumerWidget {
 
     final wide = usesConversationPanes(context, strip: strip);
 
+    final l10n = context.l10n;
+    final languageVisible = ref.watch(spanishLocalizationEnabledProvider);
+
     final sections = <(String, Widget)>[
       ('Status', _StatusSection(onSetStatus: onSetStatus)),
       (
@@ -104,6 +110,8 @@ class SettingsPage extends HookConsumerWidget {
           identityRecoveryPageBuilder: identityRecoveryPageBuilder,
         ),
       ),
+      if (languageVisible)
+        (l10n.settingsLanguageTitle, const _LanguageSection(showHeader: false)),
       if (HostedEnvironment.enabled)
         ('Account', const _BuilderlabAccountSection()),
     ];
@@ -171,10 +179,10 @@ class SettingsPage extends HookConsumerWidget {
             child: FrostedScaffold(
               useUtilitySurfaceTheme: true,
               appBar: FrostedAppBar(
-                nativeTitle: avatarFirst ? '' : 'Settings',
+                nativeTitle: avatarFirst ? '' : l10n.settingsTitle,
                 railOnly: avatarFirst,
                 nativeLeading: IosNavigationAction(
-                  label: 'Close settings',
+                  label: l10n.settingsClose,
                   symbol: 'xmark',
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -184,7 +192,7 @@ class SettingsPage extends HookConsumerWidget {
                     ? IosGlassNavigationButton(
                         key: const ValueKey('settings-ios-glass-close'),
                         icon: IosGlassNavigationIcon.close,
-                        semanticLabel: 'Close settings',
+                        semanticLabel: l10n.settingsClose,
                         onPressed: () {
                           unawaited(HapticFeedback.lightImpact());
                           Navigator.of(context).pop();
@@ -195,7 +203,7 @@ class SettingsPage extends HookConsumerWidget {
                         width: Grid.xl,
                         height: Grid.xl,
                         child: IconButton(
-                          tooltip: 'Close settings',
+                          tooltip: l10n.settingsClose,
                           onPressed: () {
                             unawaited(HapticFeedback.lightImpact());
                             Navigator.of(context).pop();
@@ -243,6 +251,7 @@ class SettingsPage extends HookConsumerWidget {
                       identityRecoveryPageBuilder: identityRecoveryPageBuilder,
                     ),
                   ],
+                  if (!wide && languageVisible) const _LanguageSection(),
                   if (!wide && HostedEnvironment.enabled)
                     const _BuilderlabAccountSection(),
                   // Rarely needed, so it sits last.
@@ -255,7 +264,7 @@ class SettingsPage extends HookConsumerWidget {
                         builder: (rowContext) => AppListRow(
                           key: const Key('settings-sign-out'),
                           icon: ColmenisIcons.logOut,
-                          title: 'Sign out',
+                          title: l10n.settingsSignOut,
                           titleColor: context.colors.error,
                           onTap: () => confirmSignOut(rowContext, ref),
                         ),

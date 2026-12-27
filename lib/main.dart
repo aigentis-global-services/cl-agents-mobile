@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,6 +23,8 @@ void main() => runColmenisApp(const App());
 Future<void> runColmenisApp(Widget app) async {
   WidgetsFlutterBinding.ensureInitialized();
   installColmenisPushMethodHandler();
+  // Date patterns for every supported language (es_MX), before any format.
+  await initializeDateFormatting();
   // Relay upgrades name the app version, so learn it before any socket opens.
   final userAgent = loadRelayUserAgent(
     () async => (await PackageInfo.fromPlatform()).version,

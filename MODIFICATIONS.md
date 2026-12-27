@@ -34,3 +34,8 @@ Mobile is developed independently; upstream changes are no longer merged.
 - Wire-format values that relays, Builderlab, the push gateway or other
   clients already store or verify keep their original strings behind named
   constants. They are listed in [docs/REBRAND_KEEP.md](docs/REBRAND_KEEP.md).
+- Localization foundation (COL-297): `flutter_localizations` and `gen_l10n` with
+  ARB catalogs in `lib/l10n/`, an Idioma setting and `Accept-Language` behind
+  `COLMENIS_LOCALIZATION_ES`, locale-aware date and number formats in
+  `lib/shared/l10n/`, `CFBundleLocalizations` (iOS) and `locales_config.xml`
+  (Android).

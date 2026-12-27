@@ -1,17 +1,19 @@
 import 'dart:async';
 
 import 'package:duo_kit/duo_kit.dart';
+
 import '../../shared/widgets/duo_toolbar.dart';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
 import '../../shared/custom_emoji/custom_emoji.dart';
+import '../../shared/l10n/locale_formats.dart';
 import '../../shared/custom_emoji/custom_emoji_provider.dart';
 import '../../shared/custom_emoji/custom_emoji_render.dart';
 import '../../shared/theme/theme.dart';
@@ -614,5 +616,4 @@ Future<DateTime?> _showNativeDateTimePicker(
   return selected.isBefore(minimum) ? minimum : selected;
 }
 
-String _formatUntil(DateTime value) =>
-    DateFormat('EEE, MMM d \u00B7 h:mm a').format(value);
+String _formatUntil(DateTime value) => formatStatusUntil(value);

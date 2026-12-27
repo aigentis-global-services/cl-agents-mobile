@@ -121,6 +121,22 @@ and reconnect sign-in for a public build's `COLMENIS_BUILDERLAB_RELAYS`. It
 defaults off: configure backend assertion issuance before enabling mobile
 authentication, and enable relay enforcement last.
 
+## Localization
+
+Spanish (Mexico) support follows the workspace ADR `docs/architecture/localization-adr.md`.
+`--dart-define=COLMENIS_LOCALIZATION_ES=true` turns on the Idioma setting
+(Sistema, Español, English) and device-language detection; `config/colmenis/dev.json`
+sets it. It defaults off: the app stays English, shows no Idioma setting and sends no
+`Accept-Language` header, until the sign-in, channels and settings flows are translated.
+
+- Catalogs: `lib/l10n/app_en.arb` (template, English source) and `lib/l10n/app_es.arb`.
+  Keys are lowerCamelCase by area, each with an `@key` description. `flutter pub get`
+  generates `lib/l10n/app_localizations*.dart` (gitignored).
+- Read text with `context.l10n` (`lib/shared/l10n/l10n.dart`); server errors map through
+  `localizedErrorMessage` (`error_messages.dart`).
+- Formats go through `lib/shared/l10n/locale_formats.dart` (`es_MX` or `en_US`).
+- `test/l10n/arb_catalog_test.dart` fails when an English key is missing from Spanish.
+
 ## Setup
 
 Use the Flutter SDK pinned by the repository. Activate Hermit from the repo
