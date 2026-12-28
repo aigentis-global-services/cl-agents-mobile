@@ -203,13 +203,14 @@ jobs:
           scripts/ci-hermit-retry.sh ./bin/cmake --version
       # SDK component and plugin downloads intermittently fail on hosted
       # runners; retry once only for those, so real build failures still fail.
+      # The production internal defines, so CI compiles the configuration that ships.
       - name: Build Android debug APK
         run: |
           set -o pipefail
           log="$RUNNER_TEMP/android-build.log"
-          if ! just mobile-build-android 2>&1 | tee "$log"; then
+          if ! just mobile-build-android-colmenis prod 2>&1 | tee "$log"; then
             grep -qE 'InstallFailedException|Could not (resolve|GET|download)' "$log"
-            just mobile-build-android
+            just mobile-build-android-colmenis prod
           fi
       - name: Test Android JVM units
         run: cd android && ./gradlew :app:testDebugUnitTest --console=plain
@@ -291,7 +292,7 @@ jobs:
         if: matrix.lane == 'release'
         run: |
           /bin/bash scripts/test-mobile-gateway-recipes.sh
-          flutter build ios --release --no-codesign --no-pub
+          flutter build ios --release --no-codesign --no-pub --dart-define-from-file=config/colmenis/prod.json
       - name: Save CocoaPods cache
         if: steps.pods-cache.outputs.cache-hit != 'true' && (github.event_name == 'push' || github.event_name == 'schedule')
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
