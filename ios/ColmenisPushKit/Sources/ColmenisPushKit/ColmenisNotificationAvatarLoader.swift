@@ -205,6 +205,13 @@ public final class ColmenisNotificationAvatarLoader {
       var components = URLComponents(string: normalized)
     else { return nil }
     components.fragment = nil
+    // Pack art saved with its previous host is served by ours under the same path; mirrors
+    // `canonicalAvatarUrl` in lib/shared/animated_avatar.dart.
+    if components.scheme == "https", components.host == "dwwgwmfqqjotj.cloudfront.net",
+      components.port == nil, components.path.hasPrefix("/avatars/")
+    {
+      components.host = "assets.colmenis.ai"
+    }
     return components.url
   }
 

@@ -41,8 +41,30 @@ void main() {
     );
   });
 
+  test('maps a pack URL saved with the previous host to the current one', () {
+    const path = 'avatars/a/poster/b/c.png';
+    const legacy = 'https://dwwgwmfqqjotj.cloudfront.net/$path';
+    const current = 'https://assets.colmenis.ai/$path';
+    expect(canonicalAvatarUrl(legacy), current);
+    expect(canonicalAvatarUrl(current), current);
+    expect(
+      canonicalAvatarUrl('$legacy?v=1#buzz-anim=x'),
+      '$current?v=1#buzz-anim=x',
+    );
+    expect(usesInsetAgentArtwork(legacy), isTrue);
+    for (final other in [
+      'https://relay.example/$path',
+      'https://dwwgwmfqqjotj.cloudfront.net.evil.example/$path',
+      'https://evil.example/?u=$legacy',
+      'http://dwwgwmfqqjotj.cloudfront.net/$path',
+      'https://dwwgwmfqqjotj.cloudfront.net/other/a.png',
+    ]) {
+      expect(canonicalAvatarUrl(other), other);
+    }
+  });
+
   test('only HTTP(S) URLs, in any case, can be preset artwork', () {
-    const preset = 'dwwgwmfqqjotj.cloudfront.net/avatars/a/poster/b/c.png';
+    const preset = 'assets.colmenis.ai/avatars/a/poster/b/c.png';
     expect(usesInsetAgentArtwork('https://$preset'), isTrue);
     expect(usesInsetAgentArtwork('HTTPS://$preset'), isTrue);
     expect(usesInsetAgentArtwork(r'https:\\' + preset), isTrue);

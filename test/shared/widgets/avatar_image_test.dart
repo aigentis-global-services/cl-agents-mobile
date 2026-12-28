@@ -48,7 +48,7 @@ void main() {
     final animated =
         '$poster#buzz-anim=${Uri.encodeComponent('https://relay.example/animation.png')}';
     const preset =
-        'https://dwwgwmfqqjotj.cloudfront.net/avatars/20260925T154625166Z/poster/pollies/pollies-10.png';
+        'https://assets.colmenis.ai/avatars/20260925T154625166Z/poster/pollies/pollies-10.png';
     for (final url in [poster, animated, preset]) {
       await tester.pumpWidget(subject(url, isAgent: true));
       final clip = find.byType(ClipPath);

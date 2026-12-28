@@ -11,6 +11,22 @@ const animatedAvatarArtworkScale = 0.85;
 // Wire format, kept for compatibility with stored events.
 const _animatedAvatarSeparator = '#buzz-anim=';
 
+/// The host that serves the bundled avatar packs.
+const avatarAssetsHost = 'assets.colmenis.ai';
+
+/// Where the same files were loaded from before, under the same paths. Saved
+/// profiles still carry these URLs, so they are mapped when read.
+const _legacyAvatarAssetsPrefix =
+    'https://dwwgwmfqqjotj.cloudfront.net/avatars/';
+
+/// Points a pack URL saved with the previous host at [avatarAssetsHost],
+/// keeping its path, query and fragment. Every other value is unchanged.
+String canonicalAvatarUrl(String url) =>
+    url.startsWith(_legacyAvatarAssetsPrefix)
+    ? 'https://$avatarAssetsHost/avatars/'
+          '${url.substring(_legacyAvatarAssetsPrefix.length)}'
+    : url;
+
 /// The static poster and animated image URLs encoded in an avatar URL.
 class AnimatedAvatarDescriptor {
   const AnimatedAvatarDescriptor({
@@ -80,9 +96,9 @@ bool _isHttpUrl(String value) {
 bool usesInsetAgentArtwork(String? url) {
   if (url == null || !_startsWithHttp(url)) return false;
   if (parseAnimatedAvatarUrl(url) != null) return true;
-  final uri = Uri.tryParse(url);
+  final uri = Uri.tryParse(canonicalAvatarUrl(url));
   return uri != null &&
       uri.scheme == 'https' &&
-      uri.host == 'dwwgwmfqqjotj.cloudfront.net' &&
+      uri.host == avatarAssetsHost &&
       RegExp(r'^/avatars/[^/]+/poster/[^/]+/[^/]+\.png$').hasMatch(uri.path);
 }

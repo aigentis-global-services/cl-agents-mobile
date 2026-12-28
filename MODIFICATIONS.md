@@ -39,3 +39,7 @@ Mobile is developed independently; upstream changes are no longer merged.
   `COLMENIS_LOCALIZATION_ES`, locale-aware date and number formats in
   `lib/shared/l10n/`, `CFBundleLocalizations` (iOS) and `locales_config.xml`
   (Android).
+- Agent avatar packs (data residency, 2026-12-27): the pack images and
+  animations load from `assets.colmenis.ai` instead of Block's CDN, with the
+  same paths and unmodified files. Pictures saved with the earlier address are
+  mapped to the new host when read; stored profiles are not rewritten.
