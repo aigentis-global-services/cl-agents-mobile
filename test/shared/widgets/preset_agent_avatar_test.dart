@@ -272,13 +272,11 @@ void main() {
     );
     await tester.pumpWidget(surface());
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<AndroidView>(find.byType(AndroidView)).creationParams,
-      {
-        'url':
-            'https://assets.colmenis.ai/avatars/20260925T154625166Z/webm/gloopies/gloopies-13.webm',
-      },
-    );
+    final view = tester.widget<AndroidView>(find.byType(AndroidView));
+    expect(view.creationParams, {
+      'url':
+          'https://assets.colmenis.ai/avatars/20260925T154625166Z/webm/gloopies/gloopies-13.webm',
+    });
     // The poster stays until Chromium has actually presented a video frame.
     expect(find.byType(AvatarImageContent), findsOneWidget);
     // A slow download must still become visible after the old ten-second cap.
