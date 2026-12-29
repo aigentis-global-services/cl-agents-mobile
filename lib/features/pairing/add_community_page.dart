@@ -15,6 +15,7 @@ import '../../shared/hosted/hosted_community_creation.dart';
 import '../../shared/hosted/hosted_environment.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/onboarding_step_page.dart';
+import '../../shared/l10n/l10n.dart';
 
 part 'add_community_page/add_community_form.dart';
 part 'add_community_page/add_community_connection.dart';

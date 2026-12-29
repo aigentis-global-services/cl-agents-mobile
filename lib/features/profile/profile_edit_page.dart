@@ -34,6 +34,7 @@ import 'profile_avatar_editor.dart';
 import 'profile_avatar_draft.dart';
 import 'profile_provider.dart';
 import 'profile_text_editor.dart';
+import '../../shared/l10n/active_l10n.dart';
 
 /// Edits the current user's public profile metadata.
 class ProfileEditPage extends HookConsumerWidget {
@@ -274,7 +275,7 @@ class ProfileEditPage extends HookConsumerWidget {
           await discardStaleEditor();
           return;
         }
-        avatarSaveError.value = context.l10n.profilePhotoSaveFailed;
+        avatarSaveError.value = activeL10n.profilePhotoSaveFailed;
       } finally {
         if (context.mounted) isSavingAvatar.value = false;
       }
@@ -689,7 +690,7 @@ class _ProfileTextEditSheet extends HookWidget {
       } on ProfileCommunityChangedException {
         if (context.mounted) Navigator.of(context).pop();
       } catch (_) {
-        error.value = context.l10n.profileSaveChangesFailed;
+        error.value = activeL10n.profileSaveChangesFailed;
       } finally {
         if (context.mounted) isSaving.value = false;
       }

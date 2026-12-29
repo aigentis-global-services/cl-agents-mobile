@@ -4742,6 +4742,18 @@
       }
     }
   },
+  "channelsTypingNames": "{name} and {count, plural, =1{1 other} other{{count} others}}",
+  "@channelsTypingNames": {
+    "description": "Visible names of the people typing when several are.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "channelsTypingOne": "{name} is typing",
   "@channelsTypingOne": {
     "description": "Screen reader label when one person types.",

@@ -13,6 +13,7 @@ import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import 'channels_provider.dart' show channelsProvider;
+import '../../shared/l10n/active_l10n.dart';
 
 /// Whether the member belongs to more than one organization, so choosing
 /// between them is meaningful.
@@ -81,7 +82,7 @@ Future<void> showOrganizationSwitcher(
     messenger?.showSnackBar(
       SnackBar(
         content: Text(
-          context.l10n.channelsNoCommunityInOrganization(chosen.name),
+          activeL10n.channelsNoCommunityInOrganization(chosen.name),
         ),
       ),
     );

@@ -1,6 +1,5 @@
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_localizations_en.dart';
-import '../widgets/active_app_localizations.dart';
 
 export '../widgets/active_app_localizations.dart';
 

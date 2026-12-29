@@ -16,7 +16,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../shared/identity_names/identity_names_provider.dart';
 import '../../shared/l10n/l10n.dart';

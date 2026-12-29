@@ -283,7 +283,7 @@ class _InviteJoinSuccess extends StatelessWidget {
             ),
             const SizedBox(height: Grid.xs),
             Text(
-              l10n.invitesOnlyCopy,
+              context.l10n.invitesOnlyCopy,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),

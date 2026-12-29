@@ -45,6 +45,9 @@ class InlineAgentTyping extends ConsumerWidget {
     final name = previewAvatars.containsKey(visibleKeys.first)
         ? context.l10n.channelsDemoAgent
         : labels[visibleKeys.first] ?? context.l10n.channelsSomeone;
+    final title = keys.length == 1
+        ? name
+        : context.l10n.channelsTypingNames(name, keys.length - 1);
     return Semantics(
       liveRegion: true,
       label: keys.length == 1

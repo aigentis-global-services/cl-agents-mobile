@@ -17,6 +17,7 @@ import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/text_editor.dart';
 import 'channel.dart';
 import 'channel_management_provider.dart';
+import '../../shared/l10n/active_l10n.dart';
 
 String _channelName(String value) =>
     value.trim().replaceFirst(RegExp(r'^#+'), '').trim();
@@ -52,12 +53,12 @@ Future<bool?> showManageChannelSheet({
       try {
         result = await bridge
             .invokeMapMethod<String, dynamic>('presentChannel', {
-              'title': context.l10n.channelsEditChannelTitle,
+              'title': activeL10n.channelsEditChannelTitle,
               'initialValue': nameDraft,
               'description': descriptionDraft,
               'originalName': channel.name,
               'originalDescription': channel.description,
-              'placeholder': context.l10n.channelsChannelNameHint,
+              'placeholder': activeL10n.channelsChannelNameHint,
               'multiline': false,
               'brightness': theme.brightness.name,
               'pageBackgroundArgb': theme.colorScheme.surface.toARGB32(),

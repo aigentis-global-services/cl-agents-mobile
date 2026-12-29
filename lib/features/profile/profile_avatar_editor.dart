@@ -333,7 +333,7 @@ class ProfileAvatarEditor extends HookConsumerWidget {
                     color: context.colors.surface.withValues(alpha: 0.72),
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: ColmenisLoadingIndicator(
                       semanticLabel: l10n.profileAvatarPreparingPhoto,
                     ),

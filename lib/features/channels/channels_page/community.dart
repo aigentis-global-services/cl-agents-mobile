@@ -152,9 +152,7 @@ Future<void> _confirmRemoveCommunity(
     }
   } catch (e) {
     messenger.showFeedbackSnackBar(
-      SnackBar(
-        content: Text(context.l10n.channelsFailedToRemoveCommunity('$e')),
-      ),
+      SnackBar(content: Text(activeL10n.channelsFailedToRemoveCommunity('$e'))),
       kind: ToastKind.error,
     );
   }

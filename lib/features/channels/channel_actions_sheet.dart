@@ -47,6 +47,7 @@ import '../../shared/read_state/read_state_provider.dart';
 import '../../shared/read_state/read_state_time.dart';
 import '../../shared/widgets/covered_route_keyboard_insets.dart';
 import '../../shared/l10n/l10n.dart';
+import '../../shared/l10n/active_l10n.dart';
 
 part 'channel_details_page.dart';
 part 'native_channel_actions.dart';
@@ -600,7 +601,7 @@ Future<void> _confirmAndRun(
     messenger.showFeedbackSnackBar(
       SnackBar(
         content: Text(
-          sheetContext.l10n.channelsCouldNotRunChannelAction(
+          activeL10n.channelsCouldNotRunChannelAction(
             confirmLabel.toLowerCase(),
           ),
         ),

@@ -56,8 +56,9 @@ extension AgentDraftRoutes on RemoteAgentController {
         'changes': form.toChanges(),
       }, expectedSubject: subject);
       final stored = AgentDraft.tryParse(result['draft']);
-      if (stored == null)
+      if (stored == null) {
         throw AgentFailure((l10n) => l10n.agentDraftsErrorInvalidDraft);
+      }
       _replaceDraft(stored);
       saved = stored;
     });

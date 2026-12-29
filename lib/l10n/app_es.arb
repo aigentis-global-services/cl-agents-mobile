@@ -954,6 +954,7 @@
   "channelsTtlSeconds": "TTL de {count} s",
   "channelsTypeNameToFindPeople": "Escribe un nombre para buscar personas o agentes.",
   "channelsTypingMany": "{name} y {count, plural, =1{1 persona más} other{{count} personas más}} están escribiendo",
+  "channelsTypingNames": "{name} y {count, plural, =1{1 persona más} other{{count} personas más}}",
   "channelsTypingOne": "{name} está escribiendo",
   "channelsUnableReadPastedImage": "No se pudo leer la imagen pegada",
   "channelsUnarchive": "Desarchivar",

@@ -13,7 +13,7 @@ class _LanguageSection extends ConsumerWidget {
   Future<void> _select(WidgetRef ref, LanguagePreference preference) async {
     final save = ref.read(accountLocaleSaverProvider);
     await ref.read(languagePreferenceProvider.notifier).select(preference);
-    await save(preference);
+    if (preference != LanguagePreference.system) await save(preference);
   }
 
   @override
