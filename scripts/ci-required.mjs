@@ -10,9 +10,10 @@
 // (see the notify job in ci.yml), so macOS coverage is never silently lost.
 import { pathToFileURL } from "node:url";
 
-// Lane result env var -> prefix of its GitHub job names (matrix jobs).
+// Lane result env var -> prefix of its GitHub job names (the job, or the jobs
+// of a matrix).
 export const MACOS_LANES = {
-  MOBILE_SWIFT: "Mobile Swift (",
+  MOBILE_SWIFT: "Mobile Swift",
 };
 
 export function neverStarted(job) {
