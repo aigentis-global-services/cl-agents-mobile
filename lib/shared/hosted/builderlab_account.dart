@@ -134,13 +134,24 @@ class BuilderlabAccountClient {
   final DateTime Function() _now;
 
   /// Runs [operation] with its Builderlab requests naming [host] (a
-  /// community host, no scheme) in `x-colmenis-community`.
+  /// community host, no scheme) in `x-colmenis-community`. With
+  /// [organizationId] (the Keycloak organization that owns the community) they
+  /// also send `x-colmenis-organization`, which the server checks against the
+  /// community. The organization is never sent without a community.
   static Future<T> inCommunity<T>(
     String host,
-    Future<T> Function() operation,
-  ) => runZoned(operation, zoneValues: {_communityHeaderKey: host});
+    Future<T> Function() operation, {
+    String? organizationId,
+  }) => runZoned(
+    operation,
+    zoneValues: {
+      _communityHeaderKey: host,
+      _organizationHeaderKey: organizationId,
+    },
+  );
 
   static const _communityHeaderKey = #colmenisCommunityHeader;
+  static const _organizationHeaderKey = #colmenisOrganizationHeader;
 
   static const _beekeeperRoutes = {
     '/v3/beekeeper/list-agent-drafts',
@@ -814,6 +825,10 @@ class BuilderlabAccountClient {
         final community = Zone.current[_communityHeaderKey];
         if (community is String && community.isNotEmpty) {
           request.headers['x-colmenis-community'] = community;
+          final organization = Zone.current[_organizationHeaderKey];
+          if (organization is String && organization.isNotEmpty) {
+            request.headers['x-colmenis-organization'] = organization;
+          }
         }
         request.body = jsonEncode(body);
         if (signingKey != null) {
