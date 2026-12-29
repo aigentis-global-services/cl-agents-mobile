@@ -6,10 +6,10 @@ name: CI
 #                                 android/, native dependencies (pubspec,
 #                                 packages/) or CI tooling change, and in every
 #                                 full run.
-#   Mobile Swift (Native/Release) macOS (about 10x the Linux minute): simulator
-#                                 tests and the unsigned release build. When
+#   Mobile Swift                  macOS (about 10x the Linux minute): simulator
+#                                 tests, then the unsigned release build. When
 #                                 ios/, assets, native dependencies, the
-#                                 scripts those lanes run or CI tooling change,
+#                                 scripts that lane runs or CI tooling change,
 #                                 and in every full run.
 # Full runs: the nightly schedule (only when main moved in the last 26 hours),
 # mobile-v* release tags and manual dispatch. Pull requests, pushes to main and
@@ -22,7 +22,7 @@ on:
   merge_group:
   workflow_dispatch:
   # Nightly strict run of main: the hosted macOS lane may be excused on pull
-  # requests when its jobs never start (scripts/ci-required.mjs), never here.
+  # requests when its job never starts (scripts/ci-required.mjs), never here.
   schedule:
     - cron: "47 8 * * *"
 
@@ -223,22 +223,16 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
 
-  # The unsigned release build needs nothing from the native lane, so it runs
-  # beside it instead of after the simulator tests.
+  # One job on purpose: GitHub cancels a job that gets no macOS runner within
+  # about 15 minutes, and the merge queue needs every job, so two parallel jobs
+  # doubled the chance of losing a merge. The unsigned release build therefore
+  # runs after the simulator tests (about 25 minutes together).
   mobile-swift:
-    name: Mobile Swift (${{ matrix.name }})
+    name: Mobile Swift
     needs: changes
     if: needs.changes.outputs.ios == 'true'
     runs-on: macos-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Native
-            lane: native
-          - name: Release
-            lane: release
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
       - uses: ./.github/actions/flutter-setup
@@ -251,21 +245,17 @@ jobs:
           path: ~/Library/Caches/CocoaPods
           key: pods-${{ runner.os }}-${{ hashFiles('ios/Podfile.lock') }}
           restore-keys: pods-${{ runner.os }}-
-      # `swift test` builds ColmenisPushKit; the Release lane covers its release build.
+      # `swift test` builds ColmenisPushKit; the unsigned release below covers its release build.
       - name: Test
-        if: matrix.lane == 'native'
         run: swift test --package-path ios/ColmenisPushKit
       - name: Test native pagination geometry
-        if: matrix.lane == 'native'
         run: /bin/bash scripts/test-mobile-pagination.sh
       - name: Generate iOS build configuration
-        if: matrix.lane == 'native'
         run: flutter build ios --simulator --debug --no-pub --config-only
       # Build the complete simulator app and RunnerTests once, in the
       # background, while the simulator boots and runs the native-control
       # scripts. The build also guards Apple Silicon simulator linking (upstream issue #7646).
       - name: Test native controls and Runner unit tests
-        if: matrix.lane == 'native'
         run: |
           device=$(xcrun simctl create "Native tests" "iPhone 16")
           trap 'xcrun simctl shutdown "$device"; xcrun simctl delete "$device"' EXIT
@@ -288,7 +278,6 @@ jobs:
           "${xcode[@]}" -parallel-testing-enabled NO -only-testing:RunnerTests \
             test-without-building
       - name: Build complete unsigned iOS release
-        if: matrix.lane == 'release'
         run: |
           /bin/bash scripts/test-mobile-gateway-recipes.sh
           flutter build ios --release --no-codesign --no-pub

@@ -42,6 +42,15 @@ test("PR: Swift jobs cancelled with no runner and 0 steps pass with a warning", 
   assert.equal(result.warnings.length, 2);
 });
 
+test("PR: the single Swift job passes with a warning only if it never started", () => {
+  const verdict = (job) =>
+    evaluate({ results: swiftCancelled, jobs: [job], strict: false });
+  const excused = verdict(unstarted("Mobile Swift"));
+  assert.equal(excused.ok, true);
+  assert.equal(excused.warnings.length, 1);
+  assert.equal(verdict(started("Mobile Swift")).ok, false);
+});
+
 test("PR: one unstarted Swift job beside a green one passes", () => {
   const result = evaluate({
     results: swiftCancelled,
@@ -174,12 +183,14 @@ test("CLI on a strict event rejects every unsuccessful lane offline", () => {
       );
 });
 
-test("ci.yml wires the gate to every lane and keeps the Swift job names", () => {
+test("ci.yml wires the gate to every lane and keeps one Swift job", () => {
   const workflow = readFileSync(
     new URL("../.github/workflows/ci.yml", import.meta.url),
     "utf8",
   );
-  assert.match(workflow, /name: Mobile Swift \(\$\{\{ matrix\.name \}\}\)/);
+  // A second macOS job would double the runners every merge has to get.
+  assert.match(workflow, /^    name: Mobile Swift$/m);
+  assert.equal(workflow.match(/runs-on: macos-/g).length, 1);
   assert.match(workflow, /needs: \[changes, mobile, android, mobile-swift\]/);
   assert.match(
     workflow,
