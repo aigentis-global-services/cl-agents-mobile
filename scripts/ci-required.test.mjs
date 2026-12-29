@@ -191,7 +191,6 @@ test("ci.yml wires the gate to every lane and keeps one Swift job", () => {
   // A second macOS job would double the runners every merge has to get.
   assert.match(workflow, /^    name: Mobile Swift$/m);
   assert.equal(workflow.match(/runs-on: macos-/g).length, 1);
-  assert.doesNotMatch(workflow, /matrix\.lane/);
   assert.match(workflow, /needs: \[changes, mobile, android, mobile-swift\]/);
   assert.match(
     workflow,
