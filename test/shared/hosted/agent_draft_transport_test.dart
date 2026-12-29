@@ -87,6 +87,38 @@ void main() {
     expect(seen, [null, 'acme-sales.relay.colmenis.ai', null]);
   });
 
+  test('names the organization only next to a community', () async {
+    final seen = <List<String?>>[];
+    final client = await signedIn((request) {
+      seen.add([
+        request.headers['x-colmenis-community'],
+        request.headers['x-colmenis-organization'],
+      ]);
+      return http.Response('{}', 200);
+    });
+    await BuilderlabAccountClient.inCommunity(
+      'acme-sales.relay.colmenis.ai',
+      organizationId: 'org-1',
+      () => client.post('/v3/beekeeper/get-model-catalog', {}),
+    );
+    await BuilderlabAccountClient.inCommunity(
+      'acme-sales.relay.colmenis.ai',
+      () => client.post('/v3/beekeeper/get-model-catalog', {}),
+    );
+    await BuilderlabAccountClient.inCommunity(
+      'acme-sales.relay.colmenis.ai',
+      organizationId: '',
+      () => client.post('/v3/beekeeper/get-model-catalog', {}),
+    );
+    await client.post('/v3/beekeeper/get-model-catalog', {});
+    expect(seen, [
+      ['acme-sales.relay.colmenis.ai', 'org-1'],
+      ['acme-sales.relay.colmenis.ai', null],
+      ['acme-sales.relay.colmenis.ai', null],
+      [null, null],
+    ]);
+  });
+
   test(
     'keeps the stable code of a rejection and the reason of a refusal',
     () async {

@@ -510,11 +510,13 @@ class RemoteAgentController extends ChangeNotifier {
 
   /// Loads the catalog with its optional recommendation. [purpose] (`chat`,
   /// `code`, `analysis` or `fast`) and [locale] (`es` or `en`) steer the
-  /// recommendation; [communityHost] names the community to offer models for.
+  /// recommendation; [communityHost] names the community to offer models for and
+  /// [organizationId] the organization that owns it, when known.
   Future<AgentModelCatalog> modelCatalogFor({
     String? purpose,
     String? locale,
     String? communityHost,
+    String? organizationId,
   }) async {
     final subject = account.account?.subject;
     if (subject == null) throw AccountFailure.signedOut;
@@ -525,7 +527,11 @@ class RemoteAgentController extends ChangeNotifier {
     );
     final result = communityHost == null
         ? await request()
-        : await BuilderlabAccountClient.inCommunity(communityHost, request);
+        : await BuilderlabAccountClient.inCommunity(
+            communityHost,
+            request,
+            organizationId: organizationId,
+          );
     if (account.account?.subject != subject) {
       throw AccountFailure.differentAccount;
     }

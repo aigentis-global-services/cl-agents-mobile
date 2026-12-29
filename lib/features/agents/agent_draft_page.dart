@@ -38,16 +38,24 @@ class AgentDraftPage extends HookConsumerWidget {
     useListenable(controller);
     final current = useState(draft);
     final retry = useState(0);
+    final directory = ref.watch(organizationDirectoryProvider).value;
+    final draftHost = draft.communityHost;
+    // Only an organization the Builderlab itself listed is named; a guess
+    // would turn a missing listing into a refusal.
+    final organizationId = draftHost == null
+        ? null
+        : directory?.organizationOfRelay('wss://$draftHost')?.id;
     final catalogFuture = useMemoized(
       () => draft.isCreate
           ? controller.modelCatalogFor(
               locale: 'en',
-              communityHost: draft.communityHost,
+              communityHost: draftHost,
+              organizationId: organizationId,
             )
           : Future<AgentModelCatalog>.value(
               const AgentModelCatalog(models: []),
             ),
-      [draft.id, retry.value],
+      [draft.id, retry.value, organizationId],
     );
     final catalogSnapshot = useFuture(catalogFuture, preserveState: false);
     final catalog = catalogSnapshot.data;
