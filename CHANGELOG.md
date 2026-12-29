@@ -5,6 +5,7 @@ the fork is kept in git.
 
 ## Unreleased
 
+- Internal builds no longer open the hidden connection menu on the Sign in landing (two-finger double tap or accessibility action) and reject every incoming pairing code except a desktop recovery code, so no identity can enter outside organization sign-in. Ported from block/buzz-mobile e29805fb (#339).
 - Agents lists pending agent proposals (drafts that an agent submitted on your
   behalf) with a count badge. A new-agent proposal opens as an editable form
   (name, purpose, instructions, channels, model and effort, with the catalog's

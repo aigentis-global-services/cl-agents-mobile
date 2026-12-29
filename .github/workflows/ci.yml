@@ -126,6 +126,7 @@ jobs:
           --dart-define=COLMENIS_BUILDERLAB_URL=https://id.example.org
           --dart-define=COLMENIS_BUILDERLAB_RELAYS=colmenis.example.org
           test/features/onboarding/internal_build_entry_test.dart
+          test/features/pairing/internal_pairing_block_test.dart
       - name: Test public build
         if: matrix.lane == 'checks'
         run: >-
