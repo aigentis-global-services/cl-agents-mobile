@@ -7,6 +7,7 @@ import '../../shared/agents/agent_drafts.dart';
 import '../../shared/agents/remote_agents.dart';
 import '../../shared/community/community.dart';
 import '../../shared/community/community_provider.dart';
+import '../../shared/hosted/organization_selection.dart';
 import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
