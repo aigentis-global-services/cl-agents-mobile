@@ -1,6 +1,9 @@
 import 'dart:ui' show ImageFilter;
+
 import 'package:duo_kit/duo_kit.dart';
+
 import 'duo_toolbar.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
@@ -8,6 +11,7 @@ import 'package:flutter/semantics.dart';
 import '../theme/theme.dart';
 import 'ios_navigation_bar.dart';
 import 'navigation_backdrop.dart';
+import '../l10n/l10n.dart';
 
 /// Opaque onboarding chrome shared by account setup and identity import.
 /// A scrollable minimum-height body keeps actions at the bottom without
@@ -36,6 +40,7 @@ class OnboardingStepPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final scope = DuoToolbarScope.maybeOf(context);
@@ -124,7 +129,7 @@ class OnboardingStepPage extends StatelessWidget {
                                               leading: onBack == null
                                                   ? null
                                                   : IosNavigationAction(
-                                                      label: 'Back',
+                                                      label: l10n.commonBack,
                                                       symbol:
                                                           'chevron.backward',
                                                       onPressed: onBack,
@@ -141,7 +146,7 @@ class OnboardingStepPage extends StatelessWidget {
                                             horizontal: Grid.xxs,
                                           ),
                                           child: IconButton(
-                                            tooltip: 'Back',
+                                            tooltip: l10n.commonBack,
                                             onPressed: onBack,
                                             icon: const BackButtonIcon(),
                                           ),
@@ -189,9 +194,9 @@ class OnboardingStepPage extends StatelessWidget {
                                                             null
                                                         ? null
                                                         : {
-                                                            const CustomSemanticsAction(
-                                                              label:
-                                                                  'More connection options',
+                                                            CustomSemanticsAction(
+                                                              label: l10n
+                                                                  .commonMoreConnectionOptions,
                                                             ): onConnectionOptions!,
                                                           },
                                                     child: Text(
@@ -272,7 +277,7 @@ class OnboardingStepPage extends StatelessWidget {
       actions: [
         if (onBack != null)
           IosNavigationAction(
-            label: 'Back',
+            label: l10n.commonBack,
             symbol: 'chevron.backward',
             onPressed: onBack,
           ),

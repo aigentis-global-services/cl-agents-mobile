@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
 import '../../shared/deeplink/deep_link.dart';
 import '../../shared/hosted/hosted_environment.dart';
 import '../../shared/http/app_http_client.dart';
@@ -19,11 +21,34 @@ final agentCardClientProvider = Provider<http.Client Function()>(
 /// Largest `agent.json` accepted, far above any real card.
 const maxAgentCardBytes = 2 * 1024 * 1024;
 
+/// Why a card's draft could not be loaded.
+enum AgentCardError {
+  unavailableInBuild,
+  tooLarge,
+  loadFailedOffline,
+  notAvailable,
+  loadFailedLater,
+  invalid,
+}
+
 /// Why a card's draft could not be loaded, worded for the user.
 class AgentCardException implements Exception {
-  const AgentCardException(this.message);
+  const AgentCardException(this.error);
 
-  final String message;
+  final AgentCardError error;
+
+  /// The English text, for logs and tests.
+  String get message => localized(AppLocalizationsEn());
+
+  /// The text in the language of [l10n].
+  String localized(AppLocalizations l10n) => switch (error) {
+    AgentCardError.unavailableInBuild => l10n.agentsCardUnavailableInBuild,
+    AgentCardError.tooLarge => l10n.agentsCardTooLarge,
+    AgentCardError.loadFailedOffline => l10n.agentsCardLoadFailedOffline,
+    AgentCardError.notAvailable => l10n.agentsCardNotAvailable,
+    AgentCardError.loadFailedLater => l10n.agentsCardLoadFailedLater,
+    AgentCardError.invalid => l10n.agentsCardInvalid,
+  };
 
   @override
   String toString() => 'AgentCardException: $message';
@@ -61,9 +86,7 @@ class AgentCreationDraft {
   ) async {
     final cdn = HostedEnvironment.avatarsCdnOrigin;
     if (cdn == null) {
-      throw const AgentCardException(
-        'Agent cards aren’t available in this build.',
-      );
+      throw const AgentCardException(AgentCardError.unavailableInBuild);
     }
     // The id is opaque; pathSegments percent-encodes anything path-unsafe.
     final url = cdn.replace(pathSegments: [link.cardId, 'agent.json']);
@@ -78,30 +101,25 @@ class AgentCreationDraft {
         followRedirects: false,
       );
     } on ResponseTooLargeException {
-      throw const AgentCardException('This agent card is too large.');
+      throw const AgentCardException(AgentCardError.tooLarge);
     } on Exception {
-      throw const AgentCardException(
-        'Couldn’t load this agent card. Check your connection and reopen the '
-        'link.',
-      );
+      throw const AgentCardException(AgentCardError.loadFailedOffline);
     }
     if (response.statusCode == 403 || response.statusCode == 404) {
-      throw const AgentCardException('This agent card isn’t available.');
+      throw const AgentCardException(AgentCardError.notAvailable);
     }
     if (response.statusCode != 200) {
       debugPrint('agents: agent card HTTP ${response.statusCode}');
-      throw const AgentCardException(
-        'Couldn’t load this agent card. Try again later.',
-      );
+      throw const AgentCardException(AgentCardError.loadFailedLater);
     }
     final Object? json;
     try {
       json = jsonDecode(utf8.decode(response.bytes));
     } on FormatException {
-      throw const AgentCardException('This agent card is invalid.');
+      throw const AgentCardException(AgentCardError.invalid);
     }
     if (json is! Map<String, dynamic>) {
-      throw const AgentCardException('This agent card is invalid.');
+      throw const AgentCardException(AgentCardError.invalid);
     }
     return parseAgentCard(json, link.cardId);
   }
@@ -118,7 +136,7 @@ class AgentCreationDraft {
     Map<String, dynamic> json,
     String cardId,
   ) {
-    const invalid = AgentCardException('This agent card is invalid.');
+    const invalid = AgentCardException(AgentCardError.invalid);
     if (json['id'] != cardId) throw invalid;
     final name = json['name'];
     final avatarUrl = json['avatarUrl'];

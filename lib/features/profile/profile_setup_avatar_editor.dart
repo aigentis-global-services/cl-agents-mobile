@@ -1,8 +1,11 @@
 import 'dart:math';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../shared/emoji/emoji_avatar.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -12,6 +15,7 @@ import '../../shared/theme/theme.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/ios_glass_navigation_action.dart';
 import 'profile_setup_empty_avatar.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -185,8 +189,7 @@ class ProfileSetupAvatarEditor extends HookConsumerWidget {
           resizeToAvoidBottomInset: false,
           body: Column(
             children: [
-              if (error.value)
-                const Text('Could not prepare this photo. Try again.'),
+              if (error.value) Text(context.l10n.profileSetupPrepareFailed),
               Expanded(
                 child: IgnorePointer(
                   ignoring: busy.value,
@@ -225,24 +228,24 @@ class ProfileSetupAvatarEditor extends HookConsumerWidget {
         useUtilitySurfaceTheme: true,
         resizeToAvoidBottomInset: false,
         appBar: FrostedAppBar(
-          nativeTitle: 'Profile photo',
+          nativeTitle: context.l10n.profileSetupPhotoTitle,
           centerTitle: true,
-          title: const Text('Profile photo'),
+          title: Text(context.l10n.profileSetupPhotoTitle),
           leading: defaultTargetPlatform == TargetPlatform.iOS
               ? IosGlassNavigationButton(
                   icon: IosGlassNavigationIcon.back,
-                  semanticLabel: 'Back to profile',
+                  semanticLabel: context.l10n.profileBackToProfile,
                   onPressed: close,
                 )
               : IconButton(
                   onPressed: close,
-                  tooltip: 'Back to profile',
+                  tooltip: context.l10n.profileBackToProfile,
                   icon: const Icon(Icons.arrow_back),
                 ),
           actions: [
             if (defaultTargetPlatform == TargetPlatform.iOS)
               IosGlassNavigationAction(
-                label: 'Done',
+                label: context.l10n.profileSetupDone,
                 width: 72,
                 isBusy: busy.value,
                 onPressed: done,
@@ -250,14 +253,17 @@ class ProfileSetupAvatarEditor extends HookConsumerWidget {
             else
               TextButton(
                 onPressed: done,
-                child: Text(busy.value ? 'Preparing…' : 'Done'),
+                child: Text(
+                  busy.value
+                      ? context.l10n.profileSetupPreparing
+                      : context.l10n.profileSetupDone,
+                ),
               ),
           ],
         ),
         body: Column(
           children: [
-            if (error.value)
-              const Text('Could not prepare this photo. Try again.'),
+            if (error.value) Text(context.l10n.profileSetupPrepareFailed),
             Expanded(
               child: IgnorePointer(
                 ignoring: busy.value,

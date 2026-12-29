@@ -16,7 +16,13 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
+import 'package:intl/intl.dart';
+
 import '../../shared/identity_names/identity_names_provider.dart';
+import '../../shared/l10n/l10n.dart';
+import '../../shared/l10n/locale_formats.dart';
+import '../../shared/l10n/locale_resolution.dart';
+import '../../shared/widgets/active_app_localizations.dart';
 import '../../shared/mentions/agent_identity_provider.dart';
 import '../../shared/mentions/mention_tags.dart';
 import '../../shared/relay/relay.dart';
@@ -80,13 +86,13 @@ EdgeInsets _activityScrollPadding(
 /// message preview — while keeping mobile's list → canonical destination
 /// navigation. Row taps deep-link to the represented message (oldest unread
 /// for grouped conversations) rather than just opening the channel.
-const _activityTypeOptions = {
-  InboxFilter.all: 'All',
-  InboxFilter.thread: 'Threads',
-  InboxFilter.mention: 'Mentions',
-  InboxFilter.dm: 'DMs',
-  InboxFilter.reminders: 'Reminders',
-  InboxFilter.drafts: 'Drafts',
+Map<InboxFilter, String> _activityTypeOptions(AppLocalizations l10n) => {
+  InboxFilter.all: l10n.activityFilterAll,
+  InboxFilter.thread: l10n.activityFilterThreads,
+  InboxFilter.mention: l10n.activityFilterMentions,
+  InboxFilter.dm: l10n.activityFilterDms,
+  InboxFilter.reminders: l10n.activityFilterReminders,
+  InboxFilter.drafts: l10n.activityFilterDrafts,
 };
 
 class ActivityPage extends HookConsumerWidget {
@@ -97,6 +103,13 @@ class ActivityPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final typeOptions = _activityTypeOptions(l10n);
+    final senderOptions = {
+      'Anyone': l10n.activitySenderAnyone,
+      'People': l10n.activitySenderPeople,
+      'Agents': l10n.activitySenderAgents,
+    };
     final feedAsync = ref.watch(activityProvider);
     final channelsAsync = ref.watch(channelsProvider);
     final filter = useState(InboxFilter.all);
@@ -317,7 +330,7 @@ class ActivityPage extends HookConsumerWidget {
       final channelId = item.item.channelId;
       if (channelId == null) {
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('No linked channel')),
+          SnackBar(content: Text(l10n.activityNoLinkedChannel)),
           kind: ToastKind.error,
         );
         return;
@@ -356,7 +369,7 @@ class ActivityPage extends HookConsumerWidget {
           if (!isCurrentScope()) return;
           if (!context.mounted) return;
           ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-            SnackBar(content: Text('Could not reopen conversation: $error')),
+            SnackBar(content: Text(l10n.activityReopenFailed('$error'))),
             kind: ToastKind.error,
           );
           return;
@@ -365,7 +378,7 @@ class ActivityPage extends HookConsumerWidget {
       if (channel == null) {
         if (!context.mounted) return;
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Channel not found here')),
+          SnackBar(content: Text(l10n.activityChannelNotFound)),
           kind: ToastKind.error,
         );
         return;
@@ -403,7 +416,7 @@ class ActivityPage extends HookConsumerWidget {
       final channel = channelById[draft.channelId];
       if (channel == null) {
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Draft’s channel unavailable')),
+          SnackBar(content: Text(l10n.activityDraftChannelUnavailable)),
           kind: ToastKind.error,
         );
         return;
@@ -427,7 +440,7 @@ class ActivityPage extends HookConsumerWidget {
       final target = reminder.target;
       if (target == null) {
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Reminder has no linked message')),
+          SnackBar(content: Text(l10n.activityReminderNoMessage)),
           kind: ToastKind.error,
         );
         return;
@@ -435,7 +448,7 @@ class ActivityPage extends HookConsumerWidget {
       final channel = channelById[target.channelId];
       if (channel == null) {
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Reminder’s channel unavailable')),
+          SnackBar(content: Text(l10n.activityReminderChannelUnavailable)),
           kind: ToastKind.error,
         );
         return;
@@ -549,7 +562,7 @@ class ActivityPage extends HookConsumerWidget {
                             padding: const EdgeInsets.only(right: Grid.twelve),
                             child: IosGlassNavigationButton(
                               icon: IosGlassNavigationIcon.close,
-                              semanticLabel: 'Close activity',
+                              semanticLabel: l10n.activityClose,
                               width: 44,
                               height: 44,
                               controlSize: 44,
@@ -560,11 +573,13 @@ class ActivityPage extends HookConsumerWidget {
                             ),
                           )
                         : IconButton(
-                            tooltip: 'Close activity',
+                            tooltip: l10n.activityClose,
                             icon: const Icon(ColmenisIcons.x),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
-                    Expanded(child: Text('Activity', style: headerTitleStyle)),
+                    Expanded(
+                      child: Text(l10n.activityTitle, style: headerTitleStyle),
+                    ),
                   ],
                 ),
               ),
@@ -582,25 +597,24 @@ class ActivityPage extends HookConsumerWidget {
                       _ActivityMenuButton<InboxFilter>(
                         controlKey: 'activity-type-menu',
                         popoverKey: 'activity-type-popover',
-                        semanticLabel:
-                            'Activity type, ${_activityTypeOptions[filter.value]}',
+                        semanticLabel: l10n.activityTypeSemantics(
+                          typeOptions[filter.value]!,
+                        ),
                         value: filter.value,
                         active: filter.value != InboxFilter.all,
-                        options: _activityTypeOptions,
+                        options: typeOptions,
                         onChanged: (value) => filter.value = value,
                       ),
                       const SizedBox(width: Grid.xxs),
                       _ActivityMenuButton<String>(
                         controlKey: 'activity-sender-menu',
                         popoverKey: 'activity-sender-popover',
-                        semanticLabel: 'From ${sender.value}',
+                        semanticLabel: l10n.activityFromSemantics(
+                          senderOptions[sender.value]!,
+                        ),
                         value: sender.value,
                         active: sender.value != 'Anyone',
-                        options: const {
-                          'Anyone': 'Anyone',
-                          'People': 'People',
-                          'Agents': 'Agents',
-                        },
+                        options: senderOptions,
                         onChanged: (value) => sender.value = value,
                       ),
                       const SizedBox(width: Grid.xxs),

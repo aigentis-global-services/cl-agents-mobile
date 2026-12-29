@@ -19,7 +19,7 @@ class _ProfileSection extends StatelessWidget {
     children: [
       AppListRow(
         key: const ValueKey('edit-profile-display-name'),
-        title: 'Display name',
+        title: context.l10n.settingsDisplayName,
         trailing: const _RowChevron(),
         onTap: () {
           unawaited(HapticFeedback.selectionClick());
@@ -28,7 +28,7 @@ class _ProfileSection extends StatelessWidget {
       ),
       AppListRow(
         key: const ValueKey('edit-profile-description'),
-        title: 'Profile description',
+        title: context.l10n.settingsProfileDescription,
         trailing: const _RowChevron(),
         onTap: () {
           unawaited(HapticFeedback.selectionClick());
@@ -37,7 +37,7 @@ class _ProfileSection extends StatelessWidget {
       ),
       AppListRow(
         key: const ValueKey('edit-profile-photo'),
-        title: 'Edit photo',
+        title: context.l10n.settingsEditPhoto,
         trailing: const _RowChevron(),
         onTap: () {
           unawaited(HapticFeedback.selectionClick());

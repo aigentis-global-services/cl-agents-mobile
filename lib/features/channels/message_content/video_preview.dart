@@ -55,7 +55,7 @@ class _MessageVideoPreview extends HookConsumerWidget {
                   ),
                 ],
                 urls: [url],
-                labels: [imeta?.alt ?? 'Video'],
+                labels: [imeta?.alt ?? context.l10n.channelsVideo],
                 initialIndex: 0,
                 videoIndices: {0},
                 loadVideo: (_) => files!.load(0, url),
@@ -92,18 +92,18 @@ class _MessageVideoPreview extends HookConsumerWidget {
                       frameBuilder: (context, child, frame, synchronous) =>
                           frame != null || synchronous
                           ? child
-                          : const MediaLoadingPlaceholder(
-                              label: 'Loading video',
+                          : MediaLoadingPlaceholder(
+                              label: context.l10n.channelsLoadingVideo,
                             ),
-                      errorBuilder: (_, _, _) => const _MediaPreviewFallback(
+                      errorBuilder: (_, _, _) => _MediaPreviewFallback(
                         icon: ColmenisIcons.video,
-                        label: 'Video preview unavailable',
+                        label: context.l10n.channelsVideoPreviewUnavailable,
                       ),
                     )
                   else
-                    const _MediaPreviewFallback(
+                    _MediaPreviewFallback(
                       icon: ColmenisIcons.video,
-                      label: 'Video attachment',
+                      label: context.l10n.channelsVideoAttachment,
                     ),
                   const ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.28)),
                   Center(
@@ -126,7 +126,7 @@ class _MessageVideoPreview extends HookConsumerWidget {
                     right: Grid.xxs,
                     bottom: Grid.xxs,
                     child: Text(
-                      'Video',
+                      context.l10n.channelsVideo,
                       style: context.textTheme.labelSmall?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,

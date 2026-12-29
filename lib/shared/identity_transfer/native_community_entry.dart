@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../l10n/active_l10n.dart';
+
 import '../hosted/account_identity_store.dart';
 import '../hosted/device_identity_source.dart';
 import '../utils/string_utils.dart';
@@ -73,7 +75,7 @@ abstract final class NativeCommunityEntry {
             } else if (create
                 ? choices.isNotEmpty
                 : !choices.any((choice) => choice.pubkey == pubkey)) {
-              return {'error': 'Choose an identity to continue.'};
+              return {'error': activeL10n.authNativeChooseIdentity};
             }
             await connect(pubkey, nsec, create, current);
             return current() ? {'joined': true} : {'cancelled': true};
@@ -85,11 +87,10 @@ abstract final class NativeCommunityEntry {
         return {
           'error': switch (error) {
             AccountIdentityFailure.invalidKey =>
-              'Enter a valid nsec private key.',
+              activeL10n.authImportInvalidKey,
             AccountIdentityFailure.occupied ||
-            AccountIdentityFailure.mismatch =>
-              'This device already has a different identity. It has not been replaced.',
-            _ => 'Could not finish. Try again. Your saved keys have been kept.',
+            AccountIdentityFailure.mismatch => activeL10n.authImportOccupied,
+            _ => activeL10n.authNativeFailed,
           },
         };
       } finally {

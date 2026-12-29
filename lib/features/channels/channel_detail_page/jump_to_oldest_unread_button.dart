@@ -9,7 +9,7 @@ class _JumpToOldestUnreadButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton.filled(
     key: const ValueKey('channel-jump-to-oldest-unread'),
     onPressed: onPressed,
-    tooltip: 'Jump to oldest unread message',
+    tooltip: context.l10n.channelsJumpToOldestUnread,
     style: IconButton.styleFrom(
       backgroundColor: context.controlSurface,
       foregroundColor: context.colors.onPrimaryContainer,

@@ -37,7 +37,7 @@ class _VideoViewerBottomControls extends StatelessWidget {
               child: _MediaViewerCircleButton(
                 key: const ValueKey('message-media-video-viewer-reply-thread'),
                 icon: ColmenisIcons.messageSquareReply,
-                tooltip: 'Reply in thread',
+                tooltip: context.l10n.channelsReplyInThread,
                 onPressed: onReply,
               ),
             ),
@@ -90,7 +90,7 @@ class _VideoTransportBar extends HookConsumerWidget {
         if (context.mounted && isCurrent()) {
           showColmenisToast(
             context,
-            'Could not seek in this video.',
+            context.l10n.channelsCouldNotSeekVideo,
             kind: ToastKind.error,
             onRetry: () {
               if (!isCurrent()) return;
@@ -157,7 +157,10 @@ class _VideoTransportBar extends HookConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: Grid.xxs),
             label: _formatVideoDuration(Duration(milliseconds: displayedMs)),
             semanticFormatterCallback: (next) =>
-                '${_formatVideoDuration(Duration(milliseconds: next.round()))} of ${_formatVideoDuration(value.duration)}',
+                context.l10n.channelsVideoPosition(
+                  _formatVideoDuration(Duration(milliseconds: next.round())),
+                  _formatVideoDuration(value.duration),
+                ),
             value: hasDuration
                 ? displayedMs.clamp(0, durationMs).toDouble()
                 : 0,
@@ -186,7 +189,9 @@ class _VideoTransportBar extends HookConsumerWidget {
           unawaited(controller.play());
         }
       },
-      tooltip: value.isPlaying ? 'Pause video' : 'Play video',
+      tooltip: value.isPlaying
+          ? context.l10n.channelsPauseVideo
+          : context.l10n.channelsPlayVideo,
       icon: Icon(
         value.isPlaying ? ColmenisIcons.pause : ColmenisIcons.play,
         color: Colors.white,
@@ -199,8 +204,10 @@ class _VideoTransportBar extends HookConsumerWidget {
     String speedLabel(double speed) =>
         '${speed.toString().replaceFirst(RegExp(r'\.0$'), '')}×';
     final speed = Tooltip(
-      message:
-          'Playback speed: ${speedLabel(value.playbackSpeed)}. Tap for ${speedLabel(nextSpeed)}',
+      message: context.l10n.channelsVideoSpeedTooltip(
+        speedLabel(value.playbackSpeed),
+        speedLabel(nextSpeed),
+      ),
       child: TextButton(
         key: const ValueKey('message-media-video-viewer-speed'),
         onPressed: () {
@@ -216,7 +223,9 @@ class _VideoTransportBar extends HookConsumerWidget {
     );
     final mute = IconButton(
       key: const ValueKey('message-media-video-viewer-mute'),
-      tooltip: value.volume == 0 ? 'Unmute video' : 'Mute video',
+      tooltip: value.volume == 0
+          ? context.l10n.channelsUnmuteVideo
+          : context.l10n.channelsMuteVideo,
       onPressed: () {
         onInteractionEnd();
         if (value.volume > 0) mutedVolume.value = value.volume;
@@ -308,7 +317,7 @@ class _VideoTransportBar extends HookConsumerWidget {
                       'message-media-video-viewer-reply-thread',
                     ),
                     icon: ColmenisIcons.messageSquareReply,
-                    tooltip: 'Reply in thread',
+                    tooltip: context.l10n.channelsReplyInThread,
                     onPressed: onReply,
                   ),
                 const Spacer(),

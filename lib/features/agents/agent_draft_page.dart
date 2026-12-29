@@ -8,6 +8,7 @@ import '../../shared/agents/remote_agents.dart';
 import '../../shared/community/community.dart';
 import '../../shared/community/community_provider.dart';
 import '../../shared/hosted/organization_selection.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
@@ -36,6 +37,7 @@ class AgentDraftPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     useListenable(controller);
     final current = useState(draft);
     final retry = useState(0);
@@ -91,7 +93,9 @@ class AgentDraftPage extends HookConsumerWidget {
     };
     String channelLabel(String id) =>
         channelNames[id] ??
-        'Channel ${id.length > 8 ? id.substring(0, 8) : id}';
+        l10n.agentDraftsChannelFallback(
+          id.length > 8 ? id.substring(0, 8) : id,
+        );
 
     AgentDraftForm edited() => AgentDraftForm(
       name: name.text,
@@ -104,10 +108,15 @@ class AgentDraftPage extends HookConsumerWidget {
 
     // An update draft is a read-only review: nothing here is edited.
     final errors = draft.isCreate
-        ? validateAgentDraftForm(edited(), catalog: catalog)
+        ? validateAgentDraftForm(edited(), catalog: catalog, l10n: l10n)
         : const <AgentDraftField, String>{};
     final blocker = draft.isCreate
-        ? agentDraftAcceptBlocker(catalog, model.value, effort.value)
+        ? agentDraftAcceptBlocker(
+            catalog,
+            model.value,
+            effort.value,
+            l10n: l10n,
+          )
         : null;
     final busy = controller.busy || working.value;
     final canAccept =
@@ -135,7 +144,7 @@ class AgentDraftPage extends HookConsumerWidget {
       current.value = saved;
       ScaffoldMessenger.maybeOf(
         context,
-      )?.showSnackBar(const SnackBar(content: Text('Proposal saved.')));
+      )?.showSnackBar(SnackBar(content: Text(l10n.agentDraftsSaved)));
     }
 
     Future<void> accept() async {
@@ -194,6 +203,7 @@ class AgentDraftPage extends HookConsumerWidget {
                 registered: approval.registered,
                 notAdded: notAdded,
                 channelsAttempted: attempted,
+                l10n: l10n,
               ),
             ),
           ),
@@ -209,17 +219,17 @@ class AgentDraftPage extends HookConsumerWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: const Text('Reject this proposal?'),
-          content: const Text('The agent will not be created or changed.'),
+          title: Text(l10n.agentDraftsRejectTitle),
+          content: Text(l10n.agentDraftsRejectMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             TextButton(
               key: const Key('draft-reject-confirm'),
               onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Reject'),
+              child: Text(l10n.commonReject),
             ),
           ],
         ),
@@ -243,9 +253,15 @@ class AgentDraftPage extends HookConsumerWidget {
           ),
         );
 
-    final title = draft.isCreate ? 'Review new agent' : 'Review agent change';
+    final title = draft.isCreate
+        ? l10n.agentDraftsReviewNew
+        : l10n.agentDraftsReviewChange;
     final host = draft.communityHost;
-    final expiry = agentDraftExpiry(draft.expiresAt, DateTime.now().toUtc());
+    final expiry = agentDraftExpiry(
+      draft.expiresAt,
+      DateTime.now().toUtc(),
+      l10n: l10n,
+    );
     return PopScope(
       canPop: !busy,
       child: FrostedScaffold(
@@ -254,12 +270,12 @@ class AgentDraftPage extends HookConsumerWidget {
           title: Text(title),
           automaticallyImplyLeading: false,
           nativeLeading: IosNavigationAction(
-            label: 'Back',
+            label: l10n.commonBack,
             symbol: 'chevron.left',
             onPressed: busy ? null : () => Navigator.pop(context),
           ),
           leading: IconButton(
-            tooltip: 'Back',
+            tooltip: l10n.commonBack,
             onPressed: busy ? null : () => Navigator.pop(context),
             icon: const Icon(ColmenisIcons.arrowLeft),
           ),
@@ -277,38 +293,43 @@ class AgentDraftPage extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${draft.requestedByAgentName ?? 'An agent'} proposed '
-                  '${draft.isCreate ? 'a new agent' : 'a change to an agent'}.',
+                  l10n.agentDraftsProposedHeadline(
+                    draft.requestedByAgentName ?? l10n.agentDraftsAnAgent,
+                    draft.isCreate ? 'create' : 'update',
+                  ),
                   style: context.textTheme.titleSmall,
                 ),
                 if (expiry.isNotEmpty) Text(expiry),
                 const SizedBox(height: Grid.sm),
                 if (draft.isCreate) ...[
                   SheetActionSection(
-                    label: 'Community',
+                    label: l10n.agentDraftsCommunity,
                     children: [
                       ListTile(
                         key: const Key('draft-community'),
-                        title: Text(host ?? 'Unknown community'),
+                        title: Text(host ?? l10n.agentDraftsUnknownCommunity),
                       ),
                     ],
                   ),
                   const SizedBox(height: Grid.sm),
                   SheetActionSection(
-                    label: 'Name',
+                    label: l10n.agentDraftsName,
                     children: [
                       TextField(
                         key: const Key('draft-name'),
                         controller: name,
                         enabled: !busy,
                         textCapitalization: TextCapitalization.words,
-                        decoration: decoration('Name', AgentDraftField.name),
+                        decoration: decoration(
+                          l10n.agentDraftsName,
+                          AgentDraftField.name,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: Grid.sm),
                   SheetActionSection(
-                    label: 'Purpose',
+                    label: l10n.agentDraftsPurpose,
                     children: [
                       TextField(
                         key: const Key('draft-purpose'),
@@ -316,7 +337,7 @@ class AgentDraftPage extends HookConsumerWidget {
                         enabled: !busy,
                         maxLines: 1,
                         decoration: decoration(
-                          'What this agent is for (one line)',
+                          l10n.agentDraftsPurposeHint,
                           AgentDraftField.purpose,
                         ),
                       ),
@@ -324,7 +345,7 @@ class AgentDraftPage extends HookConsumerWidget {
                   ),
                   const SizedBox(height: Grid.sm),
                   SheetActionSection(
-                    label: 'Instructions',
+                    label: l10n.agentDraftsInstructions,
                     children: [
                       TextField(
                         key: const Key('draft-instructions'),
@@ -335,17 +356,20 @@ class AgentDraftPage extends HookConsumerWidget {
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.newline,
                         decoration: decoration(
-                          'Describe what this agent should do.',
+                          l10n.agentDraftsInstructionsHint,
                           AgentDraftField.instructions,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: Grid.sm),
-                  Text('Channels', style: context.textTheme.labelLarge),
+                  Text(
+                    l10n.agentDraftsChannels,
+                    style: context.textTheme.labelLarge,
+                  ),
                   const SizedBox(height: Grid.xxs),
                   if (channelIds.value.isEmpty)
-                    const Text('The agent will not be added to any channel.')
+                    Text(l10n.agentDraftsNoChannels)
                   else
                     Wrap(
                       spacing: Grid.xxs,
@@ -396,7 +420,7 @@ class AgentDraftPage extends HookConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: Grid.xs),
                     child: Text(
-                      'Accept is unavailable. $blocker',
+                      l10n.agentDraftsAcceptUnavailable(blocker),
                       key: const Key('draft-accept-blocker'),
                     ),
                   ),
@@ -408,18 +432,22 @@ class AgentDraftPage extends HookConsumerWidget {
                     FilledButton(
                       key: const Key('draft-accept'),
                       onPressed: canAccept ? accept : null,
-                      child: Text(draft.isCreate ? 'Accept' : 'Approve'),
+                      child: Text(
+                        draft.isCreate
+                            ? l10n.agentDraftsAccept
+                            : l10n.agentDraftsApprove,
+                      ),
                     ),
                     if (draft.isCreate)
                       OutlinedButton(
                         key: const Key('draft-save'),
                         onPressed: busy || errors.isNotEmpty ? null : save,
-                        child: const Text('Save'),
+                        child: Text(l10n.commonSave),
                       ),
                     TextButton(
                       key: const Key('draft-reject'),
                       onPressed: busy ? null : reject,
-                      child: const Text('Reject'),
+                      child: Text(l10n.commonReject),
                     ),
                   ],
                 ),
@@ -438,6 +466,7 @@ class _ReadOnlyReview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Widget row(String label, String? value) => value == null || value.isEmpty
         ? const SizedBox.shrink()
         : Padding(
@@ -453,14 +482,17 @@ class _ReadOnlyReview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        row('Name', form.name),
-        row('Purpose', form.purpose),
-        row('Instructions', form.instructions),
+        row(l10n.agentDraftsName, form.name),
+        row(l10n.agentDraftsPurpose, form.purpose),
+        row(l10n.agentDraftsInstructions, form.instructions),
         row(
-          'Model',
+          l10n.agentDraftsModel,
           form.modelId == null
               ? null
-              : '${form.modelId} (${form.reasoningEffort ?? 'default'})',
+              : l10n.agentDraftsModelWithEffort(
+                  form.modelId!,
+                  form.reasoningEffort ?? l10n.agentDraftsEffortDefault,
+                ),
         ),
       ],
     );
@@ -492,6 +524,7 @@ class _ModelSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final catalog = snapshot.data;
     final AsyncSnapshot<List<RemoteAgentModel>> models;
     if (catalog != null) {
@@ -501,7 +534,7 @@ class _ModelSection extends StatelessWidget {
               ? model
               : RemoteAgentModel(
                   id: model.id,
-                  name: '${model.name} (unavailable)',
+                  name: l10n.agentDraftsModelUnavailableName(model.name),
                   efforts: model.efforts,
                   available: false,
                 ),
@@ -518,6 +551,7 @@ class _ModelSection extends StatelessWidget {
     final recommendation = catalog?.recommendation;
     final unavailable = recommendationUnavailableMessage(
       catalog?.recommendationUnavailable,
+      l10n: l10n,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,7 +570,7 @@ class _ModelSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: Grid.xs),
             child: Text(
-              'Recommended: ${recommendation.explanation}',
+              l10n.agentDraftsRecommended(recommendation.explanation),
               key: const Key('draft-recommendation'),
             ),
           ),
@@ -551,9 +585,9 @@ class _ModelSection extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: Grid.xxs),
                 child: Text(
-                  '${model.name}: ${model.description ?? ''}'
-                  '${model.costTier == null ? '' : ' Cost: ${model.costTier}.'}'
-                  '${model.available ? '' : ' Unavailable now.'}',
+                  '${l10n.agentDraftsModelDescription(model.name, model.description ?? '')}'
+                  '${model.costTier == null ? '' : ' ${l10n.agentDraftsModelCost(model.costTier!)}'}'
+                  '${model.available ? '' : ' ${l10n.agentDraftsModelUnavailableNow}'}',
                   style: context.textTheme.bodySmall,
                 ),
               ),

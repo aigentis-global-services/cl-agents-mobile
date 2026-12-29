@@ -5,6 +5,7 @@ import '../../shared/agents/remote_agents.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/colmenis_setting_menu.dart';
+import '../../shared/l10n/l10n.dart';
 
 /// Uses the server catalog for both menus, including model-specific efforts.
 class AgentModelPicker extends StatelessWidget {
@@ -26,6 +27,7 @@ class AgentModelPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // While loading, show the same rows disabled so nothing shifts.
     final loading = catalog.connectionState != ConnectionState.done;
     if (!loading && (catalog.hasError || catalog.data!.isEmpty)) {
@@ -33,10 +35,10 @@ class AgentModelPicker extends StatelessWidget {
         children: [
           Text(
             catalog.hasError
-                ? 'Could not load available models.'
-                : 'No models are available.',
+                ? l10n.agentsModelsLoadFailed
+                : l10n.agentsModelsNone,
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry models')),
+          TextButton(onPressed: onRetry, child: Text(l10n.agentsModelsRetry)),
         ],
       );
     }
@@ -55,7 +57,7 @@ class AgentModelPicker extends StatelessWidget {
             ColmenisSettingMenu<String>(
               controlKey: const Key('agent-model'),
               enabled: enabled,
-              label: 'Model',
+              label: l10n.agentDraftsModel,
               grouped: true,
               trailingIcon: Icons.unfold_more,
               onSelected: (value) => onChanged(value, null),
@@ -64,13 +66,15 @@ class AgentModelPicker extends StatelessWidget {
                   ColmenisSettingMenuOption(label: model.name, value: model.id),
               ],
               value: selected?.id,
-              valueLabel: loading ? 'Loading…' : selected?.name ?? 'Choose',
+              valueLabel: loading
+                  ? l10n.commonLoading
+                  : selected?.name ?? l10n.commonChoose,
             ),
 
             ColmenisSettingMenu<String>(
               controlKey: const Key('agent-effort'),
               enabled: enabled && selected != null,
-              label: 'Thinking',
+              label: l10n.agentsModelThinking,
               grouped: true,
               trailingIcon: Icons.unfold_more,
               onSelected: (value) => onChanged(selected!.id, value),
@@ -79,15 +83,15 @@ class AgentModelPicker extends StatelessWidget {
                   ColmenisSettingMenuOption(label: value, value: value),
               ],
               value: validEffort,
-              valueLabel: loading ? 'Loading…' : validEffort ?? 'Choose',
+              valueLabel: loading
+                  ? l10n.commonLoading
+                  : validEffort ?? l10n.commonChoose,
             ),
           ],
         ),
         if (modelId != null && selected == null ||
             effort != null && validEffort == null)
-          const Text(
-            'Choose an available model and supported reasoning effort.',
-          ),
+          Text(l10n.agentsModelsChooseAvailable),
       ],
     );
   }

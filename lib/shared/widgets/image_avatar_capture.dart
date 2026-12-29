@@ -17,6 +17,7 @@ import '../widgets/avatar_shape.dart';
 import '../widgets/colmenis_loading_indicator.dart';
 import '../widgets/ios_glass_navigation_button.dart';
 import 'camera_disposal_barrier.dart';
+import '../l10n/l10n.dart';
 
 part 'image_avatar_capture/camera_preview.dart';
 part 'image_avatar_capture/morphing_camera_action.dart';
@@ -88,6 +89,7 @@ class ImageAvatarCapture extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final lifecycle = ref.watch(appLifecycleProvider);
     final controller = useState<CameraController?>(null);
@@ -214,7 +216,7 @@ class ImageAvatarCapture extends HookConsumerWidget {
             if (active != null) {
               selectedLens.value = active.description.lensDirection;
             }
-            error.value = 'Could not access the camera.';
+            error.value = l10n.commonCameraAccessFailed;
           }
         } finally {
           if (!disposed && generation == cameraGeneration.value) {
@@ -256,7 +258,7 @@ class ImageAvatarCapture extends HookConsumerWidget {
         if (context.mounted) capturedBytes.value = cropped;
       } catch (_) {
         if (context.mounted) {
-          error.value = "We couldn't take that photo. Try again.";
+          error.value = l10n.commonCameraTakeFailed;
           try {
             await active.resumePreview();
           } on CameraException {
@@ -318,7 +320,7 @@ class ImageAvatarCapture extends HookConsumerWidget {
         if (context.mounted) selectedLens.value = nextLens;
         await active.lockCaptureOrientation(DeviceOrientation.portraitUp);
       } on CameraException {
-        if (context.mounted) error.value = 'Could not switch cameras.';
+        if (context.mounted) error.value = l10n.commonCameraSwitchFailed;
       } finally {
         if (context.mounted && flipMotion != null) {
           try {
@@ -440,8 +442,8 @@ class ImageAvatarCapture extends HookConsumerWidget {
                             )
                           : Center(
                               child: isInitializing.value
-                                  ? const ColmenisLoadingIndicator(
-                                      semanticLabel: 'Starting camera',
+                                  ? ColmenisLoadingIndicator(
+                                      semanticLabel: l10n.commonCameraStarting,
                                     )
                                   : const Icon(
                                       ColmenisIcons.cameraOff,
@@ -511,10 +513,10 @@ class ImageAvatarCapture extends HookConsumerWidget {
                                   ? IosGlassNavigationIcon.camera
                                   : IosGlassNavigationIcon.close,
                               label: captured != null && !isClosing.value
-                                  ? 'Retry'
+                                  ? l10n.commonRetry
                                   : null,
                               transitionLabel: isClosing.value
-                                  ? 'Camera'
+                                  ? l10n.commonCamera
                                   : null,
                               transitionLabelMaxWidth: 96,
                               transitionProgress: isClosing.value
@@ -522,10 +524,10 @@ class ImageAvatarCapture extends HookConsumerWidget {
                                   : 0,
                               showEnabledAppearance: isClosing.value,
                               semanticLabel: isClosing.value
-                                  ? 'Camera'
+                                  ? l10n.commonCamera
                                   : captured == null
-                                  ? 'Close camera'
-                                  : 'Retry',
+                                  ? l10n.commonCameraClose
+                                  : l10n.commonRetry,
                               onTap:
                                   isFlipping.value ||
                                       isCapturing.value ||
@@ -586,10 +588,10 @@ class ImageAvatarCapture extends HookConsumerWidget {
                                   ? IosGlassNavigationIcon.photoLibrary
                                   : IosGlassNavigationIcon.rotateCamera,
                               label: captured != null && !isClosing.value
-                                  ? 'Use Photo'
+                                  ? l10n.commonUsePhoto
                                   : null,
                               transitionLabel: isClosing.value
-                                  ? 'Photo Library'
+                                  ? l10n.commonPhotoLibrary
                                   : null,
                               transitionLabelMaxWidth: 104,
                               transitionProgress: isClosing.value
@@ -597,10 +599,10 @@ class ImageAvatarCapture extends HookConsumerWidget {
                                   : 0,
                               showEnabledAppearance: isClosing.value,
                               semanticLabel: isClosing.value
-                                  ? 'Photo Library'
+                                  ? l10n.commonPhotoLibrary
                                   : captured == null
-                                  ? 'Flip camera'
-                                  : 'Use Photo',
+                                  ? l10n.commonCameraFlip
+                                  : l10n.commonUsePhoto,
                               onTap: isClosing.value
                                   ? null
                                   : captured != null

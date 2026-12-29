@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'colmenis_navigation_metrics.dart';
 import 'duo_toolbar.dart';
 import 'ios_glass_navigation_button.dart';
+import '../l10n/l10n.dart';
 
 /// A titled sheet header with balanced actions and an exactly centered title.
 class ColmenisSheetHeader extends StatelessWidget {
@@ -97,7 +98,7 @@ class _SheetCloseButton extends StatelessWidget {
       return IosGlassNavigationButton(
         key: const ValueKey('colmenis-sheet-ios-glass-close'),
         icon: IosGlassNavigationIcon.close,
-        semanticLabel: 'Close sheet',
+        semanticLabel: context.l10n.commonCloseSheet,
         onPressed: closeSheet,
         width: colmenisNavigationActionSize,
         height: colmenisNavigationActionSize,
@@ -108,7 +109,7 @@ class _SheetCloseButton extends StatelessWidget {
     return SizedBox.square(
       dimension: colmenisNavigationActionSize,
       child: IconButton(
-        tooltip: 'Close sheet',
+        tooltip: context.l10n.commonCloseSheet,
         onPressed: closeSheet,
         style: IconButton.styleFrom(
           padding: EdgeInsets.zero,

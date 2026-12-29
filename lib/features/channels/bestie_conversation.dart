@@ -1,5 +1,7 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -86,7 +88,9 @@ Future<void> openBestieConversation(
     if (context.mounted) {
       ScaffoldMessenger.of(context).showFeedbackSnackBar(
         SnackBar(
-          content: Text('Could not open the agent conversation. $error'),
+          content: Text(
+            context.l10n.channelsCouldNotOpenAgentConversation('$error'),
+          ),
         ),
         kind: ToastKind.error,
       );

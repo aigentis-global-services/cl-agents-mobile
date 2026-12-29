@@ -12,6 +12,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/agents/owned_agent_directory.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/widgets/bee_refresh_indicator.dart';
 import '../../shared/widgets/colmenis_toast.dart';
 import '../../shared/agents/remote_agents.dart';
@@ -84,11 +85,7 @@ Future<void> showAgents(
     if (!open.isCurrent ||
         (_openAgentsNavigator?.currentState?.canPop() ?? false)) {
       ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-        const SnackBar(
-          content: Text(
-            'Finish or close what’s open in Agents, then reopen the link.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.agentsLinkFinishOpen)),
         kind: ToastKind.error,
       );
       return;
@@ -136,6 +133,7 @@ class _AgentsNavigation extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final communityId = ref.watch(activeCommunityProvider).asData?.value?.id;
     final heroController = useMemoized(HeroController.new);
     final navigator = useMemoized(() => GlobalKey<NavigatorState>(), [
@@ -191,7 +189,7 @@ class _AgentsNavigation extends HookConsumerWidget {
                           )?.showFeedbackSnackBar(
                             SnackBar(
                               content: Text(
-                                'Could not open the agent conversation. $error',
+                                l10n.agentsOpenConversationFailed('$error'),
                               ),
                             ),
                             kind: ToastKind.error,
@@ -248,13 +246,13 @@ class _AgentsNavigation extends HookConsumerWidget {
                             controller.agents.any(
                               (agent) => agent['agent_pubkey'] == pubkey,
                             )
-                            ? 'Builderbot agent'
+                            ? l10n.agentsSubtitleBuilderbot
                             : agentLocationUnknown(
                                 ref.read(activeCommunityProvider).asData?.value,
                                 controller,
                               )
                             ? null
-                            : 'Manage on desktop',
+                            : l10n.agentsSubtitleDesktop,
                         primaryActionsSpacing: Grid.md,
                         contextualActions: (_) =>
                             BestieAgentAction(pubkey: pubkey, compact: true),
@@ -349,6 +347,7 @@ class AgentsPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     useListenable(controller);
     useListenable(controller.account.subjectChanges);
     final flow = ref.watch(hostedFlowProvider);
@@ -508,19 +507,12 @@ class AgentsPage extends HookConsumerWidget {
     // Looked up during build: effects cannot read inherited widgets, and
     // snack bars cannot show while a frame is building.
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final source = draft == null ? 'agents' : 'link';
     void drop(String message) {
       draftStep.value = _DraftStep.done;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         messenger?.showFeedbackSnackBar(
-          SnackBar(
-            content: Text(
-              draft == null
-                  ? message
-                        .replaceAll('Reopen the link', 'Reopen Agents')
-                        .replaceAll('reopen the link', 'reopen Agents')
-                  : message,
-            ),
-          ),
+          SnackBar(content: Text(message)),
           kind: ToastKind.error,
         );
       });
@@ -546,7 +538,7 @@ class AgentsPage extends HookConsumerWidget {
         }
         if (community == null || controller.busy || signingIn) return null;
         if (!supportsRemoteAgents(community)) {
-          drop('Remote agents aren’t available in this community.');
+          drop(l10n.agentsLinkRemoteUnavailable);
           return null;
         }
         if (controller.account.account == null) {
@@ -556,14 +548,12 @@ class AgentsPage extends HookConsumerWidget {
               flow.reconnectAccount().catchError((Object error) {
                 debugPrint('agents: link sign-in failed: $error');
                 if (context.mounted) {
-                  drop('Couldn’t start Builderlab sign-in. Reopen the link.');
+                  drop(l10n.agentsLinkSignInFailed(source));
                 }
               }),
             );
           } else if (draftStep.value == _DraftStep.signingIn) {
-            drop(
-              'Sign in to Builderlab to create this agent. Reopen the link.',
-            );
+            drop(l10n.agentsLinkSignInRequired(source));
           }
           return null;
         }
@@ -575,21 +565,19 @@ class AgentsPage extends HookConsumerWidget {
             draftRefreshFor.value = subject;
             unawaited(controller.run(controller.refresh));
           } else {
-            drop('Couldn’t load your agents. Reopen the link to retry.');
+            drop(l10n.agentsLinkLoadFailed(source));
           }
           return null;
         }
         if (controller.listingFailed) {
-          drop('Couldn’t load your agents. Reopen the link to retry.');
+          drop(l10n.agentsLinkLoadFailed(source));
           return null;
         }
         if (controller.pending != null) {
           if (link == null) {
             draftStep.value = _DraftStep.done;
           } else {
-            drop(
-              'Finish your unfinished agent setup first, then reopen the link.',
-            );
+            drop(l10n.agentsLinkFinishSetup(source));
           }
           return null;
         }
@@ -625,8 +613,8 @@ class AgentsPage extends HookConsumerWidget {
               creating.value = false;
               drop(
                 error is AgentCardException
-                    ? error.message
-                    : 'Couldn’t open this agent card.',
+                    ? error.localized(l10n)
+                    : l10n.agentsCardOpenFailed,
               );
             }
             return;
@@ -636,12 +624,10 @@ class AgentsPage extends HookConsumerWidget {
           if (!context.mounted) return;
           if (controller.account.account?.subject != subject) {
             creating.value = false;
-            drop('Your Builderlab account changed. Reopen the link.');
+            drop(l10n.agentsLinkAccountChanged(source));
           } else if (controller.pending != null) {
             creating.value = false;
-            drop(
-              'Finish your unfinished agent setup first, then reopen the link.',
-            );
+            drop(l10n.agentsLinkFinishSetup(source));
           } else {
             await openCreate(resolved);
           }
@@ -678,34 +664,34 @@ class AgentsPage extends HookConsumerWidget {
         nativeActions: [
           if (supportsRemoteAgents(community))
             IosNavigationAction(
-              label: 'Add agent',
+              label: l10n.agentsAdd,
               symbol: 'plus',
               onPressed: addAgent,
             ),
         ],
-        nativeTitle: 'Agents',
+        nativeTitle: l10n.agentsTitle,
         nativeLargeTitle: true,
         automaticallyImplyLeading: false,
         nativeLeading: IosNavigationAction(
-          label: 'Close agents',
+          label: l10n.agentsClose,
           symbol: 'xmark',
           onPressed: onClose,
         ),
         leading: IconButton(
-          tooltip: 'Close agents',
+          tooltip: l10n.agentsClose,
           icon: const Icon(ColmenisIcons.x),
           onPressed: onClose,
         ),
         horizontalInset: Grid.gutter,
 
-        title: Text('Agents', style: headerStyle),
+        title: Text(l10n.agentsTitle, style: headerStyle),
         titleStyle: headerStyle,
         bottomHeight: Grid.xxs,
         bottom: const SizedBox.expand(),
         actions: [
           if (supportsRemoteAgents(community))
             IconButton(
-              tooltip: 'Add agent',
+              tooltip: l10n.agentsAdd,
               onPressed: addAgent,
               icon: const Icon(Icons.add),
             ),
@@ -727,9 +713,11 @@ class AgentsPage extends HookConsumerWidget {
                     child: ReconnectCapsule(
                       inline: true,
                       message: signingIn
-                          ? 'Finish sign-in in browser'
-                          : 'Reconnect to Builderlab',
-                      actionLabel: signingIn ? 'Cancel' : 'Sign in',
+                          ? l10n.commonFinishSignInInBrowser
+                          : l10n.commonReconnectToBuilderlab,
+                      actionLabel: signingIn
+                          ? l10n.commonCancel
+                          : l10n.commonSignIn,
                       destructiveAction: signingIn,
                       onSignIn: () => unawaited(
                         signingIn ? flow.leave() : flow.reconnectAccount(),
@@ -741,8 +729,8 @@ class AgentsPage extends HookConsumerWidget {
                     child: ListTile(
                       key: const Key('pending-proposals'),
                       leading: const Icon(Icons.lightbulb_outline),
-                      title: const Text('Pending proposals'),
-                      subtitle: const Text('Agents proposed for you to review'),
+                      title: Text(l10n.agentDraftsTitle),
+                      subtitle: Text(l10n.agentsPendingProposalsSubtitle),
                       trailing: Badge(
                         label: Text('${controller.drafts.length}'),
                         child: const Icon(Icons.chevron_right),
@@ -774,17 +762,17 @@ class AgentsPage extends HookConsumerWidget {
                         ),
                       if (failed && keys.isEmpty)
                         ListTile(
-                          title: const Text('Could not load agents'),
+                          title: Text(l10n.agentsLoadFailed),
                           trailing: TextButton(
                             onPressed: refresh,
-                            child: const Text('Retry'),
+                            child: Text(l10n.commonRetry),
                           ),
                         ),
                       if (!loading && !failed && !needsSignIn && keys.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(Grid.sm),
+                        Padding(
+                          padding: const EdgeInsets.all(Grid.sm),
                           child: Text(
-                            'You haven’t added any agents yet.',
+                            l10n.agentsEmpty,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -815,7 +803,9 @@ class AgentsPage extends HookConsumerWidget {
                               .where((entry) => entry.pubkey == key)
                               .firstOrNull
                               ?.avatarUrl,
-                      location: remote != null ? 'Remote' : null,
+                      location: remote != null
+                          ? l10n.agentsLocationRemote
+                          : null,
                       onOpen: () => onSelect(key),
                       footer: editable
                           ? RemoteAgentModelControl(
@@ -835,10 +825,10 @@ class AgentsPage extends HookConsumerWidget {
                       subtitle: editable
                           ? null
                           : remote != null
-                          ? 'Builderbot agent'
+                          ? l10n.agentsSubtitleBuilderbot
                           : needsSignIn
                           ? null
-                          : 'Manage on desktop',
+                          : l10n.agentsSubtitleDesktop,
                     );
                   },
                 ),
@@ -864,7 +854,7 @@ class _AgentsWorkspace extends StatelessWidget {
       defaultTargetPlatform != TargetPlatform.iOS
       ? child
       : AdaptiveConversationDestination(
-          emptyLabel: 'Select an agent',
+          emptyLabel: context.l10n.agentsSelectPrompt,
           preferredListWidth:
               (DuoToolbarScope.maybeOf(context)?.strip ??
                       FoldGeometry.of(context).strip) !=

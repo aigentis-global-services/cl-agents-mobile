@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../../shared/me/me_sync.dart';
 import '../../../shared/me/me_project_creation.dart';
 import '../../../shared/me/me_recovery.dart';
@@ -25,22 +29,22 @@ Future<String?> createMeProject(
     final resume = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unfinished project'),
+        title: Text(context.l10n.channelsMeUnfinishedProject),
         content: Text(
-          'Resume “${reviewed.name}”, or discard its setup to start another project. Resuming also finishes the original chat placement, if any. Any project already sent or awaiting confirmation is kept.',
+          context.l10n.channelsMeUnfinishedProjectBody(reviewed.name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Later'),
+            child: Text(context.l10n.channelsMeLater),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Discard setup'),
+            child: Text(context.l10n.channelsMeDiscardSetup),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Resume'),
+            child: Text(context.l10n.channelsMeResume),
           ),
         ],
       ),
@@ -53,7 +57,11 @@ Future<String?> createMeProject(
   }
   if (!context.mounted) return null;
   if (intent == null) {
-    final name = await _name(context, 'New $noun', noun: noun);
+    final name = await _name(
+      context,
+      context.l10n.channelsMeNewNoun(noun),
+      noun: noun,
+    );
     if (name == null) return null;
     intent = MeProjectCreation(const Uuid().v4(), name, channelId: channelId);
   }
@@ -86,18 +94,16 @@ Future<String?> createMeProject(
       final retry = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Project was not saved'),
-          content: const Text(
-            'Couldn’t save your project on this phone. Try again to keep your entered name.',
-          ),
+          title: Text(context.l10n.channelsMeProjectNotSavedTitle),
+          content: Text(context.l10n.channelsMeProjectNotSavedBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.channelsCancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Try again'),
+              child: Text(context.l10n.channelsMeTryAgain),
             ),
           ],
         ),
@@ -105,7 +111,7 @@ Future<String?> createMeProject(
       if (retry != true || !context.mounted) return null;
       final name = await _name(
         context,
-        'New $noun',
+        context.l10n.channelsMeNewNoun(noun),
         noun: noun,
         initialValue: intent!.name,
       );
@@ -130,7 +136,7 @@ Future<String?> _name(
       ).invokeMethod<String>('presentProject', {
         'title': title,
         'initialValue': initialValue,
-        'placeholder': '${noun[0].toUpperCase()}${noun.substring(1)} name',
+        'placeholder': context.l10n.channelsMeNounName(noun),
         'multiline': false,
         'brightness': theme.brightness.name,
         'pageBackgroundArgb': theme.colorScheme.surface.toARGB32(),
@@ -177,13 +183,13 @@ class _NewMeProject extends HookConsumerWidget {
             autofocus: true,
             maxLength: 120,
             decoration: InputDecoration(
-              labelText: '${noun[0].toUpperCase()}${noun.substring(1)} name',
+              labelText: context.l10n.channelsMeNounName(noun),
             ),
           ),
           const SizedBox(height: Grid.md),
           FilledButton(
             onPressed: name.isEmpty ? null : () => Navigator.pop(context, name),
-            child: Text('Create $noun'),
+            child: Text(context.l10n.channelsMeCreateNoun(noun)),
           ),
         ],
       ),

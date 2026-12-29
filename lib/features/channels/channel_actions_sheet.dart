@@ -32,6 +32,7 @@ import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/duo_toolbar.dart';
 import '../channel_files/channel_files_page.dart';
 import 'channel.dart';
+import 'channel_member_role_label.dart';
 import 'add_members_sheet.dart';
 import 'channel_identity_names_provider.dart';
 import 'channel_management_provider.dart';
@@ -230,7 +231,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
           if (!channel.isDm)
             _ChannelSheetRow(
               leading: const Icon(ColmenisIcons.folderInput),
-              title: const Text('Move to section…'),
+              title: Text(context.l10n.channelsMoveToSection),
               onTap: () async {
                 final pageContext = Navigator.of(
                   context,
@@ -247,7 +248,11 @@ class ChannelActionsSheet extends HookConsumerWidget {
             ),
           _ChannelSheetRow(
             leading: Icon(isMuted ? ColmenisIcons.bell : ColmenisIcons.bellOff),
-            title: Text(isMuted ? 'Unmute channel' : 'Mute channel'),
+            title: Text(
+              isMuted
+                  ? context.l10n.channelsUnmuteChannel
+                  : context.l10n.channelsMuteChannel,
+            ),
             onTap: () {
               close();
               final notifier = ref.read(channelMutesProvider.notifier);
@@ -259,7 +264,7 @@ class ChannelActionsSheet extends HookConsumerWidget {
           if (!channel.isDm)
             _ChannelSheetRow(
               leading: const Icon(ColmenisIcons.settings),
-              title: const Text('Manage channel'),
+              title: Text(context.l10n.channelsManageChannel),
               onTap: () async {
                 final shouldClose = await showManageChannelSheet(
                   context: context,
@@ -280,25 +285,25 @@ class ChannelActionsSheet extends HookConsumerWidget {
         children: [
           _ChannelSheetRow(
             leading: const Icon(ColmenisIcons.copy),
-            title: const Text('Copy channel name'),
+            title: Text(context.l10n.channelsCopyChannelName),
             onTap: () {
               close();
               copyToClipboard(
                 context,
                 currentChannel.name,
-                message: 'Channel name copied',
+                message: context.l10n.channelsChannelNameCopied,
               );
             },
           ),
           _ChannelSheetRow(
             leading: const Icon(ColmenisIcons.hash),
-            title: const Text('Copy channel ID'),
+            title: Text(context.l10n.channelsCopyChannelId),
             onTap: () {
               close();
               copyToClipboard(
                 context,
                 channel.id,
-                message: 'Channel ID copied',
+                message: context.l10n.channelsChannelIdCopied,
               );
             },
           ),
@@ -310,44 +315,49 @@ class ChannelActionsSheet extends HookConsumerWidget {
             if (channel.isMember && !channel.isArchived)
               _ActionTile(
                 icon: ColmenisIcons.logOut,
-                label: 'Leave channel',
+                label: context.l10n.channelsLeaveChannel,
                 destructive: true,
                 onTap: () => _confirmAndRun(
                   context,
                   ref,
-                  title: 'Leave #${currentChannel.name}?',
-                  body: 'You’ll stop receiving messages from this channel.',
-                  confirmLabel: 'Leave',
+                  title: context.l10n.channelsLeaveChannelTitle(
+                    currentChannel.name,
+                  ),
+                  body: context.l10n.channelsLeaveChannelBody,
+                  confirmLabel: context.l10n.channelsLeave,
                   action: () =>
                       ref.read(channelActionsProvider).leaveChannel(channel.id),
                 ),
               ),
             if (lifecycleCapabilitiesLoading)
-              const _ChannelSheetRow(
+              _ChannelSheetRow(
                 enabled: false,
                 leading: ColmenisLoadingIndicator(
                   size: 20,
-                  semanticLabel: 'Loading channel actions',
+                  semanticLabel:
+                      context.l10n.channelsLoadingChannelActionsSemantic,
                 ),
-                title: Text('Loading channel actions…'),
+                title: Text(context.l10n.channelsLoadingChannelActions),
               )
             else if (lifecycleCapabilitiesUnavailable)
-              const _ChannelSheetRow(
+              _ChannelSheetRow(
                 enabled: false,
-                leading: Icon(ColmenisIcons.triangleAlert),
-                title: Text('Channel actions unavailable'),
+                leading: const Icon(ColmenisIcons.triangleAlert),
+                title: Text(context.l10n.channelsChannelActionsUnavailable),
               )
             else ...[
               if (canArchive)
                 _ActionTile(
                   icon: ColmenisIcons.archive,
-                  label: 'Archive channel',
+                  label: context.l10n.channelsArchiveChannel,
                   onTap: () => _confirmAndRun(
                     context,
                     ref,
-                    title: 'Archive #${currentChannel.name}?',
-                    body: 'The channel will become read-only.',
-                    confirmLabel: 'Archive',
+                    title: context.l10n.channelsArchiveChannelTitle(
+                      currentChannel.name,
+                    ),
+                    body: context.l10n.channelsArchiveChannelBody,
+                    confirmLabel: context.l10n.channelsArchive,
                     action: () => ref
                         .read(channelActionsProvider)
                         .archiveChannel(channel.id),
@@ -356,13 +366,15 @@ class ChannelActionsSheet extends HookConsumerWidget {
               if (canUnarchive)
                 _ActionTile(
                   icon: ColmenisIcons.archiveRestore,
-                  label: 'Unarchive channel',
+                  label: context.l10n.channelsUnarchiveChannel,
                   onTap: () => _confirmAndRun(
                     context,
                     ref,
-                    title: 'Unarchive #${currentChannel.name}?',
-                    body: 'The channel will become active again.',
-                    confirmLabel: 'Unarchive',
+                    title: context.l10n.channelsUnarchiveChannelTitle(
+                      currentChannel.name,
+                    ),
+                    body: context.l10n.channelsUnarchiveChannelBody,
+                    confirmLabel: context.l10n.channelsUnarchive,
                     action: () => ref
                         .read(channelActionsProvider)
                         .unarchiveChannel(channel.id),
@@ -371,15 +383,16 @@ class ChannelActionsSheet extends HookConsumerWidget {
               if (canDelete)
                 _ActionTile(
                   icon: ColmenisIcons.trash2,
-                  label: 'Delete channel',
+                  label: context.l10n.channelsDeleteChannel,
                   destructive: true,
                   onTap: () => _confirmAndRun(
                     context,
                     ref,
-                    title: 'Delete #${currentChannel.name}?',
-                    body:
-                        'This permanently deletes the channel and cannot be undone.',
-                    confirmLabel: 'Delete',
+                    title: context.l10n.channelsDeleteChannelTitle(
+                      currentChannel.name,
+                    ),
+                    body: context.l10n.channelsDeleteChannelBody,
+                    confirmLabel: context.l10n.channelsDelete,
                     action: () => ref
                         .read(channelActionsProvider)
                         .deleteChannel(channel.id),
@@ -431,7 +444,9 @@ class _ChannelQuickActionsRow extends StatelessWidget {
             color: context.colors.onSurface,
             filled: isStarred,
           ),
-          label: isStarred ? 'Unstar' : 'Star',
+          label: isStarred
+              ? context.l10n.channelsUnstar
+              : context.l10n.channelsStar,
           onTap: onToggleStar,
         ),
       ),
@@ -439,7 +454,9 @@ class _ChannelQuickActionsRow extends StatelessWidget {
       Expanded(
         child: _ChannelQuickAction(
           icon: isUnread ? ColmenisIcons.checkCheck : ColmenisIcons.circleDot,
-          label: isUnread ? 'Mark Read' : 'Mark Unread',
+          label: isUnread
+              ? context.l10n.channelsMarkRead
+              : context.l10n.channelsMarkUnread,
           onTap: onToggleRead,
         ),
       ),
@@ -553,7 +570,7 @@ Future<void> _confirmAndRun(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Cancel'),
+          child: Text(dialogContext.l10n.channelsCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -583,7 +600,9 @@ Future<void> _confirmAndRun(
     messenger.showFeedbackSnackBar(
       SnackBar(
         content: Text(
-          'Couldn’t ${confirmLabel.toLowerCase()} channel. Try again.',
+          sheetContext.l10n.channelsCouldNotRunChannelAction(
+            confirmLabel.toLowerCase(),
+          ),
         ),
       ),
       kind: ToastKind.error,
@@ -633,7 +652,7 @@ Future<void> _showMoveSectionSheet(
                 ),
               ListTile(
                 leading: const Icon(ColmenisIcons.folderPlus),
-                title: const Text('New section…'),
+                title: Text(context.l10n.channelsNewSectionRow),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
                   final name = await _showSectionNameDialog(context);
@@ -654,7 +673,7 @@ Future<void> _showMoveSectionSheet(
               if (sectionId != null)
                 ListTile(
                   leading: const Icon(ColmenisIcons.folderMinus),
-                  title: const Text('Remove from section'),
+                  title: Text(context.l10n.channelsRemoveFromSection),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     ref
@@ -675,17 +694,17 @@ Future<String?> _showSectionNameDialog(BuildContext context) async {
   final result = await showColmenisDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('New Section'),
+      title: Text(dialogContext.l10n.channelsNewSectionTitle),
       content: TextField(controller: controller, autofocus: true),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Cancel'),
+          child: Text(dialogContext.l10n.channelsCancel),
         ),
         FilledButton(
           onPressed: () =>
               Navigator.of(dialogContext).pop(controller.text.trim()),
-          child: const Text('Create'),
+          child: Text(dialogContext.l10n.channelsCreate),
         ),
       ],
     ),

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
@@ -38,7 +40,9 @@ class _MessageItemWidget extends StatelessWidget {
     final badgeColor = isAssistant
         ? context.colors.primary
         : context.colors.onSurfaceVariant;
-    final badgeLabel = isAssistant ? 'Assistant' : 'User';
+    final badgeLabel = isAssistant
+        ? context.l10n.channelsActivityAssistant
+        : context.l10n.channelsActivityUser;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Grid.half),
@@ -358,7 +362,7 @@ class _ToolItemWidget extends HookWidget {
                 child: Row(
                   children: [
                     Text(
-                      'Arguments',
+                      context.l10n.channelsActivityArguments,
                       style: context.textTheme.labelSmall?.copyWith(
                         color: context.colors.onSurfaceVariant,
                       ),
@@ -387,7 +391,7 @@ class _ToolItemWidget extends HookWidget {
                 child: Row(
                   children: [
                     Text(
-                      'Result',
+                      context.l10n.channelsActivityResult,
                       style: context.textTheme.labelSmall?.copyWith(
                         color: item.isError
                             ? context.colors.error
@@ -430,19 +434,31 @@ class _ToolItemWidget extends HookWidget {
   BuildContext context,
 ) {
   if (isError || status == ToolStatus.failed) {
-    return (context.colors.error, 'Error', ColmenisIcons.circleX);
+    return (
+      context.colors.error,
+      context.l10n.channelsActivityStatusError,
+      ColmenisIcons.circleX,
+    );
   }
   if (status == ToolStatus.completed) {
-    return (context.appColors.success, 'Done', ColmenisIcons.circleCheck);
+    return (
+      context.appColors.success,
+      context.l10n.channelsActivityStatusDone,
+      ColmenisIcons.circleCheck,
+    );
   }
   if (status == ToolStatus.pending) {
     return (
       context.colors.onSurfaceVariant,
-      'Pending',
+      context.l10n.channelsActivityStatusPending,
       ColmenisIcons.circleDot,
     );
   }
-  return (context.appColors.warning, 'Running', ColmenisIcons.clock3);
+  return (
+    context.appColors.warning,
+    context.l10n.channelsActivityStatusRunning,
+    ColmenisIcons.clock3,
+  );
 }
 
 String _formatToolName(String toolName) {

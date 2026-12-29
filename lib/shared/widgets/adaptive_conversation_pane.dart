@@ -11,6 +11,7 @@ import 'ios_navigation_metrics.dart';
 import 'duo_workspace_scaffold.dart';
 
 import '../theme/theme.dart';
+import '../l10n/l10n.dart';
 
 /// Duo uses the phone navigation model in portrait, even on its large display.
 /// Callers inside a pane supply the full window size.
@@ -153,7 +154,7 @@ class AdaptiveConversationPane extends HookConsumerWidget {
     required this.list,
     this.active = true,
     this.strip,
-    this.emptyLabel = 'Select a conversation',
+    this.emptyLabel,
     this.emptyContent,
     this.listWidthFraction,
     this.preferredListWidth,
@@ -172,7 +173,7 @@ class AdaptiveConversationPane extends HookConsumerWidget {
 
   /// Preferred sidebar width, capped at half the usable area for narrow windows.
   final double? preferredListWidth;
-  final String emptyLabel;
+  final String? emptyLabel;
   final Widget? emptyContent;
   final FoldStrip? strip;
   final ConversationPaneController controller;
@@ -366,7 +367,10 @@ class AdaptiveConversationPane extends HookConsumerWidget {
                                                       child:
                                                           emptyContent ??
                                                           Text(
-                                                            emptyLabel,
+                                                            emptyLabel ??
+                                                                context
+                                                                    .l10n
+                                                                    .commonSelectConversation,
                                                             textAlign: TextAlign
                                                                 .center,
                                                             style: Theme.of(context)
@@ -579,7 +583,7 @@ Future<void> openConversationPane(
 class AdaptiveConversationDestination extends HookConsumerWidget {
   const AdaptiveConversationDestination({
     required this.child,
-    this.emptyLabel = 'Select a conversation',
+    this.emptyLabel,
     this.listWidthFraction,
     this.controller,
     this.persistentSelection = false,
@@ -598,7 +602,7 @@ class AdaptiveConversationDestination extends HookConsumerWidget {
   /// Preferred sidebar width, capped to preserve room for its detail pane.
   final double? preferredListWidth;
   final double? listWidthFraction;
-  final String emptyLabel;
+  final String? emptyLabel;
   final Widget child;
 
   @override

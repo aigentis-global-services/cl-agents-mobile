@@ -16,6 +16,7 @@ import 'ios_glass_navigation_button.dart';
 import 'ios_glass_navigation_action.dart';
 import 'ios_navigation_bar.dart';
 import 'navigation_backdrop.dart';
+import '../l10n/l10n.dart';
 export 'ios_navigation_bar.dart' show IosNavigationAction;
 
 /// Minimum height of the frosted app bar content area below the safe area.
@@ -273,7 +274,9 @@ class FrostedAppBar extends StatelessWidget {
       final strip = toolbarScope == null
           ? FoldGeometry.of(context).strip
           : toolbarScope.strip;
-      final leadingAction = nativeLeading ?? _nativeAction(leading);
+      final actionLabel = context.l10n.commonAction;
+      final leadingAction =
+          nativeLeading ?? _nativeAction(leading, actionLabel);
       final onBack =
           automaticallyImplyLeading &&
               leading == null &&
@@ -284,13 +287,16 @@ class FrostedAppBar extends StatelessWidget {
           : null;
       final trailingActions =
           nativeActions ??
-          actions.map(_nativeAction).whereType<IosNavigationAction>().toList();
+          actions
+              .map((action) => _nativeAction(action, actionLabel))
+              .whereType<IosNavigationAction>()
+              .toList();
       final stripActions = <IosNavigationAction>[
         if (leadingAction != null && !leadingAction.keepInHeaderOnDuo)
           leadingAction
         else if (leadingAction == null && onBack != null)
           IosNavigationAction(
-            label: 'Back',
+            label: context.l10n.commonBack,
             symbol: 'chevron.backward',
             onPressed: onBack,
           ),
@@ -442,7 +448,7 @@ class FrostedAppBar extends StatelessWidget {
             ? usesAutomaticIosGlassBackButton
                   ? IosGlassNavigationButton(
                       icon: IosGlassNavigationIcon.back,
-                      semanticLabel: 'Back',
+                      semanticLabel: context.l10n.commonBack,
                       onPressed: () => Navigator.of(context).maybePop(),
                       width: iosGlassChannelHeaderLeadingWidth,
                       buttonCenterX: iosGlassChannelHeaderButtonCenterX,
@@ -455,7 +461,7 @@ class FrostedAppBar extends StatelessWidget {
                         onPressed: () => Navigator.of(context).pop(),
                         color: effectiveIconColor,
                         icon: const Icon(ColmenisIcons.chevronLeft),
-                        tooltip: 'Back',
+                        tooltip: context.l10n.commonBack,
                       ),
                     )
             : null);
@@ -681,9 +687,9 @@ class _CenteredNavigationLayoutDelegate extends MultiChildLayoutDelegate {
   ) => topAlignedActions != oldDelegate.topAlignedActions;
 }
 
-IosNavigationAction? _nativeAction(Widget? widget) {
-  if (widget is Padding) return _nativeAction(widget.child);
-  if (widget is SizedBox) return _nativeAction(widget.child);
+IosNavigationAction? _nativeAction(Widget? widget, String actionLabel) {
+  if (widget is Padding) return _nativeAction(widget.child, actionLabel);
+  if (widget is SizedBox) return _nativeAction(widget.child, actionLabel);
   if (widget is IosGlassNavigationAction) {
     return IosNavigationAction(
       label: widget.label,
@@ -731,7 +737,7 @@ IosNavigationAction? _nativeAction(Widget? widget) {
         ? 'person.2'
         : 'ellipsis';
     return IosNavigationAction(
-      label: widget.tooltip ?? 'Action',
+      label: widget.tooltip ?? actionLabel,
       symbol: symbol,
       onPressed: widget.onPressed,
     );

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
+import '../../l10n/app_localizations_en.dart';
+import '../../shared/l10n/l10n.dart';
 import 'channel_file_models.dart';
 
 const channelFilesRoot = '/';
@@ -25,15 +27,16 @@ bool isPathUnder(String path, String folder) =>
     folder == channelFilesRoot || path == folder || path.startsWith('$folder/');
 
 /// Why [name] cannot be one path segment, or null when it can.
-String? validateSegment(String name) {
-  if (name.trim().isEmpty) return 'Enter a name.';
-  if (name == '.' || name == '..') return 'That name is not allowed.';
-  if (name.contains('/')) return "A name can't contain a slash.";
+String? validateSegment(String name, [AppLocalizations? l10n]) {
+  final l = l10n ?? AppLocalizationsEn();
+  if (name.trim().isEmpty) return l.channelFilesNameRequired;
+  if (name == '.' || name == '..') return l.channelFilesNameNotAllowed;
+  if (name.contains('/')) return l.channelFilesNameSlash;
   if (_controlCharacters.hasMatch(name)) {
-    return "A name can't contain control characters.";
+    return l.channelFilesNameControl;
   }
   if (utf8.encode(name).length > _maxSegmentBytes) {
-    return 'That name is too long.';
+    return l.channelFilesNameTooLong;
   }
   return null;
 }
@@ -43,13 +46,16 @@ String? validateSegment(String name) {
 /// Mirrors the relay's rules: absolute, `/`-separated, at most 512 bytes,
 /// segments of at most 255 bytes, no `.` or `..`, no control characters.
 /// The relay stays the authority.
-String? validatePath(String path) {
+String? validatePath(String path, [AppLocalizations? l10n]) {
+  final l = l10n ?? AppLocalizationsEn();
   if (!path.startsWith('/') || path == channelFilesRoot) {
-    return 'Enter a path that starts with a slash.';
+    return l.channelFilesPathSlash;
   }
-  if (utf8.encode(path).length > _maxPathBytes) return 'That path is too long.';
+  if (utf8.encode(path).length > _maxPathBytes) {
+    return l.channelFilesPathTooLong;
+  }
   for (final segment in path.substring(1).split('/')) {
-    final problem = validateSegment(segment);
+    final problem = validateSegment(segment, l);
     if (problem != null) return problem;
   }
   return null;

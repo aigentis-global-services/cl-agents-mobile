@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'package:flutter/material.dart';
@@ -258,12 +260,12 @@ class MePage extends HookConsumerWidget {
                       liveRegion: true,
                       child: Column(
                         children: [
-                          const Text(
-                            'Your chats are available, but couldn’t be saved for offline use.',
-                          ),
+                          Text(context.l10n.channelsMeOfflineSaveFailed),
                           TextButton(
                             onPressed: () => ref.invalidate(meGroupsProvider),
-                            child: const Text('Retry offline save'),
+                            child: Text(
+                              context.l10n.channelsMeRetryOfflineSave,
+                            ),
                           ),
                         ],
                       ),
@@ -282,7 +284,9 @@ class MePage extends HookConsumerWidget {
                       ))
                         row(channel),
                       if (!visible.any((c) => assignments[c.id] == group['id']))
-                        const _MeSectionEmpty('No chats in this workspace yet'),
+                        _MeSectionEmpty(
+                          context.l10n.channelsMeNoChatsInWorkspace,
+                        ),
                     ],
                   ),
                 ],
@@ -292,14 +296,14 @@ class MePage extends HookConsumerWidget {
                   MeSection(
                     sliver: true,
                     key: const ValueKey('me-ungrouped-chats'),
-                    label: 'Chats',
+                    label: context.l10n.channelsMeChats,
                     children: [
                       for (final channel in visible.where(
                         (c) => !assignments.containsKey(c.id),
                       ))
                         row(channel),
                       if (!visible.any((c) => !assignments.containsKey(c.id)))
-                        const _MeSectionEmpty('No chats yet'),
+                        _MeSectionEmpty(context.l10n.channelsMeNoChatsYet),
                     ],
                   ),
               ],
@@ -330,7 +334,7 @@ class MePage extends HookConsumerWidget {
                   vertical: Grid.half,
                 ),
                 child: Text(
-                  'No chats yet',
+                  context.l10n.channelsMeNoChatsYet,
                   style: contentListBodyTextStyle.copyWith(
                     color: context.colors.onSurfaceVariant.withValues(
                       alpha: 0.65,
@@ -366,13 +370,13 @@ class MePage extends HookConsumerWidget {
         automaticallyImplyLeading: false,
         nativeActions: [
           IosNavigationAction(
-            label: 'New project',
+            label: context.l10n.channelsMeNewProject,
             icon: ColmenisIcons.workspace,
             onPressed: newProject,
           ),
           if (newChatAction == null)
             IosNavigationAction(
-              label: 'New chat',
+              label: context.l10n.channelsMeNewChat,
               icon: ColmenisIcons.edit,
               onPressed: newChat,
             ),
@@ -392,13 +396,13 @@ class MePage extends HookConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      tooltip: 'New project',
+                      tooltip: context.l10n.channelsMeNewProject,
                       icon: const Icon(ColmenisIcons.workspace, size: 20),
                       onPressed: newProject,
                     ),
                     if (newChatAction == null)
                       IconButton(
-                        tooltip: 'New chat',
+                        tooltip: context.l10n.channelsMeNewChat,
                         icon: const Icon(ColmenisIcons.edit, size: 20),
                         onPressed: newChat,
                       ),

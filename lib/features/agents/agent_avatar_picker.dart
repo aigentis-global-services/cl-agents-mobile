@@ -10,6 +10,7 @@ import '../../shared/agents/agent_avatar_catalog.dart';
 import '../../shared/animated_avatar.dart';
 import '../../shared/emoji/emoji_avatar.dart';
 import '../../shared/emoji/emoji_picker.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/relay/relay.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_shape.dart';
@@ -104,6 +105,7 @@ class AgentAvatarPicker extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final initialIndex = useMemoized(() {
       final found = agentAvatarCatalog.indexWhere(
         (item) => item.url == selection.url,
@@ -165,7 +167,7 @@ class AgentAvatarPicker extends HookConsumerWidget {
         await selectEmoji();
       } catch (_) {
         if (context.mounted) {
-          error.value = 'Could not prepare the emoji. Try again.';
+          error.value = l10n.agentsAvatarEmojiFailed;
         }
       } finally {
         if (context.mounted) {
@@ -209,7 +211,7 @@ class AgentAvatarPicker extends HookConsumerWidget {
         await applyImage(cropped);
       } catch (_) {
         if (context.mounted) {
-          error.value = 'Could not prepare that image. Try again.';
+          error.value = l10n.agentsAvatarImageFailed;
         }
       } finally {
         if (context.mounted) {
@@ -236,8 +238,12 @@ class AgentAvatarPicker extends HookConsumerWidget {
         verticalOffset: agentCharacterOffset(selection.url, scale: 0.85),
         child: Semantics(
           label: selection.url == null
-              ? 'Selected agent avatar'
-              : 'Selected avatar: ${agentAvatarCatalog.firstWhere((item) => item.url == selection.url).name}',
+              ? l10n.agentsAvatarSelectedAgent
+              : l10n.agentsAvatarSelected(
+                  agentAvatarCatalog
+                      .firstWhere((item) => item.url == selection.url)
+                      .name,
+                ),
           liveRegion: true,
           image: true,
           child: SizedBox.square(

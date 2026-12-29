@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -93,10 +96,10 @@ class JumpToLatestButton extends HookWidget {
 
     return Semantics(
       button: true,
-      label: 'Jump to latest message',
+      label: context.l10n.channelsJumpToLatest,
       child: Tooltip(
         excludeFromSemantics: true,
-        message: 'Jump to latest message',
+        message: context.l10n.channelsJumpToLatest,
         child: SizedBox.square(
           dimension: Grid.xl,
           child: ValueListenableBuilder<bool>(

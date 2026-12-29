@@ -1,12 +1,17 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:duo_kit/duo_kit.dart';
+
 import '../../shared/widgets/duo_toolbar.dart';
 import '../../shared/widgets/ios_navigation_bar.dart';
 import '../../shared/widgets/adaptive_conversation_pane.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
@@ -46,10 +51,10 @@ class CommunityInvitePage extends HookConsumerWidget {
         strip != null &&
         usesConversationPanes(context, strip: strip);
     final form = roleAsync.when(
-      loading: () => const Center(
+      loading: () => Center(
         child: ColmenisLoadingIndicator(
           size: 48,
-          semanticLabel: 'Checking community permissions',
+          semanticLabel: context.l10n.invitesCheckingPermissions,
         ),
       ),
       error: (_, _) => _InvitePermissionError(
@@ -86,10 +91,10 @@ class CommunityInvitePage extends HookConsumerWidget {
     if (!split) {
       return FrostedScaffold(
         useUtilitySurfaceTheme: true,
-        appBar: const FrostedAppBar(
+        appBar: FrostedAppBar(
           centerTitle: true,
           nativeLargeTitle: true,
-          title: Text('Invite to community'),
+          title: Text(context.l10n.invitesTitle),
         ),
         body: body,
       );
@@ -120,7 +125,7 @@ class CommunityInvitePage extends HookConsumerWidget {
                     actions: [
                       if (Navigator.canPop(context))
                         IosNavigationAction(
-                          label: 'Back',
+                          label: context.l10n.invitesBack,
                           symbol: 'chevron.backward',
                           onPressed: () {
                             final local = optionsNavigator.currentState;
@@ -132,10 +137,10 @@ class CommunityInvitePage extends HookConsumerWidget {
                           },
                         ),
                     ],
-                    child: const SizedBox.expand(
-                      key: ValueKey('invite-title-pane'),
+                    child: SizedBox.expand(
+                      key: const ValueKey('invite-title-pane'),
                       child: IosNavigationBar(
-                        title: 'Invite to community',
+                        title: context.l10n.invitesTitle,
                         standaloneLargeTitle: true,
                       ),
                     ),
@@ -194,7 +199,7 @@ class _CommunityInviteBody extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Grid.xs),
                 child: Text(
-                  'Or use npub',
+                  context.l10n.invitesOrUseNpub,
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context.colors.onSurfaceVariant,
                   ),
@@ -220,9 +225,12 @@ class _InvitePermissionError extends StatelessWidget {
   Widget build(BuildContext context) {
     return _InviteMessage(
       icon: ColmenisIcons.wifiOff,
-      title: 'Could not check permissions',
-      body: 'Reconnect to this community and try again.',
-      action: TextButton(onPressed: onRetry, child: const Text('Retry')),
+      title: context.l10n.invitesPermissionErrorTitle,
+      body: context.l10n.invitesPermissionErrorBody,
+      action: TextButton(
+        onPressed: onRetry,
+        child: Text(context.l10n.invitesRetry),
+      ),
     );
   }
 }
@@ -232,10 +240,10 @@ class _InvitePermissionDenied extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _InviteMessage(
+    return _InviteMessage(
       icon: ColmenisIcons.shieldAlert,
-      title: 'Invite access required',
-      body: 'Only community owners and admins can invite people.',
+      title: context.l10n.invitesAccessRequiredTitle,
+      body: context.l10n.invitesAccessRequiredBody,
     );
   }
 }

@@ -102,7 +102,7 @@ class _QuickReactionRow extends ConsumerWidget {
             key: const ValueKey('quick-reaction-more'),
             child: _QuickReactionCircle(
               size: circleSize,
-              label: 'Add reaction',
+              label: context.l10n.channelsAddReaction,
               onTap: () {
                 if (!_selectMessageAction(context)) return;
                 showEmojiPicker(context: pageContext, onSelect: react);

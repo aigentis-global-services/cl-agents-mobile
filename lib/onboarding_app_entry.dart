@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -128,15 +130,15 @@ class OnboardingAppEntry extends HookConsumerWidget {
     final status = flow == null
         ? null
         : problem != null
-        ? hostedFlowProblemMessage(problem)
+        ? hostedFlowProblemMessage(context.l10n, problem)
         : busy
         ? null
         : connected
         ? email != null && email.isNotEmpty
-              ? 'Signed in as $email'
-              : 'Signed in to BuilderLab'
+              ? context.l10n.authSignedInAs(email)
+              : context.l10n.authSignedInToBuilderlab
         : flow.noCommunitiesToAdd
-        ? 'No communities available to add. Scan a QR code or use an invite link.'
+        ? context.l10n.authNoCommunitiesToAdd
         : null;
     final confirmingSignOut = useRef(false);
     Future<void> confirmSignOut() async {
@@ -145,11 +147,11 @@ class OnboardingAppEntry extends HookConsumerWidget {
       try {
         final confirmed = await showDestructiveConfirmation(
           context: context,
-          title: 'Sign out of BuilderLab?',
-          message:
-              '${email != null && email.isNotEmpty ? 'You’re signed in as $email. ' : ''}'
-              'Your saved Colmenis identities will stay on this device.',
-          confirmLabel: 'Sign out',
+          title: context.l10n.authSignOutBuilderlabTitle,
+          message: email != null && email.isNotEmpty
+              ? context.l10n.authSignOutBuilderlabMessageWithEmail(email)
+              : context.l10n.authSignOutBuilderlabMessage,
+          confirmLabel: context.l10n.authSignOut,
         );
         if (!context.mounted ||
             !confirmed ||
@@ -267,12 +269,12 @@ class OnboardingAppEntry extends HookConsumerWidget {
               builderlabBusy: busy && !signingIn,
               signInPending: signingIn || busy,
               builderlabLabel: signingIn
-                  ? 'Cancel sign-in'
+                  ? context.l10n.authCancelSignInLabel
                   : busy
-                  ? 'Connecting…'
+                  ? context.l10n.authConnecting
                   : connected
-                  ? 'Continue with Builderlab'
-                  : 'Sign in with email',
+                  ? context.l10n.authContinueWithBuilderlab
+                  : context.l10n.authSignInWithEmail,
               onWelcomeBack: back,
               onAlreadyUseColmenis: () => existingUser.value = true,
             ),

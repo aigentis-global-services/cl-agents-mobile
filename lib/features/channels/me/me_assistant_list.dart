@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../shared/me/me_assistant_names.dart';
@@ -32,9 +35,9 @@ class MeAssistantList extends ConsumerWidget {
         maxHeight: MediaQuery.sizeOf(context).height * 0.6,
       ),
       child: choices.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.all(Grid.gutter),
-              child: Text('No agents are available.'),
+          ? Padding(
+              padding: const EdgeInsets.all(Grid.gutter),
+              child: Text(context.l10n.channelsMeNoAgents),
             )
           : ListView(
               shrinkWrap: true,
@@ -46,7 +49,7 @@ class MeAssistantList extends ConsumerWidget {
               ),
               children: [
                 SheetActionSection(
-                  label: 'Agents · ${choices.length}',
+                  label: context.l10n.channelsMeAgentsCount(choices.length),
                   dividerIndent: Grid.xs + 40 + Grid.xs,
                   children: [
                     for (final agent in choices)

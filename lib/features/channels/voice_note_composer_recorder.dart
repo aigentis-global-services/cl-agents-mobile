@@ -1,4 +1,8 @@
 import 'dart:async';
+
+import '../../shared/l10n/active_l10n.dart';
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -95,7 +99,7 @@ class VoiceNoteComposerRecorder extends HookConsumerWidget {
         }
       } catch (_) {
         if (context.mounted) {
-          error.value = 'Colmenis could not finish the voice note.';
+          error.value = context.l10n.channelsVoiceCouldNotFinish;
           isStopping.value = false;
         }
       }
@@ -128,8 +132,7 @@ class VoiceNoteComposerRecorder extends HookConsumerWidget {
           if (active) error.value = recordingError.message;
         } catch (_) {
           if (active) {
-            error.value =
-                'Colmenis could not start recording. Check microphone access.';
+            error.value = activeL10n.channelsVoiceCouldNotStart;
           }
         }
       }());
@@ -150,7 +153,7 @@ class VoiceNoteComposerRecorder extends HookConsumerWidget {
       children: [
         _RecorderButton(
           key: const ValueKey('voice-note-recorder-close'),
-          tooltip: 'Discard voice note',
+          tooltip: context.l10n.channelsVoiceDiscard,
           icon: ColmenisIcons.x,
           foreground: context.colors.onSurfaceVariant,
           background: context.colors.surface,
@@ -224,7 +227,7 @@ class VoiceNoteComposerRecorder extends HookConsumerWidget {
         const SizedBox(width: Grid.half),
         _RecorderButton(
           key: const ValueKey('voice-note-recorder-stop'),
-          tooltip: 'Stop recording',
+          tooltip: context.l10n.channelsVoiceStop,
           icon: ColmenisIcons.square,
           foreground: Colors.white,
           background: context.colors.error,

@@ -4,11 +4,23 @@
 /// same "always strictly in the future" guarantee.
 library;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
+
 class ReminderTimePreset {
-  final String label;
+  final String Function(AppLocalizations l10n) _text;
   final int Function() getTimestamp;
 
-  const ReminderTimePreset({required this.label, required this.getTimestamp});
+  const ReminderTimePreset({
+    required String Function(AppLocalizations l10n) text,
+    required this.getTimestamp,
+  }) : _text = text;
+
+  /// The English label, for logs and tests.
+  String get label => labelFor(AppLocalizationsEn());
+
+  /// The label in the language of [l10n].
+  String labelFor(AppLocalizations l10n) => _text(l10n);
 }
 
 int _nowSeconds() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -38,23 +50,23 @@ int daysUntilNextMonday(DateTime now) {
 
 final List<ReminderTimePreset> reminderTimePresets = [
   ReminderTimePreset(
-    label: 'In 30 minutes',
+    text: (l10n) => l10n.remindersPreset30Minutes,
     getTimestamp: () => _nowSeconds() + 30 * 60,
   ),
   ReminderTimePreset(
-    label: 'In 1 hour',
+    text: (l10n) => l10n.remindersPreset1Hour,
     getTimestamp: () => _nowSeconds() + 60 * 60,
   ),
   ReminderTimePreset(
-    label: 'In 3 hours',
+    text: (l10n) => l10n.remindersPreset3Hours,
     getTimestamp: () => _nowSeconds() + 3 * 60 * 60,
   ),
   ReminderTimePreset(
-    label: 'Tomorrow at 9am',
+    text: (l10n) => l10n.remindersPresetTomorrow,
     getTimestamp: () => nextDayAt9am(1),
   ),
   ReminderTimePreset(
-    label: 'Next Monday at 9am',
+    text: (l10n) => l10n.remindersPresetNextMonday,
     getTimestamp: () => nextDayAt9am(daysUntilNextMonday(DateTime.now())),
   ),
 ];

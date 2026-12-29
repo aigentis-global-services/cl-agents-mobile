@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations_en.dart';
+import '../../shared/l10n/l10n.dart';
+
 /// Event kind the relay publishes, signed by itself, for each change to a
 /// channel's file tree (`KIND_CHANNEL_FILE`).
 const channelFileEventKind = 30624;
@@ -259,26 +262,21 @@ class ChannelFilesException implements Exception {
   final String? detail;
 
   /// Text for the person, never the raw server body.
-  String get message => switch (kind) {
-    ChannelFilesErrorKind.forbidden =>
-      "You don't have permission to change this channel's files.",
-    ChannelFilesErrorKind.notFound =>
-      'This channel or file no longer exists, or you are not a member.',
-    ChannelFilesErrorKind.pathExists =>
-      'A file or folder with that name already exists.',
-    ChannelFilesErrorKind.tooLarge =>
-      'That file is larger than the limit for this community.',
-    ChannelFilesErrorKind.invalidPath =>
-      "That name isn't allowed. Avoid slashes and control characters, and keep it short.",
-    ChannelFilesErrorKind.quotaExceeded =>
-      "This channel's file storage is full. Delete files to free space.",
-    ChannelFilesErrorKind.invalidBlob =>
-      "The upload didn't reach the relay. Upload the file again.",
-    ChannelFilesErrorKind.sizeMismatch =>
-      "The upload didn't finish intact. Upload the file again.",
+  String get message => localized(AppLocalizationsEn());
+
+  /// [message] in the language of [l10n].
+  String localized(AppLocalizations l10n) => switch (kind) {
+    ChannelFilesErrorKind.forbidden => l10n.channelFilesErrorForbidden,
+    ChannelFilesErrorKind.notFound => l10n.channelFilesErrorNotFound,
+    ChannelFilesErrorKind.pathExists => l10n.channelFilesErrorPathExists,
+    ChannelFilesErrorKind.tooLarge => l10n.channelFilesErrorTooLarge,
+    ChannelFilesErrorKind.invalidPath => l10n.channelFilesErrorInvalidPath,
+    ChannelFilesErrorKind.quotaExceeded => l10n.channelFilesErrorQuota,
+    ChannelFilesErrorKind.invalidBlob => l10n.channelFilesErrorInvalidBlob,
+    ChannelFilesErrorKind.sizeMismatch => l10n.channelFilesErrorSizeMismatch,
     ChannelFilesErrorKind.tooManyEntries =>
-      'That folder holds too many files to change at once. Work on smaller folders inside it.',
-    ChannelFilesErrorKind.other => "Couldn't complete that. Try again.",
+      l10n.channelFilesErrorTooManyEntries,
+    ChannelFilesErrorKind.other => l10n.channelFilesErrorOther,
   };
 
   @override

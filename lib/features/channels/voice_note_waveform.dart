@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/l10n/l10n.dart';
+
 /// Resolves bar width and spacing so a waveform occupies its full width.
 @visibleForTesting
 ({double barWidth, double gap}) voiceNoteWaveformBarLayout({
@@ -85,15 +87,21 @@ class VoiceNoteWaveform extends StatelessWidget {
             onSeek?.call((progress.clamp(0.0, 1.0) + delta).clamp(0.0, 1.0));
 
         return Semantics(
-          label: 'Voice note waveform',
+          label: context.l10n.channelsVoiceWaveform,
           slider: onSeek != null,
-          value: onSeek == null ? null : '${(progress * 100).round()} percent',
+          value: onSeek == null
+              ? null
+              : context.l10n.channelsPercentValue((progress * 100).round()),
           increasedValue: onSeek == null
               ? null
-              : '${((progress + 0.1).clamp(0.0, 1.0) * 100).round()} percent',
+              : context.l10n.channelsPercentValue(
+                  ((progress + 0.1).clamp(0.0, 1.0) * 100).round(),
+                ),
           decreasedValue: onSeek == null
               ? null
-              : '${((progress - 0.1).clamp(0.0, 1.0) * 100).round()} percent',
+              : context.l10n.channelsPercentValue(
+                  ((progress - 0.1).clamp(0.0, 1.0) * 100).round(),
+                ),
           onIncrease: onSeek == null ? null : () => adjust(0.1),
           onDecrease: onSeek == null ? null : () => adjust(-0.1),
           child: GestureDetector(

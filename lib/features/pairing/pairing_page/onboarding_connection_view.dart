@@ -50,7 +50,7 @@ class _OnboardingConnectionView extends HookWidget {
                 ? IosGlassNavigationButton(
                     key: const Key('community-link-back'),
                     icon: IosGlassNavigationIcon.back,
-                    semanticLabel: 'Back',
+                    semanticLabel: context.l10n.pairingBack,
                     foregroundColor: context.colors.onSurface,
                     onPressed: onBack,
                   )
@@ -104,10 +104,13 @@ class _OnboardingConnectionView extends HookWidget {
                                       _textProgress(progress, staggerEntrance),
                                   active: !enteringLink,
                                   maintainSize: true,
-                                  child: const _ConnectionHeading(
-                                    title: 'Connect to a community',
-                                    subtitle:
-                                        'Enter a community link or use a pairing code to continue.',
+                                  child: _ConnectionHeading(
+                                    title: context
+                                        .l10n
+                                        .pairingConnectToCommunityTitle,
+                                    subtitle: context
+                                        .l10n
+                                        .pairingConnectToCommunitySubtitle,
                                   ),
                                 ),
                                 _ConnectionMotionLayer(
@@ -117,10 +120,11 @@ class _OnboardingConnectionView extends HookWidget {
                                   ),
                                   active: enteringLink,
                                   maintainSize: true,
-                                  child: const _ConnectionHeading(
-                                    title: 'Enter a community link',
+                                  child: _ConnectionHeading(
+                                    title:
+                                        context.l10n.pairingEnterCommunityLink,
                                     subtitle:
-                                        'Paste an invite link or community address.',
+                                        context.l10n.pairingEnterLinkSubtitle,
                                   ),
                                 ),
                               ],
@@ -135,10 +139,9 @@ class _OnboardingConnectionView extends HookWidget {
                             active: !enteringLink,
                             maintainSize: true,
                             child: _OnboardingChoiceContainer(
-                              title: 'Use a pairing code',
+                              title: context.l10n.pairingUsePairingCodeTitle,
                               icon: ColmenisIcons.qrcode,
-                              subtitle:
-                                  'Paste the pairing code from your desktop app.',
+                              subtitle: context.l10n.pairingPastePairingCode,
                               onTap: onPairing,
                             ),
                           ),
@@ -166,11 +169,10 @@ class _OnboardingConnectionView extends HookWidget {
                             active: !enteringLink,
                             maintainSize: true,
                             child: _OnboardingChoiceContainer(
-                              title: 'Enter a community link',
+                              title: context.l10n.pairingEnterCommunityLink,
                               transparent: true,
                               icon: ColmenisIcons.link,
-                              subtitle:
-                                  'Join a community with its address or invite.',
+                              subtitle: context.l10n.pairingJoinWithAddress,
                               onTap: onCommunityLink,
                             ),
                           ),

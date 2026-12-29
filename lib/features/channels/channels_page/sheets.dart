@@ -4,19 +4,33 @@ const int _defaultCreateChannelTtlSeconds = 7 * 24 * 60 * 60;
 
 typedef _CreateChannelMenuOption<T> = ColmenisSettingMenuOption<T>;
 
-const _createChannelTtlOptions = [
-  _CreateChannelMenuOption(label: '30 minutes', value: 30 * 60),
-  _CreateChannelMenuOption(label: '1 hour', value: 60 * 60),
-  _CreateChannelMenuOption(label: '6 hours', value: 6 * 60 * 60),
-  _CreateChannelMenuOption(label: '12 hours', value: 12 * 60 * 60),
-  _CreateChannelMenuOption(label: '1 day', value: 24 * 60 * 60),
-  _CreateChannelMenuOption(label: '3 days', value: 3 * 24 * 60 * 60),
+List<_CreateChannelMenuOption<int>> _createChannelTtlOptions(
+  AppLocalizations l10n,
+) => [
+  _CreateChannelMenuOption(label: l10n.channelsTtlMinutes(30), value: 30 * 60),
+  _CreateChannelMenuOption(label: l10n.channelsTtlHours(1), value: 60 * 60),
+  _CreateChannelMenuOption(label: l10n.channelsTtlHours(6), value: 6 * 60 * 60),
   _CreateChannelMenuOption(
-    label: '7 days',
+    label: l10n.channelsTtlHours(12),
+    value: 12 * 60 * 60,
+  ),
+  _CreateChannelMenuOption(label: l10n.channelsTtlDays(1), value: 24 * 60 * 60),
+  _CreateChannelMenuOption(
+    label: l10n.channelsTtlDays(3),
+    value: 3 * 24 * 60 * 60,
+  ),
+  _CreateChannelMenuOption(
+    label: l10n.channelsTtlDays(7),
     value: _defaultCreateChannelTtlSeconds,
   ),
-  _CreateChannelMenuOption(label: '14 days', value: 14 * 24 * 60 * 60),
-  _CreateChannelMenuOption(label: '30 days', value: 30 * 24 * 60 * 60),
+  _CreateChannelMenuOption(
+    label: l10n.channelsTtlDays(14),
+    value: 14 * 24 * 60 * 60,
+  ),
+  _CreateChannelMenuOption(
+    label: l10n.channelsTtlDays(30),
+    value: 30 * 24 * 60 * 60,
+  ),
 ];
 
 class _CreateChannelSheet extends HookConsumerWidget {
@@ -65,9 +79,9 @@ class _CreateChannelSheet extends HookConsumerWidget {
     }
 
     return _CreationSheetLayout(
-      title: 'New channel',
+      title: context.l10n.channelsNewChannelTitle,
       actionKey: const Key('create-channel-submit'),
-      actionLabel: 'Create',
+      actionLabel: context.l10n.channelsCreate,
       busy: isSubmitting.value,
       onSubmit: canSubmit ? submit : null,
       child: Padding(
@@ -84,12 +98,14 @@ class _CreateChannelSheet extends HookConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ExcludeSemantics(
-                  child: _CreateChannelFieldLabel(label: 'Name'),
+                ExcludeSemantics(
+                  child: _CreateChannelFieldLabel(
+                    label: context.l10n.channelsNameLabel,
+                  ),
                 ),
                 const SizedBox(height: Grid.xxs),
                 _CreateChannelFieldShell(
-                  label: 'Name',
+                  label: context.l10n.channelsNameLabel,
                   child: TextField(
                     key: const Key('create-channel-name'),
                     controller: nameController,
@@ -117,21 +133,21 @@ class _CreateChannelSheet extends HookConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Grid.xs),
-                const ExcludeSemantics(
+                ExcludeSemantics(
                   child: _CreateChannelFieldLabel(
-                    label: 'Description',
+                    label: context.l10n.channelsDescriptionLabel,
                     optional: true,
                   ),
                 ),
                 const SizedBox(height: Grid.xxs),
                 _CreateChannelFieldShell(
-                  label: 'Description, optional',
+                  label: context.l10n.channelsDescriptionOptionalSemantic,
                   child: TextField(
                     key: const Key('create-channel-description'),
                     controller: descriptionController,
                     enabled: !isSubmitting.value,
                     decoration: InputDecoration(
-                      hintText: 'What this channel is for',
+                      hintText: context.l10n.channelsChannelPurposeHint,
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
@@ -159,19 +175,21 @@ class _CreateChannelSheet extends HookConsumerWidget {
                       grouped: true,
                       preserveTextInput: true,
                       trailingIcon: Icons.unfold_more,
-                      valueLabel: temporary.value ? 'Temporary' : 'Ongoing',
+                      valueLabel: temporary.value
+                          ? context.l10n.channelsChannelTypeTemporary
+                          : context.l10n.channelsChannelTypeOngoing,
                       enabled: !isSubmitting.value,
-                      label: 'Channel type',
+                      label: context.l10n.channelsChannelTypeLabel,
                       onSelected: (value) => temporary.value = value,
-                      options: const [
+                      options: [
                         _CreateChannelMenuOption(
-                          key: Key('create-channel-type-ongoing'),
-                          label: 'Ongoing',
+                          key: const Key('create-channel-type-ongoing'),
+                          label: context.l10n.channelsChannelTypeOngoing,
                           value: false,
                         ),
                         _CreateChannelMenuOption(
-                          key: Key('create-channel-type-temporary'),
-                          label: 'Temporary',
+                          key: const Key('create-channel-type-temporary'),
+                          label: context.l10n.channelsChannelTypeTemporary,
                           value: true,
                         ),
                       ],
@@ -184,11 +202,11 @@ class _CreateChannelSheet extends HookConsumerWidget {
                         trailingIcon: Icons.unfold_more,
                         controlKey: const Key('create-channel-ttl'),
                         enabled: !isSubmitting.value,
-                        label: 'Expires after',
+                        label: context.l10n.channelsExpiresAfterLabel,
                         onSelected: (value) => ttlSeconds.value = value,
-                        options: _createChannelTtlOptions,
+                        options: _createChannelTtlOptions(context.l10n),
                         value: ttlSeconds.value,
-                        valueLabel: _createChannelTtlOptions
+                        valueLabel: _createChannelTtlOptions(context.l10n)
                             .firstWhere(
                               (option) => option.value == ttlSeconds.value,
                             )
@@ -201,20 +219,20 @@ class _CreateChannelSheet extends HookConsumerWidget {
                       preserveTextInput: true,
                       trailingIcon: Icons.unfold_more,
                       valueLabel: visibility.value == 'open'
-                          ? 'Public'
-                          : 'Private',
+                          ? context.l10n.channelsVisibilityPublic
+                          : context.l10n.channelsVisibilityPrivate,
                       enabled: !isSubmitting.value,
-                      label: 'Visibility',
+                      label: context.l10n.channelsVisibilityLabel,
                       onSelected: (value) => visibility.value = value,
-                      options: const [
+                      options: [
                         _CreateChannelMenuOption(
-                          key: Key('create-channel-visibility-public'),
-                          label: 'Public',
+                          key: const Key('create-channel-visibility-public'),
+                          label: context.l10n.channelsVisibilityPublic,
                           value: 'open',
                         ),
                         _CreateChannelMenuOption(
-                          key: Key('create-channel-visibility-private'),
-                          label: 'Private',
+                          key: const Key('create-channel-visibility-private'),
+                          label: context.l10n.channelsVisibilityPrivate,
                           value: 'private',
                         ),
                       ],
@@ -257,7 +275,7 @@ class _CreateChannelFieldLabel extends StatelessWidget {
           TextSpan(text: label),
           if (optional)
             TextSpan(
-              text: '  Optional',
+              text: context.l10n.channelsOptionalSuffix,
               style: context.textTheme.labelSmall?.copyWith(
                 color: context.colors.onSurfaceVariant.withValues(alpha: 0.6),
                 fontWeight: FontWeight.w400,
@@ -451,10 +469,10 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
           );
         },
         state: {
-          'title': 'New DM',
+          'title': context.l10n.channelsNewDmTitle,
           'confirmWithCheckmark': true,
           'clearQueryOnPick': true,
-          'emptyQueryHint': 'Type a name to find people or agents.',
+          'emptyQueryHint': context.l10n.channelsTypeNameToFindPeople,
           'selectionLimit': 8,
           'completed': completedChannel.value != null,
           'query': query.value,
@@ -494,9 +512,9 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
     }
 
     return _CreationSheetLayout(
-      title: 'New DM',
+      title: context.l10n.channelsNewDmTitle,
       actionKey: const Key('new-dm-submit'),
-      actionLabel: 'Done',
+      actionLabel: context.l10n.channelsDone,
       busy: isSubmitting.value,
       onSubmit: canSubmit ? submit : null,
       child: Padding(
@@ -602,7 +620,9 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                                       decoration: InputDecoration(
                                         hintText: hasSelectedUsers
                                             ? null
-                                            : 'Search for people or agents',
+                                            : context
+                                                  .l10n
+                                                  .channelsSearchPeopleHint,
                                         border: InputBorder.none,
                                         enabledBorder: InputBorder.none,
                                         focusedBorder: InputBorder.none,
@@ -612,16 +632,17 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                                               vertical: Grid.half,
                                             ),
                                         suffixIcon: isSubmitting.value
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(
+                                            ? Padding(
+                                                padding: const EdgeInsets.all(
                                                   Grid.half,
                                                 ),
                                                 child: SizedBox.square(
                                                   dimension: 16,
                                                   child: ColmenisLoadingIndicator(
                                                     size: 16,
-                                                    semanticLabel:
-                                                        'Creating conversation',
+                                                    semanticLabel: context
+                                                        .l10n
+                                                        .channelsCreatingConversation,
                                                   ),
                                                 ),
                                               )
@@ -650,13 +671,11 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                 key: const Key('new-dm-results'),
                 builder: (context) {
                   if (selectedUsers.value.length >= 8) {
-                    return const SliverToBoxAdapter(
+                    return SliverToBoxAdapter(
                       child: SizedBox(
                         height: 96,
                         child: Center(
-                          child: Text(
-                            'DMs support up to nine people, including you.',
-                          ),
+                          child: Text(context.l10n.channelsDmLimitNote),
                         ),
                       ),
                     );
@@ -667,14 +686,17 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                         height: 96,
                         child: Center(
                           child: searching
-                              ? const ColmenisLoadingIndicator(
+                              ? ColmenisLoadingIndicator(
                                   size: 32,
-                                  semanticLabel: 'Searching people',
+                                  semanticLabel:
+                                      context.l10n.channelsSearchingPeople,
                                 )
                               : Text(
                                   query.value.trim().isEmpty
-                                      ? 'Type a name to find people or agents.'
-                                      : 'No matching people or agents.',
+                                      ? context
+                                            .l10n
+                                            .channelsTypeNameToFindPeople
+                                      : context.l10n.channelsNoMatchingPeople,
                                 ),
                         ),
                       ),
@@ -689,14 +711,16 @@ class _NewDirectMessageSheet extends HookConsumerWidget {
                           child: ListTile(
                             key: const Key('new-dm-search-error'),
                             title: Text(
-                              'Could not search community people.',
+                              context
+                                  .l10n
+                                  .channelsCouldNotSearchCommunityPeople,
                               style: context.textTheme.bodySmall?.copyWith(
                                 color: context.colors.error,
                               ),
                             ),
                             trailing: TextButton(
                               onPressed: retry,
-                              child: const Text('Retry'),
+                              child: Text(context.l10n.channelsRetry),
                             ),
                           ),
                         );
@@ -804,7 +828,7 @@ class _SelectedDmRecipientChip extends StatelessWidget {
             button: true,
             enabled: enabled,
             excludeSemantics: true,
-            label: 'Remove $label',
+            label: context.l10n.channelsRemoveNamed(label),
             child: InkWell(
               customBorder: const StadiumBorder(),
               onTap: enabled ? onDeleted : null,
@@ -880,26 +904,26 @@ class _CreationSheetLayout extends StatelessWidget {
         leading: ios
             ? IosGlassNavigationButton(
                 icon: IosGlassNavigationIcon.close,
-                semanticLabel: 'Close',
+                semanticLabel: context.l10n.channelsClose,
                 onPressed: close,
               )
             : IconButton(
-                tooltip: 'Close',
+                tooltip: context.l10n.channelsClose,
                 onPressed: close,
                 icon: const Icon(ColmenisIcons.x),
               ),
-        trailing: actionLabel == 'Done'
+        trailing: actionLabel == context.l10n.channelsDone
             ? (ios
                   ? IosGlassNavigationButton(
                       key: actionKey,
                       icon: IosGlassNavigationIcon.check,
-                      semanticLabel: 'Done',
+                      semanticLabel: context.l10n.channelsDone,
                       onPressed: onSubmit,
                       isBusy: busy,
                     )
                   : IconButton(
                       key: actionKey,
-                      tooltip: 'Done',
+                      tooltip: context.l10n.channelsDone,
                       onPressed: onSubmit,
                       icon: busy
                           ? const SizedBox.square(
@@ -920,11 +944,11 @@ class _CreationSheetLayout extends StatelessWidget {
                 key: actionKey,
                 onPressed: onSubmit,
                 child: busy
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          semanticsLabel: 'Creating',
+                          semanticsLabel: context.l10n.channelsCreating,
                         ),
                       )
                     : Text(actionLabel),

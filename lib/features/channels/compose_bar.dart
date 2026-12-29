@@ -1,7 +1,10 @@
 import 'composer_geometry.dart';
+
 import 'package:colmenis/shared/widgets/colmenis_toast.dart';
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
 import 'composer_send_origin.dart';
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
@@ -10,7 +13,9 @@ import 'dart:ui' show FlutterView;
 
 import 'package:camera/camera.dart' as camera;
 import 'package:duo_kit/duo_kit.dart';
+
 import '../../shared/widgets/duo_toolbar.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -30,6 +35,8 @@ import '../../shared/mentions/agent_identity_provider.dart';
 import '../../shared/mentions/mention_bindings.dart';
 import '../../shared/mentions/mention_rules.dart';
 import '../../shared/huddle/huddle_session.dart';
+import '../../shared/l10n/active_l10n.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/relay/relay.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_image.dart';
@@ -61,6 +68,7 @@ import 'photo_library.dart';
 import 'voice_note_attachment.dart';
 import 'voice_note_composer_recorder.dart';
 import 'voice_note_recording.dart';
+
 import 'package:colmenis/shared/crypto/event_signing.dart';
 
 part 'compose_bar/helpers.dart';

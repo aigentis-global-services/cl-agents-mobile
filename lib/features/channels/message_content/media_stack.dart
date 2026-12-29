@@ -43,7 +43,7 @@ class _MessageImageStack extends HookConsumerWidget {
     final auth = ref.watch(mediaGetAuthServiceProvider);
     final index = value.round() % items.length;
     final hasVideos = items.any((item) => item.isVideo);
-    final itemName = hasVideos ? 'Attachment' : 'Photo';
+    final kind = hasVideos ? 'video' : 'photo';
 
     void settle(double target, {bool instant = false}) {
       if (reducedMotion || instant) {
@@ -260,10 +260,12 @@ class _MessageImageStack extends HookConsumerWidget {
                     frameBuilder: (context, child, frame, synchronous) =>
                         frame != null || synchronous
                         ? child
-                        : const MediaLoadingPlaceholder(label: 'Loading image'),
-                    errorBuilder: (_, _, _) => const _MediaPreviewFallback(
+                        : MediaLoadingPlaceholder(
+                            label: context.l10n.channelsLoadingImage,
+                          ),
+                    errorBuilder: (_, _, _) => _MediaPreviewFallback(
                       icon: ColmenisIcons.imageOff,
-                      label: 'Image unavailable',
+                      label: context.l10n.channelsImageUnavailable,
                     ),
                   );
             if (item.isVideo) {
@@ -318,18 +320,30 @@ class _MessageImageStack extends HookConsumerWidget {
               key: const ValueKey('message-media-stack-semantics'),
               button: true,
               label: items[index].semanticLabel,
-              hint: hasVideos ? 'Open media gallery' : 'Open photo gallery',
+              hint: hasVideos
+                  ? context.l10n.channelsOpenMediaGallery
+                  : context.l10n.channelsOpenPhotoGallery,
               customSemanticsActions: _stackTuningEnabled && showTuningControl
                   ? {
                       CustomSemanticsAction(label: 'Tune stack'): () =>
                           _openStackTuning(context, items, mirrored),
                     }
                   : null,
-              value: '$itemName ${index + 1} of ${items.length}',
-              increasedValue:
-                  '$itemName ${(index + 1) % items.length + 1} of ${items.length}',
-              decreasedValue:
-                  '$itemName ${(index - 1) % items.length + 1} of ${items.length}',
+              value: context.l10n.channelsAttachmentPosition(
+                kind,
+                index + 1,
+                items.length,
+              ),
+              increasedValue: context.l10n.channelsAttachmentPosition(
+                kind,
+                (index + 1) % items.length + 1,
+                items.length,
+              ),
+              decreasedValue: context.l10n.channelsAttachmentPosition(
+                kind,
+                (index - 1) % items.length + 1,
+                items.length,
+              ),
               onTap: open,
               onIncrease: () => settle(position.value.roundToDouble() + 1),
               onDecrease: () => settle(position.value.roundToDouble() - 1),

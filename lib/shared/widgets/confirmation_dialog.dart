@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/theme.dart';
 import 'modal_presentation.dart';
+import '../l10n/l10n.dart';
 
 /// Confirms a destructive action using a UIKit alert on iOS.
 /// Returns true only when the person explicitly chooses the destructive action.
@@ -36,7 +37,7 @@ Future<bool> showConfirmation({
           'title': title,
           'message': message,
           'confirmLabel': confirmLabel,
-          'cancelLabel': 'Cancel',
+          'cancelLabel': context.l10n.commonCancel,
           'destructive': destructive,
           'dark': context.theme.brightness == Brightness.dark,
         }) ==
@@ -50,7 +51,7 @@ Future<bool> showConfirmation({
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),

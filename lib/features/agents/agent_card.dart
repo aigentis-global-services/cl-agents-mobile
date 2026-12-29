@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../shared/animated_avatar.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/avatar_shape.dart';
 import '../../shared/widgets/avatar_image.dart';
@@ -37,6 +38,7 @@ class AgentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final animation = parseAnimatedAvatarUrl(imageUrl);
     final poster = animation?.posterUrl ?? imageUrl;
     final fallback = Center(
@@ -114,9 +116,9 @@ class AgentCard extends StatelessWidget {
                           container: true,
                           button: true,
                           label: [
-                            'Open $name',
+                            l10n.agentsCardOpen(name),
                             if (subtitle != null) subtitle,
-                            if (isBestie) 'Your Bestie',
+                            if (isBestie) l10n.agentsBestieYours,
                           ].join(', '),
                           onTap: onOpen,
                           child: ExcludeSemantics(

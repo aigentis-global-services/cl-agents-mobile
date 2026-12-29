@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import '../../shared/l10n/active_l10n.dart';
+
 import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
@@ -239,7 +242,7 @@ class RelayCommunityInviteActions implements CommunityInviteActions {
     try {
       decoded = jsonDecode(response.body);
     } on FormatException {
-      throw Exception('Relay returned an invalid invite response');
+      throw Exception(activeL10n.invitesInvalidResponse);
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final rawMessage = decoded is Map<String, dynamic>
@@ -249,7 +252,7 @@ class RelayCommunityInviteActions implements CommunityInviteActions {
       throw Exception(message ?? 'HTTP ${response.statusCode}');
     }
     if (decoded is! Map<String, dynamic>) {
-      throw Exception('Relay returned an invalid invite response');
+      throw Exception(activeL10n.invitesInvalidResponse);
     }
     return MintedCommunityInvite.fromJson(decoded);
   }

@@ -71,11 +71,11 @@ class _QrScannerCamera extends HookWidget {
           errorBuilder: (context, error) {
             final message = switch (error.errorCode) {
               MobileScannerErrorCode.permissionDenied =>
-                'Camera permission is required to scan QR codes.\n\n'
-                    'Please grant camera access in your device settings.',
-              _ =>
-                'Could not start camera: '
-                    "${error.errorDetails?.message ?? 'unknown error'}",
+                context.l10n.pairingCameraPermission,
+              _ => context.l10n.pairingCameraStartFailed(
+                error.errorDetails?.message ??
+                    context.l10n.pairingCameraUnknownError,
+              ),
             };
             return ColoredBox(
               color: Colors.black,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../shared/me/me_assistants.dart';
@@ -31,12 +34,12 @@ class MeAssistantPickerSheet extends ConsumerWidget {
         child: assistants.hasError
             ? TextButton(
                 onPressed: () => ref.invalidate(meAssistantsProvider),
-                child: const Text('Retry loading agents'),
+                child: Text(context.l10n.channelsMeRetryLoadingAgents),
               )
             : Padding(
                 padding: const EdgeInsets.all(Grid.gutter),
-                child: const CircularProgressIndicator(
-                  semanticsLabel: 'Loading agents',
+                child: CircularProgressIndicator(
+                  semanticsLabel: context.l10n.channelsMeLoadingAgents,
                 ),
               ),
       ),

@@ -44,9 +44,8 @@ class _NotificationsSection extends ConsumerWidget {
         if (setup.hasError)
           AppListRow(
             key: const ValueKey('push-setup-retry'),
-            title: 'Notification setup failed',
-            subtitle:
-                'You can keep using Colmenis. Tap to retry notifications.',
+            title: context.l10n.settingsNotificationSetupFailed,
+            subtitle: context.l10n.settingsNotificationSetupRetry,
             onTap: () => retryColmenisPushSetup(ref),
           ),
         MergeSemantics(
@@ -56,7 +55,7 @@ class _NotificationsSection extends ConsumerWidget {
             children: [
               AppListRow(
                 key: const ValueKey('push-notifications-enabled'),
-                title: 'Notifications',
+                title: context.l10n.settingsNotificationsTitle,
                 // Reserve horizontal room without letting the switch's 48dp
                 // layout height expand this single-line row.
                 trailing: const SizedBox(width: 60),

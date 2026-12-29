@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -19,7 +21,7 @@ import 'channel_files_api.dart';
 import 'channel_files_provider.dart';
 
 /// Shown on a channel whose files its agents may search (ADR D88).
-const knowledgeActiveLabel = 'Conocimiento activo';
+const knowledgeActiveLabel = 'Knowledge active';
 
 /// Opens the Files screen of [channel].
 Future<void> showChannelFilesPage(BuildContext context, Channel channel) =>
@@ -77,10 +79,10 @@ class ChannelFilesPage extends HookConsumerWidget {
     Future<void> newFolder() => run(() async {
       final name = await _promptText(
         context,
-        title: 'New folder',
-        label: 'Folder name',
-        confirmLabel: 'Create',
-        validate: validateSegment,
+        title: context.l10n.channelFilesNewFolder,
+        label: context.l10n.channelFilesFolderName,
+        confirmLabel: context.l10n.channelFilesCreate,
+        validate: (value) => validateSegment(value, context.l10n),
       );
       if (name == null) return;
       await controller.createFolder(
@@ -91,11 +93,11 @@ class ChannelFilesPage extends HookConsumerWidget {
     Future<void> rename(ChannelFileEntry entry) => run(() async {
       final target = await _promptText(
         context,
-        title: 'Rename or move',
-        label: 'Path',
+        title: context.l10n.channelFilesRenameOrMove,
+        label: context.l10n.channelFilesPath,
         initial: entry.path,
-        confirmLabel: 'Save',
-        validate: (value) => validatePath(normalizePath(value)),
+        confirmLabel: context.l10n.channelFilesSave,
+        validate: (value) => validatePath(normalizePath(value), context.l10n),
       );
       if (target == null) return;
       final next = normalizePath(target);
@@ -106,11 +108,13 @@ class ChannelFilesPage extends HookConsumerWidget {
     Future<void> remove(ChannelFileEntry entry) => run(() async {
       final confirmed = await showDestructiveConfirmation(
         context: context,
-        title: entry.folder ? 'Delete folder?' : 'Delete file?',
+        title: entry.folder
+            ? context.l10n.channelFilesDeleteFolderTitle
+            : context.l10n.channelFilesDeleteFileTitle,
         message: entry.folder
-            ? '"${entry.name}" and everything in it will be deleted.'
-            : '"${entry.name}" will be deleted.',
-        confirmLabel: 'Delete',
+            ? context.l10n.channelFilesDeleteFolderMessage(entry.name)
+            : context.l10n.channelFilesDeleteFileMessage(entry.name),
+        confirmLabel: context.l10n.channelFilesDelete,
       );
       if (!confirmed) return;
       await controller.delete(entry.path);
@@ -132,13 +136,15 @@ class ChannelFilesPage extends HookConsumerWidget {
         ref.watch(channelFilesSupportedProvider).asData?.value ?? true;
     if (!supported) {
       return Scaffold(
-        appBar: AppBar(title: Text('Files · #${channel.name}')),
+        appBar: AppBar(
+          title: Text(context.l10n.channelFilesScreenTitle(channel.name)),
+        ),
         body: Center(
           key: const ValueKey('channel-files-unsupported'),
           child: Padding(
             padding: const EdgeInsets.all(Grid.gutter * 2),
             child: Text(
-              "This community's relay doesn't support channel files yet.",
+              context.l10n.channelFilesUnsupported,
               textAlign: TextAlign.center,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colors.onSurfaceVariant,
@@ -158,12 +164,12 @@ class ChannelFilesPage extends HookConsumerWidget {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Files · #${channel.name}'),
+          title: Text(context.l10n.channelFilesScreenTitle(channel.name)),
           actions: [
             if (permissions.canWrite)
               IconButton(
                 key: const ValueKey('channel-files-new-folder'),
-                tooltip: 'New folder',
+                tooltip: context.l10n.channelFilesNewFolder,
                 icon: const Icon(ColmenisIcons.folderPlus),
                 onPressed: newFolder,
               ),
@@ -174,7 +180,7 @@ class ChannelFilesPage extends HookConsumerWidget {
                 key: const ValueKey('channel-files-upload'),
                 onPressed: state.uploading > 0 ? null : upload,
                 icon: const Icon(ColmenisIcons.plus),
-                label: const Text('Upload'),
+                label: Text(context.l10n.channelFilesUpload),
               )
             : null,
         body: Column(
@@ -244,10 +250,13 @@ class ChannelFilesPage extends HookConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(error.message, textAlign: TextAlign.center),
+              Text(error.localized(context.l10n), textAlign: TextAlign.center),
               const SizedBox(height: Grid.xs),
               if (error.kind != ChannelFilesErrorKind.notFound)
-                TextButton(onPressed: onRefresh, child: const Text('Retry')),
+                TextButton(
+                  onPressed: onRefresh,
+                  child: Text(context.l10n.channelFilesRetry),
+                ),
             ],
           ),
         ),
@@ -263,8 +272,8 @@ class ChannelFilesPage extends HookConsumerWidget {
                   child: Text(
                     key: const ValueKey('channel-files-empty'),
                     permissions.canWrite
-                        ? 'No files here yet. Upload a file or create a folder.'
-                        : 'No files here yet.',
+                        ? context.l10n.channelFilesEmptyCanWrite
+                        : context.l10n.channelFilesEmpty,
                     textAlign: TextAlign.center,
                     style: context.textTheme.bodyMedium?.copyWith(
                       color: context.colors.onSurfaceVariant,
@@ -306,8 +315,8 @@ class ChannelFilesPage extends HookConsumerWidget {
 
   void _report(BuildContext context, Object error) {
     final message = error is ChannelFilesException
-        ? error.message
-        : "Couldn't complete that. Try again.";
+        ? error.localized(context.l10n)
+        : context.l10n.channelFilesErrorOther;
     showColmenisToast(context, message, kind: ToastKind.error);
   }
 }
@@ -333,7 +342,7 @@ class _KnowledgeBadge extends StatelessWidget {
             size: 16,
             color: context.colors.primary,
           ),
-          label: const Text(knowledgeActiveLabel),
+          label: Text(context.l10n.channelFilesKnowledgeActive),
         ),
       ),
     );
@@ -355,8 +364,8 @@ class _ReadOnlyNote extends StatelessWidget {
       ),
       child: Text(
         archived
-            ? 'This channel is archived. Its files are read-only.'
-            : 'You can view and download files. Uploading is not available to you.',
+            ? context.l10n.channelFilesReadOnlyArchived
+            : context.l10n.channelFilesReadOnlyNoUpload,
         style: context.textTheme.bodySmall?.copyWith(
           color: context.colors.onSurfaceVariant,
         ),
@@ -383,16 +392,13 @@ class _SettingsCard extends StatelessWidget {
       children: [
         SwitchListTile(
           key: const ValueKey('channel-files-knowledge-switch'),
-          title: const Text('Channel knowledge'),
-          subtitle: const Text(
-            "Let this channel's agents search its files. Files are indexed "
-            'automatically.',
-          ),
+          title: Text(context.l10n.channelFilesKnowledgeTitle),
+          subtitle: Text(context.l10n.channelFilesKnowledgeSubtitle),
           value: settings.knowledge,
           onChanged: onKnowledge,
         ),
         ListTile(
-          title: const Text('Who can upload'),
+          title: Text(context.l10n.channelFilesWhoCanUpload),
           trailing: DropdownButton<String>(
             key: const ValueKey('channel-files-write-select'),
             value: settings.filesWrite,
@@ -401,9 +407,15 @@ class _SettingsCard extends StatelessWidget {
                 onFilesWrite(value);
               }
             },
-            items: const [
-              DropdownMenuItem(value: 'members', child: Text('Members')),
-              DropdownMenuItem(value: 'admins', child: Text('Admins only')),
+            items: [
+              DropdownMenuItem(
+                value: 'members',
+                child: Text(context.l10n.channelFilesWriteMembers),
+              ),
+              DropdownMenuItem(
+                value: 'admins',
+                child: Text(context.l10n.channelFilesWriteAdmins),
+              ),
             ],
           ),
         ),
@@ -421,7 +433,10 @@ class _Breadcrumbs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crumbs = breadcrumbsFor(folder);
+    final crumbs = breadcrumbsFor(
+      folder,
+      rootLabel: context.l10n.channelFilesTitle,
+    );
     return SingleChildScrollView(
       key: const ValueKey('channel-files-breadcrumbs'),
       scrollDirection: Axis.horizontal,
@@ -505,19 +520,19 @@ class _EntryTile extends StatelessWidget {
               },
               itemBuilder: (_) => [
                 if (!entry.folder)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _EntryAction.open,
-                    child: Text('Download / open'),
+                    child: Text(context.l10n.channelFilesDownloadOpen),
                   ),
                 if (canEdit)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _EntryAction.rename,
-                    child: Text('Rename or move'),
+                    child: Text(context.l10n.channelFilesRenameOrMove),
                   ),
                 if (canDelete)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _EntryAction.delete,
-                    child: Text('Delete'),
+                    child: Text(context.l10n.channelFilesDelete),
                   ),
               ],
             ),
@@ -538,13 +553,28 @@ class FileIndexBadge extends StatelessWidget {
     final state = entry.indexState;
     if (state == FileIndexState.off) return const SizedBox.shrink();
     final (label, color) = switch (state) {
-      FileIndexState.pending => ('Pending', context.colors.onSurfaceVariant),
-      FileIndexState.indexing => ('Indexing', context.colors.primary),
-      FileIndexState.indexed => ('Indexed', context.colors.primary),
-      FileIndexState.failed => ('Failed', context.colors.error),
-      FileIndexState.tooLarge => ('Too large', context.colors.error),
+      FileIndexState.pending => (
+        context.l10n.channelFilesIndexPending,
+        context.colors.onSurfaceVariant,
+      ),
+      FileIndexState.indexing => (
+        context.l10n.channelFilesIndexIndexing,
+        context.colors.primary,
+      ),
+      FileIndexState.indexed => (
+        context.l10n.channelFilesIndexIndexed,
+        context.colors.primary,
+      ),
+      FileIndexState.failed => (
+        context.l10n.channelFilesIndexFailed,
+        context.colors.error,
+      ),
+      FileIndexState.tooLarge => (
+        context.l10n.channelFilesIndexTooLarge,
+        context.colors.error,
+      ),
       FileIndexState.unsupported => (
-        'Not searchable',
+        context.l10n.channelFilesIndexUnsupported,
         context.colors.onSurfaceVariant,
       ),
       FileIndexState.off => ('', context.colors.onSurfaceVariant),
@@ -628,7 +658,7 @@ class _PromptDialog extends HookWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.channelFilesCancel),
         ),
         FilledButton(
           key: const ValueKey('channel-files-prompt-confirm'),

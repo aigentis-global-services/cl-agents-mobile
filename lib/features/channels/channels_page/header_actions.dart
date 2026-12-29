@@ -13,7 +13,7 @@ class _ChannelHeaderActions extends StatelessWidget {
         _surface(
           context,
           IconButton(
-            tooltip: 'Search',
+            tooltip: context.l10n.channelsSearch,
             icon: const Icon(ColmenisIcons.search300),
             onPressed: onSearch,
           ),
@@ -23,7 +23,7 @@ class _ChannelHeaderActions extends StatelessWidget {
       _surface(
         context,
         IconButton(
-          tooltip: 'Create',
+          tooltip: context.l10n.channelsCreate,
           icon: const Icon(ColmenisIcons.plus),
           onPressed: onCreate,
         ),

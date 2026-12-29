@@ -982,12 +982,13 @@ class _MessageList extends HookConsumerWidget {
                   );
                 }
                 if (index >= displayEntries.length) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.symmetric(vertical: Grid.xs),
                     child: Center(
                       child: ColmenisLoadingIndicator(
                         size: 24,
-                        semanticLabel: 'Loading older messages',
+                        semanticLabel:
+                            context.l10n.channelsLoadingOlderMessages,
                       ),
                     ),
                   );

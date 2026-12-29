@@ -109,16 +109,16 @@ class MessagePreview extends HookConsumerWidget {
                 baseline: TextBaseline.alphabetic,
                 child: _TokenPill(
                   icon: ColmenisIcons.hash,
-                  semanticLabel: 'Channel $name',
+                  semanticLabel: context.l10n.channelsChannelNamed(name),
                   text: name,
                   textStyle: style?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
               PreviewMedia(:final kind) => TextSpan(
                 text: switch (kind) {
-                  MessageMediaKind.image => 'Image',
-                  MessageMediaKind.video => 'Video',
-                  MessageMediaKind.audio => 'Audio',
+                  MessageMediaKind.image => context.l10n.channelsMediaImage,
+                  MessageMediaKind.video => context.l10n.channelsMediaVideo,
+                  MessageMediaKind.audio => context.l10n.channelsMediaAudio,
                 },
                 style: mutedStyle,
               ),

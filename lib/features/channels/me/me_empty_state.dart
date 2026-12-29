@@ -15,7 +15,7 @@ class _MeEmptyState extends StatelessWidget {
         backgroundColor: ios ? Colors.transparent : context.controlSurface,
         minimumSize: const Size(112, 48),
       ),
-      child: const Text('New chat'),
+      child: Text(context.l10n.channelsMeNewChat),
     );
     return Padding(
       padding: const EdgeInsets.all(Grid.gutter),
@@ -33,7 +33,7 @@ class _MeEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: Grid.gutter),
           Text(
-            'A place to work with your agents',
+            context.l10n.channelsMePlaceToWork,
             style: context.textTheme.bodyMedium?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),

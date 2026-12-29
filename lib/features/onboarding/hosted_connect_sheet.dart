@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/hosted/hosted_flow.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/hosted/hosted_environment.dart';
 import '../../shared/widgets/onboarding_step_page.dart';
 import '../../shared/widgets/bee_loading_mark.dart';
@@ -36,14 +37,14 @@ class HostedConnectSheet extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     useListenable(flow);
+    final l10n = context.l10n;
     final stage = presentedStage ?? flow.stage;
     final showLinkedIdentity = useState(false);
     Future<void> importIdentity() async {
       Future<void>? pendingImport;
       Future<void> save(String nsec) =>
           pendingImport = flow.importIdentity(nsec);
-      const mismatch =
-          'This key doesn’t match the identity linked to your Builderlab account.';
+      final mismatch = l10n.authIdentityMismatch;
       if (fullScreen) {
         await Navigator.of(context).push<bool>(
           CupertinoPageRoute(
@@ -80,50 +81,41 @@ class HostedConnectSheet extends HookConsumerWidget {
     );
     final working = stage == HostedFlowStage.working;
     final message = switch (stage) {
-      HostedFlowStage.idle => 'Continue connecting your account.',
+      HostedFlowStage.idle => l10n.onboardingConnectContinue,
       HostedFlowStage.working =>
         flow.addingCommunityName == null
-            ? 'Securing your account and finding communities…'
-            : 'Adding ${flow.addingCommunityName}…',
+            ? l10n.onboardingConnectSecuring
+            : l10n.onboardingConnectAdding(flow.addingCommunityName!),
       HostedFlowStage.setupIdentity =>
         flow.requiredIdentityPubkey == null
             ? flow.canCreateIdentity
-                  ? 'Create a new Colmenis identity, or import the identity you already use.'
-                  : 'Bring your existing Colmenis identity from your other device.'
-            : 'Your identity hasn’t been backed up yet. Bring it from your other device to keep using the same Colmenis account.',
+                  ? l10n.onboardingConnectCreateOrImportBody
+                  : l10n.onboardingConnectImportBody
+            : l10n.onboardingConnectNoBackupBody,
       HostedFlowStage.confirmBackup =>
         flow.bindingOnly
-            ? 'Link this identity to the receiving Builderlab account? '
-                  'This app cannot change the linked identity later. '
-                  'No backup is uploaded by this browser handoff. '
-                  'Cancelling stops setup; it does not undo any earlier linking.'
-            : 'Allow Builderlab to link this identity to your account and upload '
-                  'an encrypted copy of your secret key (nsec) to '
-                  '${HostedEnvironment.origin.host}? Builderlab can decrypt this backup. '
-                  'Anyone signed in to this account can recover the key and use your '
-                  'identity, including on self-hosted relays. '
-                  'This app cannot change the linked identity later. '
-                  'Joining requires a backup. Cancelling stops setup; it does not undo '
-                  'any earlier linking or upload, including an upload whose confirmation was lost.',
-      HostedFlowStage.chooseCommunities => 'Select a community',
-      HostedFlowStage.communityConflict =>
-        '${flow.addingCommunityName} is already saved with a different identity. '
-            'Keep that identity and skip this addition, or return to your choices?',
+            ? l10n.onboardingConnectLinkBody
+            : l10n.onboardingConnectBackupBody(HostedEnvironment.origin.host),
+      HostedFlowStage.chooseCommunities =>
+        l10n.onboardingConnectSelectCommunity,
+      HostedFlowStage.communityConflict => l10n.onboardingConnectConflictBody(
+        flow.addingCommunityName ?? '',
+      ),
       HostedFlowStage.chooseIdentity =>
         flow.identityChoices.where((choice) => choice.fromCloud).length > 1
-            ? 'Choose a backed-up identity to connect to Builderlab. Your other backups and saved community keys will be kept. This app cannot change the selected Builderlab identity later.'
+            ? l10n.onboardingConnectChooseCloudManyBody
             : flow.identityChoices.any((choice) => choice.fromCloud)
-            ? 'Use your Builderlab identity on this device? It differs from your saved community identities. Those keys and your cloud backups will be kept. This app cannot change the selected Builderlab identity later.'
-            : 'Choose the identity to connect to Builderlab${flow.canCreateIdentity ? ', or create a new one' : ''}. It will be bound to your account and backed up. Existing keys will be kept. This app cannot change the selected Builderlab identity later.',
-      HostedFlowStage.profile =>
-        'What should people in this community call you? You can add a photo in Settings.',
-      HostedFlowStage.acceptPolicy =>
-        'Review this community’s terms and privacy policy before joining.',
-      HostedFlowStage.signIn => 'Complete sign-in in your browser.',
+            ? l10n.onboardingConnectChooseCloudOneBody
+            : flow.canCreateIdentity
+            ? l10n.onboardingConnectChooseOrCreateBody
+            : l10n.onboardingConnectChooseBody,
+      HostedFlowStage.profile => l10n.onboardingConnectProfileBody,
+      HostedFlowStage.acceptPolicy => l10n.onboardingConnectPolicyBody,
+      HostedFlowStage.signIn => l10n.onboardingConnectSignInBody,
       HostedFlowStage.browserReturned =>
-        'Continue setup in your browser. Open your community in Colmenis when it is ready.',
-      HostedFlowStage.complete => 'Your community is ready.',
-      HostedFlowStage.blocked => hostedFlowProblemMessage(flow.problem),
+        l10n.onboardingConnectBrowserReturnedBody,
+      HostedFlowStage.complete => l10n.onboardingConnectComplete,
+      HostedFlowStage.blocked => hostedFlowProblemMessage(l10n, flow.problem),
     };
     if (fullScreen && stage == HostedFlowStage.chooseCommunities) {
       return HostedCommunitySelection(
@@ -149,9 +141,9 @@ class HostedConnectSheet extends HookConsumerWidget {
         Text(
           flow.requiredIdentityPubkey == null
               ? flow.canCreateIdentity
-                    ? 'Create or import a Colmenis identity'
-                    : 'Import your Colmenis identity'
-              : 'Bring your identity with you',
+                    ? l10n.onboardingConnectCreateOrImportTitle
+                    : l10n.onboardingConnectImportTitle
+              : l10n.onboardingConnectBringIdentityTitle,
           style: context.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -163,8 +155,10 @@ class HostedConnectSheet extends HookConsumerWidget {
       if (stage == HostedFlowStage.confirmBackup) ...[
         Text(
           flow.backupAccountEmail == null
-              ? 'We couldn’t identify the receiving account. Sign out and sign in again before continuing.'
-              : 'Receiving account: ${flow.backupAccountEmail}',
+              ? l10n.onboardingConnectNoReceivingAccount
+              : l10n.onboardingConnectReceivingAccount(
+                  flow.backupAccountEmail!,
+                ),
           style: context.textTheme.bodyLarge,
         ),
         const SizedBox(height: Grid.twelve),
@@ -177,18 +171,20 @@ class HostedConnectSheet extends HookConsumerWidget {
           style: actionStyle,
           onPressed: flow.confirmBackup,
           child: Text(
-            flow.bindingOnly ? 'Link and continue' : 'Back up and continue',
+            flow.bindingOnly
+                ? l10n.onboardingConnectLinkAndContinue
+                : l10n.onboardingConnectBackUpAndContinue,
           ),
         ),
         TextButton(
           style: actionStyle,
           onPressed: () => flow.leave(),
-          child: const Text('Cancel setup'),
+          child: Text(l10n.onboardingConnectCancelSetup),
         ),
         TextButton(
           style: actionStyle,
           onPressed: flow.signOutAccount,
-          child: const Text('Sign out'),
+          child: Text(l10n.authSignOut),
         ),
       ],
       for (final choice in flow.identityChoices)
@@ -211,14 +207,14 @@ class HostedConnectSheet extends HookConsumerWidget {
         FilledButton(
           style: actionStyle,
           onPressed: flow.createIdentity,
-          child: const Text('Create a new identity'),
+          child: Text(l10n.onboardingConnectCreateNewIdentity),
         ),
       if (stage == HostedFlowStage.setupIdentity) ...[
         if (flow.canCreateIdentity) ...[
           FilledButton(
             style: actionStyle,
             onPressed: flow.createIdentity,
-            child: const Text('Create my Colmenis identity'),
+            child: Text(l10n.onboardingConnectCreateMyIdentity),
           ),
           const SizedBox(height: Grid.xxs),
         ],
@@ -228,13 +224,13 @@ class HostedConnectSheet extends HookConsumerWidget {
             foregroundColor: WidgetStatePropertyAll(context.colors.onPrimary),
           ),
           onPressed: importIdentity,
-          child: const Text('Import existing identity'),
+          child: Text(l10n.onboardingConnectImportExisting),
         ),
         const SizedBox(height: Grid.twelve),
         Text(
           flow.bindingOnly
-              ? 'This links the identity to your Builderlab account. This app cannot change it later. No backup is uploaded by this browser handoff.'
-              : 'New identities are linked to your Builderlab account and backed up automatically. This app cannot change the linked identity later. Existing keys require confirmation before backup.',
+              ? l10n.onboardingConnectLinkNote
+              : l10n.onboardingConnectNewIdentityNote,
           textAlign: TextAlign.center,
           style: context.textTheme.bodySmall,
         ),
@@ -245,8 +241,8 @@ class HostedConnectSheet extends HookConsumerWidget {
                 showLinkedIdentity.value = !showLinkedIdentity.value,
             child: Text(
               showLinkedIdentity.value
-                  ? 'Hide linked identity'
-                  : 'View linked identity',
+                  ? l10n.onboardingConnectHideLinked
+                  : l10n.onboardingConnectViewLinked,
             ),
           ),
           if (showLinkedIdentity.value)
@@ -270,30 +266,30 @@ class HostedConnectSheet extends HookConsumerWidget {
       if (stage == HostedFlowStage.communityConflict)
         FilledButton(
           onPressed: flow.skipConflictingCommunity,
-          child: const Text('Keep saved identity and skip'),
+          child: Text(l10n.onboardingConnectKeepSavedSkip),
         ),
       if (flow.canChooseDifferentIdentity)
         FilledButton(
           onPressed: flow.chooseDifferentIdentity,
-          child: const Text('Choose a different identity'),
+          child: Text(l10n.onboardingConnectChooseDifferent),
         ),
       if (flow.canSkipFailedCommunity)
         TextButton(
           onPressed: flow.skipFailedCommunity,
-          child: const Text('Skip this community'),
+          child: Text(l10n.onboardingConnectSkipCommunity),
         ),
       if (flow.canChangeCommunities)
         TextButton(
           onPressed: flow.backToCommunityChoices,
-          child: const Text('Back to choices'),
+          child: Text(l10n.onboardingConnectBackToChoices),
         ),
       if ((stage == HostedFlowStage.blocked ||
               stage == HostedFlowStage.communityConflict) &&
           flow.addedCommunityCount > 0)
         Text(
-          '${flow.addedCommunityCount} '
-          '${flow.addedCommunityCount == 1 ? "community" : "communities"} added and kept.'
-          '${flow.canRetry && stage == HostedFlowStage.blocked ? " Retry continues the remaining additions." : ""}',
+          flow.canRetry && stage == HostedFlowStage.blocked
+              ? l10n.onboardingConnectAddedKeptRetry(flow.addedCommunityCount)
+              : l10n.onboardingConnectAddedKept(flow.addedCommunityCount),
         ),
       if (working && !fullScreen) const Center(child: BeeLoadingMark()),
       if (!working &&
@@ -310,7 +306,9 @@ class HostedConnectSheet extends HookConsumerWidget {
         FilledButton(
           onPressed: flow.retry,
           child: Text(
-            stage == HostedFlowStage.signIn ? 'Start login again' : 'Try again',
+            stage == HostedFlowStage.signIn
+                ? l10n.onboardingConnectStartLoginAgain
+                : l10n.authTryAgain,
           ),
         ),
     ];
@@ -328,23 +326,27 @@ class HostedConnectSheet extends HookConsumerWidget {
       HostedFlowStage.setupIdentity =>
         flow.requiredIdentityPubkey == null
             ? flow.canCreateIdentity
-                  ? 'Create or import a Colmenis identity'
-                  : 'Import your Colmenis identity'
-            : 'Bring your identity with you',
+                  ? l10n.onboardingConnectCreateOrImportTitle
+                  : l10n.onboardingConnectImportTitle
+            : l10n.onboardingConnectBringIdentityTitle,
       HostedFlowStage.confirmBackup =>
-        flow.bindingOnly ? 'Link your identity?' : 'Back up your secret key?',
-      HostedFlowStage.chooseIdentity => 'Choose your identity',
+        flow.bindingOnly
+            ? l10n.onboardingConnectLinkTitle
+            : l10n.onboardingConnectBackUpTitle,
+      HostedFlowStage.chooseIdentity =>
+        l10n.onboardingConnectChooseIdentityTitle,
       HostedFlowStage.working =>
         flow.addingCommunityName == null
-            ? 'Getting ready…'
-            : 'Joining your community',
+            ? l10n.onboardingConnectGettingReady
+            : l10n.onboardingConnectJoining,
       HostedFlowStage.blocked =>
         flow.failedCommunityName == null
-            ? 'Let’s try that again'
-            : 'Couldn’t open ${flow.failedCommunityName}',
-      HostedFlowStage.communityConflict => 'Keep your saved identity',
-      HostedFlowStage.browserReturned => 'Continue in your browser',
-      _ => 'Connect to Builderlab',
+            ? l10n.onboardingConnectTryAgainTitle
+            : l10n.onboardingConnectCouldntOpen(flow.failedCommunityName!),
+      HostedFlowStage.communityConflict => l10n.onboardingConnectKeepSavedTitle,
+      HostedFlowStage.browserReturned =>
+        l10n.onboardingConnectContinueBrowserTitle,
+      _ => l10n.onboardingConnectTitle,
     };
     if (working) return OnboardingLoadingPage(title: title, onCancel: onBack);
     bool isAction(Widget widget) => widget is ButtonStyleButton;

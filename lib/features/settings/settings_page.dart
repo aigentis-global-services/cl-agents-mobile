@@ -20,6 +20,7 @@ import '../../shared/identity_transfer/nsec_export_sheet.dart';
 import '../../shared/l10n/l10n.dart';
 import '../../shared/l10n/locale_provider.dart';
 import '../../shared/clipboard_utils.dart';
+import '../../shared/hosted/account_locale.dart';
 import '../../shared/hosted/hosted_environment.dart';
 import '../../shared/hosted/sign_out.dart';
 import '../../shared/push/push_relay_capability_provider.dart';
@@ -93,9 +94,9 @@ class SettingsPage extends HookConsumerWidget {
     final languageVisible = ref.watch(spanishLocalizationEnabledProvider);
 
     final sections = <(String, Widget)>[
-      ('Status', _StatusSection(onSetStatus: onSetStatus)),
+      (l10n.settingsStatusTitle, _StatusSection(onSetStatus: onSetStatus)),
       (
-        'Profile',
+        l10n.settingsProfileTitle,
         _ProfileSection(
           profileEditPageBuilder: profileEditPageBuilder,
           onEditDisplayName: onEditDisplayName,
@@ -103,9 +104,9 @@ class SettingsPage extends HookConsumerWidget {
         ),
       ),
       if (_notificationsVisible(ref))
-        ('Notifications', const _NotificationsSection()),
+        (l10n.settingsNotificationsTitle, const _NotificationsSection()),
       (
-        'Connection',
+        l10n.settingsConnectionTitle,
         _ConnectionSection(
           identityRecoveryPageBuilder: identityRecoveryPageBuilder,
         ),
@@ -113,7 +114,7 @@ class SettingsPage extends HookConsumerWidget {
       if (languageVisible)
         (l10n.settingsLanguageTitle, const _LanguageSection(showHeader: false)),
       if (HostedEnvironment.enabled)
-        ('Account', const _BuilderlabAccountSection()),
+        (l10n.settingsAccountTitle, const _BuilderlabAccountSection()),
     ];
     Widget detail(String name, Widget section) => Builder(
       builder: (detailContext) => FrostedScaffold(
@@ -143,9 +144,10 @@ class SettingsPage extends HookConsumerWidget {
       () {
         if (wide &&
             (controller.selectedId == null ||
-                (controller.selectedId == 'Notifications' &&
+                (controller.selectedId == l10n.settingsNotificationsTitle &&
                     !sections.any(
-                      (section) => section.$1 == 'Notifications',
+                      (section) =>
+                          section.$1 == l10n.settingsNotificationsTitle,
                     )))) {
           final section = sections.first;
           controller.open(
@@ -168,7 +170,7 @@ class SettingsPage extends HookConsumerWidget {
       data: utilitySurfaceThemeData(Theme.of(context)),
       child: AdaptiveConversationDestination(
         preferredListWidth: avatarFirst ? 375 : null,
-        emptyLabel: 'Select a setting',
+        emptyLabel: l10n.settingsSelectSetting,
         listToolbarSlots: 1,
         controller: controller,
         persistentSelection: sections.any(
@@ -294,19 +296,23 @@ class _VersionFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final label = buildNumber.isEmpty
-        ? 'v$version'
-        : 'v$version ($buildNumber)';
+        ? l10n.settingsVersion(version)
+        : l10n.settingsVersionBuild(version, buildNumber);
     return SafeArea(
       top: false,
       child: Center(
         child: Semantics(
           button: true,
-          onTapHint: 'Copy version',
+          onTapHint: l10n.settingsCopyVersion,
           child: InkWell(
             borderRadius: BorderRadius.circular(Grid.xs),
-            onTap: () =>
-                copyToClipboard(context, label, message: 'Version copied'),
+            onTap: () => copyToClipboard(
+              context,
+              label,
+              message: l10n.settingsVersionCopied,
+            ),
             // Keep the text where it was and grow the tap target downward
             // to the platform minimum.
             child: ConstrainedBox(

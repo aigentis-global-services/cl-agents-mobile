@@ -40,12 +40,12 @@ class _InviteLinkSection extends HookConsumerWidget {
       return null;
     }, [ttlSeconds.value, maxUses.value]);
 
-    final ttlLabel = communityInviteTtlOptions
-        .firstWhere((option) => option.value == ttlSeconds.value)
-        .label;
-    final maxUsesLabel = communityInviteMaxUseOptions
-        .firstWhere((option) => option.value == maxUses.value)
-        .label;
+    final l10n = context.l10n;
+    String ttlText(int seconds) => l10n.invitesDays(seconds ~/ (24 * 60 * 60));
+    String usesText(int? uses) =>
+        uses == null ? l10n.invitesNoLimit : l10n.invitesUses(uses);
+    final ttlLabel = ttlText(ttlSeconds.value);
+    final maxUsesLabel = usesText(maxUses.value);
     Future<void> share(BuildContext buttonContext) async {
       final url = invite.value?.url;
       if (url == null) return;
@@ -58,7 +58,7 @@ class _InviteLinkSection extends HookConsumerWidget {
       } catch (_) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showFeedbackSnackBar(
-          const SnackBar(content: Text('Could not share invite link')),
+          SnackBar(content: Text(l10n.invitesShareFailed)),
           kind: ToastKind.error,
         );
       }
@@ -76,7 +76,7 @@ class _InviteLinkSection extends HookConsumerWidget {
                   builder: (buttonContext) => ColmenisActionTile(
                     key: const Key('community-invite-share-link'),
                     icon: ColmenisIcons.share2,
-                    label: 'Share',
+                    label: l10n.invitesShare,
                     isEnabled: invite.value != null,
                     onTap: () => share(buttonContext),
                   ),
@@ -87,12 +87,12 @@ class _InviteLinkSection extends HookConsumerWidget {
                 child: ColmenisActionTile(
                   key: const Key('community-invite-copy-link'),
                   icon: ColmenisIcons.copy,
-                  label: 'Copy',
+                  label: l10n.invitesCopy,
                   isEnabled: invite.value != null,
                   onTap: () => copyToClipboard(
                     context,
                     invite.value!.url,
-                    message: 'Invite link copied',
+                    message: l10n.invitesLinkCopied,
                   ),
                 ),
               ),
@@ -113,7 +113,7 @@ class _InviteLinkSection extends HookConsumerWidget {
                     ),
                   ),
                 ),
-                TextButton(onPressed: generate, child: const Text('Retry')),
+                TextButton(onPressed: generate, child: Text(l10n.invitesRetry)),
               ],
             ),
           ),
@@ -125,31 +125,33 @@ class _InviteLinkSection extends HookConsumerWidget {
           children: [
             AppListRow(
               key: const Key('community-invite-expiry-setting'),
-              title: 'Expires after',
+              title: l10n.invitesExpiresAfter,
               value: ttlLabel,
               trailing: const _InviteRowChevron(),
               onTap: isGenerating.value
                   ? null
                   : () => _showInviteOptionSheet<int>(
                       context: context,
-                      title: 'Expires after',
+                      title: l10n.invitesExpiresAfter,
                       value: ttlSeconds.value,
                       options: communityInviteTtlOptions,
+                      labelOf: ttlText,
                       onSelected: (value) => ttlSeconds.value = value,
                     ),
             ),
             AppListRow(
               key: const Key('community-invite-max-uses-setting'),
-              title: 'Limit number of uses',
+              title: l10n.invitesLimitUses,
               value: maxUsesLabel,
               trailing: const _InviteRowChevron(),
               onTap: isGenerating.value
                   ? null
                   : () => _showInviteOptionSheet<int?>(
                       context: context,
-                      title: 'Limit number of uses',
+                      title: l10n.invitesLimitUses,
                       value: maxUses.value,
                       options: communityInviteMaxUseOptions,
+                      labelOf: usesText,
                       onSelected: (value) => maxUses.value = value,
                     ),
             ),
@@ -165,6 +167,7 @@ void _showInviteOptionSheet<T>({
   required String title,
   required T value,
   required List<CommunityInviteOption<T>> options,
+  required String Function(T value) labelOf,
   required ValueChanged<T> onSelected,
 }) {
   showColmenisModalBottomSheet<void>(
@@ -177,6 +180,7 @@ void _showInviteOptionSheet<T>({
         title: title,
         value: value,
         options: options,
+        labelOf: labelOf,
         onSelected: onSelected,
       ),
     ),
@@ -188,12 +192,14 @@ class _InviteOptionSheet<T> extends StatelessWidget {
     required this.title,
     required this.value,
     required this.options,
+    required this.labelOf,
     required this.onSelected,
   });
 
   final String title;
   final T value;
   final List<CommunityInviteOption<T>> options;
+  final String Function(T value) labelOf;
   final ValueChanged<T> onSelected;
 
   @override
@@ -220,7 +226,7 @@ class _InviteOptionSheet<T> extends StatelessWidget {
                   key: Key(
                     'community-invite-option-${_optionKey(option.label)}',
                   ),
-                  title: option.label,
+                  title: labelOf(option.value),
                   trailing: option.value == value
                       ? Icon(
                           ColmenisIcons.check,

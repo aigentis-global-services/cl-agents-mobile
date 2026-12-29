@@ -22,7 +22,7 @@ class _PairingWelcomeView extends HookWidget {
   final VoidCallback? onBuilderlab;
   final String? accountStatus;
   final Widget? setupContent;
-  final String builderlabLabel;
+  final String? builderlabLabel;
   final bool builderlabBusy;
   final bool signInPending;
   final VoidCallback? onSignIn;
@@ -52,7 +52,7 @@ class _PairingWelcomeView extends HookWidget {
     this.onBuilderlab,
     this.accountStatus,
     this.setupContent,
-    this.builderlabLabel = 'Connect to Builderlab',
+    this.builderlabLabel,
     this.builderlabBusy = false,
     this.signInPending = false,
     this.onSignIn,
@@ -61,6 +61,8 @@ class _PairingWelcomeView extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final builderlabLabel = this.builderlabLabel ?? l10n.onboardingConnectTitle;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final revealDuration = reducedMotion
         ? Duration.zero
@@ -78,7 +80,7 @@ class _PairingWelcomeView extends HookWidget {
       FilledButton(
         style: context._onboardingGlassButtonStyle,
         onPressed: onCommunityLink,
-        child: const Text('Enter a community link'),
+        child: Text(l10n.pairingEnterCommunityLink),
       ),
       const SizedBox(height: Grid.xxs),
       GestureDetector(
@@ -88,7 +90,7 @@ class _PairingWelcomeView extends HookWidget {
         child: FilledButton(
           style: context._onboardingGlassButtonStyle,
           onPressed: isBusy ? null : onScan,
-          child: const Text('Scan a QR code'),
+          child: Text(l10n.pairingScanQr),
         ),
       ),
     ];
@@ -120,8 +122,8 @@ class _PairingWelcomeView extends HookWidget {
               if (page == 2) ...[
                 Text(
                   connectionLanding
-                      ? 'Paste the pairing code from your desktop app.'
-                      : 'Scan the QR code from your desktop app\nor paste a pairing code to connect.',
+                      ? l10n.pairingPastePairingCode
+                      : l10n.pairingScanOrPaste,
                   textAlign: TextAlign.center,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: context._onboardingMutedInk,
@@ -139,9 +141,9 @@ class _PairingWelcomeView extends HookWidget {
                         ? ColmenisLoadingIndicator(
                             size: 20,
                             color: context._onboardingInk,
-                            semanticLabel: 'Signing in',
+                            semanticLabel: l10n.pairingSigningIn,
                           )
-                        : const Text('Sign in'),
+                        : Text(l10n.pairingSignIn),
                   ),
                 )
               else if (page == 1) ...[
@@ -151,7 +153,7 @@ class _PairingWelcomeView extends HookWidget {
                     child: FilledButton(
                       style: context._onboardingButtonStyle,
                       onPressed: isBusy ? null : onScan,
-                      child: const Text('Scan a QR code'),
+                      child: Text(l10n.pairingScanQr),
                     ),
                   )
                 else if (HostedEnvironment.enabled)
@@ -175,7 +177,7 @@ class _PairingWelcomeView extends HookWidget {
                     child: TextButton(
                       style: context._onboardingGhostButtonStyle,
                       onPressed: isBusy ? null : onBuilderlab,
-                      child: const Text('or sign in with email'),
+                      child: Text(l10n.pairingOrSignInWithEmail),
                     ),
                   ),
                 ],
@@ -185,7 +187,7 @@ class _PairingWelcomeView extends HookWidget {
                     onCreateCommunity != null)
                   TextButton(
                     onPressed: isBusy ? null : onCreateCommunity,
-                    child: const Text('Create a community'),
+                    child: Text(l10n.pairingCreateCommunity),
                   ),
               ] else ...[
                 if (!connectionLanding) ...[
@@ -199,10 +201,10 @@ class _PairingWelcomeView extends HookWidget {
                             child: ColmenisLoadingIndicator(
                               size: 20,
                               color: context._onboardingInk,
-                              semanticLabel: 'Opening scanner',
+                              semanticLabel: l10n.pairingOpeningScanner,
                             ),
                           )
-                        : const Text('Scan a QR code'),
+                        : Text(l10n.pairingScanQr),
                   ),
                   const SizedBox(height: Grid.xxs),
                   TextButton(
@@ -210,8 +212,8 @@ class _PairingWelcomeView extends HookWidget {
                     onPressed: isBusy ? null : onTogglePairingCode,
                     child: Text(
                       pairingCodeExpanded
-                          ? 'Hide pairing code'
-                          : 'Use pairing code',
+                          ? l10n.pairingHidePairingCode
+                          : l10n.pairingUsePairingCode,
                     ),
                   ),
                 ],
@@ -240,7 +242,7 @@ class _PairingWelcomeView extends HookWidget {
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: context._onboardingInputSurface,
-                                hintText: 'nostrpair://... or colmenis://...',
+                                hintText: l10n.pairingCodeHint,
                                 hintStyle: context.textTheme.bodyMedium
                                     ?.copyWith(
                                       color: context._onboardingMutedInk,
@@ -280,10 +282,10 @@ class _PairingWelcomeView extends HookWidget {
                                         child: ColmenisLoadingIndicator(
                                           size: 20,
                                           color: context._onboardingInk,
-                                          semanticLabel: 'Connecting',
+                                          semanticLabel: l10n.pairingConnecting,
                                         ),
                                       )
-                                    : const Text('Connect'),
+                                    : Text(l10n.pairingConnect),
                               ),
                             ),
                           ],
@@ -297,7 +299,7 @@ class _PairingWelcomeView extends HookWidget {
                 TextButton(
                   style: context._onboardingGhostButtonStyle,
                   onPressed: onWelcomeBack,
-                  child: const Text('Back'),
+                  child: Text(l10n.pairingBack),
                 ),
               if ((!connectionLanding || page == selectedPage) &&
                   errorMessage != null) ...[
@@ -373,8 +375,9 @@ class _PairingWelcomeView extends HookWidget {
                                 // on the existing labelled wordmark node.
                                 customSemanticsActions: canRevealOptions
                                     ? {
-                                        const CustomSemanticsAction(
-                                          label: 'More connection options',
+                                        CustomSemanticsAction(
+                                          label:
+                                              l10n.pairingMoreConnectionOptions,
                                         ): revealOptions,
                                       }
                                     : null,
@@ -387,7 +390,7 @@ class _PairingWelcomeView extends HookWidget {
                           ),
                           const SizedBox(height: Grid.xxs),
                           Text(
-                            'Your people, your agents, your projects —\nall in one place.',
+                            l10n.pairingTagline,
                             textAlign: TextAlign.center,
                             style: context.textTheme.bodyLarge?.copyWith(
                               color: context._onboardingInk,

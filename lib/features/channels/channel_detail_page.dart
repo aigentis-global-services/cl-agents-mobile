@@ -1,4 +1,5 @@
 import '../../shared/widgets/duo_toolbar.dart';
+import '../../shared/l10n/l10n.dart';
 import 'composer_geometry.dart';
 import 'edit_authority.dart';
 import 'message_author_visibility.dart';
@@ -6,6 +7,7 @@ import 'message_author_visibility.dart';
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+
 import 'message_swipe_reply.dart';
 import 'bestie_welcome.dart';
 import 'bestie_welcome_storage.dart';
@@ -740,7 +742,7 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
         nativeActions: [
           if (personalChat)
             IosNavigationAction(
-              label: 'Chat settings',
+              label: context.l10n.channelsChatSettings,
               icon: ColmenisIcons.ellipsis,
               onPressed: openChatSettings,
             )
@@ -766,7 +768,7 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
           if (personalChat)
             IconButton(
               key: const ValueKey('me-chat-settings-button'),
-              tooltip: 'Chat settings',
+              tooltip: context.l10n.channelsChatSettings,
               icon: const Icon(ColmenisIcons.ellipsis),
               onPressed: openChatSettings,
             )
@@ -830,9 +832,11 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
                           'channel-detail-connection-skeleton',
                         ),
                         loadingLabel: switch (sessionStatus) {
-                          SessionStatus.connecting => 'Connecting',
-                          SessionStatus.reconnecting => 'Reconnecting',
-                          _ => 'Loading',
+                          SessionStatus.connecting =>
+                            context.l10n.channelsConnecting,
+                          SessionStatus.reconnecting =>
+                            context.l10n.channelsReconnecting,
+                          _ => context.l10n.channelsLoadingLabel,
                         },
                         skeletonPadding: EdgeInsets.only(
                           bottom: showsComposer ? composerDockHeight.value : 0,
@@ -850,7 +854,8 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
                               ),
                             ),
                             child: LoadErrorView(
-                              message: 'Failed to load messages',
+                              message:
+                                  context.l10n.channelsFailedToLoadMessages,
                               onRetry: () => ref.invalidate(messagesProvider),
                             ),
                           ),

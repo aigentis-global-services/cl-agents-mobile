@@ -8,6 +8,7 @@ import '../../shared/me/me_sync.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/colmenis_loading_indicator.dart';
 import '../../shared/widgets/profile_action_chip.dart';
+import '../../shared/l10n/l10n.dart';
 
 /// Saves the selected owned agent using the shared desktop/mobile preference.
 class BestieAgentAction extends HookConsumerWidget {
@@ -22,6 +23,7 @@ class BestieAgentAction extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final sync = ref.watch(meSyncProvider);
     final selected = ref.watch(defaultAgentProvider).asData?.value == pubkey;
     final saving = useState(false);
@@ -37,7 +39,7 @@ class BestieAgentAction extends HookConsumerWidget {
         ref.invalidate(defaultAgentProvider);
       } catch (failure) {
         if (context.mounted && ref.read(meSyncProvider) == sync) {
-          error.value = 'Could not save Bestie. $failure';
+          error.value = l10n.agentsBestieSaveFailed('$failure');
         }
       } finally {
         if (context.mounted) saving.value = false;
@@ -52,7 +54,7 @@ class BestieAgentAction extends HookConsumerWidget {
       children: [
         if (compact)
           ProfileActionChip(
-            label: selected ? 'Your Bestie' : 'Make Bestie',
+            label: selected ? l10n.agentsBestieYours : l10n.agentsBestieMake,
             selected: selected,
             onPressed: saving.value || selected ? null : choose,
             leading: saving.value
@@ -86,7 +88,9 @@ class BestieAgentAction extends HookConsumerWidget {
                   : selected
                   ? const Icon(Icons.star, size: 22)
                   : null,
-              label: Text(selected ? 'Your Bestie' : 'Make Bestie'),
+              label: Text(
+                selected ? l10n.agentsBestieYours : l10n.agentsBestieMake,
+              ),
             ),
           ),
         if (error.value != null)

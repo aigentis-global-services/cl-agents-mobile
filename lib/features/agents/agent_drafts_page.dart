@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../shared/agents/agent_drafts.dart';
 import '../../shared/agents/remote_agents.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/colmenis_icons.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
@@ -20,21 +21,22 @@ class AgentDraftsPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     useListenable(controller);
     final drafts = controller.drafts;
     final now = DateTime.now().toUtc();
     return FrostedScaffold(
       appBar: FrostedAppBar(
-        nativeTitle: 'Pending proposals',
-        title: const Text('Pending proposals'),
+        nativeTitle: l10n.agentDraftsTitle,
+        title: Text(l10n.agentDraftsTitle),
         automaticallyImplyLeading: false,
         nativeLeading: IosNavigationAction(
-          label: 'Back',
+          label: l10n.commonBack,
           symbol: 'chevron.left',
           onPressed: () => Navigator.pop(context),
         ),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: l10n.commonBack,
           onPressed: () => Navigator.pop(context),
           icon: const Icon(ColmenisIcons.arrowLeft),
         ),
@@ -48,26 +50,31 @@ class AgentDraftsPage extends HookWidget {
           ),
           children: [
             if (drafts.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(Grid.sm),
-                child: Text(
-                  'No pending proposals.',
-                  textAlign: TextAlign.center,
-                ),
+              Padding(
+                padding: const EdgeInsets.all(Grid.sm),
+                child: Text(l10n.agentDraftsEmpty, textAlign: TextAlign.center),
               ),
             for (final draft in drafts)
               ListTile(
                 key: ValueKey('draft-${draft.id}'),
                 title: Text(
                   draft.form.name.isEmpty
-                      ? (draft.isCreate ? 'New agent' : 'Agent change')
+                      ? (draft.isCreate
+                            ? l10n.agentDraftsNewAgent
+                            : l10n.agentDraftsAgentChange)
                       : draft.form.name,
                 ),
                 subtitle: Text(
                   [
-                    'Proposed by ${draft.requestedByAgentName ?? 'an agent'}',
-                    draft.isCreate ? 'New agent' : 'Change',
-                    agentDraftExpiry(draft.expiresAt, now),
+                    draft.requestedByAgentName == null
+                        ? l10n.agentDraftsProposedByAnAgent
+                        : l10n.agentDraftsProposedBy(
+                            draft.requestedByAgentName!,
+                          ),
+                    draft.isCreate
+                        ? l10n.agentDraftsNewAgent
+                        : l10n.agentDraftsChange,
+                    agentDraftExpiry(draft.expiresAt, now, l10n: l10n),
                   ].where((part) => part.isNotEmpty).join(' · '),
                 ),
                 trailing: const Icon(Icons.chevron_right),

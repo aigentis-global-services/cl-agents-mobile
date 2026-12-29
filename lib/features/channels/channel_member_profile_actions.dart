@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
@@ -95,9 +98,12 @@ class ChannelMemberProfileActions extends HookConsumerWidget {
               .labelFor(target);
           final confirmed = await showDestructiveConfirmation(
             context: context,
-            title: 'Remove from channel?',
-            message: 'Remove $label from ${currentChannel.name}?',
-            confirmLabel: 'Remove',
+            title: context.l10n.channelsRemoveFromChannelTitle,
+            message: context.l10n.channelsRemoveFromChannelMessage(
+              label,
+              currentChannel.name,
+            ),
+            confirmLabel: context.l10n.channelsRemove,
           );
           if (!context.mounted || confirmed != true || !stillAllowed()) return;
           await ref
@@ -116,8 +122,8 @@ class ChannelMemberProfileActions extends HookConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           error.value = role == null
-              ? 'Could not remove this person. Please try again.'
-              : 'Could not change this role. Please try again.';
+              ? context.l10n.channelsCouldNotRemovePerson
+              : context.l10n.channelsCouldNotChangeRole;
         }
       } finally {
         if (context.mounted) busy.value = false;
@@ -133,20 +139,20 @@ class ChannelMemberProfileActions extends HookConsumerWidget {
             if (member.role != 'admin')
               AppListRow(
                 icon: ColmenisIcons.shieldCheck,
-                title: 'Make channel admin',
+                title: context.l10n.channelsMakeChannelAdmin,
                 onTap: busy.value ? null : () => perform(role: 'admin'),
               ),
             if (member.role == 'admin' || member.role == 'guest')
               AppListRow(
                 icon: ColmenisIcons.user,
                 title: member.role == 'guest'
-                    ? 'Make member'
-                    : 'Change to member',
+                    ? context.l10n.channelsMakeMember
+                    : context.l10n.channelsChangeToMember,
                 onTap: busy.value ? null : () => perform(role: 'member'),
               ),
             AppListRow(
               icon: ColmenisIcons.userMinus,
-              title: 'Remove from channel',
+              title: context.l10n.channelsRemoveFromChannel,
               titleColor: context.colors.error,
               onTap: busy.value ? null : () => perform(),
             ),
@@ -155,9 +161,9 @@ class ChannelMemberProfileActions extends HookConsumerWidget {
         if (busy.value)
           Semantics(
             liveRegion: true,
-            label: 'Updating channel member',
-            child: const ExcludeSemantics(
-              child: Center(child: Text('Updating…')),
+            label: context.l10n.channelsUpdatingChannelMember,
+            child: ExcludeSemantics(
+              child: Center(child: Text(context.l10n.channelsUpdating)),
             ),
           ),
         if (error.value != null)

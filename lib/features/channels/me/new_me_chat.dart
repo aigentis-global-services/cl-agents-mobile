@@ -60,22 +60,22 @@ Future<void> _openMeChatDraft(
     final resume = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unfinished chat'),
+        title: Text(context.l10n.channelsMeUnfinishedChat),
         content: Text(
-          'Resume “${unfinished.name}”, or discard its setup to start another chat. Any channel and messages already created are kept in Home or Solo.',
+          context.l10n.channelsMeUnfinishedChatBody(unfinished.name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Later'),
+            child: Text(context.l10n.channelsMeLater),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Discard setup'),
+            child: Text(context.l10n.channelsMeDiscardSetup),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Resume'),
+            child: Text(context.l10n.channelsMeResume),
           ),
         ],
       ),

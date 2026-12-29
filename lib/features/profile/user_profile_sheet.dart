@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../shared/widgets/profile_action_chip.dart';
@@ -193,7 +195,11 @@ class UserProfileSheet extends HookConsumerWidget {
       if (!context.mounted) return;
       final generation = ++copyGeneration.value;
       copied.value = true;
-      showColmenisToast(context, 'Public key copied', kind: ToastKind.success);
+      showColmenisToast(
+        context,
+        context.l10n.profilePublicKeyCopied,
+        kind: ToastKind.success,
+      );
       unawaited(
         Future<void>.delayed(const Duration(seconds: 2), () {
           if (context.mounted && copyGeneration.value == generation) {
@@ -420,8 +426,8 @@ class UserProfileSheet extends HookConsumerWidget {
                                     ? null
                                     : openDirectMessage,
                                 label: isOpeningDirectMessage.value
-                                    ? 'Opening…'
-                                    : 'Message',
+                                    ? context.l10n.profileOpening
+                                    : context.l10n.profileMessage,
                               ),
                             if (contextualActions != null)
                               Builder(builder: contextualActions!),
@@ -432,19 +438,19 @@ class UserProfileSheet extends HookConsumerWidget {
                       if (agentIdentity != null)
                         Builder(builder: agentIdentity!),
                       AppListCard(
-                        label: 'Public key',
+                        label: context.l10n.profilePublicKey,
                         horizontalPadding: 0,
                         children: [
                           Semantics(
                             button: true,
                             enabled: npub != null,
                             label: copied.value
-                                ? 'Copied public key'
-                                : 'Copy public key',
+                                ? context.l10n.profileCopiedPublicKey
+                                : context.l10n.profileCopyPublicKey,
                             value: npub,
                             liveRegion: true,
                             child: Tooltip(
-                              message: 'Copy public key',
+                              message: context.l10n.profileCopyPublicKey,
                               excludeFromSemantics: true,
                               child: InkWell(
                                 onTap: npub == null ? null : copyPublicKey,
@@ -455,7 +461,10 @@ class UserProfileSheet extends HookConsumerWidget {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            npub ?? 'Public key unavailable',
+                                            npub ??
+                                                context
+                                                    .l10n
+                                                    .profilePublicKeyUnavailable,
                                             style: context.textTheme.bodySmall,
                                           ),
                                         ),
@@ -506,10 +515,11 @@ class UserProfileSheet extends HookConsumerWidget {
                                     ? null
                                     : ColmenisIcons.messageSquare,
                                 label: isOpeningDirectMessage.value
-                                    ? 'Opening…'
-                                    : 'Message',
+                                    ? context.l10n.profileOpening
+                                    : context.l10n.profileMessage,
                                 isLoading: isOpeningDirectMessage.value,
-                                loadingSemanticLabel: 'Opening direct message',
+                                loadingSemanticLabel:
+                                    context.l10n.profileOpeningDirectMessage,
                                 onTap: openDirectMessage,
                               ),
                             ),
@@ -521,8 +531,8 @@ class UserProfileSheet extends HookConsumerWidget {
                                   ? ColmenisIcons.check
                                   : ColmenisIcons.key,
                               label: copied.value
-                                  ? 'Copied'
-                                  : 'Copy public key',
+                                  ? context.l10n.profileCopied
+                                  : context.l10n.profileCopyPublicKey,
                               isEnabled: npub != null,
                               onTap: copyPublicKey,
                             ),
@@ -581,14 +591,14 @@ class _ProfilePresenceChip extends StatelessWidget {
       _ => context.colors.onSurfaceVariant,
     };
     final label = switch (effectivePresence) {
-      'online' => 'Online',
-      'away' => 'Away',
-      'offline' => 'Offline',
-      _ => 'Unknown',
+      'online' => context.l10n.profilePresenceOnline,
+      'away' => context.l10n.profilePresenceAway,
+      'offline' => context.l10n.profilePresenceOffline,
+      _ => context.l10n.profilePresenceUnknown,
     };
 
     return Semantics(
-      label: 'Presence: $label',
+      label: context.l10n.profilePresenceLabel(label),
       excludeSemantics: true,
       child: SizedBox(
         height: Grid.xl,

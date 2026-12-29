@@ -89,7 +89,9 @@ class _VideoZoomSurface extends HookWidget {
 
     return Semantics(
       button: true,
-      label: controlsVisible ? 'Hide video controls' : 'Show video controls',
+      label: controlsVisible
+          ? context.l10n.channelsHideVideoControls
+          : context.l10n.channelsShowVideoControls,
       onTap: onTap,
       child: GestureDetector(
         excludeFromSemantics: true,

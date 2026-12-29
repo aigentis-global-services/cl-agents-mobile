@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../../shared/theme/grid.dart';
 
 /// Reuses the account flow's scoped profile writer; skipping publishes nothing.
@@ -15,6 +19,7 @@ class HostedProfileSetup extends HookConsumerWidget {
     useListenable(name);
     final busy = useState(false);
     final error = useState(false);
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -23,10 +28,11 @@ class HostedProfileSetup extends HookConsumerWidget {
           maxLength: 100,
           enabled: !busy.value,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Display name'),
+          decoration: InputDecoration(
+            labelText: l10n.onboardingProfileDisplayName,
+          ),
         ),
-        if (error.value)
-          const Text('We could not save your name. Try again or skip for now.'),
+        if (error.value) Text(l10n.onboardingProfileSaveError),
         const SizedBox(height: Grid.sm),
         FilledButton(
           onPressed: busy.value || name.text.trim().isEmpty
@@ -43,11 +49,15 @@ class HostedProfileSetup extends HookConsumerWidget {
                     if (context.mounted) busy.value = false;
                   }
                 },
-          child: Text(busy.value ? 'Saving…' : 'Continue'),
+          child: Text(
+            busy.value
+                ? l10n.onboardingProfileSaving
+                : l10n.onboardingProfileContinue,
+          ),
         ),
         TextButton(
           onPressed: busy.value ? null : skip,
-          child: const Text('Skip for now'),
+          child: Text(l10n.onboardingProfileSkip),
         ),
       ],
     );

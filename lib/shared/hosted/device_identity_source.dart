@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../l10n/active_l10n.dart';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../storage/secure_storage.dart';
@@ -122,14 +124,14 @@ class DeviceIdentitySource {
             value['pubkey'],
             (value['name'] as String?)?.trim().isNotEmpty == true
                 ? (value['name'] as String).trim()
-                : 'Saved community',
+                : activeL10n.authSavedCommunity,
           );
         }
       }
       add(
         await _storage.read(key: 'colmenis_nsec'),
         await _storage.read(key: 'colmenis_pubkey'),
-        'Previous device identity',
+        activeL10n.authPreviousDeviceIdentity,
       );
       return result;
     } catch (_) {

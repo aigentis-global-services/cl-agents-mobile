@@ -11,6 +11,14 @@ import '../relay/relay_provider.dart';
 import 'huddle_media.dart';
 import 'huddle_transport.dart';
 import 'huddle_wire.dart';
+import '../widgets/active_app_localizations.dart';
+
+/// English texts of two session failures; [HuddleSession] words them in the
+/// language the app shows.
+const _fullDuplexUnavailableMessage =
+    'Full-duplex mobile Huddle audio is unavailable here.';
+const _microphoneRequiredMessage =
+    'Microphone permission is required to join a Huddle.';
 
 enum HuddleSessionPhase {
   idle,
@@ -230,9 +238,7 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
     }
     if (state.isInSession) {
       if (state.ephemeralChannelId == parameters.ephemeralChannelId) return;
-      state = state.copyWith(
-        error: 'Leave the current Huddle before joining another one.',
-      );
+      state = state.copyWith(error: activeAppLocalizations().huddleLeaveFirst);
       return;
     }
 
@@ -261,7 +267,8 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
         if (mediaState.phase == HuddleMediaPhase.failed) {
           unawaited(
             _fail(
-              mediaState.error?.message ?? 'Native Huddle audio failed.',
+              mediaState.error?.message ??
+                  activeAppLocalizations().huddleAudioFailed,
               generation,
               microphonePermissionRequired:
                   mediaState.error?.code ==
@@ -284,7 +291,7 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
       if (!capabilities.supportsFullDuplexOpus) {
         throw const HuddleMediaError(
           code: HuddleMediaErrorCode.unsupported,
-          message: 'Full-duplex mobile Huddle audio is unavailable here.',
+          message: _fullDuplexUnavailableMessage,
         );
       }
 
@@ -294,7 +301,7 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
       if (permission != HuddleMicrophonePermission.granted) {
         throw const HuddleMediaError(
           code: HuddleMediaErrorCode.permissionDenied,
-          message: 'Microphone permission is required to join a Huddle.',
+          message: _microphoneRequiredMessage,
         );
       }
 
@@ -469,7 +476,8 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
         );
       } else if (transportState.phase == HuddleTransportPhase.failed) {
         final message =
-            transportState.error?.message ?? 'Huddle connection failed.';
+            transportState.error?.message ??
+            activeAppLocalizations().huddleConnectionFailed;
         if (_wasConnected) {
           _scheduleReconnect(transport, generation, message);
         } else {
@@ -638,7 +646,9 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
     }
     final delays = ref.read(huddleReconnectDelaysProvider);
     if (_reconnectAttempt >= delays.length) {
-      unawaited(_fail('Huddle connection could not be restored.', generation));
+      unawaited(
+        _fail(activeAppLocalizations().huddleReconnectFailed, generation),
+      );
       return;
     }
     final attempt = ++_reconnectAttempt;
@@ -771,9 +781,15 @@ final class HuddleSessionNotifier extends Notifier<HuddleSessionState> {
   }
 
   String _messageFor(Object error) => switch (error) {
-    HuddleMediaError() => error.message,
+    HuddleMediaError() => switch (error.message) {
+      _fullDuplexUnavailableMessage =>
+        activeAppLocalizations().huddleAudioUnavailable,
+      _microphoneRequiredMessage =>
+        activeAppLocalizations().huddleMicrophoneRequired,
+      final message => message,
+    },
     HuddleTransportError() => error.message,
-    _ => 'Unable to join the Huddle.',
+    _ => activeAppLocalizations().huddleJoinFailed,
   };
 
   bool _isPermissionDenied(Object error) =>

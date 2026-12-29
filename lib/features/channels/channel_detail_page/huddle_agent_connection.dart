@@ -9,7 +9,7 @@ Future<void> _openMobileHuddle({
   final nsec = config.nsec;
   if (nsec == null || nsec.isEmpty) {
     ScaffoldMessenger.of(context).showFeedbackSnackBar(
-      const SnackBar(content: Text('A paired identity is required.')),
+      SnackBar(content: Text(context.l10n.channelsPairedIdentityRequired)),
       kind: ToastKind.generic,
     );
     return;
@@ -45,10 +45,9 @@ Future<void> _openMobileHuddle({
         if (!members.any((member) => member.pubkey == agent)) {
           final confirmed = await showConfirmation(
             context: context,
-            title: 'Invite your agent?',
-            message:
-                'Your Codex agent is not invited to this Huddle. Invite it to hear this call? Keep Colmenis open on the desktop running this agent.',
-            confirmLabel: 'Invite and join',
+            title: context.l10n.channelsHuddleInviteAgentTitle,
+            message: context.l10n.channelsHuddleInviteAgentBody,
+            confirmLabel: context.l10n.channelsHuddleInviteAndJoin,
           );
           if (!confirmed || !context.mounted) return;
           ref.invalidate(ownedAgentDirectoryProvider);
@@ -146,8 +145,8 @@ class _HuddleAgentConnectionNotice extends ConsumerWidget {
         children: [
           Text(
             expired
-                ? 'Your agent has not connected. Open Colmenis on its desktop and check that the agent is running, then start a new Huddle.'
-                : 'Connecting to your agent…',
+                ? context.l10n.channelsHuddleAgentNotConnected
+                : context.l10n.channelsHuddleConnectingAgent,
             textAlign: TextAlign.center,
           ),
           if (expired)
@@ -161,7 +160,7 @@ class _HuddleAgentConnectionNotice extends ConsumerWidget {
                   parentChannelId: invite.parentChannelId,
                 );
               },
-              child: const Text('Start a new Huddle'),
+              child: Text(context.l10n.channelsHuddleStartNewButton),
             ),
         ],
       ),

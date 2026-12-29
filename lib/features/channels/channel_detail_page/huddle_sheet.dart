@@ -267,11 +267,11 @@ IosNavigationAction _huddleNavigationAction(
             // The header button is easy to hit by accident, so a new call asks first.
             final confirmed = await showConfirmation(
               context: context,
-              title: 'Start a Huddle?',
+              title: context.l10n.channelsHuddleStartTitle,
               message: voiceAgent == null
-                  ? 'Your microphone will turn on, and others in this conversation can join.'
-                  : 'Your microphone will turn on and your Codex agent will be invited. Keep Colmenis open on the desktop running this agent.',
-              confirmLabel: 'Start Huddle',
+                  ? context.l10n.channelsHuddleStartBody
+                  : context.l10n.channelsHuddleStartWithAgentBody,
+              confirmLabel: context.l10n.channelsHuddleStartButton,
             );
             if (!confirmed || !context.mounted) return;
             try {
@@ -302,10 +302,10 @@ IosNavigationAction _huddleNavigationAction(
             }
           },
     label: disabledByOtherHuddle
-        ? 'Leave your current Huddle first'
+        ? context.l10n.channelsHuddleLeaveCurrentFirst
         : activeStart != null || isCurrentParent
-        ? 'Open Huddle'
-        : 'Start Huddle',
+        ? context.l10n.channelsHuddleOpen
+        : context.l10n.channelsHuddleStartButton,
   );
 }
 
@@ -355,17 +355,21 @@ class _HuddleJoinSurface extends ConsumerWidget {
         historyState &&
         ref.watch(channelViewerIsMemberProvider(ephemeralChannelId));
     final label = viewHistory
-        ? 'View'
+        ? context.l10n.channelsHuddleView
         : unavailable
-        ? 'Start new'
+        ? context.l10n.channelsHuddleStartNew
         : switch ((isThisSession, session.phase, ended || stale)) {
-            (true, HuddleSessionPhase.connected, _) => 'Open',
-            (true, HuddleSessionPhase.interrupted, _) => 'Open',
-            (true, HuddleSessionPhase.reconnecting, _) => 'Reconnecting',
-            (true, HuddleSessionPhase.failed, _) => 'Retry',
-            (true, _, _) => 'Joining',
-            (_, _, true) => 'Ended',
-            _ => 'Join',
+            (true, HuddleSessionPhase.connected, _) =>
+              context.l10n.channelsHuddleOpenShort,
+            (true, HuddleSessionPhase.interrupted, _) =>
+              context.l10n.channelsHuddleOpenShort,
+            (true, HuddleSessionPhase.reconnecting, _) =>
+              context.l10n.channelsHuddleReconnecting,
+            (true, HuddleSessionPhase.failed, _) =>
+              context.l10n.channelsHuddleRetry,
+            (true, _, _) => context.l10n.channelsHuddleJoiningShort,
+            (_, _, true) => context.l10n.channelsHuddleEndedShort,
+            _ => context.l10n.channelsHuddleJoinShort,
           };
 
     return Padding(
@@ -394,8 +398,8 @@ class _HuddleJoinSurface extends ConsumerWidget {
                 children: [
                   Text(
                     historyState || unavailable
-                        ? 'Huddle ended'
-                        : 'Huddle in progress',
+                        ? context.l10n.channelsHuddleEnded
+                        : context.l10n.channelsHuddleInProgress,
                     style: context.textTheme.labelLarge?.copyWith(
                       color: context.colors.onSurface,
                       fontWeight: FontWeight.w600,
@@ -403,8 +407,10 @@ class _HuddleJoinSurface extends ConsumerWidget {
                   ),
                   Text(
                     isThisSession && session.isConnected
-                        ? '${session.participantCount} connected'
-                        : 'Foreground voice Huddle',
+                        ? context.l10n.channelsHuddleConnectedCount(
+                            session.participantCount,
+                          )
+                        : context.l10n.channelsHuddleForegroundVoice,
                     style: context.textTheme.bodySmall?.copyWith(
                       color: context.colors.onSurfaceVariant,
                     ),
@@ -656,7 +662,7 @@ class _MobileHuddleCallPage extends ConsumerWidget {
 
     final (retryTooltip, retryIcon, onRetry) = switch (true) {
       _ when unavailable => (
-        'Start a new Huddle',
+        context.l10n.channelsHuddleStartNewTooltip,
         ColmenisIcons.headphones,
         () => unawaited(
           _startReplacementHuddle(
@@ -667,12 +673,12 @@ class _MobileHuddleCallPage extends ConsumerWidget {
         ),
       ),
       _ when needsMicrophoneSettings => (
-        'Open Settings',
+        context.l10n.channelsOpenSettings,
         ColmenisIcons.settings,
         () => unawaited(sessionController.openMicrophoneSettings()),
       ),
       _ => (
-        'Try again',
+        context.l10n.channelsTryAgainButton,
         ColmenisIcons.refreshCw,
         () => unawaited(
           lifecycleController.join(
@@ -728,8 +734,9 @@ class _MobileHuddleCallPage extends ConsumerWidget {
                     connected: connected,
                     error: session.phase == HuddleSessionPhase.failed
                         ? unavailable
-                              ? 'This Huddle is no longer available.'
-                              : session.error ?? 'Huddle audio failed.'
+                              ? context.l10n.channelsHuddleNoLongerAvailable
+                              : session.error ??
+                                    context.l10n.channelsHuddleAudioFailed
                         : null,
                     profiles: profiles,
                     fallbackLabels: directoryDisplayNames,
@@ -791,8 +798,10 @@ class _MobileHuddleCallPage extends ConsumerWidget {
                                 ScaffoldMessenger.of(
                                   context,
                                 ).showFeedbackSnackBar(
-                                  const SnackBar(
-                                    content: Text('Reaction failed'),
+                                  SnackBar(
+                                    content: Text(
+                                      context.l10n.channelsReactionFailed,
+                                    ),
                                   ),
                                   kind: ToastKind.error,
                                 );
@@ -843,7 +852,7 @@ class _HuddleCallHeader extends StatelessWidget {
         children: [
           IconButton(
             key: const ValueKey('huddle-minimize'),
-            tooltip: 'Minimize',
+            tooltip: context.l10n.channelsMinimize,
             onPressed: () {
               unawaited(HapticFeedback.selectionClick());
               onMinimize();
@@ -853,7 +862,7 @@ class _HuddleCallHeader extends StatelessWidget {
           const Spacer(),
           _HuddleRoundControl(
             key: const ValueKey('huddle-leave'),
-            tooltip: 'Leave Huddle',
+            tooltip: context.l10n.channelsHuddleLeave,
             icon: ColmenisIcons.phoneOff,
             foregroundColor: context.colors.error,
             backgroundColor: context.colors.surfaceContainerHighest,

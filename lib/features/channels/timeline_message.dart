@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import '../../l10n/app_localizations_en.dart';
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../../shared/relay/relay.dart';
@@ -107,31 +110,35 @@ class SystemEvent {
 
   /// Human-readable description. [resolveLabel] maps a pubkey to a display
   /// name — the caller provides it so this class stays free of provider deps.
-  String describe(String Function(String? pubkey) resolveLabel) {
+  String describe(
+    String Function(String? pubkey) resolveLabel, [
+    AppLocalizations? l10n,
+  ]) {
+    final l = l10n ?? AppLocalizationsEn();
     final actor = resolveLabel(actorPubkey);
 
     return switch (type) {
       SystemEventType.memberJoined => () {
         if (actorPubkey != null && actorPubkey == targetPubkey) {
-          return '$actor joined the channel';
+          return l.channelsSystemJoined(actor);
         }
         final target = resolveLabel(targetPubkey);
-        return '$actor added $target to the channel';
+        return l.channelsSystemAdded(actor, target);
       }(),
-      SystemEventType.memberLeft => '$actor left the channel',
+      SystemEventType.memberLeft => l.channelsSystemLeft(actor),
       SystemEventType.memberRemoved => () {
         final target = resolveLabel(targetPubkey);
-        return '$actor removed $target from the channel';
+        return l.channelsSystemRemoved(actor, target);
       }(),
       SystemEventType.topicChanged =>
-        '$actor ${describeChannelTextFieldChange('topic', topic)}',
+        '$actor ${describeChannelTextFieldChange('topic', topic, l)}',
       SystemEventType.purposeChanged =>
-        '$actor ${describeChannelTextFieldChange('purpose', purpose)}',
-      SystemEventType.channelCreated => '$actor created this channel',
-      SystemEventType.channelArchived => '$actor archived this channel',
-      SystemEventType.channelUnarchived => '$actor unarchived this channel',
-      SystemEventType.huddleStarted => '$actor started a huddle',
-      SystemEventType.huddleEnded => '$actor ended the huddle',
+        '$actor ${describeChannelTextFieldChange('purpose', purpose, l)}',
+      SystemEventType.channelCreated => l.channelsSystemCreated(actor),
+      SystemEventType.channelArchived => l.channelsSystemArchived(actor),
+      SystemEventType.channelUnarchived => l.channelsSystemUnarchived(actor),
+      SystemEventType.huddleStarted => l.channelsSystemHuddleStarted(actor),
+      SystemEventType.huddleEnded => l.channelsSystemHuddleEnded(actor),
     };
   }
 }
@@ -147,12 +154,17 @@ class SystemEvent {
 ///
 /// Mirrors `describeChannelTextFieldChange` in
 /// `desktop/src/features/messages/lib/systemEventCopy.ts`.
-String describeChannelTextFieldChange(String field, String? value) {
+String describeChannelTextFieldChange(
+  String field,
+  String? value, [
+  AppLocalizations? l10n,
+]) {
+  final l = l10n ?? AppLocalizationsEn();
   final trimmed = value?.trim();
   if (trimmed == null || trimmed.isEmpty) {
-    return 'cleared the $field';
+    return l.channelsSystemFieldCleared(field);
   }
-  return 'changed the $field to "$trimmed"';
+  return l.channelsSystemFieldChanged(field, trimmed);
 }
 
 @immutable

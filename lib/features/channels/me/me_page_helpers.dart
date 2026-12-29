@@ -8,8 +8,11 @@ class _MeRetry extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('Couldn’t load your chats and projects.'),
-        TextButton(onPressed: onRetry, child: const Text('Try again')),
+        Text(context.l10n.channelsMeCouldNotLoad),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(context.l10n.channelsMeTryAgain),
+        ),
       ],
     ),
   );
@@ -33,9 +36,12 @@ class _MeChatRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = channelNavigationForeground(context, unread: isUnread);
     final working = ref.watch(meWorkingAgentsProvider(channelId));
-    final status = working.isEmpty ? '' : ', ${working.join(', ')} working';
+    final status = working.isEmpty
+        ? ''
+        : context.l10n.channelsMeWorkingSuffix(working.join(', '));
     return Semantics(
-      label: '${isUnread ? '$name, unread' : name}$status',
+      label:
+          '${isUnread ? context.l10n.channelsMeUnreadSemantic(name) : name}$status',
       onTap: onTap,
       onLongPress: onLongPress,
       excludeSemantics: true,

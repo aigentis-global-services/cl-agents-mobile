@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/l10n/l10n.dart';
+
 import '../../../shared/theme/theme.dart';
 import '../../../shared/theme/colmenis_icons.dart';
 import '../../../shared/widgets/app_list.dart';
@@ -42,7 +44,10 @@ class MeChatSettings extends StatelessWidget {
               ? Text(agentInitial)
               : const Icon(ColmenisIcons.plus, size: 20),
         ),
-        title: Text('Agent', style: context.textTheme.bodyLarge),
+        title: Text(
+          context.l10n.channelsMeAgent,
+          style: context.textTheme.bodyLarge,
+        ),
         subtitle: Text(
           agentName,
           style: context.textTheme.bodySmall?.copyWith(
@@ -65,7 +70,10 @@ class MeChatSettings extends StatelessWidget {
             color: context.colors.onSurfaceVariant,
           ),
         ),
-        title: Text('Workspace', style: context.textTheme.bodyLarge),
+        title: Text(
+          context.l10n.channelsMeWorkspace,
+          style: context.textTheme.bodyLarge,
+        ),
         subtitle: Text(
           workspaceName,
           style: context.textTheme.bodySmall?.copyWith(

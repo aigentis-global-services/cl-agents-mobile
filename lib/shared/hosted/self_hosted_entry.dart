@@ -1,4 +1,6 @@
 import '../storage/serial_queue.dart';
+import '../l10n/active_l10n.dart';
+
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -52,7 +54,10 @@ class SelfHostedEntry {
         ...device,
         for (final account in accounts)
           if (!device.any((item) => item.pubkey == account.pubkey))
-            DeviceIdentityChoice(account.pubkey, 'Saved identity'),
+            DeviceIdentityChoice(
+              account.pubkey,
+              activeL10n.onboardingSavedIdentityName,
+            ),
       ],
       complete: complete,
     );

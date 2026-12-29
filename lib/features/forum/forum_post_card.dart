@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -223,7 +226,7 @@ class ForumPostCard extends HookConsumerWidget {
                   ),
                   const SizedBox(width: Grid.half),
                   Text(
-                    '${summary.replyCount} ${summary.replyCount == 1 ? 'reply' : 'replies'}',
+                    context.l10n.forumRepliesCount(summary.replyCount),
                     style: context.textTheme.labelSmall?.copyWith(
                       color: context.colors.onSurfaceVariant,
                     ),
@@ -240,7 +243,9 @@ class ForumPostCard extends HookConsumerWidget {
                     ),
                     const SizedBox(width: Grid.half),
                     Text(
-                      'last ${formatRelativeTime(summary.lastReplyAt!)}',
+                      context.l10n.forumLastReply(
+                        formatRelativeTime(summary.lastReplyAt!),
+                      ),
                       style: context.textTheme.labelSmall?.copyWith(
                         color: context.colors.onSurfaceVariant,
                       ),
@@ -277,7 +282,7 @@ class ForumPostCard extends HookConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(ColmenisIcons.copy),
-                  title: const Text('Copy text'),
+                  title: Text(sheetContext.l10n.forumCopyText),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     Clipboard.setData(ClipboardData(text: post.content));
@@ -290,7 +295,7 @@ class ForumPostCard extends HookConsumerWidget {
                       color: sheetContext.colors.error,
                     ),
                     title: Text(
-                      'Delete post',
+                      sheetContext.l10n.forumDeletePost,
                       style: TextStyle(color: sheetContext.colors.error),
                     ),
                     onTap: () {
@@ -310,12 +315,12 @@ class ForumPostCard extends HookConsumerWidget {
     showColmenisDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete post'),
-        content: const Text('This cannot be undone.'),
+        title: Text(dialogContext.l10n.forumDeletePost),
+        content: Text(dialogContext.l10n.forumCannotBeUndone),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.forumCancel),
           ),
           FilledButton(
             onPressed: () {
@@ -325,7 +330,7 @@ class ForumPostCard extends HookConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: dialogContext.colors.error,
             ),
-            child: const Text('Delete'),
+            child: Text(dialogContext.l10n.forumDelete),
           ),
         ],
       ),

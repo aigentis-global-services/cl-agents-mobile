@@ -1,0 +1,5 @@
+"NSFaceIDUsageDescription" = "Colmenis usa Face ID para confirmar transferencias de identidad sensibles.";
+"NSCameraUsageDescription" = "Colmenis usa la cámara para tomar fotos de perfil y avatares animados, adjuntar fotos a los mensajes y escanear códigos QR para vincular dispositivos.";
+"NSMicrophoneUsageDescription" = "Colmenis necesita acceso al micrófono para que puedas hablar en las llamadas y grabar notas de voz.";
+"NSPhotoLibraryUsageDescription" = "Colmenis usa tu fototeca para elegir fotos de perfil e imágenes que adjuntar a los mensajes.";
+"NSPhotoLibraryAddUsageDescription" = "Colmenis necesita permiso para guardar imágenes en tu fototeca.";

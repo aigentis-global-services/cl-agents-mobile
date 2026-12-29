@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../shared/community/community_provider.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/relay/relay.dart';
 import '../../shared/relay/relay_author_provider.dart';
 import '../../shared/theme/theme.dart';
@@ -119,22 +120,25 @@ class AgentInstructions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final row = registryRow;
     if (row != null) {
       final text = row['agent_instructions'] ?? '';
       return text is String
           ? _InstructionsText(text)
-          : const Text('Could not load instructions.');
+          : Text(l10n.agentsInstructionsLoadFailed);
     }
     final instructions = ref.watch(agentInstructionsProvider(pubkey));
     return instructions.when(
-      loading: () => const Center(
-        child: ColmenisLoadingIndicator(semanticLabel: 'Loading instructions'),
+      loading: () => Center(
+        child: ColmenisLoadingIndicator(
+          semanticLabel: l10n.agentsInstructionsLoading,
+        ),
       ),
       error: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Could not load instructions.'),
+          Text(l10n.agentsInstructionsLoadFailed),
           TextButton(
             onPressed: () {
               final community = ref.read(activeCommunityProvider).asData?.value;
@@ -143,7 +147,7 @@ class AgentInstructions extends ConsumerWidget {
               }
               ref.invalidate(agentInstructionsProvider(pubkey));
             },
-            child: const Text('Retry'),
+            child: Text(l10n.commonRetry),
           ),
         ],
       ),
@@ -158,12 +162,13 @@ class _InstructionsText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final text = this.text;
     return SelectableText(
       text == null
-          ? 'Instructions aren’t available on mobile for this agent. View them on desktop.'
+          ? l10n.agentsInstructionsUnavailableOnMobile
           : text.trim().isEmpty
-          ? 'No instructions set.'
+          ? l10n.agentsInstructionsEmpty
           : text,
       style: context.textTheme.bodyMedium,
     );

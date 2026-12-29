@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
@@ -103,7 +106,7 @@ class AgentActivitySheet extends HookConsumerWidget {
                   ),
                   const SizedBox(height: Grid.half),
                   Text(
-                    'Showing live activity from this point.',
+                    context.l10n.channelsActivityLiveFromHere,
                     style: context.textTheme.bodySmall?.copyWith(
                       color: context.colors.onSurfaceVariant,
                     ),
@@ -160,7 +163,9 @@ class _EmptyState extends StatelessWidget {
             Icon(ColmenisIcons.circleX, size: 24, color: context.colors.error),
             const SizedBox(height: Grid.xxs),
             Text(
-              'Error: ${errorMessage ?? 'Unknown error'}',
+              context.l10n.channelsActivityErrorMessage(
+                errorMessage ?? context.l10n.channelsActivityUnknownError,
+              ),
               style: context.textTheme.bodySmall?.copyWith(
                 color: context.colors.error,
               ),
@@ -174,7 +179,7 @@ class _EmptyState extends StatelessWidget {
     if (connection == ObserverConnectionState.idle) {
       return Center(
         child: Text(
-          'Not connected',
+          context.l10n.channelsActivityNotConnected,
           style: context.textTheme.bodySmall?.copyWith(
             color: context.colors.onSurfaceVariant,
           ),
@@ -190,11 +195,11 @@ class _EmptyState extends StatelessWidget {
           ColmenisLoadingIndicator(
             size: 28,
             color: context.colors.onSurfaceVariant,
-            semanticLabel: 'Waiting for agent activity',
+            semanticLabel: context.l10n.channelsActivityWaitingLabel,
           ),
           const SizedBox(height: Grid.xxs),
           Text(
-            'Waiting for activity\u2026',
+            context.l10n.channelsActivityWaiting,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
@@ -213,13 +218,22 @@ class _ConnectionBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, label) = switch (connection) {
-      ObserverConnectionState.idle => (context.colors.onSurfaceVariant, 'Idle'),
+      ObserverConnectionState.idle => (
+        context.colors.onSurfaceVariant,
+        context.l10n.channelsActivityIdle,
+      ),
       ObserverConnectionState.connecting => (
         context.appColors.warning,
-        'Connecting',
+        context.l10n.channelsActivityConnecting,
       ),
-      ObserverConnectionState.open => (context.appColors.success, 'Live'),
-      ObserverConnectionState.error => (context.colors.error, 'Error'),
+      ObserverConnectionState.open => (
+        context.appColors.success,
+        context.l10n.channelsActivityLive,
+      ),
+      ObserverConnectionState.error => (
+        context.colors.error,
+        context.l10n.channelsActivityStatusError,
+      ),
     };
 
     return Container(

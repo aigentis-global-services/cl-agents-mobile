@@ -1,4 +1,7 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -139,8 +142,8 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
       final handler = ref.read(agentCreationSurfaceProvider);
       if (handler == null) {
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(
-            content: Text('Agent creation is unavailable in this build.'),
+          SnackBar(
+            content: Text(context.l10n.channelsDeepAgentCreationUnavailable),
           ),
           kind: ToastKind.error,
         );
@@ -151,8 +154,8 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
       debugPrint('deep-link: agent draft failed: $error');
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(
-            content: Text('Couldn’t open this agent card. Reopen the link.'),
+          SnackBar(
+            content: Text(context.l10n.channelsDeepCouldNotOpenAgentCard),
           ),
           kind: ToastKind.error,
         );
@@ -193,9 +196,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
           consumed = true;
         }
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(
-            content: Text('Couldn’t open setup. Reopen the link.'),
-          ),
+          SnackBar(content: Text(context.l10n.channelsDeepCouldNotOpenSetup)),
           kind: ToastKind.error,
         );
       }
@@ -222,12 +223,16 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
       case DeepLinkCommunityPreparation.unavailable:
         ref.read(pendingDeepLinkProvider.notifier).consume();
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Community unavailable')),
+          SnackBar(
+            content: Text(context.l10n.channelsDeepCommunityUnavailable),
+          ),
           kind: ToastKind.error,
         );
       case DeepLinkCommunityPreparation.failed:
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Couldn’t open community')),
+          SnackBar(
+            content: Text(context.l10n.channelsDeepCouldNotOpenCommunity),
+          ),
           kind: ToastKind.error,
         );
     }
@@ -281,7 +286,9 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
         _maybeDispatch(ref.read(pendingDeepLinkProvider));
       case DeepLinkCommunityPreparation.failed || null:
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Couldn’t open community')),
+          SnackBar(
+            content: Text(context.l10n.channelsDeepCouldNotOpenCommunity),
+          ),
           kind: ToastKind.error,
         );
     }
@@ -293,7 +300,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     _shares.remove(link);
     unawaited(deletePendingShare(link.shareId));
     ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-      const SnackBar(content: Text('That conversation isn’t available')),
+      SnackBar(content: Text(context.l10n.channelsDeepConversationUnavailable)),
       kind: ToastKind.error,
     );
   }
@@ -386,7 +393,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     if (failure != null) {
       debugPrint('deep-link: channel $channelId lookup failed: $failure');
       ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-        const SnackBar(content: Text('Could not open the channel')),
+        SnackBar(content: Text(context.l10n.channelsDeepCouldNotOpenChannel)),
         kind: ToastKind.error,
       );
     } else {
@@ -394,7 +401,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
         'deep-link: channel $channelId not found in workspace; dropping link',
       );
       ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-        const SnackBar(content: Text('Channel not found here')),
+        SnackBar(content: Text(context.l10n.channelsDeepChannelNotFound)),
         kind: ToastKind.error,
       );
     }
@@ -414,9 +421,7 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
       if (open != null) {
         if (!isOpenChannelShown(open, navigator)) {
           ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-            const SnackBar(
-              content: Text('Go back to that conversation to finish sharing'),
-            ),
+            SnackBar(content: Text(context.l10n.channelsDeepGoBackToShare)),
             kind: ToastKind.generic,
           );
         }
@@ -477,7 +482,11 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
           }
         } else if (status == InviteJoinStatus.switchedExisting) {
           messenger?.showFeedbackSnackBar(
-            const SnackBar(content: Text('Community switched')),
+            SnackBar(
+              content: Text(
+                navigatorContext.l10n.channelsDeepCommunitySwitched,
+              ),
+            ),
             kind: ToastKind.generic,
           );
         }
@@ -485,8 +494,10 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
         debugPrint('deep-link: failed to prepare invite: $error');
         if (navigatorContext.mounted) {
           messenger?.showFeedbackSnackBar(
-            const SnackBar(
-              content: Text('Couldn’t open invite. Reopen the link.'),
+            SnackBar(
+              content: Text(
+                navigatorContext.l10n.channelsDeepCouldNotOpenInvite,
+              ),
             ),
             kind: ToastKind.error,
           );

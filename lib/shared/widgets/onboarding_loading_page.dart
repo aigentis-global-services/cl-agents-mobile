@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 import 'bee_loading_mark.dart';
+import '../l10n/l10n.dart';
 
 /// Centers the loading mark and heading together as one block.
 class OnboardingLoadingPage extends StatelessWidget {
@@ -13,6 +14,7 @@ class OnboardingLoadingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final safe = MediaQuery.paddingOf(context);
     return PopScope(
@@ -68,7 +70,7 @@ class OnboardingLoadingPage extends StatelessWidget {
                   bottom: safe.bottom + Grid.sm,
                   child: TextButton(
                     onPressed: onCancel,
-                    child: const Text('Cancel'),
+                    child: Text(l10n.commonCancel),
                   ),
                 ),
             ],

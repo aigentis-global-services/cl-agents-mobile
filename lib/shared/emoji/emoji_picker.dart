@@ -20,6 +20,8 @@ import '../theme/theme.dart';
 import '../widgets/colmenis_sheet_header.dart';
 import '../widgets/modal_presentation.dart';
 import 'recent_emoji_provider.dart';
+import '../l10n/l10n.dart';
+import 'skin_tone_labels.dart';
 
 part 'emoji_picker/search_field.dart';
 part 'emoji_picker/category_rail.dart';
@@ -151,8 +153,10 @@ class _EmojiPickerContent extends HookConsumerWidget {
 
     void select(String emoji) => onSelect(emoji);
 
+    final l10n = context.l10n;
     final sections = useMemoized(
       () => _buildSections(
+        l10n: l10n,
         large: nativeEmojiOnly,
         dataset: visibleDataset,
         sourceDataset: dataset,
@@ -160,7 +164,7 @@ class _EmojiPickerContent extends HookConsumerWidget {
         recent: recent,
         onSelect: select,
       ),
-      [visibleDataset, dataset, customEmoji, recent, nativeEmojiOnly],
+      [visibleDataset, dataset, customEmoji, recent, nativeEmojiOnly, l10n],
     );
     final offsets = useMemoized(() => _sectionOffsets(sections), [sections]);
     final scrollController = useScrollController();
@@ -286,6 +290,7 @@ class _EmojiPickerContent extends HookConsumerWidget {
 /// empty section is a gap with a label on it, and the rail entry would lead
 /// nowhere.
 List<_EmojiSection> _buildSections({
+  required AppLocalizations l10n,
   bool large = false,
   required EmojiDataset dataset,
   required EmojiDataset sourceDataset,
@@ -307,7 +312,7 @@ List<_EmojiSection> _buildSections({
       _EmojiSection(
         large: large,
         id: 'frequent',
-        label: 'Frequently used',
+        label: l10n.emojiFrequentlyUsed,
         icon: ColmenisIcons.clock,
         itemCount: recentTiles.length,
         itemBuilder: (context, index) => recentTiles[index],
@@ -320,7 +325,7 @@ List<_EmojiSection> _buildSections({
       _EmojiSection(
         large: large,
         id: category.id,
-        label: category.label,
+        label: category.labelFor(l10n),
         icon: _categoryIcon(category.id),
         itemCount: category.emoji.length,
         itemBuilder: (context, index) {
@@ -336,7 +341,7 @@ List<_EmojiSection> _buildSections({
       _EmojiSection(
         large: large,
         id: 'custom',
-        label: 'Custom',
+        label: l10n.emojiCustom,
         icon: ColmenisIcons.sparkles,
         itemCount: customEmoji.length,
         itemBuilder: (context, index) {

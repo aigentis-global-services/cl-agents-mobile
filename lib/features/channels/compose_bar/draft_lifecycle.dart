@@ -14,6 +14,7 @@ Future<void> _sendTextOnlyDraft({
   required ComposeBarOnSend onSend,
   required ScaffoldMessengerState? messenger,
 }) async {
+  final l10n = context.l10n;
   TextEditingValue? clearedDraftText;
   Map<String, MentionCandidate>? clearedDraftMentions;
   int? clearedDraftRevision;
@@ -39,7 +40,7 @@ Future<void> _sendTextOnlyDraft({
     // Keep it and send nothing.
     if (context.mounted && draftRevision.value != submittedDraftRevision) {
       messenger?.showFeedbackSnackBar(
-        const SnackBar(content: Text('Not sent. Message changed.')),
+        SnackBar(content: Text(l10n.channelsNotSentMessageChanged)),
         kind: ToastKind.error,
       );
       return;
@@ -59,7 +60,7 @@ Future<void> _sendTextOnlyDraft({
     );
   } on StateError {
     restoreClearedDraft();
-    _reportSendCancelledByCommunitySwitch(messenger);
+    _reportSendCancelledByCommunitySwitch(messenger, l10n);
   } catch (error) {
     // The caller runs unawaited, so surface publish failures and restore the
     // sent draft unless the user has already started a new one.

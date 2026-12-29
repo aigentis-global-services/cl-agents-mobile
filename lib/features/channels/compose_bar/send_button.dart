@@ -32,7 +32,7 @@ class _SendButton extends StatelessWidget {
             ? ColmenisLoadingIndicator(
                 size: 18,
                 color: context.colors.onPrimary,
-                semanticLabel: 'Sending message',
+                semanticLabel: context.l10n.channelsSendingMessage,
               )
             : Icon(
                 ColmenisIcons.arrowUp,

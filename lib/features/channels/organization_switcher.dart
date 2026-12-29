@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../organization_app_entry.dart';
@@ -61,7 +64,7 @@ Future<void> showOrganizationSwitcher(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final chosen = await showColmenisModalBottomSheet<OrganizationSummary>(
     context: context,
-    title: 'Switch organization',
+    title: context.l10n.channelsSwitchOrganizationTitle,
     builder: (sheet) => SafeArea(
       child: SingleChildScrollView(
         child: OrganizationChoices(
@@ -76,7 +79,11 @@ Future<void> showOrganizationSwitcher(
   final switched = await switchOrganization(context, ref, chosen);
   if (!switched) {
     messenger?.showSnackBar(
-      SnackBar(content: Text('You have no community in ${chosen.name} yet.')),
+      SnackBar(
+        content: Text(
+          context.l10n.channelsNoCommunityInOrganization(chosen.name),
+        ),
+      ),
     );
   }
 }

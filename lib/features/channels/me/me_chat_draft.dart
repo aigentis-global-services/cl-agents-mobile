@@ -45,7 +45,9 @@ class _MeChatDraft extends HookConsumerWidget {
     final plainName =
         agent?.displayName ??
         profile?.label ??
-        (selected == null ? 'Choose an agent' : 'Agent');
+        (selected == null
+            ? context.l10n.channelsMeChooseAgent
+            : context.l10n.channelsMeAgent);
     // A saved choice that is no longer offered, such as an archived agent, is
     // labeled against the live agents so it never reads as a live namesake.
     final name =
@@ -82,7 +84,7 @@ class _MeChatDraft extends HookConsumerWidget {
     Future<void> choose() async {
       final picked = await showColmenisModalBottomSheet<String>(
         context: context,
-        title: 'Agent',
+        title: context.l10n.channelsMeAgent,
         isScrollControlled: true,
         showDragHandle: true,
         builder: (_) => MeAssistantPickerSheet(selected: selected),
@@ -165,7 +167,9 @@ class _MeChatDraft extends HookConsumerWidget {
       }
     }
 
-    final label = selected == null ? 'Choose an agent' : 'Change agent: $name';
+    final label = selected == null
+        ? context.l10n.channelsMeChooseAgent
+        : context.l10n.channelsMeChangeAgent(name);
     return PopScope(
       canPop: !busy.value && !composerBusy.value && !workspace.busy,
       child: FrostedScaffold(
@@ -174,12 +178,12 @@ class _MeChatDraft extends HookConsumerWidget {
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           nativeLeading: IosNavigationAction(
-            label: 'Back',
+            label: context.l10n.channelsMeBack,
             symbol: 'chevron.backward',
             onPressed: () => Navigator.of(context).maybePop(),
           ),
-          title: const Text('New chat'),
-          nativeTitle: 'New chat',
+          title: Text(context.l10n.channelsMeNewChat),
+          nativeTitle: context.l10n.channelsMeNewChat,
           centerTitle: true,
           nativeActions: [
             workspace.nativeAction,
@@ -223,10 +227,10 @@ class _MeChatDraft extends HookConsumerWidget {
                     padding: const EdgeInsets.all(Grid.gutter),
                     child: Text(
                       scopeChanged
-                          ? 'Your account or community changed. Return to Solo to start a chat.'
+                          ? context.l10n.channelsMeScopeChanged
                           : pending.value?.initialMessage?.content ??
                                 pending.value?.name ??
-                                'What would you like to work on?',
+                                context.l10n.channelsMeWhatToWorkOn,
                       textAlign: TextAlign.center,
                       style: context.textTheme.bodyMedium?.copyWith(
                         color: context.colors.onSurfaceVariant,
@@ -257,7 +261,11 @@ class _MeChatDraft extends HookConsumerWidget {
                                 /* The durable error is shown above. */
                               }
                             },
-                      child: Text(busy.value ? 'Sending…' : 'Retry'),
+                      child: Text(
+                        busy.value
+                            ? context.l10n.channelsMeSending
+                            : context.l10n.channelsMeRetry,
+                      ),
                     ),
                   ),
                 ),
@@ -266,7 +274,7 @@ class _MeChatDraft extends HookConsumerWidget {
                   channelId: composerKey,
                   onFocusRestorerChanged: focusOnOpen,
                   interactionLocked: workspace.busy,
-                  hintText: 'Message $name',
+                  hintText: context.l10n.channelsMeMessageHint(name),
                   draftMembers: [
                     ChannelMember(
                       pubkey: sync.pubkey,

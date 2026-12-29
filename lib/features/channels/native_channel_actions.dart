@@ -131,12 +131,16 @@ class _NativeChannelActions extends HookConsumerWidget {
       if (group is _ChannelQuickActionsRow) {
         sections.add([
           entry(
-            group.isStarred ? 'Unstar' : 'Star',
+            group.isStarred
+                ? context.l10n.channelsUnstar
+                : context.l10n.channelsStar,
             group.onToggleStar,
             icon: ColmenisIcons.star,
           ),
           entry(
-            group.isUnread ? 'Mark Read' : 'Mark Unread',
+            group.isUnread
+                ? context.l10n.channelsMarkRead
+                : context.l10n.channelsMarkUnread,
             group.onToggleRead,
             icon: ColmenisIcons.checkCheck,
           ),
@@ -231,7 +235,9 @@ class _NativeChannelActions extends HookConsumerWidget {
             ScaffoldMessenger.of(context).showFeedbackSnackBar(
               SnackBar(
                 content: Text(
-                  'Could not open channel actions: ${error.message ?? error.code}',
+                  context.l10n.channelsCouldNotOpenChannelActions(
+                    error.message ?? error.code,
+                  ),
                 ),
               ),
               kind: ToastKind.error,
@@ -240,8 +246,10 @@ class _NativeChannelActions extends HookConsumerWidget {
         } on MissingPluginException {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showFeedbackSnackBar(
-              const SnackBar(
-                content: Text('Channel actions are unavailable in this build.'),
+              SnackBar(
+                content: Text(
+                  context.l10n.channelsChannelActionsUnavailableInBuild,
+                ),
               ),
               kind: ToastKind.error,
             );

@@ -20,8 +20,8 @@ class _ConnectionSection extends ConsumerWidget {
       verticalPadding: Grid.twelve,
       children: [
         AppListRow(
-          title: 'Export private key',
-          subtitle: 'Save an nsec backup of this community identity',
+          title: context.l10n.settingsExportPrivateKey,
+          subtitle: context.l10n.settingsExportPrivateKeySubtitle,
           trailing: const _RowChevron(),
           onTap: () => showNsecExportSheet(
             context,
@@ -37,8 +37,8 @@ class _ConnectionSection extends ConsumerWidget {
           ),
         ),
         AppListRow(
-          title: 'Send identity to desktop',
-          subtitle: 'Scan a recovery code shown by Colmenis Desktop',
+          title: context.l10n.settingsSendIdentity,
+          subtitle: context.l10n.settingsSendIdentitySubtitle,
           trailing: const _RowChevron(),
           onTap: () async {
             final pairing = ref.read(pairingProvider.notifier);
@@ -63,9 +63,7 @@ class _ConnectionSection extends ConsumerWidget {
               if (!resumed) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showFeedbackSnackBar(
-                    const SnackBar(
-                      content: Text('Couldn’t resume Colmenis. Try again.'),
-                    ),
+                    SnackBar(content: Text(context.l10n.settingsResumeFailed)),
                     kind: ToastKind.error,
                   );
                 }
@@ -132,10 +130,10 @@ class _IdentityRow extends StatelessWidget {
     // invalid identity is surfaced as unavailable and never copied.
     return Semantics(
       button: true,
-      label: 'Copy identity public key',
-      value: npub ?? 'Identity unavailable',
+      label: context.l10n.settingsCopyPublicKeyLabel,
+      value: npub ?? context.l10n.settingsIdentityUnavailable,
       child: AppListRow(
-        title: 'Copy public key (npub)',
+        title: context.l10n.settingsCopyPublicKey,
         trailing: Icon(
           ColmenisIcons.copy,
           size: 18,
@@ -147,7 +145,7 @@ class _IdentityRow extends StatelessWidget {
                 await copyToClipboard(
                   context,
                   npub,
-                  message: 'Public key copied',
+                  message: context.l10n.settingsPublicKeyCopied,
                 );
               },
       ),

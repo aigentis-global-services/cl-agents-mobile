@@ -2,7 +2,12 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:intl/intl.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../shared/l10n/active_l10n.dart';
 import '../../shared/l10n/locale_formats.dart';
+import '../../shared/l10n/locale_resolution.dart';
 
 // Re-export shortPubkey so existing callers continue to compile.
 export '../../shared/utils/string_utils.dart' show shortPubkey;
@@ -33,8 +38,8 @@ const _weekdayBandDays = 7;
 /// "March 31st"), which the standard does ask for.
 ///
 /// [now] is exposed for testing; production callers should omit it. [locale]
-/// defaults to the language the app shows; the words "Today" and "Yesterday"
-/// move to the catalog with COL-298.
+/// defaults to the language the app shows; "Today" and "Yesterday" come from
+/// the catalog.
 String formatDayHeading(
   int unixSeconds, {
   @visibleForTesting DateTime? now,
@@ -47,8 +52,9 @@ String formatDayHeading(
   now ??= DateTime.now();
   final dayDiff = _calendarDaysBetween(now, date);
 
-  if (dayDiff == 0) return 'Today';
-  if (dayDiff == 1) return 'Yesterday';
+  final l10n = locale == null ? activeL10n : lookupAppLocalizations(locale);
+  if (dayDiff == 0) return l10n.channelsToday;
+  if (dayDiff == 1) return l10n.channelsYesterday;
   // Bounded below as well as above: a timestamp in the future (clock skew, or a
   // relay ahead of this device) must not be labelled with a weekday that reads
   // as the recent past.
@@ -92,11 +98,14 @@ String relativeTime(int unixSeconds) {
   ).toLocal();
   final diff = now.difference(time);
 
-  if (diff.inMinutes < 1) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays < 7) return '${diff.inDays}d ago';
-  return '${time.month}/${time.day}/${time.year}';
+  final l10n = activeL10n;
+  if (diff.inMinutes < 1) return l10n.channelsRelativeJustNow;
+  if (diff.inMinutes < 60) {
+    return l10n.channelsRelativeMinutesAgo(diff.inMinutes);
+  }
+  if (diff.inHours < 24) return l10n.channelsRelativeHoursAgo(diff.inHours);
+  if (diff.inDays < 7) return l10n.channelsRelativeDaysAgo(diff.inDays);
+  return DateFormat.yMd(ActiveLocale.formattingName).format(time);
 }
 
 /// Desktop-parity message clock time, e.g. "2:34 PM".

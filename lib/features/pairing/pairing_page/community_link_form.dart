@@ -52,8 +52,7 @@ class _CommunityLinkForm extends HookConsumerWidget {
       if (create != null) {
         final name = controller.text.trim().toLowerCase();
         if (!HostedCreateCommunity.validName(name)) {
-          error.value =
-              'Use letters, numbers and single hyphens (up to 63 characters).';
+          error.value = context.l10n.pairingCommunityNameRule;
           return;
         }
         error.value = null;
@@ -63,7 +62,7 @@ class _CommunityLinkForm extends HookConsumerWidget {
       }
       final link = parseCommunityLinkInput(controller.text);
       if (link == null) {
-        error.value = 'Enter a valid community address or invite link.';
+        error.value = context.l10n.pairingInvalidCommunityLink;
         return;
       }
       error.value = null;
@@ -77,20 +76,21 @@ class _CommunityLinkForm extends HookConsumerWidget {
     }
 
     final problem =
-        error.value ?? (failed ? hostedFlowProblemMessage(flow.problem) : null);
+        error.value ??
+        (failed ? hostedFlowProblemMessage(context.l10n, flow.problem) : null);
     final iosInput = fullPage && defaultTargetPlatform == TargetPlatform.iOS;
 
     final fields = <Widget>[
       if (fullPage && showHeading) ...[
         Text(
-          'Enter a community link',
+          context.l10n.pairingEnterCommunityLink,
           style: OnboardingTypography.title.copyWith(
             color: context.colors.onSurface,
           ),
         ),
         const SizedBox(height: Grid.xs),
         Text(
-          'Paste an invite link or community address.',
+          context.l10n.pairingPasteInviteOrAddress,
           style: OnboardingTypography.subtitle.copyWith(
             color: context.colors.onSurfaceVariant,
           ),
@@ -134,20 +134,22 @@ class _CommunityLinkForm extends HookConsumerWidget {
           cursorColor: context._onboardingInk,
           decoration: InputDecoration(
             labelText: onCreate != null
-                ? 'Community address'
-                : 'Community link or address',
+                ? context.l10n.pairingCommunityAddress
+                : context.l10n.pairingCommunityLinkOrAddress,
             helperText: onCreate != null
                 ? '.${HostedEnvironment.communitySuffix}'
                 : null,
             helperStyle: TextStyle(color: context._onboardingMutedInk),
             labelStyle: TextStyle(color: context._onboardingInk),
             hintText: onCreate != null
-                ? 'my-community'
-                : 'community.example.com',
+                ? context.l10n.pairingCommunityNameHint
+                : context.l10n.pairingCommunityLinkHint,
             hintStyle: TextStyle(color: context._onboardingMutedInk),
             errorText:
                 error.value ??
-                (failed ? hostedFlowProblemMessage(flow.problem) : null),
+                (failed
+                    ? hostedFlowProblemMessage(context.l10n, flow.problem)
+                    : null),
             filled: true,
             fillColor: context._onboardingInputSurface,
             enabledBorder: context._inputBorder,
@@ -173,7 +175,11 @@ class _CommunityLinkForm extends HookConsumerWidget {
             )
           : context._onboardingGlassButtonStyle,
       onPressed: busy || (failed && !flow.canRetry) ? null : submit,
-      child: Text(busy ? 'Connecting…' : 'Continue'),
+      child: Text(
+        busy
+            ? context.l10n.pairingConnectingEllipsis
+            : context.l10n.pairingContinue,
+      ),
     );
     if (layoutBuilder != null) {
       return layoutBuilder!(
@@ -211,7 +217,7 @@ class _CommunityLinkForm extends HookConsumerWidget {
               unawaited(flow?.leave());
               onBack?.call();
             },
-            child: const Text('Back'),
+            child: Text(context.l10n.pairingBack),
           ),
       ],
     );

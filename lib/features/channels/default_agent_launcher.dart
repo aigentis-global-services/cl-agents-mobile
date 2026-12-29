@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -65,10 +67,12 @@ class DefaultAgentLauncher extends HookConsumerWidget {
       return null;
     }, [pubkey, preference.hasError, remoteAgents]);
     final label = pubkey != null
-        ? 'Chat with ${profile?.label ?? 'your Bestie'}'
+        ? context.l10n.channelsChatWithAgent(
+            profile?.label ?? context.l10n.channelsBestieFallbackName,
+          )
         : preference.hasError
-        ? 'Retry Bestie'
-        : 'Bestie';
+        ? context.l10n.channelsRetryBestie
+        : context.l10n.channelsBestie;
     Future<void> open() async {
       final currentPreference = ref.read(defaultAgentProvider);
       if (opening.value ||
@@ -101,7 +105,7 @@ class DefaultAgentLauncher extends HookConsumerWidget {
     }
 
     return ColmenisCallout(
-      message: 'Create your first agent',
+      message: context.l10n.channelsCreateFirstAgent,
       visible: showCallout,
       // Give people a moment with Home before inviting them.
       delay: const Duration(seconds: 3),

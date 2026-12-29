@@ -8,6 +8,14 @@ class _LanguageSection extends ConsumerWidget {
   /// The wide layout's detail pane already titles the section.
   final bool showHeader;
 
+  /// Applies the choice here at once, then saves an explicit one to the
+  /// account (D107.2); a failure there is silent.
+  Future<void> _select(WidgetRef ref, LanguagePreference preference) async {
+    final save = ref.read(accountLocaleSaverProvider);
+    await ref.read(languagePreferenceProvider.notifier).select(preference);
+    await save(preference);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -31,9 +39,7 @@ class _LanguageSection extends ConsumerWidget {
                     color: context.colors.primary,
                   )
                 : const SizedBox(width: 18),
-            onTap: () => unawaited(
-              ref.read(languagePreferenceProvider.notifier).select(preference),
-            ),
+            onTap: () => unawaited(_select(ref, preference)),
           ),
       ],
     );

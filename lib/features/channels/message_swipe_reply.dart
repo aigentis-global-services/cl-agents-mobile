@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:math' show min, sin, pi;
 
 import 'package:flutter/material.dart';
@@ -235,7 +238,7 @@ class MessageSwipeReply extends HookConsumerWidget {
                                   ),
                                   const SizedBox(height: Grid.quarter),
                                   Text(
-                                    'Reply',
+                                    context.l10n.channelsReply,
                                     textAlign: TextAlign.center,
                                     style: context.textTheme.labelSmall
                                         ?.copyWith(

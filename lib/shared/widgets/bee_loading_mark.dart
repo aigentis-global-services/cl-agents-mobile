@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../theme/theme_extensions.dart';
+import '../l10n/l10n.dart';
 
 /// Crisp mobile rendering of desktop ColmenisLogoAnimation's v8 loading morph.
 /// Uses its 880ms keyframes and easing, without the desktop noise filter.
@@ -25,7 +26,7 @@ class BeeLoadingMark extends HookWidget {
       return controller.stop;
     }, [controller, reduced]);
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.commonLoadingLabel,
       liveRegion: true,
       child: ExcludeSemantics(
         child: RepaintBoundary(

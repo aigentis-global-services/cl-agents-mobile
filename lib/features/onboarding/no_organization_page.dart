@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -35,6 +37,7 @@ class NoOrganizationPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final link = useTextEditingController();
+    final l10n = context.l10n;
     final linkError = useState<String?>(null);
     final latestCheck = useRef(onCheckAgain)..value = onCheckAgain;
     final latestChecking = useRef(checking)..value = checking;
@@ -51,8 +54,7 @@ class NoOrganizationPage extends HookConsumerWidget {
     void openLink() {
       final parsed = parseOrganizationInvitationInput(link.text);
       if (parsed == null) {
-        linkError.value =
-            'This isn’t an invitation link for your organization.';
+        linkError.value = l10n.onboardingNoOrgInvalidLink;
         return;
       }
       linkError.value = null;
@@ -78,7 +80,7 @@ class NoOrganizationPage extends HookConsumerWidget {
                   ),
                   const SizedBox(height: Grid.sm),
                   Text(
-                    'You’re not in an organization yet',
+                    l10n.onboardingNoOrgTitle,
                     key: const Key('no-organization-title'),
                     textAlign: TextAlign.center,
                     style: context.textTheme.titleLarge?.copyWith(
@@ -87,10 +89,9 @@ class NoOrganizationPage extends HookConsumerWidget {
                   ),
                   const SizedBox(height: Grid.xs),
                   Text(
-                    '${address == null || address.isEmpty ? '' : 'You’re signed in as $address. '}'
-                    'Organizations are created in the Colmenis desktop or web '
-                    'app, not here. Ask an administrator of your organization '
-                    'to invite you, or create one there, then come back.',
+                    address == null || address.isEmpty
+                        ? l10n.onboardingNoOrgExplanation
+                        : l10n.onboardingNoOrgSignedInAs(address),
                     key: const Key('no-organization-explanation'),
                     textAlign: TextAlign.center,
                     style: context.textTheme.bodyMedium?.copyWith(
@@ -107,8 +108,8 @@ class NoOrganizationPage extends HookConsumerWidget {
                     onChanged: (_) => linkError.value = null,
                     onSubmitted: (_) => openLink(),
                     decoration: InputDecoration(
-                      labelText: 'Invitation link',
-                      hintText: 'Paste the link from your invitation email',
+                      labelText: l10n.onboardingNoOrgLinkLabel,
+                      hintText: l10n.onboardingNoOrgLinkHint,
                       errorText: linkError.value,
                     ),
                   ),
@@ -116,18 +117,22 @@ class NoOrganizationPage extends HookConsumerWidget {
                   OutlinedButton(
                     key: const Key('organization-invitation-submit'),
                     onPressed: openLink,
-                    child: const Text('Open invitation'),
+                    child: Text(l10n.onboardingNoOrgOpenInvitation),
                   ),
                   const SizedBox(height: Grid.md),
                   FilledButton(
                     key: const Key('no-organization-check-again'),
                     onPressed: checking ? null : onCheckAgain,
-                    child: Text(checking ? 'Checking…' : 'Check again'),
+                    child: Text(
+                      checking
+                          ? l10n.onboardingNoOrgChecking
+                          : l10n.onboardingNoOrgCheckAgain,
+                    ),
                   ),
                   TextButton(
                     key: const Key('no-organization-sign-out'),
                     onPressed: checking ? null : onSignOut,
-                    child: const Text('Sign out'),
+                    child: Text(l10n.authSignOut),
                   ),
                 ],
               ),

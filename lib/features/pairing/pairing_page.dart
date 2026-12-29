@@ -1,5 +1,7 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'community_link_focus.dart';
 import '../../shared/widgets/ios_community_link_input.dart';
 
@@ -82,7 +84,7 @@ class PairingPage extends HookConsumerWidget {
   final VoidCallback? onImportIdentity;
   final String? accountStatus;
   final Widget? setupContent;
-  final String builderlabLabel;
+  final String? builderlabLabel;
   final bool builderlabBusy;
   final bool signInPending;
 
@@ -112,7 +114,7 @@ class PairingPage extends HookConsumerWidget {
     this.onImportIdentity,
     this.accountStatus,
     this.setupContent,
-    this.builderlabLabel = 'Connect to Builderlab',
+    this.builderlabLabel,
     this.builderlabBusy = false,
     this.signInPending = false,
     this.onSignIn,
@@ -165,7 +167,7 @@ class PairingPage extends HookConsumerWidget {
         if (identityRecoveryOnly &&
             Uri.tryParse(code)?.queryParameters['mode'] != 'recover') {
           ScaffoldMessenger.of(context).showFeedbackSnackBar(
-            const SnackBar(content: Text('Scan a desktop recovery code.')),
+            SnackBar(content: Text(context.l10n.pairingScanRecoveryCode)),
             kind: ToastKind.generic,
           );
           return;
@@ -226,14 +228,14 @@ class PairingPage extends HookConsumerWidget {
                     children: [
                       FrostedAppBar(
                         nativeTitle: identityRecoveryOnly
-                            ? 'Send to Desktop'
+                            ? context.l10n.pairingSendToDesktop
                             : '',
                         frosted: false,
 
                         iconColor: context._onboardingInk,
 
                         title: identityRecoveryOnly
-                            ? const Text('Send to Desktop')
+                            ? Text(context.l10n.pairingSendToDesktop)
                             : null,
                       ),
                     ],
@@ -249,13 +251,13 @@ class PairingPage extends HookConsumerWidget {
                       FrostedAppBar(
                         alwaysFrosted: true,
                         leading: IconButton(
-                          tooltip: 'Back',
+                          tooltip: context.l10n.pairingBack,
                           icon: const Icon(ColmenisIcons.arrowLeft),
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
                         iconColor: context._onboardingInk,
                         title: identityRecoveryOnly
-                            ? const Text('Send to Desktop')
+                            ? Text(context.l10n.pairingSendToDesktop)
                             : null,
                       ),
                     ],
@@ -278,6 +280,7 @@ class PairingPage extends HookConsumerWidget {
       confirmed: pairingState.userConfirmedSas,
       sendsIdentityToDesktop: pairingState.sendsIdentityToDesktop,
       biometricLabel: biometricProtectionLabel(
+        context.l10n,
         defaultTargetPlatform,
         enrolledBiometrics.value ?? const [],
       ),
@@ -359,7 +362,10 @@ class PairingPage extends HookConsumerWidget {
                   (hostedFlow != null &&
                           !hostedFlow.accountOnly &&
                           hostedFlow.problem != null
-                      ? hostedFlowProblemMessage(hostedFlow.problem)
+                      ? hostedFlowProblemMessage(
+                          context.l10n,
+                          hostedFlow.problem,
+                        )
                       : null),
               onInputChanged: () {
                 if (hostedFlow != null &&
@@ -494,7 +500,7 @@ class PairingPage extends HookConsumerWidget {
                         Navigator.of(context).pop();
                       }
                     },
-                    child: const Text('Cancel'),
+                    child: Text(context.l10n.pairingCancel),
                   ),
                 ),
               ),

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -75,7 +77,7 @@ class ForumPostsView extends HookConsumerWidget {
                 ? FloatingActionButton(
                     heroTag: 'forum-fab',
                     onPressed: () => isComposing.value = true,
-                    tooltip: 'New post',
+                    tooltip: context.l10n.forumNewPost,
                     shape: const CircleBorder(),
                     child: const Icon(ColmenisIcons.plus),
                   )
@@ -90,10 +92,10 @@ class ForumPostsView extends HookConsumerWidget {
                     titleContentHeight: titleContentHeight,
                   ),
                 ),
-                child: const Center(
+                child: Center(
                   child: ColmenisLoadingIndicator(
                     size: 44,
-                    semanticLabel: 'Loading posts',
+                    semanticLabel: context.l10n.forumLoadingPosts,
                   ),
                 ),
               ),
@@ -105,7 +107,7 @@ class ForumPostsView extends HookConsumerWidget {
                   ),
                 ),
                 child: LoadErrorView(
-                  message: 'Failed to load posts',
+                  message: context.l10n.forumFailedToLoadPosts,
                   onRetry: () => ref.invalidate(forumPostsProvider(channel.id)),
                 ),
               ),
@@ -164,14 +166,14 @@ class ForumPostsView extends HookConsumerWidget {
               child: IconButton(
                 onPressed: () => isComposing.value = false,
                 icon: const Icon(ColmenisIcons.x, size: 18),
-                tooltip: 'Dismiss',
+                tooltip: context.l10n.forumDismiss,
                 visualDensity: VisualDensity.compact,
               ),
             ),
           ),
           ComposeBar(
             channelId: channel.id,
-            hintText: 'Write your post\u2026',
+            hintText: context.l10n.forumPostHint,
             onSend:
                 (
                   content,
@@ -228,7 +230,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: Grid.xxs),
             Text(
-              'No posts yet',
+              context.l10n.forumNoPostsYet,
               style: context.textTheme.bodyLarge?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -236,10 +238,10 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: Grid.half),
             Text(
               isArchived
-                  ? 'This forum is archived.'
+                  ? context.l10n.forumArchived
                   : isMember
-                  ? 'Start a discussion by creating the first post.'
-                  : 'Join this forum to create posts.',
+                  ? context.l10n.forumStartDiscussion
+                  : context.l10n.forumJoinToPost,
               style: context.textTheme.bodySmall?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),

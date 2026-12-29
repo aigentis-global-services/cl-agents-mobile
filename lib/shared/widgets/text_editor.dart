@@ -1,4 +1,5 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import '../theme/theme.dart';
 import 'modal_presentation.dart';
 import 'ios_text_editor.dart';
+import '../l10n/l10n.dart';
 
 /// Opens the shared native iOS text form, with a Flutter sheet fallback.
 Future<void> showTextEditor({
@@ -70,7 +72,7 @@ Future<void> showTextEditor({
 
 void _showSaveError(BuildContext context) {
   ScaffoldMessenger.of(context).showFeedbackSnackBar(
-    const SnackBar(content: Text('Couldn’t save changes')),
+    SnackBar(content: Text(context.l10n.commonSaveFailed)),
     kind: ToastKind.error,
   );
 }
@@ -94,6 +96,7 @@ class _TextEditSheet extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = useTextEditingController(text: initialValue);
     useListenable(controller);
     final isSaving = useState(false);
@@ -113,7 +116,7 @@ class _TextEditSheet extends HookWidget {
           Navigator.of(context).pop();
           return;
         }
-        error.value = 'Couldn’t save changes';
+        error.value = l10n.commonSaveFailed;
       } finally {
         if (context.mounted) isSaving.value = false;
       }
@@ -159,7 +162,7 @@ class _TextEditSheet extends HookWidget {
             FilledButton(
               key: ValueKey('$keyPrefix-save'),
               onPressed: hasChanges && !isSaving.value ? save : null,
-              child: Text(isSaving.value ? 'Saving…' : 'Save'),
+              child: Text(isSaving.value ? l10n.commonSaving : l10n.commonSave),
             ),
           ],
         ),

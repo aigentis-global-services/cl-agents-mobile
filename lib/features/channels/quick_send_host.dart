@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/active_l10n.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -59,7 +62,7 @@ class QuickSendHost extends HookConsumerWidget {
           debugPrint('Quick send failed: $failure');
           throw PlatformException(
             code: 'failed',
-            message: "Colmenis couldn't send that. Open Colmenis to try again.",
+            message: activeL10n.channelsQuickSendFailed,
           );
         }
       });
@@ -109,9 +112,7 @@ String _scope(WidgetRef ref) =>
 /// Refuses a send whose confirmation was for another account or community.
 void _ensureScope(WidgetRef ref, String scope) {
   if (_scope(ref) != scope) {
-    throw const _QuickSendRefused(
-      'Colmenis switched communities. Try again to confirm the new Bestie.',
-    );
+    throw _QuickSendRefused(activeL10n.channelsQuickSendSwitched);
   }
 }
 
@@ -146,25 +147,20 @@ Future<void> _quickSend(
   try {
     if (!await _connected(ref)) {
       if (dm == null) {
-        throw const _QuickSendRefused(
-          "Colmenis couldn't reach your community, so your message wasn't saved.",
+        throw _QuickSendRefused(
+          activeL10n.channelsQuickSendUnreachableNotSaved,
         );
       }
       _ensureScope(ref, scope);
       _keepDraft(drafts, dm, content);
-      throw const _QuickSendRefused(
-        "Colmenis couldn't reach your community. Your message is a draft in "
-        'your Bestie DM.',
-      );
+      throw _QuickSendRefused(activeL10n.channelsQuickSendUnreachableDraft);
     }
     _ensureScope(ref, scope);
     try {
       dm ??= await actions.openDm(pubkeys: [bestie], waitForChannelList: false);
     } catch (failure) {
       debugPrint('Quick send lookup failed: $failure');
-      throw const _QuickSendRefused(
-        "Colmenis couldn't open your Bestie DM, so your message wasn't saved.",
-      );
+      throw _QuickSendRefused(activeL10n.channelsQuickSendOpenDmFailed);
     }
     for (var attempt = 1; ; attempt++) {
       try {
@@ -182,10 +178,8 @@ Future<void> _quickSend(
         _keepDraft(drafts, dm, content);
         throw _QuickSendRefused(
           limited
-              ? "Colmenis couldn't send that yet. Your message is a draft in your "
-                    'Bestie DM.'
-              : "Colmenis isn't sure that sent. Check your Bestie DM before "
-                    'trying again.',
+              ? activeL10n.channelsQuickSendRateLimited
+              : activeL10n.channelsQuickSendUnsure,
         );
       }
     }

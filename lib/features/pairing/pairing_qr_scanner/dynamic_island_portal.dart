@@ -194,7 +194,7 @@ class _DynamicIslandQrScannerPortal extends HookWidget {
                                     opacity: scannerOpacity,
                                     child: Center(
                                       child: Text(
-                                        'Scan a QR code',
+                                        context.l10n.pairingScanQr,
                                         style: context.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: Colors.white,

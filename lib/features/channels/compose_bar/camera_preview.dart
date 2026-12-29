@@ -18,6 +18,7 @@ class _InlineCameraPreview extends HookConsumerWidget {
     final isInitializing = useState(true);
     final isCapturing = useState(false);
     final error = useState<String?>(null);
+    final l10n = context.l10n;
 
     useEffect(() {
       if (!initializeCamera) return null;
@@ -73,7 +74,7 @@ class _InlineCameraPreview extends HookConsumerWidget {
         } catch (cameraError) {
           await next?.dispose();
           if (!disposed && currentGeneration == generation) {
-            error.value = _cameraErrorMessage(cameraError);
+            error.value = _cameraErrorMessage(l10n, cameraError);
             isInitializing.value = false;
           }
         }
@@ -116,7 +117,7 @@ class _InlineCameraPreview extends HookConsumerWidget {
         }
       } catch (captureError) {
         if (context.mounted) {
-          error.value = _cameraErrorMessage(captureError);
+          error.value = _cameraErrorMessage(l10n, captureError);
         }
       } finally {
         if (context.mounted) isCapturing.value = false;
@@ -207,10 +208,10 @@ class _CameraPlaceholder extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Grid.sm),
           child: isInitializing
-              ? const ColmenisLoadingIndicator(
+              ? ColmenisLoadingIndicator(
                   size: 44,
                   color: Colors.white,
-                  semanticLabel: 'Starting camera',
+                  semanticLabel: context.l10n.channelsStartingCamera,
                 )
               : Column(
                   mainAxisSize: MainAxisSize.min,
@@ -222,7 +223,7 @@ class _CameraPlaceholder extends StatelessWidget {
                     ),
                     const SizedBox(height: Grid.xxs),
                     Text(
-                      message ?? 'Camera isn’t available here.',
+                      message ?? context.l10n.channelsCameraUnavailableHere,
                       textAlign: TextAlign.center,
                       style: context.textTheme.bodyMedium?.copyWith(
                         color: Colors.white,
@@ -250,7 +251,7 @@ class _CameraCaptureButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Take photo',
+      label: context.l10n.channelsTakePhoto,
       child: GestureDetector(
         onTap: isPressed ? null : () => _runComposerAction(onTap),
         child: AnimatedScale(
@@ -290,7 +291,7 @@ class _CameraCloseButton extends StatelessWidget {
     if (Theme.of(context).platform == TargetPlatform.iOS) {
       return IosGlassNavigationButton(
         icon: IosGlassNavigationIcon.back,
-        semanticLabel: 'Back to attachment options',
+        semanticLabel: context.l10n.channelsBackToAttachmentOptions,
         onPressed: () => _runComposerAction(onTap),
         width: emphasized ? _cameraBackSize : 40,
         height: emphasized ? _cameraBackSize : 40,
@@ -301,7 +302,7 @@ class _CameraCloseButton extends StatelessWidget {
       dimension: emphasized ? _cameraBackSize : 36,
       child: IconButton(
         onPressed: () => _runComposerAction(onTap),
-        tooltip: 'Back to attachment options',
+        tooltip: context.l10n.channelsBackToAttachmentOptions,
         padding: EdgeInsets.zero,
         style: IconButton.styleFrom(
           backgroundColor: Colors.black.withValues(
@@ -318,15 +319,15 @@ class _CameraCloseButton extends StatelessWidget {
 const _cameraCaptureSize = 64.0;
 const _cameraBackSize = 44.0;
 
-String _cameraErrorMessage(Object error) {
+String _cameraErrorMessage(AppLocalizations l10n, Object error) {
   if (error is camera.CameraException) {
     return switch (error.code) {
       'CameraAccessDenied' ||
       'CameraAccessDeniedWithoutPrompt' ||
-      'CameraAccessRestricted' => 'Camera access is turned off for Colmenis.',
-      'no-cameras' => 'Camera isn’t available on this device.',
-      _ => 'Camera couldn’t start. Try again.',
+      'CameraAccessRestricted' => l10n.channelsCameraAccessOff,
+      'no-cameras' => l10n.channelsCameraUnavailableOnDevice,
+      _ => l10n.channelsCameraCouldNotStart,
     };
   }
-  return 'Camera couldn’t start. Try again.';
+  return l10n.channelsCameraCouldNotStart;
 }

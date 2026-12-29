@@ -10,12 +10,13 @@ import '../theme/theme.dart';
 import '../theme/colmenis_icons.dart';
 import 'navigation_button_surface.dart';
 import 'agent_navigation_icon.dart';
+import '../l10n/l10n.dart';
 
 /// Expands an Android shortcut into a rounded, translucent action menu.
 class AndroidExpandingMenuButton extends HookWidget {
   const AndroidExpandingMenuButton({
     required this.actions,
-    this.label = 'New',
+    this.label,
     this.expansionBoundsContext,
     this.trigger,
     this.backgroundColor,
@@ -28,7 +29,7 @@ class AndroidExpandingMenuButton extends HookWidget {
 
   /// Optional control row whose bounds the expanded menu should cover.
   final BuildContext? expansionBoundsContext;
-  final String label;
+  final String? label;
   final Widget? trigger;
   final Color? backgroundColor;
   final double width, height;
@@ -39,6 +40,7 @@ class AndroidExpandingMenuButton extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = this.label ?? context.l10n.commonNew;
     final open = useState(false);
     return IgnorePointer(
       ignoring: open.value,
@@ -120,10 +122,10 @@ class _NewLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
-    children: const [
-      Icon(ColmenisIcons.plus, size: 24),
-      SizedBox(width: Grid.xxs),
-      Text('New'),
+    children: [
+      const Icon(ColmenisIcons.plus, size: 24),
+      const SizedBox(width: Grid.xxs),
+      Text(context.l10n.commonNew),
     ],
   );
 }

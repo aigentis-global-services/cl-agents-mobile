@@ -60,7 +60,8 @@ class _IOSInlinePhotoPicker extends HookWidget {
             ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
               SnackBar(
                 content: Text(
-                  call.arguments as String? ?? 'Couldn’t prepare photos',
+                  call.arguments as String? ??
+                      context.l10n.channelsCouldNotPreparePhotos,
                 ),
               ),
               kind: ToastKind.error,
@@ -106,7 +107,9 @@ class _IOSInlinePhotoPicker extends HookWidget {
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-            const SnackBar(content: Text('Couldn’t open photo library')),
+            SnackBar(
+              content: Text(context.l10n.channelsCouldNotOpenPhotoLibrary),
+            ),
             kind: ToastKind.error,
           );
         }
@@ -144,7 +147,7 @@ class _IOSInlinePhotoPicker extends HookWidget {
               child: IosGlassNavigationButton(
                 key: const ValueKey('ios-inline-photo-picker-back'),
                 icon: IosGlassNavigationIcon.back,
-                semanticLabel: 'Back to attachment options',
+                semanticLabel: context.l10n.channelsBackToAttachmentOptions,
                 onPressed: isProcessing.value
                     ? null
                     : () => _runComposerAction(onBack),
@@ -178,31 +181,33 @@ class _IOSInlinePhotoPicker extends HookWidget {
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
                 ),
                 child: isPreparingSelection.value
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 20,
                         child: ColmenisLoadingIndicator(
                           size: 20,
                           color: Colors.white,
-                          semanticLabel: 'Preparing selected items',
+                          semanticLabel:
+                              context.l10n.channelsPreparingSelectedItems,
                         ),
                       )
                     : Text(
                         selectedCount.value == 0
-                            ? 'All Photos'
-                            : 'Add ${selectedCount.value} '
-                                  '${selectedCount.value == 1 ? 'item' : 'items'}',
+                            ? context.l10n.channelsAllPhotosCapital
+                            : context.l10n.channelsAddItemsCount(
+                                selectedCount.value,
+                              ),
                       ),
               ),
             ),
           ),
           if (isProcessing.value)
-            const ColoredBox(
+            ColoredBox(
               color: Color.fromRGBO(0, 0, 0, 0.28),
               child: Center(
                 child: ColmenisLoadingIndicator(
                   size: 44,
                   color: Colors.white,
-                  semanticLabel: 'Preparing selected items',
+                  semanticLabel: context.l10n.channelsPreparingSelectedItems,
                 ),
               ),
             ),
@@ -221,10 +226,10 @@ class _NativePhotoPickerLoading extends StatelessWidget {
       key: const ValueKey('ios-inline-photo-picker-loading'),
       height: _attachmentExpandedHeight,
       width: double.infinity,
-      child: const Center(
+      child: Center(
         child: ColmenisLoadingIndicator(
           size: 44,
-          semanticLabel: 'Opening Photos',
+          semanticLabel: context.l10n.channelsOpeningPhotos,
         ),
       ),
     );

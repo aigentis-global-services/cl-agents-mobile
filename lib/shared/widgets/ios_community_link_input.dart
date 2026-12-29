@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../theme/theme.dart';
+import '../l10n/l10n.dart';
 
 /// Borderless community address field used by both landing and Add entry.
 class IosCommunityLinkInput extends StatelessWidget {
@@ -9,7 +10,7 @@ class IosCommunityLinkInput extends StatelessWidget {
     required this.controller,
     this.focusNode,
     this.inputKey = const Key('community-link-input'),
-    this.placeholder = 'Community link or address',
+    this.placeholder,
     this.autofocus = false,
     this.enabled = true,
     this.onChanged,
@@ -19,7 +20,7 @@ class IosCommunityLinkInput extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
   final Key inputKey;
-  final String placeholder;
+  final String? placeholder;
   final bool autofocus;
   final bool enabled;
   final ValueChanged<String>? onChanged;
@@ -32,7 +33,7 @@ class IosCommunityLinkInput extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     enabled: enabled,
-    placeholder: placeholder,
+    placeholder: placeholder ?? context.l10n.commonCommunityLinkPlaceholder,
     placeholderStyle: context.textTheme.titleLarge?.copyWith(
       color: CupertinoColors.placeholderText.resolveFrom(context),
     ),

@@ -289,8 +289,8 @@ class _HuddleParticipantOverflow extends StatelessWidget {
           child: Transform.scale(scale: 0.95 + value * 0.05, child: child),
         ),
         child: Semantics(
-          label: '$count more participants',
-          hint: 'Tap to show participant list',
+          label: context.l10n.channelsHuddleMoreParticipants(count),
+          hint: context.l10n.channelsHuddleTapToShowList,
           button: true,
           onTap: onTap,
           child: ExcludeSemantics(

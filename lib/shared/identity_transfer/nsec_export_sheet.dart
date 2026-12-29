@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,7 +20,7 @@ Future<void> showNsecExportSheet(
   required bool Function() isCurrent,
 }) => showColmenisModalBottomSheet<void>(
   context: context,
-  title: 'Export private key',
+  title: context.l10n.settingsExportPrivateKey,
   isScrollControlled: true,
   builder: (_) => NsecExportSheet(community: community, isCurrent: isCurrent),
 );
@@ -45,15 +47,14 @@ class NsecExportSheet extends HookConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Identity for ${community.name}'),
+            Text(context.l10n.authExportIdentityFor(community.name)),
             const SizedBox(height: Grid.xs),
             SelectableText(
-              fullNpub(community.pubkey ?? '') ?? 'Identity unavailable',
+              fullNpub(community.pubkey ?? '') ??
+                  context.l10n.settingsIdentityUnavailable,
             ),
             const SizedBox(height: Grid.sm),
-            const Text(
-              'This file contains your unencrypted private key (nsec). Anyone with it can act as you. Save it somewhere private. Apps you share it with may keep a copy.',
-            ),
+            Text(context.l10n.authExportWarning),
             const SizedBox(height: Grid.sm),
             if (error.value != null)
               Text(error.value!, style: TextStyle(color: context.colors.error)),
@@ -92,20 +93,20 @@ class NsecExportSheet extends HookConsumerWidget {
                         if (exported) {
                           Navigator.of(context).pop();
                         } else {
-                          error.value =
-                              'Export cancelled. Unlock your device and try again.';
+                          error.value = context.l10n.authExportCancelled;
                         }
                       } catch (_) {
                         if (context.mounted) {
-                          error.value =
-                              'Could not export this identity. Try again.';
+                          error.value = context.l10n.authExportFailed;
                         }
                       } finally {
                         if (context.mounted) busy.value = false;
                       }
                     },
               child: Text(
-                busy.value ? 'Authorizing…' : 'Save or share private key',
+                busy.value
+                    ? context.l10n.authExportAuthorizing
+                    : context.l10n.authExportSave,
               ),
             ),
           ],

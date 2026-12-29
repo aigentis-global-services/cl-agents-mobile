@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
+
 /// The standard (Unicode) emoji set, projected from the same emoji-mart dataset
 /// desktop uses.
 ///
@@ -51,15 +54,18 @@ class EmojiCategory {
   const EmojiCategory({required this.id, required this.emoji});
 
   /// Title-cased label for the category rail.
-  String get label => switch (id) {
-    'people' => 'Smileys & People',
-    'nature' => 'Animals & Nature',
-    'foods' => 'Food & Drink',
-    'activity' => 'Activity',
-    'places' => 'Travel & Places',
-    'objects' => 'Objects',
-    'symbols' => 'Symbols',
-    'flags' => 'Flags',
+  String get label => labelFor(AppLocalizationsEn());
+
+  /// [label] in the language of [l10n].
+  String labelFor(AppLocalizations l10n) => switch (id) {
+    'people' => l10n.emojiCategoryPeople,
+    'nature' => l10n.emojiCategoryNature,
+    'foods' => l10n.emojiCategoryFoods,
+    'activity' => l10n.emojiCategoryActivity,
+    'places' => l10n.emojiCategoryPlaces,
+    'objects' => l10n.emojiCategoryObjects,
+    'symbols' => l10n.emojiCategorySymbols,
+    'flags' => l10n.emojiCategoryFlags,
     _ => id,
   };
 }

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/mentions/agent_identity_provider.dart';
@@ -40,14 +43,13 @@ class InlineAgentTyping extends ConsumerWidget {
       visibleKeys.where((key) => !previewAvatars.containsKey(key)),
     );
     final name = previewAvatars.containsKey(visibleKeys.first)
-        ? 'Demo agent'
-        : labels[visibleKeys.first] ?? 'Someone';
-    final title = keys.length == 1
-        ? name
-        : '$name and ${keys.length - 1} ${keys.length == 2 ? 'other' : 'others'}';
+        ? context.l10n.channelsDemoAgent
+        : labels[visibleKeys.first] ?? context.l10n.channelsSomeone;
     return Semantics(
       liveRegion: true,
-      label: '$title ${keys.length == 1 ? 'is' : 'are'} typing',
+      label: keys.length == 1
+          ? context.l10n.channelsTypingOne(name)
+          : context.l10n.channelsTypingMany(name, keys.length - 1),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.only(top: Grid.xs, bottom: Grid.xxs),

@@ -1,4 +1,7 @@
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -46,7 +49,11 @@ class MessageSkeletonBody extends StatelessWidget {
           )
           .toList(),
     );
-    final gallery = extractTrailingImageGallery(content, metadata);
+    final gallery = extractTrailingImageGallery(
+      content,
+      metadata,
+      l10n: context.l10n,
+    );
     final source = gallery?.content ?? content;
     final maxAttachments = gallery == null ? 4 : 3;
     final attachments = <String>[];

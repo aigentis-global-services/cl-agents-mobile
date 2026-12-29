@@ -1,5 +1,10 @@
 import 'dart:math' as math;
 
+import '../../shared/l10n/active_l10n.dart';
+import '../../shared/l10n/locale_resolution.dart';
+
+import 'package:intl/intl.dart';
+
 import 'channel.dart';
 
 class EphemeralChannelDisplay {
@@ -34,8 +39,10 @@ EphemeralChannelDisplay? ephemeralChannelDisplay(
     return EphemeralChannelDisplay(
       detailLabel: ttlSeconds == null ? null : formatCompactTtl(ttlSeconds),
       tooltipLabel: ttlSeconds == null
-          ? 'Ephemeral channel. Cleans up automatically after inactivity.'
-          : 'Ephemeral channel. Cleans up after ${formatVerboseTtl(ttlSeconds)} of inactivity.',
+          ? activeL10n.channelsEphemeralCleansAutomatically
+          : activeL10n.channelsEphemeralCleansAfter(
+              formatVerboseTtl(ttlSeconds),
+            ),
     );
   }
 
@@ -45,85 +52,88 @@ EphemeralChannelDisplay? ephemeralChannelDisplay(
 
   return EphemeralChannelDisplay(
     detailLabel: compactRemaining,
-    tooltipLabel: compactRemaining == 'Cleanup due'
-        ? 'Ephemeral channel. Cleanup is due now.'
-        : 'Ephemeral channel. Cleans up $verboseRemaining. Scheduled for $absoluteDeadlineLabel.',
+    tooltipLabel: remainingSeconds <= 0
+        ? activeL10n.channelsEphemeralCleanupDue
+        : activeL10n.channelsEphemeralCleansAt(
+            verboseRemaining,
+            absoluteDeadlineLabel,
+          ),
   );
 }
 
 String formatCompactRemaining(int remainingSeconds) {
-  if (remainingSeconds <= 0) return 'Cleanup due';
-  if (remainingSeconds <= 60) return '1m left';
+  final l10n = activeL10n;
+  if (remainingSeconds <= 0) return l10n.channelsCleanupDue;
+  if (remainingSeconds <= 60) return l10n.channelsMinutesLeft(1);
   if (remainingSeconds < 60 * 60) {
-    return '${math.max(1, (remainingSeconds / 60).ceil())}m left';
+    return l10n.channelsMinutesLeft(
+      math.max(1, (remainingSeconds / 60).ceil()),
+    );
   }
   if (remainingSeconds < 60 * 60 * 24) {
-    return '${math.max(1, (remainingSeconds / (60 * 60)).ceil())}h left';
+    return l10n.channelsHoursLeft(
+      math.max(1, (remainingSeconds / (60 * 60)).ceil()),
+    );
   }
-  return '${math.max(1, (remainingSeconds / (60 * 60 * 24)).ceil())}d left';
+  return l10n.channelsDaysLeft(
+    math.max(1, (remainingSeconds / (60 * 60 * 24)).ceil()),
+  );
 }
 
 String formatVerboseRemaining(int remainingSeconds) {
-  if (remainingSeconds <= 0) return 'now';
-  if (remainingSeconds <= 60) return 'in 1 minute';
+  final l10n = activeL10n;
+  if (remainingSeconds <= 0) return l10n.channelsRemainingNow;
+  if (remainingSeconds <= 60) return l10n.channelsRemainingInMinutes(1);
   if (remainingSeconds < 60 * 60) {
-    final minutes = math.max(1, (remainingSeconds / 60).ceil());
-    return 'in $minutes minute${minutes == 1 ? '' : 's'}';
+    return l10n.channelsRemainingInMinutes(
+      math.max(1, (remainingSeconds / 60).ceil()),
+    );
   }
   if (remainingSeconds < 60 * 60 * 24) {
-    final hours = math.max(1, (remainingSeconds / (60 * 60)).ceil());
-    return 'in $hours hour${hours == 1 ? '' : 's'}';
+    return l10n.channelsRemainingInHours(
+      math.max(1, (remainingSeconds / (60 * 60)).ceil()),
+    );
   }
-  final days = math.max(1, (remainingSeconds / (60 * 60 * 24)).ceil());
-  return 'in $days day${days == 1 ? '' : 's'}';
+  return l10n.channelsRemainingInDays(
+    math.max(1, (remainingSeconds / (60 * 60 * 24)).ceil()),
+  );
 }
 
 String formatCompactTtl(int ttlSeconds) {
-  if (ttlSeconds < 60) return '${math.max(1, ttlSeconds)}s TTL';
+  final l10n = activeL10n;
+  if (ttlSeconds < 60) return l10n.channelsTtlSeconds(math.max(1, ttlSeconds));
   if (ttlSeconds < 60 * 60) {
-    return '${math.max(1, (ttlSeconds / 60).ceil())}m TTL';
+    return l10n.channelsTtlMinutes(math.max(1, (ttlSeconds / 60).ceil()));
   }
   if (ttlSeconds < 60 * 60 * 24) {
-    return '${math.max(1, (ttlSeconds / (60 * 60)).ceil())}h TTL';
+    return l10n.channelsTtlHours(math.max(1, (ttlSeconds / (60 * 60)).ceil()));
   }
-  return '${math.max(1, (ttlSeconds / (60 * 60 * 24)).ceil())}d TTL';
+  return l10n.channelsTtlDays(
+    math.max(1, (ttlSeconds / (60 * 60 * 24)).ceil()),
+  );
 }
 
 String formatVerboseTtl(int ttlSeconds) {
+  final l10n = activeL10n;
   if (ttlSeconds < 60) {
-    final seconds = math.max(1, ttlSeconds);
-    return '$seconds second${seconds == 1 ? '' : 's'}';
+    return l10n.channelsDurationSeconds(math.max(1, ttlSeconds));
   }
   if (ttlSeconds < 60 * 60) {
-    final minutes = math.max(1, (ttlSeconds / 60).ceil());
-    return '$minutes minute${minutes == 1 ? '' : 's'}';
+    return l10n.channelsDurationMinutes(math.max(1, (ttlSeconds / 60).ceil()));
   }
   if (ttlSeconds < 60 * 60 * 24) {
-    final hours = math.max(1, (ttlSeconds / (60 * 60)).ceil());
-    return '$hours hour${hours == 1 ? '' : 's'}';
+    return l10n.channelsDurationHours(
+      math.max(1, (ttlSeconds / (60 * 60)).ceil()),
+    );
   }
-  final days = math.max(1, (ttlSeconds / (60 * 60 * 24)).ceil());
-  return '$days day${days == 1 ? '' : 's'}';
+  return l10n.channelsDurationDays(
+    math.max(1, (ttlSeconds / (60 * 60 * 24)).ceil()),
+  );
 }
 
+/// "Dec 5, 2:34 PM" / "5 dic, 2:34 p.m.".
 String formatAbsoluteDeadline(DateTime deadline) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  final local = deadline.toLocal();
-  final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
-  final minute = local.minute.toString().padLeft(2, '0');
-  final period = local.hour < 12 ? 'AM' : 'PM';
-  return '${months[local.month - 1]} ${local.day}, $hour12:$minute $period';
+  final name = ActiveLocale.formattingName;
+  final pattern = name.startsWith('es') ? 'd MMM, h:mm a' : 'MMM d, h:mm a';
+  return DateFormat(pattern, name).format(deadline.toLocal());
 }

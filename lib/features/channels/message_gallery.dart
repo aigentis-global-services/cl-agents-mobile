@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations_en.dart';
+import '../../shared/l10n/l10n.dart';
+
 import 'message_media.dart';
 import 'message_content/link_normalizer.dart';
 import 'message_content/markdown_escapes.dart';
@@ -44,7 +47,9 @@ TrailingImageGallery? extractTrailingImageGallery(
   String content,
   Map<String, ImetaEntry> imetaByUrl, {
   bool includeVideos = false,
+  AppLocalizations? l10n,
 }) {
+  final strings = l10n ?? AppLocalizationsEn();
   final lines = content.split('\n');
   var cursor = lines.length - 1;
   while (cursor >= 0 && lines[cursor].trim().isEmpty) {
@@ -75,8 +80,8 @@ TrailingImageGallery? extractTrailingImageGallery(
             (markdownLabel.isNotEmpty
                 ? markdownLabel
                 : mediaKind == MessageMediaKind.video
-                ? 'Video'
-                : 'Message image'),
+                ? strings.channelsVideo
+                : strings.channelsMessageImage),
         aspectRatio: imeta?.aspectRatio,
         mimeType: imeta?.mimeType,
         isVideo: mediaKind == MessageMediaKind.video,

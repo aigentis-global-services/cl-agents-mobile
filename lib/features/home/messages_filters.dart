@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -41,9 +43,9 @@ class MessagesFilters extends StatelessWidget {
       chipVerticalPadding: Grid.xxs,
       barVerticalPadding: Grid.half,
       items: [
-        const FilterChipItem(id: 'All', label: 'All'),
-        const FilterChipItem(id: 'Solo', label: 'Solo'),
-        const FilterChipItem(id: 'Team', label: 'Team'),
+        FilterChipItem(id: 'All', label: context.l10n.homeFilterAll),
+        FilterChipItem(id: 'Solo', label: context.l10n.homeFilterSolo),
+        FilterChipItem(id: 'Team', label: context.l10n.homeFilterTeam),
       ],
     ),
   );

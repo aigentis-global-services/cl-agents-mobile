@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -77,10 +80,11 @@ class AccountCommunitySyncStatus extends HookConsumerWidget {
                   }
                   final confirmed = await showDestructiveConfirmation(
                     context: context,
-                    title: 'Finish removal?',
-                    message:
-                        'Remove the remaining identities for ${Uri.parse(url).authority} from this device and sync account removal?',
-                    confirmLabel: 'Remove',
+                    title: context.l10n.authFinishRemovalTitle,
+                    message: context.l10n.authFinishRemovalMessage(
+                      Uri.parse(url).authority,
+                    ),
+                    confirmLabel: context.l10n.authRemove,
                   );
                   if (!confirmed ||
                       !context.mounted ||
@@ -103,40 +107,35 @@ class AccountCommunitySyncStatus extends HookConsumerWidget {
                   } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showFeedbackSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Removal could not finish. Please try again.',
-                          ),
-                        ),
+                        SnackBar(content: Text(context.l10n.authRemovalFailed)),
                         kind: ToastKind.error,
                       );
                     }
                   }
                 },
                 child: Text(
-                  'Finish removing ${Uri.parse(url).authority} from this device',
+                  context.l10n.authFinishRemoving(Uri.parse(url).authority),
                 ),
               ),
-          if (failed && removals.isEmpty)
-            const Text('Could not sync your account communities.'),
+          if (failed && removals.isEmpty) Text(context.l10n.authSyncFailed),
           TextButton(
             onPressed: () {
               sync?.retry();
               ref.invalidate(pendingAccountRemovalsProvider);
             },
-            child: const Text('Retry account sync'),
+            child: Text(context.l10n.authRetrySync),
           ),
           if (sync?.failure == AccountFailure.accountSetupRequired)
             TextButton(
               onPressed: () => ref.read(hostedFlowProvider).signInAccount(),
-              child: const Text('Complete account setup'),
+              child: Text(context.l10n.authCompleteSetup),
             ),
           if (sync?.failure == AccountFailure.denied)
             TextButton(
               onPressed: () => ref
                   .read(hostedFlowProvider)
                   .signInAccount(reauthenticate: true),
-              child: const Text('Sign in again'),
+              child: Text(context.l10n.authSignInAgain),
             ),
         ],
       ),

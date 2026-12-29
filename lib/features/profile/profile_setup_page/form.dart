@@ -55,15 +55,15 @@ class _ProfileSetupForm extends HookWidget {
     }
 
     final avatarLabel = draft == null
-        ? 'Add profile photo'
-        : 'Edit profile photo';
+        ? context.l10n.profileSetupAddPhoto
+        : context.l10n.profileEditPhotoSemantics;
     return OnboardingStepPage(
       title: choosingAvatar.value
-          ? 'Choose your avatar'
-          : 'Choose a display name',
+          ? context.l10n.profileSetupChooseAvatar
+          : context.l10n.profileSetupChooseName,
       subtitle: choosingAvatar.value
-          ? 'Let’s choose an avatar so people know it’s you.'
-          : 'Your display name is how people see you in Colmenis. You can change it any time.',
+          ? context.l10n.profileSetupAvatarBody
+          : context.l10n.profileSetupNameBody,
       onBack: choosingAvatar.value && !busy.value ? back : null,
       content: choosingAvatar.value
           ? Padding(
@@ -107,15 +107,15 @@ class _ProfileSetupForm extends HookWidget {
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => submit(),
               onChanged: onName,
-              decoration: const InputDecoration(labelText: 'Display name'),
+              decoration: InputDecoration(
+                labelText: context.l10n.profileDisplayName,
+              ),
             ),
       actions: [
         if (error.value)
           Semantics(
             liveRegion: true,
-            child: const Text(
-              'Could not save your profile. Try again or choose Not now to continue without saving.',
-            ),
+            child: Text(context.l10n.profileSetupSaveFailed),
           ),
         FilledButton(
           onPressed:
@@ -124,17 +124,21 @@ class _ProfileSetupForm extends HookWidget {
                   (choosingAvatar.value && draft == null)
               ? null
               : submit,
-          child: Text(busy.value ? 'Saving…' : 'Continue'),
+          child: Text(
+            busy.value
+                ? context.l10n.profileSaving
+                : context.l10n.pairingContinue,
+          ),
         ),
         if (choosingAvatar.value)
           TextButton(
             onPressed: busy.value ? null : () => submit(skipAvatar: true),
-            child: const Text('Skip'),
+            child: Text(context.l10n.profileSetupSkip),
           ),
         if (error.value)
           TextButton(
             onPressed: busy.value ? null : notNow,
-            child: const Text('Not now'),
+            child: Text(context.l10n.profileSetupNotNow),
           ),
       ],
     );

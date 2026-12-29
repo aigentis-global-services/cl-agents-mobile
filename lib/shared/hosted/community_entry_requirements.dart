@@ -1,4 +1,5 @@
 import '../community/community.dart';
+import '../l10n/active_l10n.dart';
 import 'account_identity_store.dart';
 import 'builderlab_account.dart';
 import 'hosted_environment.dart';
@@ -9,10 +10,7 @@ abstract final class CommunityEntryRequirements {
   /// Nostr-only entry cannot bypass a configured account requirement.
   static void requireSelfHosted(String relayUrl) {
     if (HostedEnvironment.requiresAuth(Uri.parse(relayUrl).host)) {
-      throw StateError(
-        'This community requires Builderlab sign-in and identity '
-        'backup. Open its link through community setup.',
-      );
+      throw StateError(activeL10n.authRequiresBuilderlab);
     }
   }
 

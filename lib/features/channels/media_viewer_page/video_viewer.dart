@@ -339,8 +339,8 @@ class MediaVideoViewerPage extends HookConsumerWidget {
                         future: initializeFuture.value,
                         builder: (context, snapshot) {
                           if (error.value != null || snapshot.hasError) {
-                            return const _MediaLoadFailure(
-                              message: 'Failed to load video',
+                            return _MediaLoadFailure(
+                              message: context.l10n.channelsFailedToLoadVideo,
                               icon: ColmenisIcons.videoOff,
                             );
                           }
@@ -377,10 +377,10 @@ class MediaVideoViewerPage extends HookConsumerWidget {
                 child: Theme(
                   data: ThemeData.dark(),
                   child: IosNavigationBar(
-                    title: 'Video',
+                    title: context.l10n.channelsVideo,
                     actions: [
                       IosNavigationAction(
-                        label: 'Close video viewer',
+                        label: context.l10n.channelsCloseVideoViewer,
                         symbol: 'xmark',
                         onPressed: () => Navigator.of(context).maybePop(),
                       ),
@@ -413,7 +413,7 @@ class MediaVideoViewerPage extends HookConsumerWidget {
                             key: const ValueKey(
                               'message-media-video-viewer-close',
                             ),
-                            tooltip: 'Close video viewer',
+                            tooltip: context.l10n.channelsCloseVideoViewer,
                             onPressed: () => Navigator.of(context).maybePop(),
                           ),
                         ),
@@ -484,11 +484,11 @@ class _VideoLoadingPoster extends StatelessWidget {
           else
             _videoPlaceholder(context),
           const ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.24)),
-          const Center(
+          Center(
             child: ColmenisLoadingIndicator(
               size: 44,
               color: Colors.white,
-              semanticLabel: 'Loading video',
+              semanticLabel: context.l10n.channelsLoadingVideo,
             ),
           ),
         ],

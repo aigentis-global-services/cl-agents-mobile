@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -183,9 +186,9 @@ class ReactionRow extends HookWidget {
           alignment: Alignment.centerLeft,
           child: Semantics(
             button: true,
-            label:
-                'View $count ${count == 1 ? 'reaction' : 'reactions'}'
-                '${ownReaction ? ', including yours' : ''}',
+            label: ownReaction
+                ? context.l10n.channelsViewReactionsIncludingYours(count)
+                : context.l10n.channelsViewReactions(count),
             child: GestureDetector(
               key: const ValueKey('combined-reaction-tray'),
               behavior: HitTestBehavior.opaque,
@@ -406,7 +409,7 @@ class _AddReactionPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Add reaction',
+      label: context.l10n.channelsAddReaction,
       child: GestureDetector(
         key: const ValueKey('add-reaction-pill'),
         onTap: onTap,
@@ -514,7 +517,7 @@ Future<void> showReactionDetailSheet({
   if (!context.mounted) return;
   await showColmenisModalBottomSheet<void>(
     context: context,
-    title: 'Reactions',
+    title: context.l10n.channelsReactionsTitle,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => ValueListenableBuilder<List<TimelineReaction>>(
@@ -587,7 +590,7 @@ class _ReactionDetailSheet extends HookConsumerWidget {
                   if (onAddReaction != null)
                     IconButton(
                       key: const ValueKey('reaction-sheet-add'),
-                      tooltip: 'Add reaction',
+                      tooltip: context.l10n.channelsAddReaction,
                       icon: const Icon(ColmenisIcons.smilePlus),
                       onPressed: () {
                         Navigator.of(context).pop();

@@ -1,8 +1,11 @@
 import 'message_reply_drag_target.dart';
+import '../../shared/l10n/l10n.dart';
+
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
 import 'dart:async';
 import 'dart:convert';
+
 import '../../shared/widgets/ios_media_carousel.dart';
 import '../../shared/widgets/message_attachment_corners.dart';
 
@@ -329,6 +332,7 @@ class MessageContent extends HookConsumerWidget {
             normalizedContent,
             imetaByUrl,
             includeVideos: bubble,
+            l10n: context.l10n,
           )
         : null;
     final galleryText = trailingGallery?.content ?? normalizedContent;
@@ -592,7 +596,13 @@ class MessageContent extends HookConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Grid.xs),
             child: Text(
-              '${trailingGallery.items.length} ${trailingGallery.items.any((item) => item.isVideo) ? 'attachments' : 'photos'}',
+              trailingGallery.items.any((item) => item.isVideo)
+                  ? context.l10n.channelsAttachmentsCount(
+                      trailingGallery.items.length,
+                    )
+                  : context.l10n.channelsPhotosCount(
+                      trailingGallery.items.length,
+                    ),
               key: const ValueKey('message-media-stack-count'),
               style: context.textTheme.labelSmall?.copyWith(
                 color: context.colors.onSurfaceVariant,
@@ -668,7 +678,7 @@ class MessageContent extends HookConsumerWidget {
     return _MessageImagePreview(
       url: imageUrl,
       imeta: imeta,
-      semanticLabel: imeta?.alt ?? 'Message image',
+      semanticLabel: imeta?.alt ?? context.l10n.channelsMessageImage,
       onReply: onReply,
       onMore: onMore,
     );
@@ -718,14 +728,16 @@ class MessageContent extends HookConsumerWidget {
       ChannelDeepLink() => (
         icon: ColmenisIcons.hash,
         label: colmenisLabel!,
-        semanticLabel: 'Open channel $colmenisLabel',
+        semanticLabel: context.l10n.channelsOpenChannelNamed(colmenisLabel),
         interactive: true,
       ),
       MessageDeepLink(:final channelId, :final messageId) => (
         icon: ColmenisIcons.messageSquare,
         label: colmenisLabel!,
-        semanticLabel:
-            'Open message ${shortColmenisId(messageId)} in channel ${colmenisChannelLabel(channelId, channelName)}',
+        semanticLabel: context.l10n.channelsOpenMessageInChannel(
+          shortColmenisId(messageId),
+          colmenisChannelLabel(channelId, channelName),
+        ),
         interactive: true,
       ),
       EntityDeepLink(:final type, :final repository, :final eventId) => (
@@ -736,11 +748,15 @@ class MessageContent extends HookConsumerWidget {
         },
         label: colmenisLabel!,
         semanticLabel: switch (type) {
-          'repo' => 'Repository $repository',
-          'pr' =>
-            'Pull request ${shortColmenisId(eventId ?? '')} in repository $repository',
-          _ =>
-            'Issue ${shortColmenisId(eventId ?? '')} in repository $repository',
+          'repo' => context.l10n.channelsRepositoryNamed(repository),
+          'pr' => context.l10n.channelsPullRequestInRepository(
+            shortColmenisId(eventId ?? ''),
+            repository,
+          ),
+          _ => context.l10n.channelsIssueInRepository(
+            shortColmenisId(eventId ?? ''),
+            repository,
+          ),
         },
         interactive: false,
       ),
@@ -831,7 +847,7 @@ class MessageContent extends HookConsumerWidget {
       } catch (_) {
         if (!context.mounted) return;
         ScaffoldMessenger.maybeOf(context)?.showFeedbackSnackBar(
-          const SnackBar(content: Text('Could not open attachment')),
+          SnackBar(content: Text(context.l10n.channelsCouldNotOpenAttachment)),
           kind: ToastKind.error,
         );
       }
@@ -955,10 +971,12 @@ class _MessageImagePreview extends HookConsumerWidget {
                 frameBuilder: (context, child, frame, synchronous) =>
                     frame != null || synchronous
                     ? child
-                    : const MediaLoadingPlaceholder(label: 'Loading image'),
+                    : MediaLoadingPlaceholder(
+                        label: context.l10n.channelsLoadingImage,
+                      ),
                 errorBuilder: (_, _, _) => _MediaPreviewFallback(
                   icon: ColmenisIcons.imageOff,
-                  label: 'Image unavailable',
+                  label: context.l10n.channelsImageUnavailable,
                 ),
               ),
             ),
@@ -1077,7 +1095,11 @@ class _MessageCodeBlock extends HookWidget {
     final isCopied = useState(false);
 
     Future<void> handleCopy() async {
-      await copyToClipboard(context, code, message: 'Code copied');
+      await copyToClipboard(
+        context,
+        code,
+        message: context.l10n.channelsCodeCopied,
+      );
       if (!context.mounted) return;
       isCopied.value = true;
       Future.delayed(const Duration(seconds: 2), () {

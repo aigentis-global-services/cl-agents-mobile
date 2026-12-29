@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../l10n/active_l10n.dart';
+
 import 'package:nostr/nostr.dart' as nostr;
 
 import 'account_identity_store.dart';
@@ -158,7 +160,10 @@ class HostedIdentityService {
       ...device,
       for (final saved in savedAccounts)
         if (!device.any((item) => item.pubkey == saved.pubkey))
-          DeviceIdentityChoice(saved.pubkey, 'Saved identity'),
+          DeviceIdentityChoice(
+            saved.pubkey,
+            activeL10n.onboardingSavedIdentityName,
+          ),
     ];
     _sameAccount(subject);
     checkCurrent();
@@ -283,7 +288,7 @@ class HostedIdentityService {
           for (final pubkey in candidates.keys)
             DeviceIdentityChoice(
               pubkey,
-              'Use Builderlab identity',
+              activeL10n.authUseBuilderlabIdentity,
               fromCloud: true,
             ),
         ],
@@ -297,7 +302,7 @@ class HostedIdentityService {
         choices: [
           DeviceIdentityChoice(
             candidate.keys.public,
-            'Use Builderlab identity',
+            activeL10n.authUseBuilderlabIdentity,
             fromCloud: true,
           ),
         ],

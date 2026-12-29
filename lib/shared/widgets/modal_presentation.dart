@@ -8,6 +8,7 @@ import 'duo_toolbar.dart';
 import 'ios_navigation_bar.dart';
 import 'colmenis_titled_sheet_layout.dart';
 import 'concentric_sheet_surface.dart';
+import '../l10n/l10n.dart';
 
 /// Shared motion for occasional modal UI.
 ///
@@ -100,7 +101,9 @@ Future<T?> showColmenisModalBottomSheet<T>({
             actions: [
               if (showCloseButton || showRailCloseButton)
                 IosNavigationAction(
-                  label: 'Close ${title ?? 'sheet'}',
+                  label: title == null
+                      ? context.l10n.commonCloseSheet
+                      : context.l10n.commonCloseTitle(title),
                   symbol: 'xmark',
                   onPressed: () => Navigator.of(sheetContext).pop(),
                 ),

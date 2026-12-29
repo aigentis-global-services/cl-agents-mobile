@@ -106,7 +106,7 @@ class FallbackPairingQrScanner extends HookWidget {
                   Positioned.fill(
                     child: Semantics(
                       button: true,
-                      label: 'Close QR scanner',
+                      label: context.l10n.pairingCloseScanner,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: closeScanner,
@@ -145,7 +145,7 @@ class FallbackPairingQrScanner extends HookWidget {
                         height: viewport.height,
                         child: Semantics(
                           button: true,
-                          label: 'Close QR scanner',
+                          label: context.l10n.pairingCloseScanner,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: closeScanner,
@@ -243,7 +243,7 @@ class _FallbackQrScannerViewfinder extends StatelessWidget {
                   center.dy - constraints.maxHeight / 2 + (size / 2) + Grid.md,
                 ),
                 child: Text(
-                  'Scan a QR code',
+                  context.l10n.pairingScanQr,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,

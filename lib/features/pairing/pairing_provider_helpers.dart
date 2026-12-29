@@ -9,31 +9,26 @@ String _friendlyErrorMessage(Object error) {
       message.contains('Network is unreachable') ||
       message.contains('No route to host') ||
       message.contains('Failed to connect')) {
-    return 'Could not reach the pairing relay. Check your internet '
-        'connection and VPN, then try again.';
+    return activeL10n.pairingErrorRelayUnreachable;
   }
   if (error is PairingAuthException) {
-    return 'The pairing relay rejected authentication. Try creating a new '
-        'pairing code.';
+    return activeL10n.pairingErrorRelayAuthRejected;
   }
   if (error is StateError ||
       message.contains('Null check operator used on a null value')) {
-    return 'Pairing stopped because of an internal error. Please try again.';
+    return activeL10n.pairingErrorInternal;
   }
   if (failure == TransportFailure.insecure ||
       message.contains('HandshakeException') ||
       message.contains('CERTIFICATE_VERIFY_FAILED')) {
-    return 'Secure connection failed. Check your network settings '
-        'and try again.';
+    return activeL10n.pairingErrorSecureConnection;
   }
   if (failure == TransportFailure.timedOut ||
       message.contains('TimeoutException') ||
       message.contains('timed out')) {
-    return 'Connection timed out. Check your internet connection and '
-        'try again.';
+    return activeL10n.pairingErrorConnectionTimedOut;
   }
-  return 'Connection failed. Please check your internet connection '
-      'and try again.';
+  return activeL10n.pairingErrorConnectionFailed;
 }
 
 void _validateRelayUrl(String url) {
