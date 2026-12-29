@@ -67,6 +67,20 @@ struct ColmenisNotificationAvatarLoaderTests {
     #expect(ColmenisNotificationAvatarLoader.posterURL("file:///private/avatar.png") == nil)
   }
 
+  @Test("Pack art saved with its previous host loads from the current one")
+  func movedPackArt() {
+    let previous = "https://dwwgwmfqqjotj.cloudfront.net"
+    let path = "/avatars/a/poster/b/c.png"
+    for (source, expected) in [
+      (previous + path, "https://assets.colmenis.ai" + path),
+      ("https://assets.colmenis.ai" + path, "https://assets.colmenis.ai" + path),
+      (previous + "/other/a.png", previous + "/other/a.png"),
+      (previous + ".example" + path, previous + ".example" + path),
+    ] {
+      #expect(ColmenisNotificationAvatarLoader.posterURL(source)?.absoluteString == expected)
+    }
+  }
+
   @Test("Raster decoder produces a bounded PNG and rejects non-image data")
   func raster() throws {
     let bytes = try #require(

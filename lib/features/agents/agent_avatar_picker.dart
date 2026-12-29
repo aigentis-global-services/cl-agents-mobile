@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/agents/agent_avatar_catalog.dart';
+import '../../shared/animated_avatar.dart';
 import '../../shared/emoji/emoji_avatar.dart';
 import '../../shared/emoji/emoji_picker.dart';
 import '../../shared/relay/relay.dart';
@@ -26,7 +27,11 @@ import 'agent_emoji_stage.dart';
 
 /// An avatar kept locally until creation uploads it to the selected community.
 class AgentAvatarSelection {
-  AgentAvatarSelection.url(this.url) : bytes = null, emoji = null, color = null;
+  AgentAvatarSelection.url(String url)
+    : url = canonicalAvatarUrl(url),
+      bytes = null,
+      emoji = null,
+      color = null;
   AgentAvatarSelection.image(this.bytes)
     : url = null,
       emoji = null,

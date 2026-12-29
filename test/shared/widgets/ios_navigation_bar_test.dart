@@ -40,7 +40,7 @@ void main() {
                     avatarInitial: 'A',
                     avatarIsAgent: true,
                     imageUrl:
-                        'https://dwwgwmfqqjotj.cloudfront.net/avatars/20260925T154625166Z/poster/gloopies/gloopies-13.png',
+                        'https://assets.colmenis.ai/avatars/20260925T154625166Z/poster/gloopies/gloopies-13.png',
                   ),
                 ],
               ),

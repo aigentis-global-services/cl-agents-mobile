@@ -29,13 +29,15 @@ class PresetAgentAvatar extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final poster = parseAnimatedAvatarUrl(imageUrl)?.posterUrl ?? imageUrl;
+    final poster = canonicalAvatarUrl(
+      parseAnimatedAvatarUrl(imageUrl)?.posterUrl ?? imageUrl,
+    );
     final uri = Uri.tryParse(poster);
     final canPlay =
         RegExp(
           r'^/avatars/[A-Za-z0-9_-]+/poster/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.png$',
         ).hasMatch(uri?.path ?? '') &&
-        uri?.host == 'dwwgwmfqqjotj.cloudfront.net' &&
+        uri?.host == avatarAssetsHost &&
         !MediaQuery.disableAnimationsOf(context);
     final isIos = defaultTargetPlatform == TargetPlatform.iOS;
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;

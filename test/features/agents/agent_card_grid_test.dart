@@ -17,7 +17,7 @@ void main() {
       for (final (url, expectedFit) in [
         ('https://example.com/portrait.png', BoxFit.cover),
         (
-          'https://dwwgwmfqqjotj.cloudfront.net/avatars/20260925T154625166Z/poster/pollies/pollies-10.png',
+          'https://assets.colmenis.ai/avatars/20260925T154625166Z/poster/pollies/pollies-10.png',
           BoxFit.contain,
         ),
         (

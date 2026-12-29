@@ -507,7 +507,9 @@ void main() {
           modelId: 'test-model',
           reasoningEffort: 'high',
           instructions: 'Reply concisely.',
-          pictureUrl: 'https://example.com/avatar.png',
+          // A picture saved with the previous avatar host.
+          pictureUrl:
+              'https://dwwgwmfqqjotj.cloudfront.net/avatars/a/poster/b/c.png',
         ),
         isFalse,
       );
@@ -518,10 +520,13 @@ void main() {
         'update-agent',
       ]);
       expect(controller.pending?['pubkey'], fakeAgent);
-      expect(controller.pending?['picture'], 'https://example.com/avatar.png');
+      expect(
+        controller.pending?['picture'],
+        'https://assets.colmenis.ai/avatars/a/poster/b/c.png',
+      );
       expect(
         registry.bodies['/v3/beekeeper/register-agent']?['agent_picture_url'],
-        'https://example.com/avatar.png',
+        'https://assets.colmenis.ai/avatars/a/poster/b/c.png',
       );
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('$_scope:pending'), isNotNull);
@@ -752,9 +757,13 @@ void main() {
       await controller.publishPolicy(relay, {
         'pubkey': fakeAgent,
         'name': 'Scout',
-        'picture': 'https://example.com/avatar.png',
+        'picture':
+            'https://dwwgwmfqqjotj.cloudfront.net/avatars/a/poster/b/c.png',
       });
-      expect(registrations.single['picture'], 'https://example.com/avatar.png');
+      expect(
+        registrations.single['picture'],
+        'https://assets.colmenis.ai/avatars/a/poster/b/c.png',
+      );
       await controller.removePolicy(relay, fakeAgent);
       expect(kinds, [30177, 5]);
     },

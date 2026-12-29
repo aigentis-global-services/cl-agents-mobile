@@ -12,10 +12,15 @@ class _Player extends VideoPlayerPlatform {
   bool playing = false;
   double volume = 1;
   Duration position = Duration.zero;
+  String? source;
   @override
   Future<void> init() async {}
   @override
-  Future<int?> createWithOptions(VideoCreationOptions options) async => 1;
+  Future<int?> createWithOptions(VideoCreationOptions options) async {
+    source = options.dataSource.uri;
+    return 1;
+  }
+
   @override
   Stream<VideoEvent> videoEventsFor(int id) {
     return Stream.value(
@@ -73,7 +78,7 @@ void main() {
             child: const Center(
               child: DmHeaderPortrait(
                 imageUrl:
-                    'https://dwwgwmfqqjotj.cloudfront.net/avatars/20260925T154625166Z/poster/gloopies/gloopies-13.png',
+                    'https://assets.colmenis.ai/avatars/20260925T154625166Z/poster/gloopies/gloopies-13.png',
                 isAgent: true,
                 initial: 'A',
                 size: 64,
@@ -137,6 +142,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('video')), findsOneWidget);
       expect(player.playing, isTrue);
+      expect(
+        player.source,
+        'https://assets.colmenis.ai/avatars/20260925T154625166Z/hevc/gloopies/gloopies-13.mp4',
+      );
       expect(player.volume, 0);
       await tester.pumpWidget(surface(visible: false));
       await tester.pump();
@@ -263,7 +272,11 @@ void main() {
     );
     await tester.pumpWidget(surface());
     await tester.pumpAndSettle();
-    expect(find.byType(AndroidView), findsOneWidget);
+    final view = tester.widget<AndroidView>(find.byType(AndroidView));
+    expect(view.creationParams, {
+      'url':
+          'https://assets.colmenis.ai/avatars/20260925T154625166Z/webm/gloopies/gloopies-13.webm',
+    });
     // The poster stays until Chromium has actually presented a video frame.
     expect(find.byType(AvatarImageContent), findsOneWidget);
     // A slow download must still become visible after the old ten-second cap.

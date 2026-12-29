@@ -9,6 +9,7 @@ import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../animated_avatar.dart';
 import '../community/community.dart';
 import 'agent_drafts.dart';
 import 'first_agent_bestie.dart';
@@ -754,6 +755,13 @@ class RemoteAgentController extends ChangeNotifier {
     if (setup['pubkey'] == null) {
       // Once sent, the server may allocate an identity even if the response is
       // lost. Only Resume, with the same idempotency key, can recover it.
+      // A picture kept by an earlier build moves to the current host before it
+      // is first sent. A replayed registration keeps its original body.
+      if (setup['registering'] != true) {
+        if (setup['picture'] case final String picture) {
+          setup = {...setup, 'picture': canonicalAvatarUrl(picture)};
+        }
+      }
       setup = {...setup, 'registering': true};
       await _savePending(setup);
       // An explicit rejection allocated nothing, so it can be discarded.
@@ -866,6 +874,7 @@ class RemoteAgentController extends ChangeNotifier {
   /// activation and enrollment in the requested community.
   Future<void> publishPolicy(String relay, Map<String, dynamic> setup) async {
     final pubkey = setup['pubkey'] as String;
+    final picture = setup['picture'] as String?;
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getStringList('$_storageScope:deleting')?.contains(pubkey) ==
         true) {
@@ -881,7 +890,7 @@ class RemoteAgentController extends ChangeNotifier {
         kind: 30177,
         content: jsonEncode({
           'name': setup['name'],
-          'picture': ?setup['picture'],
+          'picture': ?(picture == null ? null : canonicalAvatarUrl(picture)),
           'parallelism': 1,
           'respond_to': 'owner-only',
         }),

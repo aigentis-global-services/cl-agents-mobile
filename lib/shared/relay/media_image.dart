@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:colmenis/shared/http/app_http_client.dart';
 
+import '../animated_avatar.dart';
 import '../hosted/hosted_relay_auth.dart';
 import '../utils/bounded_fetch.dart';
 import 'media_auth.dart';
@@ -119,8 +120,8 @@ class MediaImageProvider extends ImageProvider<MediaImageProvider> {
   /// that trickles bytes cannot hold a connection indefinitely.
   final Duration maxFetchDuration;
 
-  const MediaImageProvider({
-    required this.url,
+  MediaImageProvider({
+    required String url,
     required this.auth,
     required this.client,
     this.diskCache,
@@ -129,7 +130,7 @@ class MediaImageProvider extends ImageProvider<MediaImageProvider> {
     this.scale = 1.0,
     this.stallTimeout = defaultStallTimeout,
     this.maxFetchDuration = defaultMaxFetchDuration,
-  });
+  }) : url = canonicalAvatarUrl(url);
 
   /// Maximum encoded image body retained before decoding (20 MiB).
   static const maxResponseBytes = 20 * 1024 * 1024;

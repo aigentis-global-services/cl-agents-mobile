@@ -17,7 +17,7 @@ import java.io.ByteArrayInputStream
 
 // Only bundled avatar assets may enter the local HTML document.
 internal fun isTransparentAvatarVideo(url: String): Boolean = Regex(
-    "https://dwwgwmfqqjotj\\.cloudfront\\.net/avatars/[A-Za-z0-9_-]+/webm/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\\.webm",
+    "https://assets\\.colmenis\\.ai/avatars/[A-Za-z0-9_-]+/webm/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\\.webm",
 ).matches(url)
 
 internal class TransparentAvatarViewFactory(private val messenger: BinaryMessenger) :
@@ -83,10 +83,10 @@ private class TransparentAvatarView(
         if (valid) {
             // No remote HTML, scripts, navigation, native JS bridge, or user-provided markup.
             webView.loadDataWithBaseURL(
-                "https://dwwgwmfqqjotj.cloudfront.net/",
+                "https://assets.colmenis.ai/",
                 """<!doctype html><html><head>
                 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://dwwgwmfqqjotj.cloudfront.net; media-src https://dwwgwmfqqjotj.cloudfront.net; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://assets.colmenis.ai; media-src https://assets.colmenis.ai; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
                 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}video{width:100%;height:100%;object-fit:contain;pointer-events:none}</style>
                 </head><body><video id="avatar" muted loop playsinline preload="auto" poster="$poster" src="$url"></video><script>var v=document.getElementById('avatar');v.onerror=function(){v.dataset.failed='true';};if(v.requestVideoFrameCallback){v.requestVideoFrameCallback(function(){v.dataset.ready='true';});}else{v.dataset.failed='true';}</script></body></html>""",
                 "text/html", "UTF-8", null,
