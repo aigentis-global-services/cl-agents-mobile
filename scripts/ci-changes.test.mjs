@@ -29,15 +29,27 @@ test("Markdown the app or its tests read is not documentation", () => {
   );
 });
 
-test("iOS project changes run the macOS lanes, not Android", () => {
+test("iOS project changes run the Flutter lanes, not macOS or Android", () => {
   assert.deepEqual(
     classifyChanges(["ios/Runner/AppDelegate.swift"], "pull_request"),
-    { code: true, android: false, ios: true, full: false },
+    { code: true, android: false, ios: false, full: false },
   );
-  assert.equal(
-    classifyChanges(["scripts/test-mobile-carousel.sh"], "merge_group").ios,
-    true,
-  );
+});
+
+test("pull requests, pushes and the merge queue never select the macOS lane", () => {
+  for (const event of ["pull_request", "push", "merge_group"])
+    for (const file of [
+      "ios/Runner/AppDelegate.swift",
+      "assets/notes.md",
+      "pubspec.lock",
+      ".github/workflows/ci.yml",
+      "scripts/test-mobile-carousel.sh",
+    ])
+      assert.equal(
+        classifyChanges([file], event).ios,
+        false,
+        `${event} ${file}`,
+      );
 });
 
 test("Android project changes run Android, not macOS", () => {
@@ -47,7 +59,7 @@ test("Android project changes run Android, not macOS", () => {
   );
 });
 
-test("native dependencies and CI tooling run both platform builds", () => {
+test("native dependencies and CI tooling run the Android build", () => {
   for (const file of [
     "pubspec.lock",
     "pubspec.yaml",
@@ -58,7 +70,6 @@ test("native dependencies and CI tooling run both platform builds", () => {
   ]) {
     const lanes = classifyChanges([file], "pull_request");
     assert.equal(lanes.android, true, file);
-    assert.equal(lanes.ios, true, file);
   }
 });
 
@@ -71,6 +82,11 @@ test("an idle nightly run selects nothing", () => {
   assert.deepEqual(classifyChanges([], "schedule", { idle: true }), none);
 });
 
-test("an empty or failed diff selects everything", () => {
-  assert.deepEqual(classifyChanges([], "pull_request"), all);
+test("an empty or failed diff selects every Linux lane", () => {
+  for (const event of ["pull_request", "push", "merge_group"])
+    assert.deepEqual(
+      classifyChanges([], event),
+      { ...all, ios: false },
+      event,
+    );
 });

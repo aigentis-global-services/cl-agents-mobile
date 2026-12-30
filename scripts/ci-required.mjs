@@ -5,9 +5,13 @@
 // that reason). The one exception is for hosted macOS capacity:
 // on pull requests, the macOS lane passes with a warning when GitHub cancelled
 // its jobs before any runner picked them up (no runner name and zero steps),
-// because nothing was tested and nothing failed. Pushes to main and the
-// nightly schedule stay strict, and a strict failure opens or updates an issue
-// (see the notify job in ci.yml), so macOS coverage is never silently lost.
+// because nothing was tested and nothing failed. Every other event is strict,
+// and a strict failure on main or the nightly schedule opens or updates an
+// issue (see the notify job in ci.yml), so macOS coverage is never silently
+// lost. The macOS lane currently runs only in full runs (nightly, release
+// tags, manual dispatch; see scripts/ci-changes.mjs), so on pull requests,
+// pushes and the merge queue it reports "skipped"; the pull request
+// exception stays in case a macOS lane runs there again.
 import { pathToFileURL } from "node:url";
 
 // Lane result env var -> prefix of its GitHub job names (the job, or the jobs

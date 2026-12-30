@@ -7,13 +7,15 @@ name: CI
 #                                 packages/) or CI tooling change, and in every
 #                                 full run.
 #   Mobile Swift                  macOS (about 10x the Linux minute): simulator
-#                                 tests, then the unsigned release build. When
-#                                 ios/, assets, native dependencies, the
-#                                 scripts that lane runs or CI tooling change,
-#                                 and in every full run.
+#                                 tests, then the unsigned release build. Full
+#                                 runs only: hosted macOS runners are often not
+#                                 acquired, and a lane with no runner must not
+#                                 remove pull requests from the merge queue. To
+#                                 check an iOS change before merging, dispatch
+#                                 this workflow on its branch.
 # Full runs: the nightly schedule (only when main moved in the last 26 hours),
 # mobile-v* release tags and manual dispatch. Pull requests, pushes to main and
-# the merge queue run what their diff selects.
+# the merge queue run the Linux lanes their diff selects.
 on:
   push:
     branches: [main]
@@ -21,8 +23,8 @@ on:
   pull_request:
   merge_group:
   workflow_dispatch:
-  # Nightly strict run of main: the hosted macOS lane may be excused on pull
-  # requests when its job never starts (scripts/ci-required.mjs), never here.
+  # Nightly strict run of main, the only automatic macOS run: a Swift job
+  # that gets no runner fails it and opens the tracking issue.
   schedule:
     - cron: "47 8 * * *"
 
@@ -224,9 +226,9 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
 
   # One job on purpose: GitHub cancels a job that gets no macOS runner within
-  # about 15 minutes, and the merge queue needs every job, so two parallel jobs
-  # doubled the chance of losing a merge. The unsigned release build therefore
-  # runs after the simulator tests (about 25 minutes together).
+  # about 15 minutes, and a strict run needs every job, so two parallel jobs
+  # would double the chance of a red nightly run. The unsigned release build
+  # therefore runs after the simulator tests (about 25 minutes together).
   mobile-swift:
     name: Mobile Swift
     needs: changes
@@ -317,8 +319,8 @@ jobs:
           MOBILE_SWIFT: ${{ needs.mobile-swift.result }}
           MOBILE_SWIFT_SELECTED: ${{ needs.changes.outputs.ios }}
         # Every lane the change selected must succeed; a lane it turned off
-        # must be skipped. On pull requests only, Swift jobs that GitHub
-        # cancelled with no runner and zero steps pass with a warning.
+        # must be skipped. Swift is selected only in full runs, which are
+        # strict; outside them it is skipped and does not hold this check.
         run: node scripts/ci-required.mjs CHANGES MOBILE ANDROID MOBILE_SWIFT
 
   # A strict run (push to main, nightly) that fails must not just sit red in
