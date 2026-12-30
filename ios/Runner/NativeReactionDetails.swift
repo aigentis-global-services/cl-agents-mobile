@@ -55,7 +55,7 @@ final class NativeReactionDetailsViewController: UIViewController, UITableViewDa
     view.backgroundColor = sheetColor
     view.accessibilityViewIsModal = true
     let title = UILabel()
-    title.text = "Reactions"
+    title.text = String(localized: "Reactions")
     title.font = .preferredFont(forTextStyle: .headline)
     title.adjustsFontForContentSizeCategory = true
     title.textAlignment = .center
@@ -77,7 +77,7 @@ final class NativeReactionDetailsViewController: UIViewController, UITableViewDa
     configuration.baseForegroundColor = foregroundColor
     close.configuration = configuration
     close.tintColor = foregroundColor
-    close.accessibilityLabel = "Close reactions"
+    close.accessibilityLabel = String(localized: "Close reactions")
     let header = UIView()
     for child in [title, close] {
       child.translatesAutoresizingMaskIntoConstraints = false
@@ -162,11 +162,11 @@ final class NativeReactionDetailsViewController: UIViewController, UITableViewDa
       let add = UIButton(type: .system)
       var config = UIButton.Configuration.gray()
       config.image = addReactionImage
-      if config.image == nil { config.title = "Add reaction" }
+      if config.image == nil { config.title = String(localized: "Add reaction") }
       config.cornerStyle = .capsule
       config.baseForegroundColor = foregroundColor
       add.configuration = config
-      add.accessibilityLabel = "Add reaction"
+      add.accessibilityLabel = String(localized: "Add reaction")
       add.accessibilityIdentifier = "reaction-sheet-add"
       add.widthAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
       add.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
@@ -342,7 +342,7 @@ final class NativeReactionDetailsViewController: UIViewController, UITableViewDa
       row.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -10),
     ])
     cell.isAccessibilityElement = true
-    cell.accessibilityLabel = "\(name), \(reaction["label"] as? String ?? reaction["emoji"] as? String ?? "reaction")"
+    cell.accessibilityLabel = "\(name), \(reaction["label"] as? String ?? reaction["emoji"] as? String ?? String(localized: "reaction"))"
     return cell
   }
 

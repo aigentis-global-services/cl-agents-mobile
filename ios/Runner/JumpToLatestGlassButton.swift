@@ -150,7 +150,7 @@ final class JumpToLatestGlassButtonPlatformView: NSObject, FlutterPlatformView {
     configuration.baseForegroundColor = .label
     configuration.image = NativeTabler.image("arrow.down", size: 16)
     button.configuration = configuration
-    button.accessibilityLabel = "Jump to latest message"
+    button.accessibilityLabel = String(localized: "Jump to latest message")
     button.translatesAutoresizingMaskIntoConstraints = false
     button.addAction(
       UIAction { [weak self] _ in
@@ -294,7 +294,7 @@ final class NavigationGlassButtonPlatformView: NSObject, FlutterPlatformView {
       right: max(0, hitTargetWidth - buttonCenterX - controlWidth / 2)
     )
     containerView.accessibilityElementsHidden = arguments?["accessibilityHidden"] as? Bool ?? false
-    button.accessibilityLabel = arguments?["accessibilityLabel"] as? String ?? "Back"
+    button.accessibilityLabel = arguments?["accessibilityLabel"] as? String ?? String(localized: "Back")
     button.translatesAutoresizingMaskIntoConstraints = false
     button.addAction(
       UIAction { [weak self] _ in

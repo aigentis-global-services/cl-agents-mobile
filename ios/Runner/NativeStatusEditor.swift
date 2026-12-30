@@ -14,9 +14,9 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
   private let onSet: ([String: Any]) -> Void
   private var duration: Int
   private let durations = [3600, 28800, 86400, 604800]
-  private let durationLabels = ["1 hour", "8 hours", "1 day", "1 week", "Custom"]
-  private let presets = [("🗣️", "In a meeting"), ("🚌", "Commuting"),
-                         ("🤒", "Out sick"), ("🏖️", "Vacationing"), ("🏠", "Working remotely")]
+  private let durationLabels = [String(localized: "1 hour"), String(localized: "8 hours"), String(localized: "1 day"), String(localized: "1 week"), String(localized: "Custom")]
+  private let presets = [("🗣️", String(localized: "In a meeting")), ("🚌", String(localized: "Commuting")),
+                         ("🤒", String(localized: "Out sick")), ("🏖️", String(localized: "Vacationing")), ("🏠", String(localized: "Working remotely"))]
 
   init(configuration: [String: Any], onChooseEmoji: @escaping (@escaping (String?) -> Void) -> Void = { $0(nil) }, onCancel: @escaping () -> Void,
        onSet: @escaping ([String: Any]) -> Void) {
@@ -26,7 +26,7 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
     self.onSet = onSet
     duration = configuration["duration"] as? Int ?? 86400
     super.init(style: .insetGrouped)
-    title = "Set a status"
+    title = String(localized: "Set a status")
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -43,9 +43,9 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
     NavigationTopEdge.configure(tableView, item: navigationItem)
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       barButtonSystemItem: .close, target: self, action: #selector(cancel))
-    navigationItem.leftBarButtonItem?.accessibilityLabel = "Close"
+    navigationItem.leftBarButtonItem?.accessibilityLabel = String(localized: "Close")
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: "Set", style: .done, target: self, action: #selector(save))
+      title: String(localized: "Set"), style: .done, target: self, action: #selector(save))
     #if canImport(UIKit, _version: 9127.0.85)
     if #available(iOS 27.1, *) {
       navigationItem.leftBarButtonItem?.axisBehavior = .verticalPreferred
@@ -53,13 +53,13 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
     }
     #endif
     statusField.text = configuration["text"] as? String ?? ""
-    statusField.placeholder = "What’s your status?"
-    statusField.accessibilityLabel = "Status"
+    statusField.placeholder = String(localized: "What’s your status?")
+    statusField.accessibilityLabel = String(localized: "Status")
     statusField.returnKeyType = .done
     statusField.delegate = self
     emojiField.text = configuration["emoji"] as? String ?? ""
-    emojiField.placeholder = "Emoji"
-    emojiField.accessibilityLabel = "Status emoji"
+    emojiField.placeholder = String(localized: "Emoji")
+    emojiField.accessibilityLabel = String(localized: "Status emoji")
     emojiField.autocorrectionType = .no
     emojiField.autocapitalizationType = .none
     emojiField.clearButtonMode = .whileEditing
@@ -74,7 +74,7 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
     datePicker.minimumDate = Date().addingTimeInterval(300)
     let expiration = configuration["expiresAt"] as? Double ?? Date().addingTimeInterval(86400).timeIntervalSince1970
     datePicker.date = max(Date(timeIntervalSince1970: expiration), datePicker.minimumDate ?? Date())
-    datePicker.accessibilityLabel = "Custom expiration"
+    datePicker.accessibilityLabel = String(localized: "Custom expiration")
     tableView.keyboardDismissMode = .interactive
     changed()
   }
@@ -83,9 +83,9 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
     super.viewDidAppear(animated)
     if configuration["saveError"] as? Bool == true, !didShowError {
       didShowError = true
-      let alert = UIAlertController(title: "Couldn’t save status", message: "Your changes are still here. Please try again.", preferredStyle: .alert)
+      let alert = UIAlertController(title: String(localized: "Couldn’t save status"), message: String(localized: "Your changes are still here. Please try again."), preferredStyle: .alert)
       alert.view.tintColor = .label
-      alert.addAction(UIAlertAction(title: "OK", style: .default))
+      alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
       present(alert, animated: true)
     }
   }
@@ -106,7 +106,7 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
   }
 
   override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-    section == 1 ? "Duration" : section == 2 ? "Quick statuses" : nil
+    section == 1 ? String(localized: "Duration") : section == 2 ? String(localized: "Quick statuses") : nil
   }
 
   private func color(_ key: String, fallback: UIColor) -> UIColor {
@@ -139,15 +139,15 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
         embed(statusField, in: cell)
       } else {
         let choose = UIButton(type: .system)
-        choose.setTitle("Choose emoji", for: .normal)
+        choose.setTitle(String(localized: "Choose emoji"), for: .normal)
         choose.addAction(UIAction { [weak self, weak choose] _ in
           guard let self else { return }
           self.view.endEditing(true)
           choose?.isEnabled = false
-          choose?.setTitle("Loading…", for: .normal)
+          choose?.setTitle(String(localized: "Loading…"), for: .normal)
           self.onChooseEmoji { [weak self, weak choose] value in
             choose?.isEnabled = true
-            choose?.setTitle("Choose emoji", for: .normal)
+            choose?.setTitle(String(localized: "Choose emoji"), for: .normal)
             guard let self, let value else { return }
             self.emojiField.text = value
             self.changed()
@@ -162,11 +162,11 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
       if indexPath.row == 1 {
         embed(datePicker, in: cell)
       } else {
-        cell.textLabel?.text = "Clear after"
+        cell.textLabel?.text = String(localized: "Clear after")
         let button = UIButton(type: .system)
         let selected = durations.firstIndex(of: duration) ?? 4
         button.setTitle(durationLabels[selected], for: .normal)
-        button.accessibilityLabel = "Duration"
+        button.accessibilityLabel = String(localized: "Duration")
         button.showsMenuAsPrimaryAction = true
         button.menu = UIMenu(children: durationLabels.enumerated().map { index, label in
           UIAction(title: label, state: index == selected ? .on : .off) { [weak self] _ in
@@ -183,7 +183,7 @@ final class NativeStatusEditorViewController: UITableViewController, UITextField
       cell.accessibilityTraits.insert(.button)
       cell.selectionStyle = .default
     default:
-      cell.textLabel?.text = "Clear status"
+      cell.textLabel?.text = String(localized: "Clear status")
       cell.textLabel?.textColor = .systemRed
       cell.accessibilityTraits.insert(.button)
       cell.selectionStyle = .default

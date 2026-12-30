@@ -50,21 +50,21 @@ extension NativeAttachmentPopoverViewController {
 
     stack.addArrangedSubview(
       makeNativeAttachmentMenuButton(
-        title: "Camera",
+        title: String(localized: "Camera"),
         symbol: "camera",
         action: { [weak self] in self?.showCamera() }
       )
     )
     stack.addArrangedSubview(
       makeNativeAttachmentMenuButton(
-        title: "Photos",
+        title: String(localized: "Photos"),
         symbol: "photo.on.rectangle.angled",
         action: { [weak self] in self?.showPhotos() }
       )
     )
     stack.addArrangedSubview(
       makeNativeAttachmentMenuButton(
-        title: "Voice note",
+        title: String(localized: "Voice note"),
         symbol: "mic",
         action: { [weak self] in
           self?.finish(
@@ -76,7 +76,7 @@ extension NativeAttachmentPopoverViewController {
     )
     stack.addArrangedSubview(
       makeNativeAttachmentMenuButton(
-        title: "Files",
+        title: String(localized: "Files"),
         symbol: "doc",
         action: { [weak self] in
           self?.finish(method: "pickFiles")

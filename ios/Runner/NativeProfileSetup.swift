@@ -106,7 +106,7 @@ final class NativeProfileSetupCoordinator: NSObject, UIAdaptivePresentationContr
       navigation.interactivePopGestureRecognizer?.isEnabled = false
       editorRequested = true
       controller.setEditorVisible(true)
-      controller.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Done", primaryAction: UIAction { [weak self] _ in self?.avatarChannel?.invokeMethod("done", arguments: nil) })
+      controller.navigationItem.rightBarButtonItem = UIBarButtonItem(title: String(localized: "Done"), primaryAction: UIAction { [weak self] _ in self?.avatarChannel?.invokeMethod("done", arguments: nil) })
       controller.navigationItem.rightBarButtonItem?.isEnabled = editorCanDone && !editorBusy
     }
     if avatarEngine != nil {
@@ -365,7 +365,7 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
     avatarMinimumHeight.isActive = true
     avatarRow.setContentHuggingPriority(.init(1), for: .vertical)
     avatar.translatesAutoresizingMaskIntoConstraints = false
-    avatar.accessibilityLabel = "Add profile photo"
+    avatar.accessibilityLabel = String(localized: "Add profile photo")
     avatar.tintColor = .label
     updateAvatar(args)
     avatar.addAction(UIAction { [weak self] _ in
@@ -374,13 +374,13 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
     avatarRow.addSubview(avatar)
     NSLayoutConstraint.activate([avatar.centerXAnchor.constraint(equalTo: avatarRow.centerXAnchor), avatar.centerYAnchor.constraint(equalTo: avatarRow.centerYAnchor), avatar.widthAnchor.constraint(equalToConstant: avatarSize), avatar.heightAnchor.constraint(equalToConstant: avatarSize)])
     controls.append(avatar)
-    heading.text = "Choose a display name"
+    heading.text = String(localized: "Choose a display name")
     heading.font = .preferredFont(forTextStyle: .largeTitle)
     heading.adjustsFontForContentSizeCategory = true
     heading.numberOfLines = 0
     heading.accessibilityTraits.insert(.header)
     stack.addArrangedSubview(heading)
-    name.placeholder = "Display name"; name.accessibilityLabel = "Display name"; name.text = draftName
+    name.placeholder = String(localized: "Display name"); name.accessibilityLabel = String(localized: "Display name"); name.text = draftName
     name.font = .preferredFont(forTextStyle: .body); name.adjustsFontForContentSizeCategory = true
     name.backgroundColor = color("containerBackgroundArgb", fallback: .secondarySystemBackground); name.layer.cornerRadius = CGFloat((args["containerCornerRadius"] as? NSNumber)?.doubleValue ?? 22)
     name.clearButtonMode = .never; name.autocapitalizationType = .words; name.returnKeyType = .done
@@ -389,7 +389,7 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
     nameMinimumHeight.priority = .defaultHigh
     nameMinimumHeight.isActive = true
     name.delegate = self; name.addTarget(self, action: #selector(nameChanged), for: .editingChanged)
-    explanation.text = "Your display name is how people see you in Colmenis. You can change it any time."
+    explanation.text = String(localized: "Your display name is how people see you in Colmenis. You can change it any time.")
     explanation.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: .systemFont(ofSize: 16, weight: .regular))
     explanation.adjustsFontForContentSizeCategory = true
     explanation.textColor = color("subtitleArgb", fallback: .secondaryLabel)
@@ -404,14 +404,14 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
     stack.addArrangedSubview(avatarRow)
     spacer.setContentHuggingPriority(.init(1), for: .vertical)
     stack.addArrangedSubview(spacer)
-    var continueConfiguration = onboardingButtonConfiguration("Continue", primary: true)
+    var continueConfiguration = onboardingButtonConfiguration(String(localized: "Continue"), primary: true)
     continueConfiguration.baseForegroundColor = color("onPrimaryArgb", fallback: args["dark"] as? Bool == true ? .black : .white)
     submit = UIButton(configuration: continueConfiguration, primaryAction: UIAction { [weak self] _ in self?.advance() })
-    var skipConfiguration = onboardingButtonConfiguration("Skip", primary: false)
+    var skipConfiguration = onboardingButtonConfiguration(String(localized: "Skip"), primary: false)
     skipConfiguration.background.strokeWidth = 0
     skipConfiguration.background.strokeColor = .clear
     skip = UIButton(configuration: skipConfiguration, primaryAction: UIAction { [weak self] _ in self?.save(skipAvatar: true) })
-    notNow = UIButton(configuration: onboardingButtonConfiguration("Not now", primary: false), primaryAction: UIAction { [weak self] _ in self?.finish?("skip") })
+    notNow = UIButton(configuration: onboardingButtonConfiguration(String(localized: "Not now"), primary: false), primaryAction: UIAction { [weak self] _ in self?.finish?("skip") })
     notNow.isHidden = true
     for button in [submit!, skip!, notNow!] {
       let minimumHeight = button.heightAnchor.constraint(greaterThanOrEqualToConstant: 52)
@@ -468,10 +468,10 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
   private func showStep(avatar: Bool, announce: Bool = true) {
     choosingAvatar = avatar
     view.endEditing(true)
-    heading.text = avatar ? "Choose your avatar" : "Choose a display name"
+    heading.text = avatar ? String(localized: "Choose your avatar") : String(localized: "Choose a display name")
     explanation.text = avatar
-      ? "Let’s choose an avatar so people know it’s you."
-      : "Your display name is how people see you in Colmenis. You can change it any time."
+      ? String(localized: "Let’s choose an avatar so people know it’s you.")
+      : String(localized: "Your display name is how people see you in Colmenis. You can change it any time.")
     updateHeadingTypography()
     explanationRow.directionalLayoutMargins = .zero
     name.isHidden = avatar
@@ -481,7 +481,7 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
     status.isHidden = true
     notNow.isHidden = true
     navigationItem.leftBarButtonItem = avatar
-      ? UIBarButtonItem(title: "Back", image: UIImage(systemName: "chevron.backward"), primaryAction: UIAction { [weak self] _ in self?.goBack() })
+      ? UIBarButtonItem(title: String(localized: "Back"), image: UIImage(systemName: "chevron.backward"), primaryAction: UIAction { [weak self] _ in self?.goBack() })
       : nil
     updateName()
     if avatar {
@@ -553,7 +553,7 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
     hasAvatar = false
     defer {
       avatar.transform = hasAvatar ? .identity : CGAffineTransform(scaleX: 0.85, y: 0.85)
-      avatar.accessibilityLabel = hasAvatar ? "Edit profile photo" : "Add profile photo"
+      avatar.accessibilityLabel = hasAvatar ? String(localized: "Edit profile photo") : String(localized: "Add profile photo")
       if submit != nil { updateName() }
     }
     avatar.layer.sublayers?.filter { $0 is CAShapeLayer }.forEach { $0.removeFromSuperlayer() }
@@ -701,7 +701,7 @@ private final class NativeProfileSetupController: UIViewController, UITextFieldD
       if response["saved"] as? Bool == true { self.finish?("saved"); return }
       self.saving = false
       self.notNow.isHidden = false
-      self.status.text = "Could not save your profile. Try again or choose Not now to continue without saving."; self.status.isHidden = false
+      self.status.text = String(localized: "Could not save your profile. Try again or choose Not now to continue without saving."); self.status.isHidden = false
       UIAccessibility.post(notification: .announcement, argument: self.status.text)
       self.name.isEnabled = true; self.controls.forEach { $0.isEnabled = true }; self.updateName(); self.navigationController?.isModalInPresentation = false; self.navigationItem.rightBarButtonItem?.isEnabled = true; self.navigationItem.leftBarButtonItem?.isEnabled = true; self.submit.configuration?.showsActivityIndicator = false
     }

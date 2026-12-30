@@ -1,0 +1,4 @@
+
+/* Notification fallback bodies shown when the relay cannot be reached. The key is the English text. */
+"Open Colmenis to view this message." = "Abre Colmenis para ver este mensaje.";
+"You have a new message." = "Tienes un mensaje nuevo.";

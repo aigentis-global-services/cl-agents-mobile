@@ -62,7 +62,7 @@ private final class NativeSkinToneControlPlatformView: NSObject, FlutterPlatform
     containerView.backgroundColor = .clear
     containerView.isOpaque = false
     button.translatesAutoresizingMaskIntoConstraints = false
-    button.accessibilityLabel = "Skin tone"
+    button.accessibilityLabel = String(localized: "Skin tone")
     button.showsMenuAsPrimaryAction = true
     containerView.addSubview(button)
     NSLayoutConstraint.activate([
@@ -101,7 +101,7 @@ private final class NativeSkinToneControlPlatformView: NSObject, FlutterPlatform
     button.configuration = configuration
     button.menu = UIMenu(children: colors.indices.map { index in
       UIAction(
-        title: index < labels.count ? labels[index] : "Skin tone \(index + 1)",
+        title: index < labels.count ? labels[index] : String(localized: "Skin tone \(index + 1)"),
         image: Self.toneImage(color: colors[index], size: 18),
         state: index == value ? .on : .off
       ) { [weak self] _ in

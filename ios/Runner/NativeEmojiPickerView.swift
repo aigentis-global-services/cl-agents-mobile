@@ -229,13 +229,13 @@ struct NativeEmojiPickerView: View {
       let sections = [
         NativeEmojiSection(
           id: "search-custom",
-          title: "Custom",
+          title: String(localized: "Custom"),
           systemImage: "sparkles",
           items: custom
         ),
         NativeEmojiSection(
           id: "search-standard",
-          title: "Emoji",
+          title: String(localized: "Emoji"),
           systemImage: "face.smiling",
           items: standard
         ),
