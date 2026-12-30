@@ -1,9 +1,9 @@
 /// Whether Spanish is selectable and detected (ADR localization-adr.md, D116).
 ///
-/// Build with `--dart-define=COLMENIS_LOCALIZATION_ES=true` in dev and qas.
-/// Off, the app behaves as it always has: English, no Idioma setting, no
-/// `Accept-Language` header, and the device language is ignored. It flips on
-/// everywhere once the sign-in, channels and settings flows are translated.
+/// Every distributed build turns it on: `config/colmenis/{local,dev,prod}.json`
+/// set `COLMENIS_LOCALIZATION_ES=true` (D116, COL-499). A build
+/// without it, such as `flutter test`, stays English with no Idioma setting,
+/// no `Accept-Language` header, and the device language ignored.
 const spanishLocalizationCompiled = bool.fromEnvironment(
   'COLMENIS_LOCALIZATION_ES',
 );
