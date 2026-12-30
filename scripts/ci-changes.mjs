@@ -1,8 +1,11 @@
 // Decides which CI lanes a change needs, so a documentation-only pull request
-// runs no code CI and a Dart-only one does not pay for the macOS and Android
-// builds. Anything it does not recognise as documentation runs the Flutter
-// lanes. Usage in CI: node scripts/ci-changes.mjs BASE HEAD (the event comes
-// from EVENT_NAME and the result goes to GITHUB_OUTPUT).
+// runs no code CI and a Dart-only one does not pay for the Android build.
+// Anything it does not recognise as documentation runs the Flutter lanes. The
+// macOS lane runs only in full runs (nightly, release tags, manual dispatch):
+// hosted macOS runners are often not acquired, and a lane with no runner must
+// not remove pull requests from the merge queue. Usage in CI:
+// node scripts/ci-changes.mjs BASE HEAD (the event comes from EVENT_NAME and
+// the result goes to GITHUB_OUTPUT).
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -32,17 +35,6 @@ const isNativeDependency = (file) =>
   file === "pubspec.lock" ||
   file.startsWith("packages/");
 
-// The macOS lanes: the iOS project, CocoaPods, the Swift package, the Flutter
-// assets native code loads, and the scripts those lanes run.
-export const isIos = (file) =>
-  file.startsWith("ios/") ||
-  file.startsWith("assets/") ||
-  isNativeDependency(file) ||
-  isTooling(file) ||
-  /^scripts\/test-mobile-(pagination|pagination-accessibility|carousel|member-picker|gateway-recipes)\.sh$/.test(
-    file,
-  );
-
 // The Android build: Gradle project, native dependencies and the recipe.
 export const isAndroid = (file) =>
   file.startsWith("android/") ||
@@ -55,13 +47,16 @@ export function classifyChanges(files, event, { idle = false } = {}) {
   // The nightly run re-verifies main only when main has moved since the last one.
   if (event === "schedule" && idle)
     return { code: false, android: false, ios: false, full: false };
-  if (FULL_EVENTS.has(event) || files.length === 0)
+  if (FULL_EVENTS.has(event))
     return { code: true, android: true, ios: true, full: true };
+  // An empty or failed diff runs every Linux lane.
+  if (files.length === 0)
+    return { code: true, android: true, ios: false, full: true };
   const changed = files.filter((file) => !isDocs(file));
   return {
     code: changed.length > 0,
     android: changed.some(isAndroid),
-    ios: changed.some(isIos),
+    ios: false,
     full: false,
   };
 }
