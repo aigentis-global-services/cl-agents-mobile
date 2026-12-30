@@ -2,5 +2,6 @@
   "COLMENIS_DISTRIBUTION": "internal",
   "COLMENIS_BUILDERLAB_URL": "https://builderlab.colmenis.localhost",
   "COLMENIS_BUILDERLAB_RELAYS": "relay.colmenis.localhost",
-  "COLMENIS_PUSH_GATEWAY_URL": "https://push.colmenis.localhost"
+  "COLMENIS_PUSH_GATEWAY_URL": "https://push.colmenis.localhost",
+  "COLMENIS_LOCALIZATION_ES": true
 }
