@@ -108,6 +108,24 @@ void main() {
       expect(candidates.last.ownerPubkey, ownerPubkey);
     });
 
+    test('offers a member agent shared by its owner (COL-81)', () {
+      // A remote agent shared by key or channel publishes no directory entry;
+      // its channel membership alone must make it mentionable.
+      final candidates = buildMentionCandidates(
+        members: [member(agentPubkey, role: 'bot')],
+        relayAgents: const [],
+        sharedChannelIds: {'chan-1'},
+        userCache: const {},
+        ownerByAgentPubkey: {agentPubkey: ownerPubkey},
+        currentPubkey: userPubkey,
+        ownedAgents: const [],
+      );
+
+      expect(candidates.single.pubkey, agentPubkey);
+      expect(candidates.single.isAgent, isTrue);
+      expect(candidates.single.isMember, isTrue);
+    });
+
     test('includes the current user (desktop parity)', () {
       final candidates = buildMentionCandidates(
         members: [member(userPubkey)],

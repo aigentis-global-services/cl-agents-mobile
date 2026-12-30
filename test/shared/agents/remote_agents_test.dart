@@ -640,7 +640,7 @@ void main() {
         ..deleteStatus = 2;
       registrationExists = false;
       expect(await remove(), isFalse);
-      expect(controller.failure, contains('disabled'));
+      expect(controller.failure, contains('organization admin'));
       expect(controller.agents, hasLength(1));
 
       // The relay registration is gone, but the listing keeps a retry row.
@@ -786,7 +786,8 @@ void main() {
       ),
       isFalse,
     );
-    expect(controller.failure, contains('NAME_TAKEN'));
+    expect(controller.failure, contains('did not create this agent'));
+    expect(controller.failure, isNot(contains('NAME_TAKEN')));
     expect(controller.canDiscardPending, isTrue);
     // An HTTP rejection is just as definite.
     registry

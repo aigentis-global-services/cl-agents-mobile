@@ -9,11 +9,13 @@ import 'package:nostr/nostr.dart' as nostr;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../animated_avatar.dart';
 import '../community/community.dart';
 import 'agent_drafts.dart';
 import 'agent_failure.dart';
 import 'first_agent_bestie.dart';
+import 'owned_agent_directory.dart';
 import '../me/default_agent.dart';
 import '../me/me_sync.dart';
 import '../community/community_provider.dart';
@@ -184,6 +186,41 @@ Future<Set<String>> ownedCommunityAgents(
   };
 }
 
+/// The registry agents the Agents page lists in this community: those with a
+/// verified owner profile here, and new ones whose profile the server has not
+/// published yet but whose listed registration is live here.
+Future<Set<String>> registryCommunityAgents(
+  Set<String> keys,
+  String? owner,
+  Future<List<NostrEvent>> Function(NostrFilter) fetch,
+) async {
+  final published = <String>{};
+  final owned = await ownedCommunityAgents(keys, owner, (filter) async {
+    final events = await fetch(filter);
+    published.addAll(events.map((event) => event.pubkey));
+    return events;
+  });
+  final unpublished = keys.difference(published);
+  if (owner == null || unpublished.isEmpty) return owned;
+  final registrations = await fetch(
+    NostrFilter(
+      kinds: const [30177],
+      authors: [owner],
+      tags: {'#d': unpublished.toList()},
+    ),
+  );
+  return {
+    ...owned,
+    for (final event in registrations)
+      if (event.kind == 30177 &&
+          event.pubkey == owner &&
+          isListedAgentRegistration(event))
+        for (final tag in event.tags)
+          if (tag.length > 1 && tag[0] == 'd' && unpublished.contains(tag[1]))
+            tag[1],
+  };
+}
+
 /// Owned agents whose kind 30177 registration is live on this relay, so they
 /// can answer here. Only these are presented as available.
 Future<Set<String>> liveCommunityAgents(
@@ -209,6 +246,65 @@ Future<Set<String>> liveCommunityAgents(
 }
 
 const _registerPath = '/v3/beekeeper/register-agent';
+const _attestPath = '/v3/beekeeper/attest-agent';
+
+/// Words a rejected route, an agent route by its stable `error.code` when
+/// that is a known one. Server messages are never shown.
+String _rejection(BuilderlabAccountClient account, AppLocalizations l10n) {
+  final (:path, :status) = account.lastRejectedRequest!;
+  final code = path.startsWith('/v3/beekeeper/')
+      ? account.lastRejectionCode
+      : null;
+  final route = path.split('/').last;
+  return switch (code) {
+    'owner_refused' => l10n.agentsRefusedOwner,
+    'model_not_offered' => l10n.agentsRefusedModelNotOffered,
+    'name_conflict' => l10n.agentsRefusedNameConflict,
+    'invalid_state' => l10n.agentsRefusedInvalidState,
+    'not_found' => l10n.agentsRefusedNotFound,
+    'community_mismatch' => l10n.agentsRefusedCommunityMismatch,
+    'limit_reached' => l10n.agentsRefusedLimitReached,
+    _ when path == _registerPath || path == _attestPath =>
+      l10n.agentsFailureRejected(route, status),
+    _ => l10n.agentsFailureRejectedRequest(route, status),
+  };
+}
+
+/// Why `register-agent` answered with a refusal status instead of an agent.
+String _registrationRefusal(
+  Map<String, dynamic> result,
+  AppLocalizations l10n,
+) {
+  if (hasStatus(result, 'DISABLED', 2)) {
+    return l10n.agentsErrorCreationUnavailable;
+  }
+  if (hasStatus(result, 'REGISTRATIONS', 3)) {
+    return l10n.agentsErrorOtherSetupUnfinished;
+  }
+  if (hasStatus(result, 'AGENTS', 4)) return l10n.agentsErrorAgentLimit;
+  if (hasStatus(result, 'CONFLICT', 5)) return l10n.agentsErrorNameInUse;
+  return l10n.agentsErrorNotCreated;
+}
+
+/// Requires `delete-agent` to report the agent gone; [unconfirmed] words an
+/// answer that does not say so.
+void _requireDeleted(
+  Map<String, dynamic> result,
+  String Function(AppLocalizations l10n) unconfirmed,
+) {
+  final status = result['status'];
+  if (status == 1 ||
+      status == 3 ||
+      status == 'DELETE_AGENT_STATUS_DELETED' ||
+      status == 'DELETE_AGENT_STATUS_NOT_FOUND') {
+    return;
+  }
+  throw AgentFailure(
+    status == 2 || status == 'DELETE_AGENT_STATUS_DISABLED'
+        ? (l10n) => l10n.agentsErrorDeletionDisabled
+        : unconfirmed,
+  );
+}
 
 /// Owner-side registry client for Builderlab remote agents, using the same
 /// account and Beekeeper contracts as desktop.
@@ -342,10 +438,7 @@ class RemoteAgentController extends ChangeNotifier {
                     account.lastRefusal?.code == 'authorization_denied' =>
               l10n.agentsFailureGuestsCannotCreate,
             AccountFailure.rejected when account.lastRejectedRequest != null =>
-              l10n.agentsFailureRejected(
-                account.lastRejectedRequest!.path.split('/').last,
-                account.lastRejectedRequest!.status,
-              ),
+              _rejection(account, l10n),
             AccountFailure() => l10n.agentsFailureBuilderlab(error.name),
             AccountIdentityFailure() => l10n.agentsFailureIdentity(error.name),
             AgentFailure() => error.localized(l10n),
@@ -642,11 +735,14 @@ class RemoteAgentController extends ChangeNotifier {
     final saved = agents
         .where((row) => row['agent_pubkey'] == pubkey)
         .firstOrNull;
+    // The server omits the status when its model gateway is slow to answer.
     if (saved?['model_id'] != model.id ||
         saved?['reasoning_effort'] != effort ||
-        !(saved?['model_selection_status'] == 1 ||
-            saved?['model_selection_status'] ==
-                'MODEL_SELECTION_STATUS_VALID')) {
+        !const {
+          null,
+          1,
+          'MODEL_SELECTION_STATUS_VALID',
+        }.contains(saved?['model_selection_status'])) {
       throw AgentFailure((l10n) => l10n.agentsErrorModelNotConfirmed);
     }
   });
@@ -792,6 +888,7 @@ class RemoteAgentController extends ChangeNotifier {
           result['status'] != null &&
           result['agent_pubkey'] == null) {
         await refused();
+        throw AgentFailure((l10n) => _registrationRefusal(result, l10n));
       }
       requireStatus(result, 'UNATTESTED', 1);
       final pubkey = result['agent_pubkey'];
@@ -810,11 +907,30 @@ class RemoteAgentController extends ChangeNotifier {
     final auth = await keys.withKeys(
       (key) async => signOwnerAuthorization(key, pubkey),
     );
-    final result = await account.post('/v3/beekeeper/attest-agent', {
-      'agent_pubkey': pubkey,
-      'owner_auth_tag_json': jsonEncode(auth),
-      'community_url': RelayConfig(baseUrl: community.relayUrl).wsUrl,
-    });
+    // A retried activation is in doubt again until the server answers.
+    if (setup['attestRefused'] == true) {
+      setup = {...setup}..remove('attestRefused');
+      await _savePending(setup);
+    }
+    final Map<String, dynamic> result;
+    try {
+      result = await account.post(_attestPath, {
+        'agent_pubkey': pubkey,
+        'owner_auth_tag_json': jsonEncode(auth),
+        'community_url': RelayConfig(baseUrl: community.relayUrl).wsUrl,
+      });
+    } on AccountFailure catch (failure) {
+      // The server will not activate this agent, so the setup can be discarded.
+      if (failure == AccountFailure.rejected &&
+          account.lastRejectedRequest?.path == _attestPath &&
+          const {
+            'owner_refused',
+            'not_found',
+          }.contains(account.lastRejectionCode)) {
+        await _savePending({...setup, 'attestRefused': true});
+      }
+      rethrow;
+    }
     requireStatus(result, 'ACTIVE', 1);
     await account.post('/v3/beekeeper/update-agent', {
       'agent_pubkey': pubkey,
@@ -841,16 +957,19 @@ class RemoteAgentController extends ChangeNotifier {
     created = pubkey;
   });
 
-  /// Whether [pending] provably has no server identity: registration was never
-  /// sent, or the server explicitly rejected it.
+  /// Whether [pending] provably has no server identity (registration was never
+  /// sent, or the server explicitly rejected it), or the server refused to
+  /// activate the identity it has.
   bool get canDiscardPending =>
       pending != null &&
-      pending!['pubkey'] == null &&
-      pending!['registering'] != true;
+      (pending!['attestRefused'] == true ||
+          (pending!['pubkey'] == null && pending!['registering'] != true));
 
   /// Abandons an unfinished setup that never got a server identity, such as
-  /// one whose registration the server rejects. Setups that have or may have
-  /// an identity can only be resumed, so no registered agent is orphaned.
+  /// one whose registration the server rejects, or whose activation it
+  /// refused; the latter's agent is deleted first, as it would block the next
+  /// registration. Other setups that have or may have an identity can only be
+  /// resumed, so no registered agent is orphaned.
   Future<bool> discardPending() => run(() async {
     final setup = pending;
     if (setup == null) return;
@@ -858,6 +977,26 @@ class RemoteAgentController extends ChangeNotifier {
       throw AgentFailure((l10n) => l10n.agentsErrorMayHaveAgent);
     }
     final scope = _storageScope;
+    if (setup['pubkey'] case final String pubkey) {
+      // Deleting cannot be undone, so an agent activated since is kept.
+      final listing = await account.post(
+        '/v3/beekeeper/list-agents',
+        {},
+        expectedSubject: account.account?.subject,
+      );
+      requireStatus(listing, 'SUCCESS', 1);
+      for (final entry in listing['agents'] as List? ?? const []) {
+        final row = Map<String, dynamic>.from(entry as Map);
+        if (row['agent_pubkey'] == pubkey && hasStatus(row, 'ACTIVE', 2)) {
+          throw AgentFailure((l10n) => l10n.agentsErrorActiveNow);
+        }
+      }
+      final result = await account.post('/v3/beekeeper/delete-agent', {
+        'agent_id': setup['id'],
+      }, expectedSubject: account.account?.subject);
+      _requireDeleted(result, (l10n) => l10n.agentsErrorDiscardNotConfirmed);
+      agents = agents.where((row) => row['agent_pubkey'] != pubkey).toList();
+    }
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.remove('$scope:pending')) {
       throw AgentFailure((l10n) => l10n.agentsErrorDiscardSetup);
@@ -995,17 +1134,7 @@ class RemoteAgentController extends ChangeNotifier {
       'agent_id': id,
     });
     check();
-    final status = result['status'];
-    if (status != 1 &&
-        status != 3 &&
-        status != 'DELETE_AGENT_STATUS_DELETED' &&
-        status != 'DELETE_AGENT_STATUS_NOT_FOUND') {
-      throw AgentFailure(
-        (l10n) => status == 2 || status == 'DELETE_AGENT_STATUS_DISABLED'
-            ? l10n.agentsErrorDeletionDisabled
-            : l10n.agentsErrorDeletionNotConfirmed,
-      );
-    }
+    _requireDeleted(result, (l10n) => l10n.agentsErrorDeletionNotConfirmed);
     final completed = {...deletedAgents, pubkey};
     if (!await prefs.setStringList('$scope:deleted', completed.toList())) {
       throw AgentFailure((l10n) => l10n.agentsErrorCleanupFailed);
