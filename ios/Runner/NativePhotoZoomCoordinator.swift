@@ -199,16 +199,16 @@ private final class NativePhotoZoomViewController: UIViewController, UIPageViewC
     addChild(pager); view.addSubview(pager.view); pager.didMove(toParent: self)
     pager.setViewControllers([page(index)], direction: .forward, animated: false)
     loadWindow()
-    configure(close, symbol: "xmark", label: videoIndices.isEmpty ? "Close photo" : "Close media", selector: #selector(closePhoto))
-    configure(reply, symbol: "arrowshape.turn.up.left", label: "Reply in thread", selector: #selector(replyToMessage))
-    configure(more, symbol: "ellipsis", label: "More image actions", selector: nil)
+    configure(close, symbol: "xmark", label: videoIndices.isEmpty ? String(localized: "Close photo") : String(localized: "Close media"), selector: #selector(closePhoto))
+    configure(reply, symbol: "arrowshape.turn.up.left", label: String(localized: "Reply in thread"), selector: #selector(replyToMessage))
+    configure(more, symbol: "ellipsis", label: String(localized: "More image actions"), selector: nil)
     reply.isEnabled = canReply; updateMore()
     more.showsMenuAsPrimaryAction = true
-    var menu = [UIAction(title: "Save image", image: UIImage(systemName: "square.and.arrow.down")) { [weak self] _ in self?.perform("save") },
-      UIAction(title: "Share image", image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in self?.perform("share") },
-      UIAction(title: "Copy image link", image: UIImage(systemName: "link")) { [weak self] _ in self?.perform("copy") }]
+    var menu = [UIAction(title: String(localized: "Save image"), image: UIImage(systemName: "square.and.arrow.down")) { [weak self] _ in self?.perform("save") },
+      UIAction(title: String(localized: "Share image"), image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in self?.perform("share") },
+      UIAction(title: String(localized: "Copy image link"), image: UIImage(systemName: "link")) { [weak self] _ in self?.perform("copy") }]
     if canDelete {
-      menu.append(UIAction(title: "Delete message", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.confirmDelete() })
+      menu.append(UIAction(title: String(localized: "Delete message"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.confirmDelete() })
     }
     more.menu = UIMenu(children: menu)
     indicator.allowsContinuousInteraction = true
@@ -216,7 +216,7 @@ private final class NativePhotoZoomViewController: UIViewController, UIPageViewC
     indicator.hidesForSinglePage = true
     indicator.currentPageIndicatorTintColor = .white
     indicator.pageIndicatorTintColor = .gray
-    indicator.accessibilityLabel = videoIndices.isEmpty ? "Photo" : "Attachment"
+    indicator.accessibilityLabel = videoIndices.isEmpty ? String(localized: "Photo") : String(localized: "Attachment")
     indicator.addTarget(self, action: #selector(selectPage), for: .valueChanged)
     let pageSurface: UIVisualEffectView
     if #available(iOS 26.0, *) {
@@ -513,9 +513,9 @@ private final class NativePhotoZoomViewController: UIViewController, UIPageViewC
   }
   private func confirmDelete() {
     guard canDelete, !acting else { return }
-    let alert = UIAlertController(title: "Delete message", message: "This cannot be undone.", preferredStyle: .alert)
-    alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-    alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self, weak alert] _ in
+    let alert = UIAlertController(title: String(localized: "Delete message"), message: String(localized: "This cannot be undone."), preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+    alert.addAction(UIAlertAction(title: String(localized: "Delete"), style: .destructive) { [weak self, weak alert] _ in
       alert?.dismiss(animated: true) { self?.perform("delete") }
     })
     present(alert, animated: true)
@@ -532,7 +532,7 @@ private final class NativePhotoZoomViewController: UIViewController, UIPageViewC
   private func showStatus(_ message: String) {
     guard !finishing, presentedViewController == nil else { return }
     let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-    alert.addAction(UIAlertAction(title: "OK", style: .default)); present(alert, animated: true)
+    alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default)); present(alert, animated: true)
   }
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
@@ -573,7 +573,7 @@ private final class NativePhotoPage: UIViewController, UIScrollViewDelegate {
   init(index: Int, label: String, image: UIImage?, isVideo: Bool = false) {
     self.index = index; self.isVideo = isVideo; super.init(nibName: nil, bundle: nil)
     imageView.image = image; imageView.accessibilityLabel = label; imageView.isAccessibilityElement = !isVideo
-    status.text = !isVideo && image == nil ? "Loading photo…" : nil
+    status.text = !isVideo && image == nil ? String(localized: "Loading photo…") : nil
   }
   required init?(coder: NSCoder) { nil }
   override func viewDidLoad() {
@@ -591,7 +591,7 @@ private final class NativePhotoPage: UIViewController, UIScrollViewDelegate {
       video.view.backgroundColor = .clear
       video.view.isHidden = true
       addChild(video); view.insertSubview(video.view, belowSubview: status); video.didMove(toParent: self)
-      retry.setTitle("Retry video", for: .normal)
+      retry.setTitle(String(localized: "Retry video"), for: .normal)
       retry.titleLabel?.font = .preferredFont(forTextStyle: .body)
       retry.titleLabel?.adjustsFontForContentSizeCategory = true
       retry.addTarget(self, action: #selector(retryVideo), for: .touchUpInside)
@@ -602,7 +602,7 @@ private final class NativePhotoPage: UIViewController, UIScrollViewDelegate {
   }
   func setImage(_ image: UIImage?) {
     imageView.image = image
-    if !isVideo { status.text = image == nil ? "Image unavailable" : nil }
+    if !isVideo { status.text = image == nil ? String(localized: "Image unavailable") : nil }
   }
   func showVideoLoading() { guard isVideo else { return }; loadViewIfNeeded(); status.text = nil; loading.setLoading(true); retry.isHidden = true }
   func setVideo(_ path: String?, autoplay: Bool) {
@@ -633,7 +633,7 @@ private final class NativePhotoPage: UIViewController, UIScrollViewDelegate {
     if isViewLoaded { video.view.isHidden = true; scroll.isHidden = false }
   }
   private func videoFailed() {
-    stopVideo(); status.text = "Video unavailable"; retry.isHidden = false
+    stopVideo(); status.text = String(localized: "Video unavailable"); retry.isHidden = false
     UIAccessibility.post(notification: .announcement, argument: status.text)
   }
   @objc private func retryVideo() { showVideoLoading(); onRetry?() }
@@ -662,7 +662,7 @@ private final class NativeGalleryLoadingIndicator: UIView {
     super.init(frame: frame)
     isUserInteractionEnabled = false
     isAccessibilityElement = true
-    accessibilityLabel = "Loading video"
+    accessibilityLabel = String(localized: "Loading video")
     accessibilityTraits = .updatesFrequently
     for shape in [track, arc] {
       shape.fillColor = UIColor.clear.cgColor

@@ -320,7 +320,7 @@ final class NativeProfileTextEditorViewController:
     view.translatesAutoresizingMaskIntoConstraints = false
     view.text = channelDescription ?? initialValue
     view.isEditable = canEditDetails
-    view.accessibilityLabel = isChannelEditor ? "Description" : placeholder
+    view.accessibilityLabel = isChannelEditor ? String(localized: "Description") : placeholder
     view.font = .preferredFont(forTextStyle: .body)
     view.adjustsFontForContentSizeCategory = true
     view.backgroundColor = .clear
@@ -334,7 +334,7 @@ final class NativeProfileTextEditorViewController:
   private lazy var placeholderLabel: UILabel = {
     let label = UILabel()
     label.translatesAutoresizingMaskIntoConstraints = false
-    label.text = isChannelEditor ? "Description" : placeholder
+    label.text = isChannelEditor ? String(localized: "Description") : placeholder
     label.font = .preferredFont(forTextStyle: .body)
     label.adjustsFontForContentSizeCategory = true
     label.textColor = .placeholderText
@@ -401,7 +401,7 @@ final class NativeProfileTextEditorViewController:
       action: #selector(cancelTapped)
     )
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: isProjectEditor ? "Create" : (isChannelEditor ? "Save" : "Set"),
+      title: isProjectEditor ? String(localized: "Create") : (isChannelEditor ? String(localized: "Save") : String(localized: "Set")),
       style: .done,
       target: self,
       action: #selector(setTapped)
@@ -476,13 +476,13 @@ final class NativeProfileTextEditorViewController:
       return
     }
     let alert = UIAlertController(
-      title: "Discard changes?",
+      title: String(localized: "Discard changes?"),
       message: nil,
       preferredStyle: .actionSheet
     )
-    alert.addAction(UIAlertAction(title: "Keep Editing", style: .cancel))
+    alert.addAction(UIAlertAction(title: String(localized: "Keep Editing"), style: .cancel))
     alert.addAction(
-      UIAlertAction(title: "Discard", style: .destructive) { [weak self] _ in
+      UIAlertAction(title: String(localized: "Discard"), style: .destructive) { [weak self] _ in
         self?.onCancel()
       }
     )
@@ -520,12 +520,12 @@ final class NativeProfileTextEditorViewController:
   private func removeCanvasTapped() {
     guard canEditCanvas && hasCanvas else { return }
     let alert = UIAlertController(
-      title: "Remove canvas?",
-      message: "This removes the canvas content for everyone in this channel.",
+      title: String(localized: "Remove canvas?"),
+      message: String(localized: "This removes the canvas content for everyone in this channel."),
       preferredStyle: .alert
     )
-    alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-    alert.addAction(UIAlertAction(title: "Remove", style: .destructive) { [weak self] _ in
+    alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+    alert.addAction(UIAlertAction(title: String(localized: "Remove"), style: .destructive) { [weak self] _ in
       guard let self else { return }
       self.onSet(["action": "removeCanvas", "name": self.currentValue, "description": self.textView.text ?? ""])
     })
@@ -577,17 +577,17 @@ final class NativeProfileTextEditorViewController:
       var content = cell.defaultContentConfiguration()
       content.textProperties.font = .preferredFont(forTextStyle: .body)
       if indexPath.section == 3 {
-        content.text = "Remove Canvas"
+        content.text = String(localized: "Remove Canvas")
         content.textProperties.color = .systemRed
       } else if hasCanvas {
-        content.text = "Canvas"
+        content.text = String(localized: "Canvas")
         content.secondaryText = String(canvasContent.prefix(600))
         content.secondaryTextProperties.font = .preferredFont(forTextStyle: .body)
         content.secondaryTextProperties.numberOfLines = 4
         cell.accessoryType = canEditCanvas ? .disclosureIndicator : .none
-        cell.accessibilityHint = canEditCanvas ? "Opens the canvas editor" : nil
+        cell.accessibilityHint = canEditCanvas ? String(localized: "Opens the canvas editor") : nil
       } else {
-        content.text = canvasLoaded ? "Add Canvas" : "Retry loading canvas"
+        content.text = canvasLoaded ? String(localized: "Add Canvas") : String(localized: "Retry loading canvas")
         content.textProperties.color = canEditCanvas ? .label : .secondaryLabel
         cell.accessoryType = canEditCanvas ? .disclosureIndicator : .none
       }

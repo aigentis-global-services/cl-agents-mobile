@@ -81,15 +81,15 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
   private var ttl = 604800
   private var busy = false
   private let expiry: [(String, Int)] = [
-    ("30 minutes", 1800), ("1 hour", 3600), ("6 hours", 21600), ("12 hours", 43200),
-    ("1 day", 86400), ("3 days", 259200), ("7 days", 604800), ("14 days", 1209600), ("30 days", 2592000),
+    (String(localized: "30 minutes"), 1800), (String(localized: "1 hour"), 3600), (String(localized: "6 hours"), 21600), (String(localized: "12 hours"), 43200),
+    (String(localized: "1 day"), 86400), (String(localized: "3 days"), 259200), (String(localized: "7 days"), 604800), (String(localized: "14 days"), 1209600), (String(localized: "30 days"), 2592000),
   ]
 
   init(configuration: [String: Any]) {
     pageColor = Self.color(configuration["pageColor"]) ?? .systemGroupedBackground
     rowColor = Self.color(configuration["rowColor"]) ?? .secondarySystemGroupedBackground
     super.init(style: .insetGrouped)
-    title = "New channel"
+    title = String(localized: "New channel")
   }
 
   @available(*, unavailable)
@@ -102,7 +102,7 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
     tableView.rowHeight = UITableView.automaticDimension
     tableView.estimatedRowHeight = 56
     name.placeholder = "release-notes"
-    name.accessibilityLabel = "Channel name"
+    name.accessibilityLabel = String(localized: "Channel name")
     name.font = .preferredFont(forTextStyle: .body)
     name.adjustsFontForContentSizeCategory = true
     name.autocapitalizationType = .none
@@ -114,10 +114,10 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
     details.font = .preferredFont(forTextStyle: .body)
     details.adjustsFontForContentSizeCategory = true
     details.backgroundColor = .clear
-    details.accessibilityLabel = "Description, optional"
+    details.accessibilityLabel = String(localized: "Description, optional")
     details.delegate = self
     details.isScrollEnabled = true
-    detailsPlaceholder.text = "What this channel is for"
+    detailsPlaceholder.text = String(localized: "What this channel is for")
     detailsPlaceholder.font = .preferredFont(forTextStyle: .body)
     detailsPlaceholder.adjustsFontForContentSizeCategory = true
     detailsPlaceholder.textColor = .placeholderText
@@ -132,8 +132,8 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
       detailsPlaceholder.topAnchor.constraint(equalTo: details.topAnchor, constant: details.textContainerInset.top),
     ])
     navigationItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "xmark"), style: .plain, target: self, action: #selector(cancel))
-    navigationItem.leftBarButtonItem?.accessibilityLabel = "Close"
-    navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Create", style: .done, target: self, action: #selector(create))
+    navigationItem.leftBarButtonItem?.accessibilityLabel = String(localized: "Close")
+    navigationItem.rightBarButtonItem = UIBarButtonItem(title: String(localized: "Create"), style: .done, target: self, action: #selector(create))
     NavigationTopEdge.configure(tableView, item: navigationItem)
     updateControls()
   }
@@ -152,7 +152,7 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
     navigationController?.isModalInPresentation = busy
     navigationItem.leftBarButtonItem?.isEnabled = !busy
     navigationItem.rightBarButtonItem?.isEnabled = !busy && !(name.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    navigationItem.rightBarButtonItem?.title = busy ? "Creating…" : "Create"
+    navigationItem.rightBarButtonItem?.title = busy ? String(localized: "Creating…") : String(localized: "Create")
     name.isEnabled = !busy
     details.isEditable = !busy
     for cell in tableView.visibleCells { cell.isUserInteractionEnabled = !busy }
@@ -188,7 +188,7 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
 
   override func numberOfSections(in tableView: UITableView) -> Int { 3 }
   override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { section == 2 ? (temporary ? 3 : 2) : 1 }
-  override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { section == 0 ? "Name" : section == 1 ? "Description · Optional" : nil }
+  override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { section == 0 ? String(localized: "Name") : section == 1 ? String(localized: "Description · Optional") : nil }
 
   override func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int) {
     // The editable field owns the label; its visual heading is decorative.
@@ -221,8 +221,15 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
     } else {
       let isType = indexPath.row == 0
       let isVisibility = indexPath.row == 1
-      let label = isType ? "Channel type" : isVisibility ? "Visibility" : "Delete after inactivity"
-      let value = isType ? (temporary ? "Temporary" : "Ongoing") : isVisibility ? (visibility == "open" ? "Public" : "Private") : expiry.first(where: { $0.1 == ttl })?.0 ?? "7 days"
+      let label = isType ? String(localized: "Channel type") : isVisibility ? String(localized: "Visibility") : String(localized: "Delete after inactivity")
+      let value: String
+      if isType {
+        value = temporary ? String(localized: "Temporary") : String(localized: "Ongoing")
+      } else if isVisibility {
+        value = visibility == "open" ? String(localized: "Public") : String(localized: "Private")
+      } else {
+        value = expiry.first(where: { $0.1 == ttl })?.0 ?? String(localized: "7 days")
+      }
       let button = UIButton(type: .system)
       let titleLabel = UILabel()
       titleLabel.text = label
@@ -245,7 +252,14 @@ final class NativeCreateChannelViewController: UITableViewController, UITextView
       button.accessibilityLabel = label
       button.accessibilityValue = value
       button.showsMenuAsPrimaryAction = true
-      let choices: [(String, String)] = isType ? [("Ongoing", "ongoing"), ("Temporary", "temporary")] : isVisibility ? [("Public", "open"), ("Private", "private")] : expiry.map { ($0.0, String($0.1)) }
+      let choices: [(String, String)]
+      if isType {
+        choices = [(String(localized: "Ongoing"), "ongoing"), (String(localized: "Temporary"), "temporary")]
+      } else if isVisibility {
+        choices = [(String(localized: "Public"), "open"), (String(localized: "Private"), "private")]
+      } else {
+        choices = expiry.map { ($0.0, String($0.1)) }
+      }
       let selected = isType ? (temporary ? "temporary" : "ongoing") : isVisibility ? visibility : String(ttl)
       button.menu = UIMenu(children: choices.map { title, key in
         UIAction(title: title, state: key == selected ? .on : .off) { [weak self] _ in

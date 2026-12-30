@@ -60,9 +60,9 @@ private final class NativePresenceMenu: NSObject, FlutterPlatformView {
       return attributes
     }
     button.configuration = configuration
-    button.accessibilityLabel = "Availability"
+    button.accessibilityLabel = String(localized: "Availability")
     button.accessibilityValue = label
-    let options: [(String, String, UIColor)] = [("online", "Online", .systemGreen), ("away", "Away", .systemOrange), ("offline", "Offline", .systemGray)]
+    let options: [(String, String, UIColor)] = [("online", String(localized: "Online"), .systemGreen), ("away", String(localized: "Away"), .systemOrange), ("offline", String(localized: "Offline"), .systemGray)]
     button.menu = UIMenu(children: options.map { value, title, color in
       UIAction(title: title,
         image: NativeTabler.image("circle.fill")?.withTintColor(color, renderingMode: .alwaysOriginal),

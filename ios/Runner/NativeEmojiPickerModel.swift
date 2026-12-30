@@ -57,32 +57,32 @@ struct NativeEmojiSkinTone: Identifiable {
 let nativeEmojiSkinTones = [
   NativeEmojiSkinTone(
     id: 0,
-    label: "Default",
+    label: String(localized: "Default"),
     color: UIColor(red: 1, green: 0.788, blue: 0.227, alpha: 1)
   ),
   NativeEmojiSkinTone(
     id: 1,
-    label: "Light",
+    label: String(localized: "Light"),
     color: UIColor(red: 1, green: 0.855, blue: 0.718, alpha: 1)
   ),
   NativeEmojiSkinTone(
     id: 2,
-    label: "Medium-light",
+    label: String(localized: "Medium-light"),
     color: UIColor(red: 0.906, green: 0.725, blue: 0.561, alpha: 1)
   ),
   NativeEmojiSkinTone(
     id: 3,
-    label: "Medium",
+    label: String(localized: "Medium"),
     color: UIColor(red: 0.784, green: 0.549, blue: 0.38, alpha: 1)
   ),
   NativeEmojiSkinTone(
     id: 4,
-    label: "Medium-dark",
+    label: String(localized: "Medium-dark"),
     color: UIColor(red: 0.643, green: 0.38, blue: 0.204, alpha: 1)
   ),
   NativeEmojiSkinTone(
     id: 5,
-    label: "Dark",
+    label: String(localized: "Dark"),
     color: UIColor(red: 0.365, green: 0.267, blue: 0.216, alpha: 1)
   ),
 ]
@@ -215,7 +215,7 @@ enum NativeEmojiPickerDataLoader {
       sections.insert(
         NativeEmojiSection(
           id: "frequent",
-          title: "Frequently used",
+          title: String(localized: "Frequently used"),
           systemImage: "clock",
           items: recentItems
         ),
@@ -227,7 +227,7 @@ enum NativeEmojiPickerDataLoader {
       sections.append(
         NativeEmojiSection(
           id: "custom",
-          title: "Custom",
+          title: String(localized: "Custom"),
           systemImage: "sparkles",
           items: customItems
         )

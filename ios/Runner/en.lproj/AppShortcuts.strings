@@ -1,0 +1,4 @@
+
+/* App Shortcuts phrases. The key is the English phrase. */
+"Message my Bestie in ${applicationName}" = "Message my Bestie in ${applicationName}";
+"Send a message to my Bestie in ${applicationName}" = "Send a message to my Bestie in ${applicationName}";

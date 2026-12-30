@@ -183,7 +183,7 @@ final class NativeAddMembersViewController: UITableViewController, UISearchResul
     search.hidesNavigationBarDuringPresentation = false
     search.automaticallyShowsCancelButton = false
     search.searchResultsUpdater = self
-    search.searchBar.placeholder = "Search for people or agents"
+    search.searchBar.placeholder = String(localized: "Search for people or agents")
     search.searchBar.autocorrectionType = .no
     search.searchBar.autocapitalizationType = .none
     search.searchBar.showsCancelButton = false
@@ -191,12 +191,12 @@ final class NativeAddMembersViewController: UITableViewController, UISearchResul
     navigationItem.hidesSearchBarWhenScrolling = false
     definesPresentationContext = true
     navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
-    navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Add", style: .done, target: self, action: #selector(add))
+    navigationItem.rightBarButtonItem = UIBarButtonItem(title: String(localized: "Add"), style: .done, target: self, action: #selector(add))
     if checkmarkAction {
       navigationItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "xmark"), style: .plain, target: self, action: #selector(cancel))
-      navigationItem.leftBarButtonItem?.accessibilityLabel = "Close"
+      navigationItem.leftBarButtonItem?.accessibilityLabel = String(localized: "Close")
       navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "checkmark"), style: .done, target: self, action: #selector(add))
-      navigationItem.rightBarButtonItem?.accessibilityLabel = "Create message"
+      navigationItem.rightBarButtonItem?.accessibilityLabel = String(localized: "Create message")
     }
     NavigationTopEdge.configure(tableView, item: navigationItem)
     tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
@@ -234,9 +234,9 @@ final class NativeAddMembersViewController: UITableViewController, UISearchResul
     navigationItem.leftBarButtonItem?.isEnabled = !busy
     navigationItem.rightBarButtonItem?.isEnabled = !busy && !selected.isEmpty
     if checkmarkAction {
-      navigationItem.rightBarButtonItem?.accessibilityLabel = busy ? "Creating message" : "Create message"
+      navigationItem.rightBarButtonItem?.accessibilityLabel = busy ? String(localized: "Creating message") : String(localized: "Create message")
     } else {
-      navigationItem.rightBarButtonItem?.title = busy ? "Adding…" : selected.isEmpty ? "Add" : "Add (\(selected.count))"
+      navigationItem.rightBarButtonItem?.title = busy ? String(localized: "Adding…") : selected.isEmpty ? String(localized: "Add") : String(localized: "Add (\(selected.count))")
     }
     search.searchBar.isUserInteractionEnabled = !busy
     applySnapshot()
@@ -278,15 +278,15 @@ final class NativeAddMembersViewController: UITableViewController, UISearchResul
   /// search, or why there are no results. Results stay shown while a search
   /// refreshes them.
   private var status: String? {
-    if atLimit { return "DMs support up to nine people, including you." }
-    if loadError { return "Couldn't search people or agents. Tap to retry." }
+    if atLimit { return String(localized: "DMs support up to nine people, including you.") }
+    if loadError { return String(localized: "Couldn't search people or agents. Tap to retry.") }
     if !users.isEmpty { return nil }
-    if loading { return "Searching…" }
+    if loading { return String(localized: "Searching…") }
     if (state["query"] as? String ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
       let hint = state["emptyQueryHint"] as? String {
       return hint
     }
-    return "No matching people or agents."
+    return String(localized: "No matching people or agents.")
   }
   private var shownUsers: [[String: Any]] { atLimit ? [] : users }
 

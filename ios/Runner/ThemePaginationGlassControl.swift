@@ -55,7 +55,7 @@ private final class ThemePaginationControl: UIControl {
     isOpaque = false
     isAccessibilityElement = true
     accessibilityTraits = [.adjustable]
-    accessibilityLabel = "Theme"
+    accessibilityLabel = String(localized: "Theme")
 
     glassView.translatesAutoresizingMaskIntoConstraints = false
     glassView.clipsToBounds = true
@@ -125,7 +125,7 @@ private final class ThemePaginationControl: UIControl {
       rebuildDots(count: count)
     }
     selectedIndex = selected
-    accessibilityValue = "\(selected + 1) of \(count)"
+    accessibilityValue = String(localized: "\(selected + 1) of \(count)")
     let animateChanges = (arguments["animateChanges"] as? Bool) ?? true
     updateDots(animated: animated && animateChanges)
   }
@@ -176,7 +176,7 @@ private final class ThemePaginationControl: UIControl {
   private func select(index: Int) {
     guard index != selectedIndex, (0..<totalCount).contains(index) else { return }
     selectedIndex = index
-    accessibilityValue = "\(index + 1) of \(totalCount)"
+    accessibilityValue = String(localized: "\(index + 1) of \(totalCount)")
     updateDots(animated: true)
     onSelectionChanged?(index)
   }

@@ -161,7 +161,7 @@ final class IosMediaCarousel: NSObject, FlutterPlatformView, UICollectionViewDat
           let image = (args["bytes"] as? FlutterStandardTypedData).flatMap { UIImage(data: $0.data) }
           cell.image.image = image
           cell.showLoading(false)
-          cell.status.text = image == nil ? "Image unavailable\nTap to open" : nil
+          cell.status.text = image == nil ? String(localized: "Image unavailable\nTap to open") : nil
         }
         result(nil)
         return
@@ -235,8 +235,8 @@ final class IosMediaCarousel: NSObject, FlutterPlatformView, UICollectionViewDat
     }
     cell.transform = rtl ? CGAffineTransform(scaleX: -1, y: 1) : .identity
     cell.contentView.layer.cornerRadius = radius
-    cell.accessibilityLabel = "Open \(labels[indexPath.item])"
-    cell.accessibilityValue = "\(indexPath.item + 1) of \(labels.count)"
+    cell.accessibilityLabel = String(localized: "Open \(labels[indexPath.item])")
+    cell.accessibilityValue = String(localized: "\(indexPath.item + 1) of \(labels.count)")
     cell.shimmer.tint = skeletonTint
     cell.showLoading(true)
     return cell

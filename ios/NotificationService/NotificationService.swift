@@ -150,7 +150,7 @@ final class NotificationService: UNNotificationServiceExtension {
     if content.sound == nil { content.sound = .default }
     // Shown if the relay can't be reached in time. The gateway's fixed body is meant
     // to be replaced and reads like an instruction to the user.
-    content.body = "You have a new message."
+    content.body = String(localized: "You have a new message.")
     restrictedFallbackContent = Self.restrictedFallback(from: content)
     bestAttemptContent = content
     var cleanUserInfo = content.userInfo
@@ -241,7 +241,7 @@ final class NotificationService: UNNotificationServiceExtension {
       ?? UNMutableNotificationContent()
     fallback.title = "Colmenis"
     fallback.subtitle = ""
-    fallback.body = "Open Colmenis to view this message."
+    fallback.body = String(localized: "Open Colmenis to view this message.")
     fallback.threadIdentifier = ""
     var userInfo = fallback.userInfo
     userInfo.removeValue(forKey: ColmenisPushNavigationTarget.userInfoKey)

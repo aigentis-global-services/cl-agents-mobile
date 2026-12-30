@@ -222,7 +222,7 @@ extension InlinePhotoPickerPlatformView: PHPickerViewControllerDelegate {
           self.selectionTask = nil
           self.channel.invokeMethod(
             "didFail",
-            arguments: "Unable to prepare the selected photos."
+            arguments: String(localized: "Unable to prepare the selected photos.")
           )
         }
       }

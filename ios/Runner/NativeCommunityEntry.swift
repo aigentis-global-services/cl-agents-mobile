@@ -34,7 +34,7 @@ final class NativeCommunityEntryCoordinator: NSObject, UIAdaptivePresentationCon
         arguments["session"] = session
         self.channel.invokeMethod(method, arguments: arguments) { value in
           guard self.session == session else { return }
-          completion(value as? [String: Any] ?? ["error": "Could not finish. Try again."])
+          completion(value as? [String: Any] ?? ["error": String(localized: "Could not finish. Try again.")])
         }
       }
       controller.finish = { [weak self] joined in self?.finish(joined) }
@@ -147,8 +147,8 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
     preview.numberOfLines = 0
     preview.font = .preferredFont(forTextStyle: .footnote)
     preview.adjustsFontForContentSizeCategory = true
-    input.placeholder = "Private key (nsec)"
-    input.accessibilityLabel = "Private key (nsec)"
+    input.placeholder = String(localized: "Private key (nsec)")
+    input.accessibilityLabel = String(localized: "Private key (nsec)")
     input.isSecureTextEntry = true
     input.autocorrectionType = .no
     input.autocapitalizationType = .none
@@ -201,7 +201,7 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
   }
 
   private func render() {
-    title = importing ? "Import identity" : "Join community"
+    title = importing ? String(localized: "Import identity") : String(localized: "Join community")
     stack.arrangedSubviews.forEach { stack.removeArrangedSubview($0); $0.removeFromSuperview() }
     buttons = []
     submit = nil
@@ -210,9 +210,9 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
     preview.isHidden = !confirmed
     if importing {
       stack.addArrangedSubview(input)
-      addButton("Choose nsec file") { [weak self] in self?.chooseFile() }
+      addButton(String(localized: "Choose nsec file")) { [weak self] in self?.chooseFile() }
       stack.addArrangedSubview(preview)
-      submit = addButton(confirmed ? "Import this identity" : "Preview identity", primary: true) {
+      submit = addButton(confirmed ? String(localized: "Import this identity") : String(localized: "Preview identity"), primary: true) {
         [weak self] in self?.submitKey()
       }
     } else {
@@ -236,19 +236,19 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
       ])
       stack.addArrangedSubview(card)
       if invite {
-        submit = addButton("Join community", primary: true) { [weak self] in
+        submit = addButton(String(localized: "Join community"), primary: true) { [weak self] in
           self?.request("join", [:])
         }
         submit?.accessibilityIdentifier = "community-invite-join"
       } else {
         for choice in choices {
-          addButton("\(choice["label"] ?? "Saved identity")\n\(choice["npub"] ?? "")") { [weak self] in
+          addButton("\(choice["label"] ?? String(localized: "Saved identity"))\n\(choice["npub"] ?? "")") { [weak self] in
             self?.request("join", ["pubkey": choice["pubkey"] ?? ""])
           }
         }
-        addButton("Import a Nostr key") { [weak self] in self?.showImport() }
+        addButton(String(localized: "Import a Nostr key")) { [weak self] in self?.showImport() }
         if choices.isEmpty {
-          addButton("Create an identity and join", primary: true) { [weak self] in
+          addButton(String(localized: "Create an identity and join"), primary: true) { [weak self] in
             self?.request("join", ["create": true])
           }
         }
@@ -315,7 +315,7 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
     }
     buttons.forEach { $0.isEnabled = !value }
     input.isEnabled = !value
-    if value { status.text = "Working…"; status.isHidden = false }
+    if value { status.text = String(localized: "Working…"); status.isHidden = false }
   }
 
   private func request(_ method: String, _ args: [String: Any], completion: (([String: Any]) -> Void)? = nil) {
@@ -348,8 +348,8 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
     guard let npub = result["npub"] as? String else { return }
     confirmed = true
     preview.isHidden = false
-    preview.text = "Confirm this is the public identity you want to use:\n\n\(npub)"
-    submit?.configuration?.title = "Import this identity"
+    preview.text = String(localized: "Confirm this is the public identity you want to use:\n\n\(npub)")
+    submit?.configuration?.title = String(localized: "Import this identity")
     view.endEditing(true)
   }
 
@@ -374,7 +374,7 @@ private final class NativeCommunityEntryController: UIViewController, UITextFiel
     preview.isHidden = true
     status.text = nil
     status.isHidden = true
-    submit?.configuration?.title = "Preview identity"
+    submit?.configuration?.title = String(localized: "Preview identity")
   }
 
   func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {

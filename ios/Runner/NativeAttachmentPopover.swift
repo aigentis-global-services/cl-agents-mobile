@@ -217,13 +217,13 @@ final class NativeAttachmentPopoverViewController:
     let backButton = makeGlassControl(
       title: nil,
       symbol: "chevron.left",
-      accessibilityLabel: "Back to attachment options",
+      accessibilityLabel: String(localized: "Back to attachment options"),
       action: { [weak self] in self?.showMenu() }
     )
     let actionButton = makeGlassControl(
-      title: "All Photos",
+      title: String(localized: "All Photos"),
       symbol: nil,
-      accessibilityLabel: "All Photos",
+      accessibilityLabel: String(localized: "All Photos"),
       prominent: true,
       action: { [weak self] in self?.performPhotoAction() }
     )
@@ -270,7 +270,7 @@ final class NativeAttachmentPopoverViewController:
     let backButton = makeGlassControl(
       title: nil,
       symbol: "chevron.left",
-      accessibilityLabel: "Back to attachment options",
+      accessibilityLabel: String(localized: "Back to attachment options"),
       action: { [weak self] in self?.showMenu() }
     )
     let captureButton = makeCameraCaptureButton()
@@ -414,7 +414,7 @@ final class NativeAttachmentPopoverViewController:
         self?.capturePhoto()
       }
     )
-    button.accessibilityLabel = "Take photo"
+    button.accessibilityLabel = String(localized: "Take photo")
     button.translatesAutoresizingMaskIntoConstraints = false
     button.backgroundColor = UIColor.white.withAlphaComponent(0.22)
     button.layer.cornerRadius = 34
@@ -531,7 +531,7 @@ final class NativeAttachmentPopoverViewController:
           self.selectionTask = nil
           self.selectedPhotoPaths = []
           self.updatePhotoAction(count: 0, preparing: false)
-          self.showError("Unable to prepare the selected photos.")
+          self.showError(String(localized: "Unable to prepare the selected photos."))
         }
       }
     }
@@ -540,11 +540,13 @@ final class NativeAttachmentPopoverViewController:
   private func updatePhotoAction(count: Int, preparing: Bool) {
     let title: String
     if preparing {
-      title = "Preparing…"
+      title = String(localized: "Preparing…")
     } else if count == 0 {
-      title = "All Photos"
+      title = String(localized: "All Photos")
     } else {
-      title = "Add \(count) \(count == 1 ? "item" : "items")"
+      title = count == 1
+        ? String(localized: "Add 1 item")
+        : String(localized: "Add \(count) items")
     }
     guard let button = photoActionButton else { return }
     let canInteract = !preparing
@@ -649,14 +651,14 @@ final class NativeAttachmentPopoverViewController:
           } else {
             self.cameraIsStarting = false
             self.showCameraUnavailable(
-              "Camera access is needed to take a photo."
+              String(localized: "Camera access is needed to take a photo.")
             )
           }
         }
       }
     default:
       cameraIsStarting = false
-      showCameraUnavailable("Camera access is needed to take a photo.")
+      showCameraUnavailable(String(localized: "Camera access is needed to take a photo."))
     }
   }
 
@@ -711,7 +713,7 @@ final class NativeAttachmentPopoverViewController:
             self.cameraStartupIsCurrent(startupGeneration)
           else { return }
           self.cameraIsStarting = false
-          self.showCameraUnavailable("Camera isn’t available here.")
+          self.showCameraUnavailable(String(localized: "Camera isn’t available here."))
         }
       }
     }
@@ -803,7 +805,7 @@ final class NativeAttachmentPopoverViewController:
         self?.completeCameraCapture(
           captureID: photo.resolvedSettings.uniqueID,
           path: nil,
-          errorMessage: "Unable to capture the photo."
+          errorMessage: String(localized: "Unable to capture the photo.")
         )
       }
       return
@@ -831,7 +833,7 @@ final class NativeAttachmentPopoverViewController:
           self?.completeCameraCapture(
             captureID: photo.resolvedSettings.uniqueID,
             path: nil,
-            errorMessage: "Unable to prepare the captured photo."
+            errorMessage: String(localized: "Unable to prepare the captured photo.")
           )
         }
       }
@@ -900,7 +902,7 @@ final class NativeAttachmentPopoverViewController:
       message: message,
       preferredStyle: .alert
     )
-    alert.addAction(UIAlertAction(title: "OK", style: .default))
+    alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
     present(alert, animated: true)
   }
 

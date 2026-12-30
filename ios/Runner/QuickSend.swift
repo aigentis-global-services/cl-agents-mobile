@@ -63,15 +63,15 @@ final class QuickSendBridge {
     confirm: (_ bestieName: String?) async throws -> Void
   ) async throws {
     // One at a time, so two quick sends post in the order they were confirmed.
-    guard !sending else { throw QuickSendError("Another message is still sending.") }
+    guard !sending else { throw QuickSendError(String(localized: "Another message is still sending.")) }
     sending = true
     defer { sending = false }
     guard await waitUntilReady(deadline) else {
-      throw QuickSendError("Open Colmenis, then try again.")
+      throw QuickSendError(String(localized: "Open Colmenis, then try again."))
     }
     let bestie = try await call("bestie") as? [String: Any]
     guard let pubkey = bestie?["pubkey"] as? String, let scope = bestie?["scope"] as? String else {
-      throw QuickSendError("Colmenis couldn't find your Bestie.")
+      throw QuickSendError(String(localized: "Colmenis couldn't find your Bestie."))
     }
     try await confirm(bestie?["name"] as? String)
     let start = ContinuousClock.now
@@ -86,15 +86,15 @@ final class QuickSendBridge {
 
   @MainActor
   private func call(_ method: String, arguments: Any? = nil) async throws -> Any? {
-    guard ready, let channel else { throw QuickSendError("Open Colmenis, then try again.") }
+    guard ready, let channel else { throw QuickSendError(String(localized: "Open Colmenis, then try again.")) }
     let reply: Any? = await withCheckedContinuation { continuation in
       channel.invokeMethod(method, arguments: arguments) { continuation.resume(returning: $0) }
     }
     if let error = reply as? FlutterError {
-      throw QuickSendError(error.message ?? "Colmenis couldn't send that.")
+      throw QuickSendError(error.message ?? String(localized: "Colmenis couldn't send that."))
     }
     if reply as? NSObject === FlutterMethodNotImplemented {
-      throw QuickSendError("Colmenis isn't ready to send yet.")
+      throw QuickSendError(String(localized: "Colmenis isn't ready to send yet."))
     }
     return reply
   }
@@ -118,10 +118,10 @@ struct MessageBestieIntent: AppIntent {
   @MainActor
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty else { throw QuickSendError("Say a message to send.") }
+    guard !text.isEmpty else { throw QuickSendError(String(localized: "Say a message to send.")) }
     try await QuickSendBridge.shared.send(text) { name in
       try await requestConfirmation(
-        result: .result(dialog: "Send “\(text)” to \(name ?? "your Bestie")?"),
+        result: .result(dialog: "Send “\(text)” to \(name ?? String(localized: "your Bestie"))?"),
         confirmationActionName: .send
       )
     }
