@@ -1,4 +1,7 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -132,10 +135,12 @@ useMeChatAssistant(
 
   final pendingName = pending == null ? null : agentName(pending.agent);
   final label = pendingName != null
-      ? 'Pending agent change: $pendingName'
+      ? context.l10n.channelsMePendingAgentChange(pendingName)
       : selected == null
-      ? 'Choose an agent'
-      : 'Change agent: ${name ?? 'Agent'}';
+      ? context.l10n.channelsMeChooseAgent
+      : context.l10n.channelsMeChangeAgent(
+          name ?? context.l10n.channelsMeAgent,
+        );
   Future<void> choose({MeSettingsPresenter? present}) async {
     if (busy.value || sync == null) return;
     busy.value = true;
@@ -146,22 +151,22 @@ useMeChatAssistant(
         final resume = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Finish changing your agent?'),
+            title: Text(context.l10n.channelsMeFinishChangingTitle),
             content: Text(
-              'Your choice of $intentName is saved. Resume to finish selecting this agent. Discarding the choice keeps any access already granted.',
+              context.l10n.channelsMeFinishChangingBody(intentName),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, 'later'),
-                child: const Text('Later'),
+                child: Text(context.l10n.channelsMeLater),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, 'resume'),
-                child: const Text('Resume'),
+                child: Text(context.l10n.channelsMeResume),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, 'discard'),
-                child: const Text('Discard choice'),
+                child: Text(context.l10n.channelsMeDiscardChoice),
               ),
             ],
           ),
@@ -175,7 +180,7 @@ useMeChatAssistant(
       } else {
         final picked = present != null
             ? await present(
-                'Agent',
+                context.l10n.channelsMeAgent,
                 (onSelected) => MeAssistantPickerSheet(
                   selected: selected,
                   onSelected: onSelected,
@@ -183,7 +188,7 @@ useMeChatAssistant(
               )
             : await showColmenisModalBottomSheet<String>(
                 context: context,
-                title: 'Agent',
+                title: context.l10n.channelsMeAgent,
                 isScrollControlled: true,
                 showDragHandle: true,
                 builder: (_) => MeAssistantPickerSheet(selected: selected),
@@ -233,7 +238,7 @@ useMeChatAssistant(
   return (
     selected: selected,
     openPicker: busy.value ? null : choose,
-    name: pendingName ?? name ?? 'Choose an agent',
+    name: pendingName ?? name ?? context.l10n.channelsMeChooseAgent,
     pendingNotice: pendingName == null
         ? null
         : Semantics(
@@ -241,7 +246,7 @@ useMeChatAssistant(
             child: TextButton.icon(
               onPressed: busy.value ? null : choose,
               icon: const Icon(ColmenisIcons.clock),
-              label: Text('Finish choosing $pendingName'),
+              label: Text(context.l10n.channelsMeFinishChoosing(pendingName)),
             ),
           ),
     nativeAction: IosNavigationAction(

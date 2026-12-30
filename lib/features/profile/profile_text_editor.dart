@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/relay/relay.dart';
@@ -23,9 +26,9 @@ Future<void> showProfileDisplayNameEditor(BuildContext context) async {
   );
   await _showProfileTextEditor(
     context: context,
-    title: 'Display name',
+    title: context.l10n.profileDisplayName,
     initialValue: profile?.displayName ?? '',
-    hintText: 'Display name',
+    hintText: context.l10n.profileDisplayName,
     onSave: onSave,
   );
 }
@@ -48,9 +51,9 @@ Future<void> showProfileDescriptionEditor(BuildContext context) async {
   );
   await _showProfileTextEditor(
     context: context,
-    title: 'Profile description',
+    title: context.l10n.profileDescription,
     initialValue: profile?.about ?? '',
-    hintText: 'Profile description',
+    hintText: context.l10n.profileDescription,
     multiline: true,
     onSave: onSave,
   );

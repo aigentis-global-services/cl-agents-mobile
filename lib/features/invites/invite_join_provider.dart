@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../shared/l10n/active_l10n.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:colmenis/shared/http/app_http_client.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -212,8 +214,7 @@ class InviteJoinNotifier extends Notifier<InviteJoinState> {
       if (state.isStarterSetupRecovery) {
         state = state.copyWith(
           status: InviteJoinStatus.error,
-          errorMessage:
-              'This community is no longer available. Re-open the invite link to try again.',
+          errorMessage: activeL10n.invitesCommunityGone,
         );
         return;
       }
@@ -307,10 +308,7 @@ class InviteJoinNotifier extends Notifier<InviteJoinState> {
     } catch (_) {
       // Keep the pending identity and expose the same action for another try.
     }
-    state = state.copyWith(
-      errorMessage:
-          'Could not open the browser. Try reviewing the join requirements again.',
-    );
+    state = state.copyWith(errorMessage: activeL10n.invitesBrowserFailed);
     return false;
   }
 
@@ -501,46 +499,48 @@ bool _requiresFreshInvite(Object error) {
 }
 
 String _friendlyInviteError(Object error) {
+  final l10n = activeL10n;
   final message = error.toString();
   if (message.contains('invite_restricted')) {
-    return 'This account, or the account that owns it, is restricted in this community. Contact a community administrator. If the restriction is temporary, try again after it ends.';
+    return l10n.authProblemInviteRestricted;
   }
   if (message.contains('invite_owner_mismatch')) {
-    return 'This account does not match its recorded owner. Use the correct account or owner identity to join this community.';
+    return l10n.authProblemInviteOwnerMismatch;
   }
-  if (message.contains('invite_expired')) return 'This invite has expired.';
+  if (message.contains('invite_expired')) return l10n.invitesExpired;
   if (message.contains('invite_exhausted')) {
-    return 'This invite has reached its use limit. Ask for a new invite.';
+    return l10n.invitesExhausted;
   }
-  if (message.contains('invite_invalid')) return 'This invite is not valid.';
+  if (message.contains('invite_invalid')) return l10n.invitesInvalid;
   if (message.contains('join_policy_required')) {
-    return 'Review this community’s join requirements in your browser, then return to Colmenis.';
+    return l10n.invitesPolicyInBrowser;
   }
   final failure = transportFailure(error);
   if (failure == TransportFailure.insecure) {
-    return 'Secure connection failed. Check your network settings and try again.';
+    return l10n.invitesSecureFailed;
   }
   if (failure == TransportFailure.timedOut) {
-    return 'Connection timed out. Check your internet connection and try again.';
+    return l10n.invitesTimedOut;
   }
   if (failure == TransportFailure.unreachable ||
       message.contains('SocketException') ||
       message.contains('Connection refused') ||
       message.contains('Network is unreachable') ||
       message.contains('No route to host')) {
-    return 'Could not reach the relay. Check your connection and try again.';
+    return l10n.invitesRelayUnreachable;
   }
-  return 'Could not join this community: $message';
+  return l10n.invitesJoinFailedDetail(message);
 }
 
 String _friendlyStarterSetupError(Object error) {
+  final l10n = activeL10n;
   final message = error.toString();
   if (transportFailure(error) == TransportFailure.unreachable ||
       message.contains('SocketException') ||
       message.contains('Connection refused') ||
       message.contains('Network is unreachable') ||
       message.contains('No route to host')) {
-    return 'Starter channels could not reach the relay. Check your connection and retry setup.';
+    return l10n.invitesStarterUnreachable;
   }
-  return 'Starter channels could not be set up. Retry setup to try again.';
+  return l10n.invitesStarterFailed;
 }

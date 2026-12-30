@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import '../widgets/sheet_action_section.dart';
 import '../widgets/modal_presentation.dart';
@@ -23,11 +24,12 @@ void showRemindMeLaterSheet({
   ({String dTag, String? note})? existing,
   VoidCallback? onSaved,
 }) {
+  final l10n = context.l10n;
   final service = ref.read(reminderServiceProvider);
   final messenger = ScaffoldMessenger.of(context);
   if (service == null) {
     messenger.showFeedbackSnackBar(
-      const SnackBar(content: Text('Sign in to set reminders')),
+      SnackBar(content: Text(l10n.remindersSignIn)),
       kind: ToastKind.generic,
     );
     return;
@@ -44,7 +46,9 @@ void showRemindMeLaterSheet({
       onSaved?.call();
       messenger.showFeedbackSnackBar(
         SnackBar(
-          content: Text(existing == null ? 'Reminder set' : 'Reminder updated'),
+          content: Text(
+            existing == null ? l10n.remindersSet : l10n.remindersUpdated,
+          ),
         ),
         kind: ToastKind.success,
       );
@@ -52,7 +56,7 @@ void showRemindMeLaterSheet({
       // Stable user-facing copy; the relay/crypto detail goes to the log.
       debugPrint('[RemindMeLater] createReminder failed: $error');
       messenger.showFeedbackSnackBar(
-        const SnackBar(content: Text('Couldn’t set reminder. Try again.')),
+        SnackBar(content: Text(l10n.remindersSetFailed)),
         kind: ToastKind.error,
       );
     }
@@ -60,7 +64,7 @@ void showRemindMeLaterSheet({
 
   showColmenisModalBottomSheet<void>(
     context: context,
-    title: 'Remind me about this message',
+    title: l10n.remindersSheetTitle,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(
       child: IconTheme.merge(
@@ -82,7 +86,7 @@ void showRemindMeLaterSheet({
                     for (final preset in reminderTimePresets)
                       ListTile(
                         leading: const Icon(ColmenisIcons.clock),
-                        title: Text(preset.label),
+                        title: Text(preset.labelFor(l10n)),
                         onTap: () {
                           Navigator.of(sheetContext).pop();
                           submit(preset.getTimestamp());
@@ -94,7 +98,7 @@ void showRemindMeLaterSheet({
                   children: [
                     ListTile(
                       leading: const Icon(ColmenisIcons.calendarClock),
-                      title: const Text('Pick a date & time'),
+                      title: Text(l10n.remindersPickDateTime),
                       onTap: () async {
                         final navigator = Navigator.of(sheetContext);
                         final timestamp = await _pickCustomDateTime(context);
@@ -140,7 +144,7 @@ Future<int?> _pickCustomDateTime(BuildContext context) async {
   final timestamp = combineCustomDateTime(date, time.hour, time.minute);
   if (timestamp == null && context.mounted) {
     ScaffoldMessenger.of(context).showFeedbackSnackBar(
-      const SnackBar(content: Text('Pick a time in the future')),
+      SnackBar(content: Text(context.l10n.remindersPickFuture)),
       kind: ToastKind.error,
     );
   }

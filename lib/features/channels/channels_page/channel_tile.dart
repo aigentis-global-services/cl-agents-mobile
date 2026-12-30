@@ -123,7 +123,7 @@ class _ChannelTile extends ConsumerWidget {
                   // The dot is the only sign of this state, so name it for
                   // screen readers; it merges into the row's label.
                   Semantics(
-                    label: 'Needs your attention',
+                    label: context.l10n.channelsNeedsAttention,
                     child: Container(
                       key: ValueKey('channel-attention-dot-${channel.id}'),
                       width: 6,
@@ -165,7 +165,7 @@ class _ChannelTile extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(Radii.sm),
                       ),
                       child: Text(
-                        'Open',
+                        context.l10n.channelsHuddleOpenShort,
                         style: context.textTheme.labelSmall?.copyWith(
                           color: context.colors.primary,
                           fontWeight: FontWeight.w600,

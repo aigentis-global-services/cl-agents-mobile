@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -31,6 +33,7 @@ class HomeScreenShortcutHost extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     // Signing out removes Home; a tap still waiting must not run in the next
     // account's Home. Declared before the pending tap's listener, so its
     // cleanup runs after that listener is gone.
@@ -52,28 +55,42 @@ class HomeScreenShortcutHost extends HookConsumerWidget {
       // Signing out removes Home, and its shortcuts with it.
       return () => unawaited(publishHomeScreenShortcuts(const []));
     }, const []);
-    useEffect(() {
-      // A failed read can hold another community's Bestie, so keep the
-      // last published menu until this community's Bestie is known.
-      if (bestie.isLoading || bestie.hasError) return null;
-      // New chat and New DM stay listed while their actions are briefly
-      // unavailable (loading, or a New chat already open); a tap waits.
-      final items = [
-        (shortcut: HomeScreenShortcut.newChat, title: 'New chat'),
-        (shortcut: HomeScreenShortcut.newDm, title: 'New DM'),
-        if (bestiePubkey != null)
+    useEffect(
+      () {
+        // A failed read can hold another community's Bestie, so keep the
+        // last published menu until this community's Bestie is known.
+        if (bestie.isLoading || bestie.hasError) return null;
+        // New chat and New DM stay listed while their actions are briefly
+        // unavailable (loading, or a New chat already open); a tap waits.
+        final items = [
           (
-            shortcut: HomeScreenShortcut.messageBestie,
-            title: 'Message ${bestieName ?? 'your Bestie'}',
+            shortcut: HomeScreenShortcut.newChat,
+            title: l10n.homeShortcutNewChat,
           ),
-      ];
-      final key = [for (final item in items) item.title];
-      // Each reconnect reloads the Bestie; skip republishing the same menu.
-      if (listEquals(key, published.value)) return null;
-      published.value = key;
-      unawaited(publishHomeScreenShortcuts(items));
-      return null;
-    }, [bestie.isLoading, bestie.hasError, bestiePubkey, bestieName]);
+          (shortcut: HomeScreenShortcut.newDm, title: l10n.homeShortcutNewDm),
+          if (bestiePubkey != null)
+            (
+              shortcut: HomeScreenShortcut.messageBestie,
+              title: bestieName == null
+                  ? l10n.homeShortcutMessageYourBestie
+                  : l10n.homeShortcutMessageBestie(bestieName),
+            ),
+        ];
+        final key = [for (final item in items) item.title];
+        // Each reconnect reloads the Bestie; skip republishing the same menu.
+        if (listEquals(key, published.value)) return null;
+        published.value = key;
+        unawaited(publishHomeScreenShortcuts(items));
+        return null;
+      },
+      [
+        bestie.isLoading,
+        bestie.hasError,
+        bestiePubkey,
+        bestieName,
+        l10n.localeName,
+      ],
+    );
     final pendingShortcut = useValueListenable(pendingHomeScreenShortcut);
     // The tap Home already returned to, so a waiting tap never pops screens
     // the user opens while it waits.

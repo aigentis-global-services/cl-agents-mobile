@@ -25,7 +25,7 @@ class _AddCommunityForm extends HookWidget {
       if (busy || !canSubmit) return;
       final value = controller.text.trim();
       if (value.isEmpty) {
-        error.value = 'Enter a pairing code.';
+        error.value = context.l10n.pairingEnterPairingCode;
         return;
       }
       FocusManager.instance.primaryFocus?.unfocus();
@@ -33,8 +33,8 @@ class _AddCommunityForm extends HookWidget {
     }
 
     return OnboardingStepPage(
-      title: 'Use a pairing code',
-      subtitle: 'Paste the pairing code from your desktop app.',
+      title: context.l10n.pairingUsePairingCodeTitle,
+      subtitle: context.l10n.pairingPastePairingCode,
       onBack: onBack,
       content: TextField(
         key: const Key('community-pairing-input'),
@@ -46,8 +46,8 @@ class _AddCommunityForm extends HookWidget {
         autocorrect: false,
         enableSuggestions: false,
         decoration: InputDecoration(
-          labelText: 'Pairing code',
-          hintText: 'nostrpair://... or colmenis://...',
+          labelText: context.l10n.pairingPairingCodeLabel,
+          hintText: context.l10n.pairingCodeHint,
           errorText: error.value ?? errorMessage,
         ),
         onChanged: (_) {
@@ -59,7 +59,11 @@ class _AddCommunityForm extends HookWidget {
       actions: [
         FilledButton(
           onPressed: busy || !canSubmit ? null : submit,
-          child: Text(busy ? 'Connecting…' : 'Connect'),
+          child: Text(
+            busy
+                ? context.l10n.pairingConnectingEllipsis
+                : context.l10n.pairingConnect,
+          ),
         ),
       ],
     );

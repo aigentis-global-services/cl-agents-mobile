@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -103,7 +106,7 @@ class HostedCommunitySelection extends HookConsumerWidget {
     );
     if (fullScreen) {
       return OnboardingStepPage(
-        title: 'Select a community',
+        title: context.l10n.onboardingSelectCommunity,
         onBack: onBack ?? () {},
         content: Column(
           children: [const AccountCommunitySyncStatus(), choices],

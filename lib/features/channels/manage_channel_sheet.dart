@@ -1,5 +1,9 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -13,6 +17,7 @@ import '../../shared/widgets/modal_presentation.dart';
 import '../../shared/widgets/text_editor.dart';
 import 'channel.dart';
 import 'channel_management_provider.dart';
+import '../../shared/l10n/active_l10n.dart';
 
 String _channelName(String value) =>
     value.trim().replaceFirst(RegExp(r'^#+'), '').trim();
@@ -48,12 +53,12 @@ Future<bool?> showManageChannelSheet({
       try {
         result = await bridge
             .invokeMapMethod<String, dynamic>('presentChannel', {
-              'title': 'Edit channel',
+              'title': activeL10n.channelsEditChannelTitle,
               'initialValue': nameDraft,
               'description': descriptionDraft,
               'originalName': channel.name,
               'originalDescription': channel.description,
-              'placeholder': 'Channel name',
+              'placeholder': activeL10n.channelsChannelNameHint,
               'multiline': false,
               'brightness': theme.brightness.name,
               'pageBackgroundArgb': theme.colorScheme.surface.toARGB32(),
@@ -115,7 +120,7 @@ Future<bool?> showManageChannelSheet({
         if (!context.mounted || !canPresent()) return false;
         retry = true;
         ScaffoldMessenger.of(context).showFeedbackSnackBar(
-          const SnackBar(content: Text('Couldn’t save changes')),
+          SnackBar(content: Text(context.l10n.channelsCouldNotSaveChanges)),
           kind: ToastKind.error,
         );
       }
@@ -124,7 +129,7 @@ Future<bool?> showManageChannelSheet({
   if (!context.mounted || !canPresent()) return false;
   return showColmenisModalBottomSheet<bool>(
     context: context,
-    title: 'Edit channel',
+    title: context.l10n.channelsEditChannelTitle,
     isScrollControlled: true,
     useSafeArea: true,
     constraints: const BoxConstraints(maxWidth: 640),
@@ -184,9 +189,9 @@ Future<String?> _editCanvas(
   String? saved;
   await showTextEditor(
     context: context,
-    title: 'Canvas',
+    title: context.l10n.channelsCanvasTitle,
     initialValue: content,
-    hintText: 'Write your canvas content in Markdown…',
+    hintText: context.l10n.channelsCanvasHint,
     multiline: true,
     onSave: (value) async {
       final trimmed = value.trim();
@@ -257,7 +262,7 @@ class ManageChannelSheet extends HookConsumerWidget {
         Navigator.of(context).pop(false);
       } catch (_) {
         if (context.mounted) {
-          error.value = 'Couldn’t save changes';
+          error.value = context.l10n.channelsCouldNotSaveChanges;
         }
       } finally {
         if (context.mounted) saving.value = false;
@@ -279,7 +284,7 @@ class ManageChannelSheet extends HookConsumerWidget {
         if (context.mounted && saved != null) savedCanvas.value = saved;
       } catch (_) {
         if (context.mounted) {
-          error.value = "Couldn't load the canvas. Try again.";
+          error.value = context.l10n.channelsCanvasLoadFailed;
         }
       } finally {
         if (context.mounted) openingCanvas.value = false;
@@ -291,18 +296,16 @@ class ManageChannelSheet extends HookConsumerWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Remove canvas?'),
-          content: const Text(
-            'This removes the canvas content for everyone in this channel.',
-          ),
+          title: Text(context.l10n.channelsCanvasRemoveTitle),
+          content: Text(context.l10n.channelsCanvasRemoveBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.channelsCancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Remove'),
+              child: Text(context.l10n.channelsRemove),
             ),
           ],
         ),
@@ -315,7 +318,7 @@ class ManageChannelSheet extends HookConsumerWidget {
         if (context.mounted) savedCanvas.value = '';
       } catch (_) {
         if (context.mounted) {
-          error.value = "Couldn't remove the canvas. Try again.";
+          error.value = context.l10n.channelsCanvasRemoveFailed;
         }
       } finally {
         if (context.mounted) openingCanvas.value = false;
@@ -339,7 +342,9 @@ class ManageChannelSheet extends HookConsumerWidget {
             enabled: canEditDetails && !busy,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(hintText: 'Channel name'),
+            decoration: InputDecoration(
+              hintText: context.l10n.channelsChannelNameHint,
+            ),
           ),
           const SizedBox(height: Grid.xs),
           TextField(
@@ -350,7 +355,9 @@ class ManageChannelSheet extends HookConsumerWidget {
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.newline,
-            decoration: const InputDecoration(hintText: 'Description'),
+            decoration: InputDecoration(
+              hintText: context.l10n.channelsDescriptionHint,
+            ),
           ),
           const SizedBox(height: Grid.xs),
           if (hasCanvas) ...[
@@ -360,7 +367,7 @@ class ManageChannelSheet extends HookConsumerWidget {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 key: const ValueKey('manage-channel-canvas'),
-                title: const Text('Canvas'),
+                title: Text(context.l10n.channelsCanvasTitle),
                 subtitle: Text(
                   canvasContent,
                   maxLines: 4,
@@ -378,7 +385,7 @@ class ManageChannelSheet extends HookConsumerWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: context.colors.error,
                 ),
-                child: const Text('Remove Canvas'),
+                child: Text(context.l10n.channelsRemoveCanvasButton),
               ),
           ] else
             FilledButton.tonal(
@@ -386,10 +393,10 @@ class ManageChannelSheet extends HookConsumerWidget {
               onPressed: canEditCanvas && !busy ? editCanvas : null,
               child: Text(
                 openingCanvas.value || (!canvasLoaded && canvas.isLoading)
-                    ? 'Loading…'
+                    ? context.l10n.channelsLoading
                     : canvasLoaded
-                    ? 'Add Canvas'
-                    : 'Retry loading canvas',
+                    ? context.l10n.channelsAddCanvasButton
+                    : context.l10n.channelsRetryLoadingCanvas,
               ),
             ),
           if (canonicalName.isEmpty || error.value != null) ...[
@@ -398,7 +405,7 @@ class ManageChannelSheet extends HookConsumerWidget {
               liveRegion: true,
               child: Text(
                 canonicalName.isEmpty
-                    ? 'Channel name is required.'
+                    ? context.l10n.channelsChannelNameRequired
                     : error.value!,
                 style: context.textTheme.bodySmall?.copyWith(
                   color: context.colors.error,
@@ -413,7 +420,11 @@ class ManageChannelSheet extends HookConsumerWidget {
                 canEditDetails && changed && canonicalName.isNotEmpty && !busy
                 ? save
                 : null,
-            child: Text(saving.value ? 'Saving…' : 'Save'),
+            child: Text(
+              saving.value
+                  ? context.l10n.channelsSaving
+                  : context.l10n.channelsSave,
+            ),
           ),
         ],
       ),

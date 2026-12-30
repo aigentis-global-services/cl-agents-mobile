@@ -16,14 +16,14 @@ class _EmptyMessages extends StatelessWidget {
           ),
           const SizedBox(height: Grid.xxs),
           Text(
-            'No messages yet',
+            context.l10n.channelsNoMessagesYet,
             style: context.textTheme.bodyLarge?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: Grid.half),
           Text(
-            'Be the first to say something!',
+            context.l10n.channelsBeFirstToSay,
             style: context.textTheme.bodySmall?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),

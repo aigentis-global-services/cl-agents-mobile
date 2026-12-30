@@ -38,8 +38,8 @@ class _ChannelLinkMd {
       icon: ColmenisIcons.hash,
       interactive: opensChannel,
       semanticLabel: opensChannel
-          ? 'Open channel $channelName'
-          : 'Channel $channelName',
+          ? context.l10n.channelsOpenChannelNamed(channelName)
+          : context.l10n.channelsChannelNamed(channelName),
       text: channelName,
       textStyle: style.copyWith(fontWeight: FontWeight.w500),
     );

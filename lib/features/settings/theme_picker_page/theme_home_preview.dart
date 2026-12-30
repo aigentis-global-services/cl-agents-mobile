@@ -43,14 +43,14 @@ class _ThemeHomePreview extends StatelessWidget {
             _PreviewDeviceFrame(
               key: const ValueKey('theme-home-device-preview'),
               theme: previewTheme,
-              semanticLabel: 'Home preview',
+              semanticLabel: context.l10n.settingsHomePreview,
               child: const _FigmaHomeScreen(),
             ),
             const SizedBox(width: 96),
             _PreviewDeviceFrame(
               key: const ValueKey('theme-chat-device-preview'),
               theme: previewTheme,
-              semanticLabel: 'Chat preview',
+              semanticLabel: context.l10n.settingsChatPreview,
               child: const _FigmaChatScreen(),
             ),
           ],
@@ -192,7 +192,7 @@ class _FigmaHomeScreen extends ConsumerWidget {
                     constraints: const BoxConstraints(maxWidth: 210),
                     child: Text(
                       communityName == null || communityName.isEmpty
-                          ? 'Community'
+                          ? context.l10n.settingsPreviewCommunity
                           : communityName,
                       key: const ValueKey('theme-preview-community-name'),
                       maxLines: 1,

@@ -276,7 +276,9 @@ class _MessageImageCarousel extends HookConsumerWidget {
                           child: Semantics(
                             button: true,
                             excludeSemantics: true,
-                            label: 'Open ${item.semanticLabel}',
+                            label: context.l10n.channelsOpenItem(
+                              item.semanticLabel,
+                            ),
                             child: GestureDetector(
                               key: ValueKey(
                                 'message-media-carousel-item:${item.url}',
@@ -323,13 +325,17 @@ class _MessageImageCarousel extends HookConsumerWidget {
                                             synchronous,
                                           ) => frame != null || synchronous
                                           ? child
-                                          : const MediaLoadingPlaceholder(
-                                              label: 'Loading image',
+                                          : MediaLoadingPlaceholder(
+                                              label: context
+                                                  .l10n
+                                                  .channelsLoadingImage,
                                             ),
                                       errorBuilder: (_, _, _) =>
-                                          const _MediaPreviewFallback(
+                                          _MediaPreviewFallback(
                                             icon: ColmenisIcons.imageOff,
-                                            label: 'Image unavailable',
+                                            label: context
+                                                .l10n
+                                                .channelsImageUnavailable,
                                           ),
                                     ),
                                   ),

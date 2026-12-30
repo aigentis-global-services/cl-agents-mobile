@@ -289,8 +289,8 @@ class CommunitySwitcherPage extends HookConsumerWidget {
         onFlightChanged(false);
         onTransitionProgress(1);
         error.value = e is TimeoutException
-            ? 'This community is taking longer to load. Select it to try again, or choose another.'
-            : 'Could not switch communities. Please try again.';
+            ? context.l10n.channelsCommunitySlowToLoad
+            : context.l10n.channelsCouldNotSwitchCommunities;
       }
     }
 
@@ -386,12 +386,14 @@ class CommunitySwitcherPage extends HookConsumerWidget {
               : toolbarScope.strip)
         : null;
     final closeAction = IosNavigationAction(
-      label: 'Close community switcher',
+      label: context.l10n.channelsCloseCommunitySwitcher,
       symbol: 'xmark',
       onPressed: () => Navigator.of(context).pop(),
     );
     final editAction = IosNavigationAction(
-      label: isEditing.value ? 'Done' : 'Edit',
+      label: isEditing.value
+          ? context.l10n.channelsDone
+          : context.l10n.channelsEdit,
       symbol: strip == null ? null : (isEditing.value ? 'checkmark' : 'pencil'),
       onPressed: () => isEditing.value = !isEditing.value,
     );
@@ -403,7 +405,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
       leading: strip != null
           ? null
           : IconButton(
-              tooltip: 'Close community switcher',
+              tooltip: context.l10n.channelsCloseCommunitySwitcher,
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(ColmenisIcons.x),
             ),
@@ -411,7 +413,11 @@ class CommunitySwitcherPage extends HookConsumerWidget {
         TextButton(
           key: const Key('community-switcher-edit'),
           onPressed: () => isEditing.value = !isEditing.value,
-          child: Text(isEditing.value ? 'Done' : 'Edit'),
+          child: Text(
+            isEditing.value
+                ? context.l10n.channelsDone
+                : context.l10n.channelsEdit,
+          ),
         ),
       ],
     );
@@ -428,7 +434,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
           child: Column(
             children: [
               Text(
-                'Switch Community',
+                context.l10n.channelsSwitchCommunity,
                 key: const Key('community-switcher-title'),
                 textAlign: TextAlign.center,
                 style: context.textTheme.titleLarge?.copyWith(
@@ -451,21 +457,22 @@ class CommunitySwitcherPage extends HookConsumerWidget {
               if (knownAsync.hasError)
                 Column(
                   children: [
-                    const Text('Could not load your account communities.'),
+                    Text(context.l10n.channelsCouldNotLoadAccountCommunities),
                     TextButton(
                       onPressed: () => ref.invalidate(knownCommunitiesProvider),
-                      child: const Text('Try again'),
+                      child: Text(context.l10n.channelsTryAgain),
                     ),
                   ],
                 ),
               communitiesAsync.when(
-                loading: () => const Center(
+                loading: () => Center(
                   child: ColmenisLoadingIndicator(
                     size: 40,
-                    semanticLabel: 'Loading communities',
+                    semanticLabel: context.l10n.channelsLoadingCommunities,
                   ),
                 ),
-                error: (e, _) => Text('Error loading communities: $e'),
+                error: (e, _) =>
+                    Text(context.l10n.channelsErrorLoadingCommunities('$e')),
                 data: (communities) => CommunityGrid(
                   children: [
                     for (final community in communities)
@@ -620,7 +627,9 @@ class CommunitySwitcherPage extends HookConsumerWidget {
                             key: const Key('community-switch-loading'),
                             size: 18,
                             color: context.colors.onSecondaryContainer,
-                            semanticLabel: 'Loading ${selected.community.name}',
+                            semanticLabel: context.l10n.channelsLoadingNamed(
+                              selected.community.name,
+                            ),
                           ),
                         ),
                       ),

@@ -18,6 +18,7 @@ import 'shared/hosted/hosted_relay_auth.dart';
 import 'shared/hosted/organization_environment.dart';
 import 'shared/hosted/organization_sign_in.dart';
 import 'shared/hosted/organization_identity.dart';
+import './shared/l10n/l10n.dart';
 
 /// An internal build's landing: one "Sign in" that goes to the organization's
 /// single sign-on, then joins one of the member's communities.
@@ -33,6 +34,7 @@ class OrganizationAppEntry extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final signIn = ref.watch(organizationSignInProvider)!;
     useListenable(signIn);
     final joining = useState(false);
@@ -199,26 +201,18 @@ class OrganizationAppEntry extends HookConsumerWidget {
         signIn.status == OrganizationSessionStatus.signingIn;
     final status =
         switch (joinFailed.value) {
-          _JoinFailure.failed =>
-            'Couldn’t connect to your organization. Try again.',
-          _JoinFailure.notRestored =>
-            'Couldn’t restore your organization identity on this device. '
-                'Sign in on a device that has it, then try again.',
-          _JoinFailure.stepUpExpired =>
-            'Your sign-in to restore your identity expired. Sign in again.',
-          _JoinFailure.noCommunity =>
-            'You are not a member of any community in your organization yet. '
-                'Ask an administrator to add you.',
+          _JoinFailure.failed => l10n.appOrganizationConnectFailed,
+          _JoinFailure.notRestored => l10n.appOrganizationNotRestored,
+          _JoinFailure.stepUpExpired => l10n.appOrganizationStepUpExpired,
+          _JoinFailure.noCommunity => l10n.appOrganizationNoCommunity,
           null => null,
         } ??
         switch (signIn.failure) {
           // Signing in again cannot help: only an administrator can.
-          BrowserAuthFailure.accessDenied =>
-            'Your account doesn’t have access to Colmenis. '
-                'Contact your administrator.',
+          BrowserAuthFailure.accessDenied => l10n.appOrganizationAccessDenied,
           _ => switch (signIn.failureCode) {
             null => null,
-            final code => 'Couldn’t sign in ($code). Try again.',
+            final code => l10n.appOrganizationSignInFailed(code),
           },
         };
 

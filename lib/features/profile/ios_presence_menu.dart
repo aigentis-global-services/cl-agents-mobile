@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -123,7 +125,7 @@ class _IosPresenceMenuState extends State<IosPresenceMenu> {
   /// Draws the native pill's capsule and title while the native view is
   /// absent, so route transitions and view creation do not blink the pill.
   Widget _standIn(double fontSize) => Semantics(
-    label: 'Availability',
+    label: context.l10n.profileAvailability,
     value: widget.label,
     excludeSemantics: true,
     child: Padding(

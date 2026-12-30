@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -150,7 +152,7 @@ class SettingsProfileHeader extends HookConsumerWidget {
           ),
           const SizedBox(height: Grid.twelve),
           Text(
-            profile?.label ?? 'Your profile',
+            profile?.label ?? context.l10n.profileYourProfile,
             style: context.textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
@@ -248,7 +250,7 @@ class _PresencePill extends StatelessWidget {
         context.colors.onSurfaceVariant,
       ),
     };
-    final label = _presenceLabel(effectivePresence);
+    final label = _presenceLabel(context.l10n, effectivePresence);
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
       return IosPresenceMenu(
@@ -263,7 +265,7 @@ class _PresencePill extends StatelessWidget {
     return Builder(
       builder: (buttonContext) => Semantics(
         button: true,
-        label: 'Presence: $label',
+        label: context.l10n.profilePresenceLabel(label),
         child: SizedBox(
           key: const ValueKey('settings-presence-target'),
           height: Grid.xl,
@@ -303,7 +305,7 @@ class _PresencePill extends StatelessWidget {
                             const SizedBox(width: Grid.xxs),
                             Expanded(
                               child: Text(
-                                _presenceLabel(option),
+                                _presenceLabel(context.l10n, option),
                                 style: filterChipTextStyle.copyWith(
                                   color: context.colors.onSurface,
                                   fontWeight: option == effectivePresence
@@ -356,11 +358,12 @@ class _PresencePill extends StatelessWidget {
   }
 }
 
-String _presenceLabel(String presence) => switch (presence) {
-  'online' => 'Online',
-  'away' => 'Away',
-  _ => 'Offline',
-};
+String _presenceLabel(AppLocalizations l10n, String presence) =>
+    switch (presence) {
+      'online' => l10n.profilePresenceOnline,
+      'away' => l10n.profilePresenceAway,
+      _ => l10n.profilePresenceOffline,
+    };
 
 Color _presenceColor(BuildContext context, String presence) =>
     switch (presence) {

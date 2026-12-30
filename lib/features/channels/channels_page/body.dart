@@ -38,7 +38,7 @@ class _ChannelsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inbox = Semantics(
-      label: 'Activity',
+      label: context.l10n.channelsActivity,
       button: true,
       onTap: onInbox,
       excludeSemantics: true,
@@ -66,7 +66,7 @@ class _ChannelsBody extends StatelessWidget {
               const SizedBox(width: _kChannelLabelGap),
               Expanded(
                 child: Text(
-                  'Activity',
+                  context.l10n.channelsActivity,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: navigationSectionTextStyle.copyWith(
@@ -119,7 +119,7 @@ class _ChannelsBody extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          'Solo',
+                          context.l10n.channelsSectionSolo,
                           style: navigationSectionTextStyle.copyWith(
                             fontSize: 17,
                             height: 22 / 17,
@@ -142,7 +142,7 @@ class _ChannelsBody extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          'Team',
+                          context.l10n.channelsSectionTeam,
                           style: navigationSectionTextStyle.copyWith(
                             fontSize: 17,
                             height: 22 / 17,
@@ -187,9 +187,9 @@ class _ChannelsBody extends StatelessWidget {
       loading: loading,
       loadingSemanticsKey: const Key('channels-connection-skeleton'),
       loadingLabel: switch (sessionStatus) {
-        SessionStatus.connecting => 'Connecting',
-        SessionStatus.reconnecting => 'Reconnecting',
-        _ => 'Loading',
+        SessionStatus.connecting => context.l10n.channelsConnecting,
+        SessionStatus.reconnecting => context.l10n.channelsReconnecting,
+        _ => context.l10n.channelsLoadingLabel,
       },
       shimmerEnabled: sessionStatus != SessionStatus.disconnected,
       skeleton: _ChannelsSkeleton(
@@ -375,7 +375,7 @@ class _SliverChannelsList extends HookConsumerWidget {
             if (starredStreamChannels.isNotEmpty)
               _ChannelSection(
                 key: const ValueKey('starred'),
-                title: 'Starred',
+                title: context.l10n.channelsSectionStarred,
                 expanded: starredExpanded.value,
                 onToggle: () => starredExpanded.value = !starredExpanded.value,
                 channels: starredStreamChannels,
@@ -418,8 +418,8 @@ class _SliverChannelsList extends HookConsumerWidget {
                   final name = await showColmenisDialog<String>(
                     context: context,
                     builder: (_) => _SectionNameDialog(
-                      title: 'Rename Section',
-                      confirmLabel: 'Rename',
+                      title: context.l10n.channelsRenameSectionTitle,
+                      confirmLabel: context.l10n.channelsRename,
                       initialValue: section.name,
                     ),
                   );
@@ -433,19 +433,19 @@ class _SliverChannelsList extends HookConsumerWidget {
                   final confirmed = await showColmenisDialog<bool>(
                     context: context,
                     builder: (_) => AlertDialog(
-                      title: Text('Delete "${section.name}"?'),
-                      content: const Text(
-                        'Channels in this section will move back to the main list.',
+                      title: Text(
+                        context.l10n.channelsDeleteSectionTitle(section.name),
                       ),
+                      content: Text(context.l10n.channelsDeleteSectionBody),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel'),
+                          child: Text(context.l10n.channelsCancel),
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context, true),
                           child: Text(
-                            'Delete',
+                            context.l10n.channelsDelete,
                             style: TextStyle(color: context.colors.error),
                           ),
                         ),
@@ -491,7 +491,7 @@ class _SliverChannelsList extends HookConsumerWidget {
               const SliverToBoxAdapter(child: SizedBox(height: Grid.xxs)),
             _ChannelSection(
               key: const ValueKey('channels'),
-              title: 'Channels',
+              title: context.l10n.channelsSectionChannels,
               expanded: channelsExpanded.value,
               onToggle: () => channelsExpanded.value = !channelsExpanded.value,
               channels: ungroupedStreamChannels,
@@ -499,7 +499,7 @@ class _SliverChannelsList extends HookConsumerWidget {
               attentionChannelIds: attentionChannelIds,
               mutedChannelIds: mutedChannelIds,
               currentPubkey: currentPubkey,
-              emptyLabel: 'No stream channels yet',
+              emptyLabel: context.l10n.channelsNoStreamChannels,
               sortMode: sortState.sortModeFor('channels'),
               onSortModeChange: (mode) => setSortMode('channels', mode),
               onSelectChannel: onSelectChannel,
@@ -507,7 +507,7 @@ class _SliverChannelsList extends HookConsumerWidget {
             const SliverToBoxAdapter(child: SizedBox(height: Grid.xxs)),
             _ChannelSection(
               key: const ValueKey('dms'),
-              title: 'DMs',
+              title: context.l10n.channelsSectionDms,
               expanded: dmsExpanded.value,
               onToggle: () => dmsExpanded.value = !dmsExpanded.value,
               channels: sortedDmChannels,
@@ -515,7 +515,7 @@ class _SliverChannelsList extends HookConsumerWidget {
               attentionChannelIds: attentionChannelIds,
               mutedChannelIds: mutedChannelIds,
               currentPubkey: currentPubkey,
-              emptyLabel: 'No direct messages yet',
+              emptyLabel: context.l10n.channelsNoDirectMessages,
               sortMode: sortState.sortModeFor('dms'),
               onSortModeChange: (mode) => setSortMode('dms', mode),
               onSelectChannel: onSelectChannel,

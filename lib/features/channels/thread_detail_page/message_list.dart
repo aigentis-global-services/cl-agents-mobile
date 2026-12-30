@@ -65,16 +65,20 @@ class _ThreadMessageList extends HookWidget {
     required this.childrenByParent,
   });
 
-  String get _replySummary {
+  String _replySummary(AppLocalizations l10n) {
     if (!relayReplyState.hasValue && replies.isEmpty) {
       return relayReplyState.isLoading
-          ? 'Loading replies…'
-          : 'Couldn’t load replies';
+          ? l10n.channelsLoadingReplies
+          : l10n.channelsCouldNotLoadReplies;
     }
-    final count =
-        '${replies.length} ${replies.length == 1 ? 'reply' : 'replies'}';
+    final count = l10n.channelsRepliesTotal(replies.length);
     if (!relayReplyState.hasError) return count;
-    return '$count · ${relayReplyState.isLoading ? 'Retrying…' : 'Couldn’t refresh'}';
+    return l10n.channelsRepliesWithStatus(
+      count,
+      relayReplyState.isLoading
+          ? l10n.channelsRetrying
+          : l10n.channelsCouldNotRefresh,
+    );
   }
 
   Widget _buildHead(BuildContext context) => _ThreadHeadLayout(
@@ -84,10 +88,10 @@ class _ThreadMessageList extends HookWidget {
 
   Widget _buildHeadContent(BuildContext context) {
     if (headIsDeleted) {
-      return const Padding(
-        key: ValueKey('thread-message-deleted'),
-        padding: EdgeInsets.only(bottom: Grid.xs),
-        child: Text('This message was deleted'),
+      return Padding(
+        key: const ValueKey('thread-message-deleted'),
+        padding: const EdgeInsets.only(bottom: Grid.xs),
+        child: Text(context.l10n.channelsMessageDeleted),
       );
     }
     return Padding(
@@ -125,7 +129,7 @@ class _ThreadMessageList extends HookWidget {
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
-                      _replySummary,
+                      _replySummary(context.l10n),
                       style: context.textTheme.labelMedium?.copyWith(
                         color: context.colors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -137,7 +141,7 @@ class _ThreadMessageList extends HookWidget {
                   IconButton(
                     key: const ValueKey('thread-replies-retry'),
                     onPressed: onRetryReplies,
-                    tooltip: 'Retry',
+                    tooltip: context.l10n.channelsRetry,
                     icon: const Icon(ColmenisIcons.refreshCcw, size: 16),
                   ),
                 const SizedBox(width: Grid.xxs),

@@ -1,5 +1,6 @@
 import 'package:colmenis/features/settings/settings_page.dart';
 import 'package:colmenis/l10n/app_localizations.dart';
+import 'package:colmenis/shared/hosted/account_locale.dart';
 import 'package:colmenis/shared/l10n/locale_provider.dart';
 import 'package:colmenis/shared/theme/theme.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required bool enabled,
   Map<String, Object> stored = const {},
+  List<LanguagePreference>? saved,
 }) async {
   PackageInfo.setMockInitialValues(
     appName: 'Colmenis',
@@ -30,6 +32,9 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         savedPrefsProvider.overrideWithValue(prefs),
+        accountLocaleSaverProvider.overrideWithValue(
+          (preference) async => saved?.add(preference),
+        ),
         spanishLocalizationEnabledProvider.overrideWithValue(enabled),
         deviceLocalesProvider.overrideWith(
           () => _Device(const [Locale('en', 'US')]),
@@ -94,5 +99,21 @@ void main() {
       LanguagePreference.fromStorage(prefs.getString('colmenis-locale.v1')),
       LanguagePreference.system,
     );
+  });
+
+  testWidgets('an explicit choice is saved to the account, Sistema is not', (
+    tester,
+  ) async {
+    final saved = <LanguagePreference>[];
+    await _pump(tester, enabled: true, saved: saved);
+
+    await tester.tap(find.byKey(const Key('settings-language-es')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-language-en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-language-system')));
+    await tester.pumpAndSettle();
+
+    expect(saved, [LanguagePreference.spanish, LanguagePreference.english]);
   });
 }

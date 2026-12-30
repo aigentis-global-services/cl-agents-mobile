@@ -1,4 +1,7 @@
 import 'package:colmenis/shared/relay/relay.dart';
+
+import '../../shared/l10n/active_l10n.dart';
+
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -105,8 +108,8 @@ Future<Channel?> _resolve(
     SnackBar(
       content: Text(
         failure != null
-            ? 'Could not open the channel'
-            : 'Channel not found here',
+            ? activeL10n.channelsDeepCouldNotOpenChannel
+            : activeL10n.channelsDeepChannelNotFound,
       ),
     ),
     kind: ToastKind.error,

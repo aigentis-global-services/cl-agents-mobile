@@ -272,7 +272,7 @@ class _ThreadMessage extends HookConsumerWidget {
                                                           height: 17 / 11,
                                                         ),
                                                 displayName: ownMessage
-                                                    ? 'You'
+                                                    ? context.l10n.channelsYou
                                                     : displayName,
                                                 username: ownMessage
                                                     ? null
@@ -414,7 +414,9 @@ class _ThreadMessage extends HookConsumerWidget {
                               offset: mediaOffset,
                               child: Semantics(
                                 container: true,
-                                label: 'Open $displayName profile',
+                                label: context.l10n.channelsOpenProfile(
+                                  displayName,
+                                ),
                                 button: true,
                                 excludeSemantics: true,
                                 onTap: () => showUserProfileSheet(

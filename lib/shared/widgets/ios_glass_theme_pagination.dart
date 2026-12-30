@@ -6,12 +6,14 @@ import 'package:flutter/rendering.dart' show PlatformViewHitTestBehavior;
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
+import '../l10n/l10n.dart';
+
 /// Native iOS liquid-glass pagination that supports tapping and scrubbing.
 class IosGlassThemePagination extends HookWidget {
   /// Creates a native theme-pagination control.
   const IosGlassThemePagination({
     super.key,
-    this.semanticLabel = 'Theme',
+    this.semanticLabel,
     this.containerHeight = 30,
     required this.count,
     required this.selected,
@@ -24,7 +26,7 @@ class IosGlassThemePagination extends HookWidget {
   static const viewType = 'colmenis/theme_pagination_glass';
 
   /// The kind of content being paged, announced by VoiceOver.
-  final String semanticLabel;
+  final String? semanticLabel;
 
   /// Height of the glass pill, independent of its dots and hit target.
   final double containerHeight;
@@ -39,6 +41,7 @@ class IosGlassThemePagination extends HookWidget {
   @override
   Widget build(BuildContext context) {
     assert(defaultTargetPlatform == TargetPlatform.iOS);
+    final semanticLabel = this.semanticLabel ?? context.l10n.commonTheme;
     final nativeChannel = useState<MethodChannel?>(null);
     final onSelectedRef = useRef(onSelected)..value = onSelected;
     final isRTL = Directionality.of(context) == TextDirection.rtl;

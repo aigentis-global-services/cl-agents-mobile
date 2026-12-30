@@ -16,10 +16,13 @@ Map<String, String> _messages(String path) {
 }
 
 /// Names of the arguments in an ICU message, including those inside plural
-/// and select branches.
+/// and select branches. A brace right after a selector (`other{Agents}`,
+/// `=1{…}`) opens a branch, not an argument.
 Set<String> _arguments(String message) {
   final names = <String>{};
-  final expression = RegExp(r'\{\s*(\w+)\s*(?:,\s*(plural|select)\b|\})');
+  final expression = RegExp(
+    r'(?<![\w=])\{\s*(\w+)\s*(?:,\s*(plural|select)\b|\})',
+  );
   for (final match in expression.allMatches(message)) {
     names.add(match.group(1)!);
   }

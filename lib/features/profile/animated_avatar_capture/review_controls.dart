@@ -15,22 +15,29 @@ class _RepositionablePreviewSemantics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Avatar position',
-    value:
-        '${(offset.dx * 100).round()} horizontal, '
-        '${(offset.dy * 100).round()} vertical',
+    label: context.l10n.profileAnimatedAvatarPosition,
+    value: context.l10n.profileAnimatedAvatarPositionValue(
+      (offset.dx * 100).round(),
+      (offset.dy * 100).round(),
+    ),
     customSemanticsActions: {
       if (offset.dx > -1)
-        const CustomSemanticsAction(label: 'Move left'): () =>
+        CustomSemanticsAction(
+          label: context.l10n.profileAnimatedMoveLeft,
+        ): () =>
             onMove(const Offset(-0.1, 0)),
       if (offset.dx < 1)
-        const CustomSemanticsAction(label: 'Move right'): () =>
+        CustomSemanticsAction(
+          label: context.l10n.profileAnimatedMoveRight,
+        ): () =>
             onMove(const Offset(0.1, 0)),
       if (offset.dy > -1)
-        const CustomSemanticsAction(label: 'Move up'): () =>
+        CustomSemanticsAction(label: context.l10n.profileAnimatedMoveUp): () =>
             onMove(const Offset(0, -0.1)),
       if (offset.dy < 1)
-        const CustomSemanticsAction(label: 'Move down'): () =>
+        CustomSemanticsAction(
+          label: context.l10n.profileAnimatedMoveDown,
+        ): () =>
             onMove(const Offset(0, 0.1)),
     },
     child: ExcludeSemantics(child: child),
@@ -56,28 +63,28 @@ class _AnimatedReviewNav extends StatelessWidget {
       AvatarEditorOptionButton(
         icon: ColmenisIcons.userRound,
         iosIcon: IosGlassNavigationIcon.person,
-        label: 'You',
+        label: context.l10n.profileAnimatedYou,
         selected: selected == _AnimatedReviewSection.person,
         onTap: () => onSelected(_AnimatedReviewSection.person),
       ),
       AvatarEditorOptionButton(
         icon: ColmenisIcons.palette,
         iosIcon: IosGlassNavigationIcon.palette,
-        label: 'Background',
+        label: context.l10n.profileAnimatedBackground,
         selected: selected == _AnimatedReviewSection.color,
         onTap: () => onSelected(_AnimatedReviewSection.color),
       ),
       AvatarEditorOptionButton(
         icon: ColmenisIcons.galleryThumbnails,
         iosIcon: IosGlassNavigationIcon.frame,
-        label: 'Frame',
+        label: context.l10n.profileAnimatedFrame,
         selected: selected == _AnimatedReviewSection.poster,
         onTap: () => onSelected(_AnimatedReviewSection.poster),
       ),
       AvatarEditorOptionButton(
         icon: ColmenisIcons.camera,
         iosIcon: IosGlassNavigationIcon.camera,
-        label: 'Retake',
+        label: context.l10n.profileAnimatedRetake,
         selected: false,
         onTap: onRetake,
       ),
@@ -123,7 +130,9 @@ class _AnimatedFramingControl extends HookWidget {
               ),
               child: IconButton(
                 key: const ValueKey('animated-avatar-outline'),
-                tooltip: outline ? 'Turn outline off' : 'Turn outline on',
+                tooltip: outline
+                    ? context.l10n.profileAnimatedOutlineOff
+                    : context.l10n.profileAnimatedOutlineOn,
                 onPressed: () {
                   unawaited(HapticFeedback.selectionClick());
                   onOutlineChanged(!outline);
@@ -142,7 +151,7 @@ class _AnimatedFramingControl extends HookWidget {
         ),
         const SizedBox(height: Grid.xxs),
         Text(
-          'Drag the preview to reposition',
+          context.l10n.profileAnimatedDragToReposition,
           style: context.textTheme.bodySmall,
         ),
       ],
@@ -183,7 +192,7 @@ class _DesktopStyleFramingSlider extends HookWidget {
         .toDouble();
     return Semantics(
       slider: true,
-      label: 'Avatar size',
+      label: context.l10n.profileAnimatedAvatarSize,
       value: '${(value * 100).round()}%',
       increasedValue: value < _max
           ? '${((value + 0.05).clamp(_min, _max) * 100).round()}%'
@@ -327,13 +336,22 @@ class _AnimatedFrameControl extends HookWidget {
                   : selectedIndex / (frames.length - 1);
               return Semantics(
                 slider: true,
-                label: 'Choose still frame',
-                value: '${selectedIndex + 1} of ${frames.length}',
+                label: context.l10n.profileAnimatedChooseFrame,
+                value: context.l10n.profileAnimatedFrameOf(
+                  selectedIndex + 1,
+                  frames.length,
+                ),
                 increasedValue: selectedIndex < frames.length - 1
-                    ? '${selectedIndex + 2} of ${frames.length}'
+                    ? context.l10n.profileAnimatedFrameOf(
+                        selectedIndex + 2,
+                        frames.length,
+                      )
                     : null,
                 decreasedValue: selectedIndex > 0
-                    ? '$selectedIndex of ${frames.length}'
+                    ? context.l10n.profileAnimatedFrameOf(
+                        selectedIndex,
+                        frames.length,
+                      )
                     : null,
                 onIncrease: selectedIndex < frames.length - 1
                     ? () => selectIndex(selectedIndex + 1)
@@ -404,7 +422,10 @@ class _AnimatedFrameControl extends HookWidget {
           ),
         ),
         const SizedBox(height: Grid.xxs),
-        Text('Choose the still frame', style: context.textTheme.bodySmall),
+        Text(
+          context.l10n.profileAnimatedChooseTheFrame,
+          style: context.textTheme.bodySmall,
+        ),
       ],
     );
   }

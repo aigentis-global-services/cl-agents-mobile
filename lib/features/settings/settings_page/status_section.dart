@@ -15,7 +15,7 @@ class _StatusSection extends ConsumerWidget {
       children: [
         AppListRow(
           key: const ValueKey('settings-set-status'),
-          title: 'Set status',
+          title: context.l10n.settingsSetStatus,
           trailing: const _RowChevron(),
           onTap: () {
             unawaited(HapticFeedback.selectionClick());

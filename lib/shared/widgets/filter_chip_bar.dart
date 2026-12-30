@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+
 import 'ios_glass_navigation_button.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 
 /// A single entry in a [FilterChipBar].
@@ -91,6 +93,7 @@ class FilterChipBar<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final widths = [
       for (final item in items)
         (TextPainter(
@@ -138,7 +141,7 @@ class FilterChipBar<T> extends StatelessWidget {
                       icon: IosGlassNavigationIcon.more,
                       label: items[index].label,
                       semanticLabel: items[index].hasUnread
-                          ? '${items[index].label}, unread'
+                          ? l10n.commonItemUnread(items[index].label)
                           : items[index].label,
                       onPressed: () => onSelected(items[index].id),
                       isSelected: selected == items[index].id,
@@ -292,7 +295,7 @@ class FilterChipBar<T> extends StatelessWidget {
         : sizedChip;
     if (!item.hasUnread) return control;
     return Semantics(
-      label: '$text, unread',
+      label: context.l10n.commonItemUnread(text),
       button: true,
       selected: isSelected,
       onTap: () => onSelected(item.id),

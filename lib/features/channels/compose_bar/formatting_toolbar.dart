@@ -13,27 +13,27 @@ class _FormattingToolbar extends StatelessWidget {
       children: [
         _FormatButton(
           icon: ColmenisIcons.bold,
-          tooltip: 'Bold',
+          tooltip: context.l10n.channelsFormatBold,
           onTap: () => onFormat('**'),
         ),
         _FormatButton(
           icon: ColmenisIcons.italic,
-          tooltip: 'Italic',
+          tooltip: context.l10n.channelsFormatItalic,
           onTap: () => onFormat('_'),
         ),
         _FormatButton(
           icon: ColmenisIcons.strikethrough,
-          tooltip: 'Strikethrough',
+          tooltip: context.l10n.channelsFormatStrikethrough,
           onTap: () => onFormat('~~'),
         ),
         _FormatButton(
           icon: ColmenisIcons.code,
-          tooltip: 'Code',
+          tooltip: context.l10n.channelsFormatCode,
           onTap: () => onFormat('`'),
         ),
         _FormatButton(
           icon: ColmenisIcons.squareCode,
-          tooltip: 'Code block',
+          tooltip: context.l10n.channelsFormatCodeBlock,
           onTap: () => onFormat('```\n', '\n```'),
         ),
       ],

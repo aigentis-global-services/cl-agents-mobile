@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/profile/user_cache_provider.dart';
@@ -49,16 +52,22 @@ class ReplySummaryLink extends ConsumerWidget {
     final hiddenWorking = workingKeys.length - shownWorking.length;
     final userCache = ref.watch(userCacheProvider);
     final label = summary == null
-        ? 'View thread'
+        ? context.l10n.channelsViewThread
         : summary.isCountPending
-        ? 'Replies'
-        : '${summary.replyCount}${summary.isLowerBound ? '+' : ''} ${summary.replyCount == 1 ? 'reply' : 'replies'}';
+        ? context.l10n.channelsRepliesLabel
+        : context.l10n.channelsReplyCount(
+            summary.replyCount,
+            summary.isLowerBound ? '+' : '',
+          );
     // Desktop's spoken strings, in MessageRow's thread summary.
     final spoken = switch (workingNames) {
       [] => summary == null ? '' : label,
-      _ when summary != null => '$label. ${workingNames.join(', ')} working',
-      [final only] => '$only is working',
-      _ => '${workingNames.length} agents are working',
+      _ when summary != null => context.l10n.channelsReplySummaryWorking(
+        label,
+        workingNames.join(', '),
+      ),
+      [final only] => context.l10n.channelsAgentIsWorking(only),
+      _ => context.l10n.channelsAgentsAreWorking(workingNames.length),
     };
     final identities = {...participants, ...workingKeys};
     final singleAgent = identities.length == 1;
@@ -91,7 +100,7 @@ class ReplySummaryLink extends ConsumerWidget {
             ),
             child: Semantics(
               button: true,
-              label: 'View thread: $spoken',
+              label: context.l10n.channelsViewThreadSpoken(spoken),
               onTap: onTap,
               excludeSemantics: true,
               child: InkWell(

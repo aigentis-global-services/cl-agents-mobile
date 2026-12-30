@@ -15,6 +15,7 @@ class _RemindersList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final remindersAsync = ref.watch(remindersProvider);
     final reminders = [
       for (final r in remindersAsync.value ?? const <Reminder>[])
@@ -22,18 +23,18 @@ class _RemindersList extends ConsumerWidget {
     ];
 
     if (remindersAsync.isLoading && reminders.isEmpty) {
-      return const Center(
+      return Center(
         child: ColmenisLoadingIndicator(
           size: 44,
-          semanticLabel: 'Loading reminders',
+          semanticLabel: l10n.activityRemindersLoading,
         ),
       );
     }
     if (reminders.isEmpty) {
-      return const _EmptySurface(
+      return _EmptySurface(
         icon: ColmenisIcons.clock,
-        message: 'No reminders',
-        detail: 'Reminders you set will show up here.',
+        message: l10n.activityRemindersEmpty,
+        detail: l10n.activityRemindersEmptyDetail,
       );
     }
 
@@ -49,7 +50,7 @@ class _RemindersList extends ConsumerWidget {
           final due = reminder.isDue(now);
           final title = reminder.note?.trim().isNotEmpty == true
               ? reminder.note!.trim()
-              : reminder.target?.preview ?? 'Reminder';
+              : reminder.target?.preview ?? l10n.activityReminderFallbackTitle;
           return ListTile(
             key: ValueKey('reminder-row-${reminder.id}'),
             leading: Icon(
@@ -63,8 +64,10 @@ class _RemindersList extends ConsumerWidget {
             subtitle: reminder.notBefore != null
                 ? Text(
                     due
-                        ? 'Due now'
-                        : 'Due ${_inboxTimestamp(reminder.notBefore!)}',
+                        ? l10n.activityReminderDueNow
+                        : l10n.activityReminderDue(
+                            _inboxTimestamp(reminder.notBefore!, l10n: l10n),
+                          ),
                   )
                 : null,
             onTap: () => onOpen(reminder),
@@ -96,12 +99,13 @@ class _DraftsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final names = ref.watch(identityNameSourcesProvider);
     if (drafts.isEmpty) {
-      return const _EmptySurface(
+      return _EmptySurface(
         icon: ColmenisIcons.edit,
-        message: 'No drafts',
-        detail: 'Unsent messages you start composing will show up here.',
+        message: l10n.activityDraftsEmpty,
+        detail: l10n.activityDraftsEmptyDetail,
       );
     }
 
@@ -113,7 +117,7 @@ class _DraftsList extends ConsumerWidget {
         final draft = drafts[index];
         final channel = channelById[draft.channelId];
         final destination = channel == null
-            ? 'Unavailable channel'
+            ? l10n.activityDraftUnavailableChannel
             : channel.isDm
             ? resolveDmChannelDisplayLabel(
                 channel,
@@ -130,11 +134,13 @@ class _DraftsList extends ConsumerWidget {
           ),
           title: Text(draft.text, maxLines: 2, overflow: TextOverflow.ellipsis),
           subtitle: Text(
-            draft.threadHeadId != null ? 'Thread in $destination' : destination,
+            draft.threadHeadId != null
+                ? l10n.activityDraftThreadIn(destination)
+                : destination,
           ),
           trailing: IconButton(
             icon: const Icon(ColmenisIcons.trash2, size: 18),
-            tooltip: 'Delete draft',
+            tooltip: l10n.activityDraftDelete,
             onPressed: () => onDelete(draft),
           ),
           onTap: () => onOpen(draft),
@@ -146,34 +152,22 @@ class _DraftsList extends ConsumerWidget {
 
 /// Inbox list timestamp — desktop's `formatInboxTimestamp`:
 /// time today, "Yesterday", short date this year, dated otherwise.
-String _inboxTimestamp(int unixSeconds, {DateTime? now}) {
+String _inboxTimestamp(
+  int unixSeconds, {
+  DateTime? now,
+  AppLocalizations? l10n,
+}) {
   final current = now ?? DateTime.now();
   final date = DateTime.fromMillisecondsSinceEpoch(unixSeconds * 1000);
   final today = DateTime(current.year, current.month, current.day);
   final day = DateTime(date.year, date.month, date.day);
   final dayDiff = today.difference(day).inDays;
 
-  if (dayDiff == 0) {
-    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
-    final minute = date.minute.toString().padLeft(2, '0');
-    return '$hour:$minute ${date.hour < 12 ? 'AM' : 'PM'}';
-  }
-  if (dayDiff == 1) return 'Yesterday';
+  if (dayDiff == 0) return messageTimeFormat(null).format(date);
+  if (dayDiff == 1) return (l10n ?? activeAppLocalizations()).activityYesterday;
 
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  final label = '${months[date.month - 1]} ${date.day}';
-  return date.year == current.year ? label : '$label, ${date.year}';
+  final name = ActiveLocale.formattingName;
+  return date.year == current.year
+      ? DateFormat.MMMd(name).format(date)
+      : DateFormat.yMMMd(name).format(date);
 }

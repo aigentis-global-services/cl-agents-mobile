@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../l10n/active_l10n.dart';
+
 /// Coarse outcomes safe to use for control flow without retaining OS details.
 enum DeviceAuthResult { success, cancelled, unavailable, lockedOut, failed }
 
@@ -25,7 +28,7 @@ class LocalSensitiveActionAuthorizer implements SensitiveActionAuthorizer {
   Future<DeviceAuthResult> authorizeIdentityAction({
     required bool biometricOnly,
   }) => _authorize(
-    localizedReason: 'Confirm exporting your Colmenis identity',
+    localizedReason: activeL10n.securityConfirmExport,
     biometricOnly: biometricOnly,
   );
 
@@ -45,7 +48,7 @@ class LocalSensitiveActionAuthorizer implements SensitiveActionAuthorizer {
           .getAvailableBiometrics();
       if (availableBiometrics.isEmpty) return DeviceAuthResult.unavailable;
       return await _authorize(
-        localizedReason: 'Enable biometrics for secure actions',
+        localizedReason: activeL10n.securityEnableBiometrics,
         biometricOnly: true,
       );
     } on LocalAuthException catch (error) {
@@ -106,16 +109,19 @@ final enrolledBiometricsProvider = FutureProvider<List<BiometricType>>((ref) {
 });
 
 String biometricProtectionLabel(
+  AppLocalizations l10n,
   TargetPlatform platform,
   Iterable<BiometricType> enrolledBiometrics,
 ) {
   if (platform == TargetPlatform.iOS) {
-    if (enrolledBiometrics.contains(BiometricType.face)) return 'Use Face ID';
+    if (enrolledBiometrics.contains(BiometricType.face)) {
+      return l10n.securityUseFaceId;
+    }
     if (enrolledBiometrics.contains(BiometricType.fingerprint)) {
-      return 'Use Touch ID';
+      return l10n.securityUseTouchId;
     }
   }
-  return 'Use biometrics';
+  return l10n.securityUseBiometrics;
 }
 
 class SensitiveActionAuthorizationSession {

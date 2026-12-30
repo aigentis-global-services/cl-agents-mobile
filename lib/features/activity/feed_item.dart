@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../shared/relay/thread_reference.dart';
+import '../../shared/widgets/active_app_localizations.dart';
 
 @immutable
 class FeedItem {
@@ -48,39 +50,47 @@ class FeedItem {
   String? get threadHeadId => parseThreadReference(tags).parentId;
 
   /// Human-readable headline based on event kind and category.
-  String get headline {
+  String get headline => headlineFor(activeAppLocalizations());
+
+  /// [headline] in the language of [l10n].
+  String headlineFor(AppLocalizations l10n) {
     switch (kind) {
       case 45001:
-        return 'Forum post';
+        return l10n.activityHeadlineForumPost;
       case 45003:
-        return 'Forum reply';
+        return l10n.activityHeadlineForumReply;
       case 46010:
-        return 'Approval requested';
+        return l10n.activityHeadlineApprovalRequested;
       case 43001:
-        return 'Job requested';
+        return l10n.activityHeadlineJobRequested;
       case 43002:
-        return 'Job accepted';
+        return l10n.activityHeadlineJobAccepted;
       case 43003:
-        return 'Progress update';
+        return l10n.activityHeadlineProgressUpdate;
       case 43004:
-        return 'Job result';
+        return l10n.activityHeadlineJobResult;
       case 43005:
-        return 'Job cancelled';
+        return l10n.activityHeadlineJobCancelled;
       case 43006:
-        return 'Job failed';
+        return l10n.activityHeadlineJobFailed;
       default:
-        if (category == 'mention') return 'Mention';
-        if (category == 'agent_activity') return 'Agent update';
-        return 'Channel update';
+        if (category == 'mention') return l10n.activityHeadlineMention;
+        if (category == 'agent_activity') {
+          return l10n.activityHeadlineAgentUpdate;
+        }
+        return l10n.activityHeadlineChannelUpdate;
     }
   }
 
   /// Trimmed content, with a fallback for empty events.
-  String get displayContent {
+  String get displayContent => displayContentFor(activeAppLocalizations());
+
+  /// [displayContent] in the language of [l10n].
+  String displayContentFor(AppLocalizations l10n) {
     final trimmed = content.trim();
     if (trimmed.isNotEmpty) return trimmed;
-    if (kind == 46010) return 'A workflow is waiting for approval.';
-    return 'No additional details.';
+    if (kind == 46010) return l10n.activityWorkflowWaitingApproval;
+    return l10n.activityNoDetails;
   }
 }
 

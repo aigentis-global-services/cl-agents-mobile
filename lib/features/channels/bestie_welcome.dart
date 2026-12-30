@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/profile/user_cache_provider.dart';
@@ -16,7 +19,9 @@ class BestieWelcome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profiles = ref.watch(userCacheProvider);
-    final name = profiles[agent.toLowerCase()]?.label ?? 'your Bestie';
+    final name =
+        profiles[agent.toLowerCase()]?.label ??
+        context.l10n.channelsBestieFallbackName;
     // Agent names are literal text, not onboarding Markdown instructions.
     final escapedName = name.replaceAllMapped(
       RegExp(r'[\\`*_{}\[\]()<>#+.!|~-]'),
@@ -60,14 +65,7 @@ class BestieWelcome extends ConsumerWidget {
                 baseStyle: messageBodyTextStyle.copyWith(
                   color: context.colors.onSurface,
                 ),
-                content:
-                    'Hi, I’m $escapedName—welcome!\n\n'
-                    'You’ve created your first agent. I’m saved as your Bestie '
-                    'in the shortcut at the bottom of the app, and I’ll be the '
-                    'default agent for new Solo chats in this space.\n\nYou can '
-                    'change that anytime by tapping on the community avatar '
-                    'in the top of the app and selecting **Agents**.\n\n'
-                    'Whenever you’re ready, tell me what you’d like to work on.',
+                content: context.l10n.channelsBestieWelcome(escapedName),
               ),
             ],
           ),

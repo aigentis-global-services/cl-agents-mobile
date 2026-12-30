@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../shared/agents/remote_agents.dart';
 import '../../shared/community/community.dart';
 import 'agent_model_menu.dart';
+import '../../shared/l10n/l10n.dart';
 
 // Share one request/result while controls are mounted. Account transitions
 // discard the old catalog; save-time validation still fetches a fresh catalog.
@@ -34,6 +35,7 @@ class RemoteAgentModelControl extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     useListenable(controller);
     final subject = controller.account.account?.subject;
     final provider = _modelCatalogProvider(controller);
@@ -44,17 +46,20 @@ class RemoteAgentModelControl extends HookConsumerWidget {
     if (catalog.hasError) {
       return TextButton(
         onPressed: () => ref.invalidate(provider),
-        child: const Text('Retry models'),
+        child: Text(l10n.agentsModelsRetry),
       );
     }
     final models = catalog.asData?.value;
     if (models == null) return const Center(child: CircularProgressIndicator());
-    if (models.isEmpty) return const Center(child: Text('No models available'));
+    if (models.isEmpty) return Center(child: Text(l10n.agentsModelsNoneShort));
     final selected = models
         .where((model) => model.id == agent['model_id'])
         .firstOrNull;
     return AgentModelMenu(
-      label: selected?.name ?? (agent['model_id'] as String?) ?? 'Choose model',
+      label:
+          selected?.name ??
+          (agent['model_id'] as String?) ??
+          l10n.agentsModelChoose,
       actions: [
         for (final model in models)
           (
@@ -75,8 +80,8 @@ class RemoteAgentModelControl extends HookConsumerWidget {
                           content: DropdownButtonFormField<String>(
                             initialValue: effort,
                             isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Reasoning effort',
+                            decoration: InputDecoration(
+                              labelText: l10n.agentsModelReasoningEffort,
                             ),
                             items: [
                               for (final value in model.efforts)
@@ -91,13 +96,13 @@ class RemoteAgentModelControl extends HookConsumerWidget {
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('Cancel'),
+                              child: Text(l10n.commonCancel),
                             ),
                             TextButton(
                               onPressed: effort == null
                                   ? null
                                   : () => Navigator.pop(context, effort),
-                              child: const Text('Save'),
+                              child: Text(l10n.commonSave),
                             ),
                           ],
                         ),
@@ -118,7 +123,9 @@ class RemoteAgentModelControl extends HookConsumerWidget {
                       ScaffoldMessenger.of(context).showFeedbackSnackBar(
                         SnackBar(
                           content: Text(
-                            saved ? 'Model updated' : controller.failure,
+                            saved
+                                ? l10n.agentsModelUpdated
+                                : controller.failure,
                           ),
                         ),
                         kind: saved ? ToastKind.success : ToastKind.error,

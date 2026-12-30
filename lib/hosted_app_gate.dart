@@ -26,6 +26,7 @@ import 'features/onboarding/organization_sign_in_banner.dart';
 import 'shared/hosted/hosted_flow_provider.dart';
 import 'shared/hosted/known_community_sync_provider.dart';
 import 'shared/hosted/organization_sign_in.dart';
+import './shared/l10n/l10n.dart';
 
 /// Composition seam shared by signed-in and signed-out application states.
 class HostedAppGate extends HookConsumerWidget {
@@ -124,14 +125,12 @@ class HostedAppGate extends HookConsumerWidget {
             await showDialog<void>(
               context: routeContext,
               builder: (context) => AlertDialog(
-                title: const Text('Community unavailable'),
-                content: const Text(
-                  'This app connects only to your organization’s communities.',
-                ),
+                title: Text(context.l10n.appCommunityUnavailableTitle),
+                content: Text(context.l10n.appCommunityUnavailableMessage),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Close'),
+                    child: Text(context.l10n.commonClose),
                   ),
                 ],
               ),
@@ -181,14 +180,14 @@ class HostedAppGate extends HookConsumerWidget {
               await showDialog<void>(
                 context: routeContext,
                 builder: (context) => AlertDialog(
-                  title: const Text('Community setup unavailable'),
-                  content: const Text(
-                    'This community needs a different or unsupported Builderlab environment. Use an app build configured for this community.',
+                  title: Text(context.l10n.appCommunitySetupUnavailableTitle),
+                  content: Text(
+                    context.l10n.appCommunitySetupUnavailableMessage,
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
+                      child: Text(context.l10n.commonClose),
                     ),
                   ],
                 ),
@@ -246,14 +245,14 @@ class HostedAppGate extends HookConsumerWidget {
                             children: [
                               TextButton(
                                 onPressed: flow.retry,
-                                child: const Text('Start login again'),
+                                child: Text(context.l10n.appStartLoginAgain),
                               ),
                               TextButton(
                                 onPressed: flow.leave,
                                 child: Text(
                                   flow.reconnecting
-                                      ? 'Cancel sign-in'
-                                      : 'Leave setup',
+                                      ? context.l10n.appCancelSignIn
+                                      : context.l10n.appLeaveSetup,
                                 ),
                               ),
                             ],

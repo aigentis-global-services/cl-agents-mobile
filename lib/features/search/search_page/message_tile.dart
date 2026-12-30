@@ -30,6 +30,7 @@ class _MessageTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final mentionedPubkeys = hit.content.length > _richSearchPreviewLimit
         ? <String>{}
         : mentionedPubkeysFromTags(hit.tags);
@@ -85,10 +86,10 @@ class _MessageTile extends ConsumerWidget {
               Flexible(
                 child: Text(
                   isDm
-                      ? 'Direct message'
+                      ? l10n.searchMessageDirect
                       : hasChannelName
-                      ? 'Message in'
-                      : 'Message',
+                      ? l10n.searchMessageIn
+                      : l10n.searchMessage,
                   style: activityContextTextStyle.copyWith(
                     color: context.colors.onSurfaceVariant,
                   ),
@@ -217,9 +218,11 @@ class _MessageTile extends ConsumerWidget {
 }
 
 class _SectionLabel extends StatelessWidget {
+  /// Stable, untranslated name for keys.
+  final String id;
   final String label;
 
-  const _SectionLabel({required this.label});
+  const _SectionLabel({required this.id, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +235,7 @@ class _SectionLabel extends StatelessWidget {
       ),
       child: Text(
         label,
-        key: ValueKey('search-section-${label.toLowerCase()}'),
+        key: ValueKey('search-section-$id'),
         style: activityContextTextStyle.copyWith(
           color: context.colors.onSurfaceVariant,
         ),

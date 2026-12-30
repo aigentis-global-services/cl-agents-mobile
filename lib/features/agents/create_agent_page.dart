@@ -25,6 +25,7 @@ import '../../shared/widgets/ios_glass_navigation_action.dart';
 import '../../shared/widgets/preset_agent_avatar.dart';
 import 'agent_avatar_editor_page.dart';
 import '../../shared/widgets/sheet_action_section.dart';
+import '../../shared/l10n/l10n.dart';
 
 /// Collects agent details, an avatar, and a service-supported model.
 class CreateAgentPage extends HookConsumerWidget {
@@ -45,6 +46,7 @@ class CreateAgentPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     useListenable(controller);
     ref.listen(remoteAgentsEnabledProvider, (_, enabled) {
       final route = ModalRoute.of(context);
@@ -140,12 +142,11 @@ class CreateAgentPage extends HookConsumerWidget {
     Future<void> create() async {
       error.value = null;
       if (controller.account.account?.subject != openingSubject) {
-        error.value =
-            'The account changed. Reopen Agents and choose a model again.';
+        error.value = l10n.agentsCreateAccountChanged;
         return;
       }
       if (!sameCommunity) {
-        error.value = 'The active community changed. Reopen Agents.';
+        error.value = l10n.agentsCreateCommunityChanged;
         return;
       }
       preparing.value = true;
@@ -157,7 +158,7 @@ class CreateAgentPage extends HookConsumerWidget {
         if (ref.read(activeCommunityProvider).asData?.value?.id !=
                 community.id ||
             controller.account.account?.subject != subject) {
-          error.value = 'The account or community changed. Reopen Agents.';
+          error.value = l10n.agentsCreateAccountOrCommunityChanged;
           return;
         }
         final success = await controller.create(
@@ -178,7 +179,7 @@ class CreateAgentPage extends HookConsumerWidget {
         }
       } catch (_) {
         if (context.mounted) {
-          error.value = 'Could not upload the avatar. Try again.';
+          error.value = l10n.agentsCreateAvatarUploadFailed;
         }
       } finally {
         if (context.mounted) preparing.value = false;
@@ -192,29 +193,33 @@ class CreateAgentPage extends HookConsumerWidget {
           // Keep the full-screen UIKit navigation layer out of the Hero's
           // overlay until the editor's reverse transition has completed.
           nativeViewSuppressed: editingAvatar,
-          nativeTitle: 'Create agent',
-          title: const Text('Create agent'),
+          nativeTitle: l10n.agentsCreateTitle,
+          title: Text(l10n.agentsCreateTitle),
           automaticallyImplyLeading: false,
           nativeLeading: IosNavigationAction(
-            label: 'Cancel',
+            label: l10n.commonCancel,
             symbol: 'xmark',
             onPressed: busy ? null : () => Navigator.pop(context),
           ),
           nativeActions: [
             IosNavigationAction(
-              label: pending ? 'Resume' : 'Create',
+              label: pending
+                  ? l10n.agentsCreateResume
+                  : l10n.agentsCreateAction,
               symbol: 'checkmark',
               onPressed: canCreate ? create : null,
             ),
           ],
           leading: IconButton(
-            tooltip: 'Cancel',
+            tooltip: l10n.commonCancel,
             onPressed: busy ? null : () => Navigator.pop(context),
             icon: const Icon(Icons.close),
           ),
           actions: [
             IconButton(
-              tooltip: pending ? 'Resume' : 'Create',
+              tooltip: pending
+                  ? l10n.agentsCreateResume
+                  : l10n.agentsCreateAction,
               onPressed: canCreate ? create : null,
               icon: const Icon(Icons.check),
             ),
@@ -236,7 +241,7 @@ class CreateAgentPage extends HookConsumerWidget {
                   child: Column(
                     children: [
                       Semantics(
-                        label: 'Agent avatar',
+                        label: l10n.agentsCreateAvatarLabel,
                         image: true,
                         child: AgentAvatarHero(
                           tag: avatarHeroTag,
@@ -360,16 +365,16 @@ class CreateAgentPage extends HookConsumerWidget {
                 ),
                 const SizedBox(height: Grid.md),
                 SheetActionSection(
-                  label: 'Name',
+                  label: l10n.agentDraftsName,
                   children: [
                     Semantics(
-                      label: 'Name',
+                      label: l10n.agentDraftsName,
                       child: TextField(
                         controller: name,
                         autofocus: false,
                         enabled: !busy && !pending,
                         textCapitalization: TextCapitalization.words,
-                        decoration: fieldDecoration('Name'),
+                        decoration: fieldDecoration(l10n.agentDraftsName),
                       ),
                     ),
                   ],
@@ -388,10 +393,10 @@ class CreateAgentPage extends HookConsumerWidget {
                 ),
                 const SizedBox(height: Grid.sm),
                 SheetActionSection(
-                  label: 'Instructions',
+                  label: l10n.agentsInstructions,
                   children: [
                     Semantics(
-                      label: 'Instructions',
+                      label: l10n.agentsInstructions,
                       child: TextField(
                         controller: instructions,
                         enabled: !busy && (!pending || instructionsMissing),
@@ -400,9 +405,8 @@ class CreateAgentPage extends HookConsumerWidget {
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.newline,
                         decoration: fieldDecoration(
-                          'Instructions',
-                          hint:
-                              'Describe what this agent should do (optional).',
+                          l10n.agentsInstructions,
+                          hint: l10n.agentsCreateInstructionsHint,
                         ),
                       ),
                     ),
@@ -431,7 +435,7 @@ class CreateAgentPage extends HookConsumerWidget {
                         error.value = controller.failure;
                       }
                     },
-                    child: const Text('Discard unfinished setup'),
+                    child: Text(l10n.agentsCreateDiscardSetup),
                   ),
               ],
             ),
@@ -453,6 +457,7 @@ class _ChooseAvatarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       if (transitioning) {
         return SizedBox(
@@ -461,13 +466,13 @@ class _ChooseAvatarButton extends StatelessWidget {
           child: Center(
             child: TextButton(
               onPressed: null,
-              child: const Text('Choose avatar'),
+              child: Text(l10n.agentsAvatarChooseTitle),
             ),
           ),
         );
       }
       return IosGlassNavigationAction(
-        label: 'Choose avatar',
+        label: l10n.agentsAvatarChooseTitle,
         width: 160,
         onPressed: onPressed,
       );
@@ -475,7 +480,7 @@ class _ChooseAvatarButton extends StatelessWidget {
     return FilledButton.tonal(
       style: FilledButton.styleFrom(shape: const StadiumBorder()),
       onPressed: onPressed,
-      child: const Text('Choose avatar'),
+      child: Text(l10n.agentsAvatarChooseTitle),
     );
   }
 }

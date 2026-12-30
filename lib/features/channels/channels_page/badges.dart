@@ -33,24 +33,24 @@ class _ErrorView extends HookConsumerWidget {
 
   const _ErrorView({required this.error, required this.onRetry});
 
-  static String _userMessage(Object error) {
+  static String _userMessage(AppLocalizations l10n, Object error) {
     if (error is RelayException) {
       // There is no API token to check. A protected community's Retry gets a
       // fresh token; once the organization sign-in has ended, the shell
       // banner owns the action instead (see build).
       if (error.statusCode == 401) {
-        return "This community couldn't authenticate the request. Try again.";
+        return l10n.channelsErrorAuthenticate;
       }
       if (error.statusCode == 403) {
-        return 'Access denied.';
+        return l10n.channelsErrorAccessDenied;
       }
-      return 'Server error (${error.statusCode}). Try again later.';
+      return l10n.channelsErrorServer(error.statusCode);
     }
     if (error is SocketException ||
         transportFailure(error) == TransportFailure.unreachable) {
-      return 'Could not reach the relay server.';
+      return l10n.channelsErrorUnreachable;
     }
-    return 'Something went wrong. Check your connection.';
+    return l10n.channelsErrorGeneric;
   }
 
   @override
@@ -81,14 +81,14 @@ class _ErrorView extends HookConsumerWidget {
             ),
             const SizedBox(height: Grid.xs),
             Text(
-              'Could not load channels',
+              context.l10n.channelsCouldNotLoadChannels,
               style: context.textTheme.titleMedium,
             ),
             const SizedBox(height: Grid.xxs),
             Text(
               signInOwned
-                  ? 'Use the prompt above to reconnect.'
-                  : _userMessage(error),
+                  ? context.l10n.channelsReconnectPrompt
+                  : _userMessage(context.l10n, error),
               style: context.textTheme.bodySmall?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -101,7 +101,7 @@ class _ErrorView extends HookConsumerWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(ColmenisIcons.refreshCw),
-                label: const Text('Retry'),
+                label: Text(context.l10n.channelsRetry),
               ),
             ],
           ],

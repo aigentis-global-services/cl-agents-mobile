@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/active_l10n.dart';
+
 import 'dart:convert';
 import 'dart:math';
 
@@ -96,7 +99,7 @@ class ChannelMember {
   String labelFor(String? currentPubkey) {
     if (currentPubkey != null &&
         currentPubkey.toLowerCase() == pubkey.toLowerCase()) {
-      return 'You';
+      return activeL10n.channelsYou;
     }
     if (displayName case final name? when name.trim().isNotEmpty) {
       return name.trim();

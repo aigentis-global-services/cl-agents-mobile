@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/hosted/device_identity_source.dart';
@@ -31,11 +34,14 @@ class SavedIdentityCard extends ConsumerWidget {
     final profileName = profile?.displayName;
     final name = profileName != null && profileName.trim().isNotEmpty
         ? profileName
-        : 'Saved identity';
+        : context.l10n.onboardingSavedIdentityName;
     return Semantics(
       button: true,
       enabled: onSelect != null,
-      label: 'Use $name, ${shortPubkey(identity.pubkey)}',
+      label: context.l10n.onboardingSavedIdentityUse(
+        name,
+        shortPubkey(identity.pubkey),
+      ),
       onTap: onSelect,
       excludeSemantics: true,
       child: OutlinedButton(

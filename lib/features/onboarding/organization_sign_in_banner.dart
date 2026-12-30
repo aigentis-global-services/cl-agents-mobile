@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -29,6 +31,7 @@ class OrganizationSignInBanner extends HookConsumerWidget {
       return const SizedBox.shrink();
     }
     final relayFailure = organizationRelayFailure(auth, config);
+    final l10n = context.l10n;
     final String message;
     final String actionLabel;
     final VoidCallback onAction;
@@ -37,29 +40,29 @@ class OrganizationSignInBanner extends HookConsumerWidget {
       case OrganizationSessionStatus.checking:
         return const SizedBox.shrink();
       case OrganizationSessionStatus.signingIn:
-        message = 'Finish sign-in in browser';
-        actionLabel = 'Cancel';
+        message = l10n.onboardingOrgFinishSignIn;
+        actionLabel = l10n.onboardingOrgCancel;
         onAction = () => unawaited(signIn.cancel());
       case OrganizationSessionStatus.signedOut:
         message = switch (signIn.failureCode) {
-          null => "It looks like you're signed out.",
-          final code => 'Sign in failed ($code). Try again.',
+          null => l10n.onboardingOrgSignedOut,
+          final code => l10n.onboardingOrgSignInFailed(code),
         };
-        actionLabel = 'Sign in';
+        actionLabel = l10n.onboardingOrgSignIn;
         onAction = () => unawaited(signIn.signIn());
       case OrganizationSessionStatus.signedIn:
         final denied = relayFailure == AccountFailure.denied;
         final clockHint = denied ? auth.failureClockHint : null;
         message = [
-          denied ? 'Denied access to this community.' : 'Could not connect.',
-          if (clockHint != null) clockHintText(clockHint),
+          denied ? l10n.onboardingOrgDenied : l10n.onboardingOrgCouldNotConnect,
+          if (clockHint != null) clockHintText(l10n, clockHint),
         ].join('\n');
-        actionLabel = 'Retry';
+        actionLabel = l10n.onboardingOrgRetry;
         onAction = () =>
             unawaited(ref.read(relaySessionProvider.notifier).reconnect());
         if (denied) {
           secondaryAction = (
-            label: 'Use a different account',
+            label: l10n.onboardingOrgUseDifferentAccount,
             onPressed: () => unawaited(signIn.changeAccount()),
           );
         }

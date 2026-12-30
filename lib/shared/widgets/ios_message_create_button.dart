@@ -11,6 +11,7 @@ import '../relay/relay.dart';
 import '../theme/theme.dart';
 import 'avatar_image.dart';
 import 'duo_toolbar.dart';
+import '../l10n/l10n.dart';
 
 /// The four desktop creation destinations, presented by UIKit on iOS.
 class IosMessageCreateButton extends HookConsumerWidget {
@@ -27,7 +28,7 @@ class IosMessageCreateButton extends HookConsumerWidget {
     this.icon = 'plus',
     this.iconSize,
     this.foregroundColor,
-    this.accessibilityLabel = 'Create',
+    this.accessibilityLabel,
     this.width = 64,
     this.height = 48,
     this.plain = true,
@@ -51,7 +52,7 @@ class IosMessageCreateButton extends HookConsumerWidget {
   final String icon;
   final double? iconSize;
   final Color? foregroundColor;
-  final String accessibilityLabel;
+  final String? accessibilityLabel;
   final double width, height;
   final bool plain;
   final bool fillWidth;
@@ -80,6 +81,8 @@ class IosMessageCreateButton extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final accessibilityLabel =
+        this.accessibilityLabel ?? context.l10n.commonCreate;
     final route = ModalRoute.of(context);
     final coveringProgress = useAnimation(
       route?.secondaryAnimation ?? kAlwaysDismissedAnimation,

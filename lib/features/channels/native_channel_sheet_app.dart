@@ -137,7 +137,9 @@ class ChannelSheetContent extends HookWidget {
                             child: ColmenisActionTile(
                               icon: _sheetIcon(sections[index][i]['symbol']),
                               label: sections[index][i]['label'] as String,
-                              iconColor: sections[index][i]['label'] == 'Unmute'
+                              iconColor:
+                                  sections[index][i]['label'] ==
+                                      context.l10n.channelsUnmute
                                   ? context.colors.primary
                                   : null,
                               isEnabled: select(sections[index][i]) != null,
@@ -146,10 +148,10 @@ class ChannelSheetContent extends HookWidget {
                                   ? TablerStarIcon(
                                       filled:
                                           sections[index][i]['label'] ==
-                                          'Unstar',
+                                          context.l10n.channelsUnstar,
                                       color:
                                           sections[index][i]['label'] ==
-                                              'Unstar'
+                                              context.l10n.channelsUnstar
                                           ? context.colors.primary
                                           : context.colors.onSurface,
                                     )
@@ -203,10 +205,10 @@ class ChannelSheetContent extends HookWidget {
                         )
                       else if (details != null &&
                           index == 1 &&
-                          (row['label'] == 'Add members' ||
-                              row['label'] == 'See all'))
+                          (row['label'] == context.l10n.channelsAddMembers ||
+                              row['label'] == context.l10n.channelsSeeAll))
                         AppListRowRaw(
-                          leading: row['label'] == 'See all'
+                          leading: row['label'] == context.l10n.channelsSeeAll
                               ? const SizedBox.square(dimension: 40)
                               : Container(
                                   width: 40,

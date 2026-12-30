@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -54,16 +57,17 @@ class HostedReconnectBanner extends HookConsumerWidget {
                     children: [
                       Text(
                         auth.failure == AccountFailure.denied
-                            ? 'This account cannot reconnect to this community with its saved key.'
-                            : 'Could not reconnect to Builderlab.',
+                            ? context.l10n.onboardingReconnectDenied
+                            : context.l10n.onboardingReconnectFailed,
                       ),
-                      if (clockHint != null) Text(clockHintText(clockHint)),
+                      if (clockHint != null)
+                        Text(clockHintText(context.l10n, clockHint)),
                       if (changeAccount)
                         TextButton(
                           onPressed: () => unawaited(
                             ref.read(relaySessionProvider.notifier).reconnect(),
                           ),
-                          child: const Text('Retry'),
+                          child: Text(context.l10n.onboardingReconnectRetry),
                         ),
                       TextButton(
                         onPressed: () => unawaited(
@@ -76,7 +80,11 @@ class HostedReconnectBanner extends HookConsumerWidget {
                                     .reconnect(),
                         ),
                         child: Text(
-                          changeAccount ? 'Use a different account' : 'Retry',
+                          changeAccount
+                              ? context
+                                    .l10n
+                                    .onboardingReconnectUseDifferentAccount
+                              : context.l10n.onboardingReconnectRetry,
                         ),
                       ),
                     ],

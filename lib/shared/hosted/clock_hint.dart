@@ -1,3 +1,5 @@
+import '../../l10n/app_localizations.dart';
+
 import 'dart:io' show HttpDate;
 
 /// How far the local clock may differ from a server's `Date` before a refusal
@@ -21,6 +23,5 @@ int? clockHintMinutes(String? date, DateTime localNow) {
 }
 
 /// The line added under a refusal when [clockHintMinutes] found one.
-String clockHintText(int minutes) =>
-    "Your device's clock looks about $minutes minute${minutes == 1 ? '' : 's'} "
-    'off, which can cause this. Check your date and time settings.';
+String clockHintText(AppLocalizations l10n, int minutes) =>
+    l10n.authClockHint(minutes);

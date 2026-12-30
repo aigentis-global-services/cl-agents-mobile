@@ -1,4 +1,6 @@
+import '../../l10n/app_localizations.dart';
 import '../hosted/builderlab_account.dart';
+import 'agent_failure.dart';
 import 'remote_agents.dart';
 
 /// Agent drafts (guided agent creation, COL-447/COL-448): an agent proposes a
@@ -173,30 +175,37 @@ List<AgentDraft> parseAgentDrafts(Object? rows) => [
         draft,
 ];
 
-/// "Expires in 6 days", "Expires in 3 hours", or "Expired".
-String agentDraftExpiry(DateTime? expiresAt, DateTime now) {
+/// "Expires in 6 days", "Expires in 3 hours", or "Expired". [l10n] defaults
+/// to the language the app shows.
+String agentDraftExpiry(
+  DateTime? expiresAt,
+  DateTime now, {
+  AppLocalizations? l10n,
+}) {
   if (expiresAt == null) return '';
+  final text = l10n ?? activeAppLocalizations();
   final left = expiresAt.difference(now);
-  if (left.isNegative) return 'Expired';
-  if (left.inDays >= 1) {
-    return 'Expires in ${left.inDays} ${left.inDays == 1 ? 'day' : 'days'}';
-  }
-  if (left.inHours >= 1) {
-    return 'Expires in ${left.inHours} ${left.inHours == 1 ? 'hour' : 'hours'}';
-  }
+  if (left.isNegative) return text.agentDraftsExpired;
+  if (left.inDays >= 1) return text.agentDraftsExpiresInDays(left.inDays);
+  if (left.inHours >= 1) return text.agentDraftsExpiresInHours(left.inHours);
   final minutes = left.inMinutes < 1 ? 1 : left.inMinutes;
-  return 'Expires in $minutes ${minutes == 1 ? 'minute' : 'minutes'}';
+  return text.agentDraftsExpiresInMinutes(minutes);
 }
 
 /// Why a model recommendation is missing, as the form words it.
-String? recommendationUnavailableMessage(String? reason) => switch (reason) {
-  null => null,
-  'none_allowed' =>
-    'This community allows no model that your organization offers.',
-  'none_available' => 'No model is available right now.',
-  'budget_reached' => 'The monthly budget for this community is reached.',
-  _ => 'No model can be recommended right now.',
-};
+String? recommendationUnavailableMessage(
+  String? reason, {
+  AppLocalizations? l10n,
+}) {
+  final text = l10n ?? activeAppLocalizations();
+  return switch (reason) {
+    null => null,
+    'none_allowed' => text.agentDraftsRecommendationNoneAllowed,
+    'none_available' => text.agentDraftsRecommendationNoneAvailable,
+    'budget_reached' => text.agentDraftsRecommendationBudgetReached,
+    _ => text.agentDraftsRecommendationOther,
+  };
+}
 
 /// The catalog's `recommendation`: the model and effort it suggests and why.
 class AgentModelRecommendation {
@@ -282,45 +291,44 @@ enum AgentDraftField { name, purpose, instructions, model, channels }
 Map<AgentDraftField, String> validateAgentDraftForm(
   AgentDraftForm form, {
   AgentModelCatalog? catalog,
+  AppLocalizations? l10n,
 }) {
+  final text = l10n ?? activeAppLocalizations();
   final errors = <AgentDraftField, String>{};
   final value = form.normalized();
   if (!RegExp(_agentNamePattern).hasMatch(value.name)) {
-    errors[AgentDraftField.name] =
-        'Use 1 to 64 letters, numbers, spaces, dots, hyphens or underscores.';
+    errors[AgentDraftField.name] = text.agentsErrorNameFormat;
   }
   if (value.instructions.isEmpty) {
-    errors[AgentDraftField.instructions] = 'Add instructions for the agent.';
-  } else if (value.instructions.length > maxAgentInstructionsLength) {
     errors[AgentDraftField.instructions] =
-        'Use at most 20,000 characters for instructions.';
+        text.agentDraftsErrorInstructionsRequired;
+  } else if (value.instructions.length > maxAgentInstructionsLength) {
+    errors[AgentDraftField.instructions] = text.agentsErrorInstructionsTooLong;
   }
   final purpose = value.purpose;
   if (purpose != null) {
     if (RegExp(r'[\u0000-\u001F\u007F]').hasMatch(purpose)) {
-      errors[AgentDraftField.purpose] = 'Write the purpose on one line.';
+      errors[AgentDraftField.purpose] = text.agentDraftsErrorPurposeOneLine;
     } else if (purpose.length > maxAgentPurposeLength) {
-      errors[AgentDraftField.purpose] = 'Use at most 200 characters.';
+      errors[AgentDraftField.purpose] = text.agentDraftsErrorPurposeTooLong;
     }
   }
   if (value.channelIds.toSet().length > maxAgentDraftChannels) {
-    errors[AgentDraftField.channels] = 'Choose at most 10 channels.';
+    errors[AgentDraftField.channels] = text.agentDraftsErrorTooManyChannels;
   }
   final modelId = value.modelId;
   final effort = value.reasoningEffort;
   if (modelId != null || effort != null) {
     if (modelId == null || effort == null) {
-      errors[AgentDraftField.model] = 'Choose a model and a reasoning effort.';
+      errors[AgentDraftField.model] = text.agentDraftsErrorModelAndEffort;
     } else if (catalog != null) {
       final model = catalog.model(modelId);
       if (model == null) {
-        errors[AgentDraftField.model] =
-            'This model is not offered in this community.';
+        errors[AgentDraftField.model] = text.agentDraftsErrorModelNotOffered;
       } else if (!model.available) {
-        errors[AgentDraftField.model] = 'This model is not available now.';
+        errors[AgentDraftField.model] = text.agentDraftsErrorModelUnavailable;
       } else if (!model.efforts.contains(effort)) {
-        errors[AgentDraftField.model] =
-            'This model does not support that reasoning effort.';
+        errors[AgentDraftField.model] = text.agentDraftsErrorEffortUnsupported;
       }
     }
   }
@@ -333,8 +341,9 @@ Map<AgentDraftField, String> validateAgentDraftForm(
 String? agentDraftAcceptBlocker(
   AgentModelCatalog? catalog,
   String? modelId,
-  String? effort,
-) {
+  String? effort, {
+  AppLocalizations? l10n,
+}) {
   if (catalog == null || catalog.recommendationUnavailable == null) {
     return null;
   }
@@ -342,44 +351,45 @@ String? agentDraftAcceptBlocker(
   if (model != null && model.available && model.efforts.contains(effort)) {
     return null;
   }
-  return recommendationUnavailableMessage(catalog.recommendationUnavailable);
+  return recommendationUnavailableMessage(
+    catalog.recommendationUnavailable,
+    l10n: l10n,
+  );
 }
 
 /// Words a failed draft route for the user, or null when the failure is not a
 /// draft route's. Reads only the stable codes the account client keeps.
-String? agentDraftFailure(Object error, BuilderlabAccountClient account) {
+String? agentDraftFailure(
+  Object error,
+  BuilderlabAccountClient account, {
+  AppLocalizations? l10n,
+}) {
+  final text = l10n ?? activeAppLocalizations();
   bool draftRoute(String? path) =>
       path != null && path.contains('-agent-draft');
   if (error == AccountFailure.denied && draftRoute(account.lastRefusal?.path)) {
     final refusal = account.lastRefusal!;
     if (refusal.code == 'organization_suspended') {
-      return "This community's organization is suspended.";
+      return text.agentDraftsFailureOrganizationSuspended;
     }
     if (account.lastRefusalReason == 'agent_creation') {
-      return 'You cannot create agents in this community. '
-          'Ask a community admin for permission.';
+      return text.agentDraftsFailureCannotCreate;
     }
-    return 'Your account cannot resolve this proposal.';
+    return text.agentDraftsFailureCannotResolve;
   }
   final rejected = account.lastRejectedRequest;
   if (error == AccountFailure.rejected && draftRoute(rejected?.path)) {
     return switch (account.lastRejectionCode) {
-      'model_not_offered' =>
-        'This community no longer offers the chosen model. Choose another.',
-      'limit_reached' =>
-        'You reached your agent limit. Delete an agent or ask an admin '
-            'to raise it.',
-      'draft_expired' => 'This proposal expired.',
-      'draft_resolved' => 'This proposal was already resolved.',
-      'name_conflict' =>
-        'You already have an agent with this name. Choose another name.',
-      'pending_registration' =>
-        'Another agent setup is unfinished. Finish it first.',
-      'community_unavailable' =>
-        'This community is not available right now. Try again later.',
-      'not_found' => 'This proposal no longer exists.',
-      'invalid_request' => 'The server rejected a value in this proposal.',
-      _ => 'The server rejected this proposal (HTTP ${rejected!.status}).',
+      'model_not_offered' => text.agentDraftsFailureModelNotOffered,
+      'limit_reached' => text.agentDraftsFailureLimitReached,
+      'draft_expired' => text.agentDraftsFailureExpired,
+      'draft_resolved' => text.agentDraftsFailureResolved,
+      'name_conflict' => text.agentDraftsFailureNameConflict,
+      'pending_registration' => text.agentDraftsFailurePendingRegistration,
+      'community_unavailable' => text.agentDraftsFailureCommunityUnavailable,
+      'not_found' => text.agentDraftsFailureNotFound,
+      'invalid_request' => text.agentDraftsFailureInvalidRequest,
+      _ => text.agentDraftsFailureRejected(rejected!.status),
     };
   }
   return null;
@@ -394,22 +404,17 @@ String agentDraftApprovalMessage({
   required bool registered,
   required List<String> notAdded,
   required bool channelsAttempted,
+  AppLocalizations? l10n,
 }) {
-  if (!create) return 'Change approved.';
-  final text = StringBuffer('Created $agentName.');
-  if (!registered) {
-    text.write(
-      ' It may not answer in the community yet. Pull to refresh Agents.',
-    );
-  }
-  if (notAdded.isNotEmpty) {
-    final channels = notAdded.join(', ');
-    text.write(
+  final text = l10n ?? activeAppLocalizations();
+  if (!create) return text.agentDraftsApprovalChangeApproved;
+  final parts = [
+    text.agentDraftsApprovalCreated(agentName),
+    if (!registered) text.agentDraftsApprovalMayNotAnswer,
+    if (notAdded.isNotEmpty)
       channelsAttempted
-          ? ' Could not add it to $channels. Add it from each channel’s members.'
-          : ' Add it to $channels from the channel’s members: this app adds '
-                'agents only in the active community.',
-    );
-  }
-  return text.toString();
+          ? text.agentDraftsApprovalNotAddedAttempted(notAdded.join(', '))
+          : text.agentDraftsApprovalNotAddedManual(notAdded.join(', ')),
+  ];
+  return parts.join(' ');
 }

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../community/community.dart';
@@ -15,6 +18,7 @@ import '../widgets/feedback_snackbar.dart';
 /// nowhere else; signing back in offers it again. In an internal build the
 /// Sign in landing that follows ends the organization session.
 Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
   final list = ref.read(communityListProvider.notifier);
@@ -25,11 +29,9 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
     if (communities.isEmpty || !context.mounted) return;
     final confirmed = await showDestructiveConfirmation(
       context: context,
-      title: 'Sign out?',
-      message:
-          'You’ll need to sign in again to use Colmenis on this device. '
-          'Your identities stay saved on this device.',
-      confirmLabel: 'Sign out',
+      title: context.l10n.authSignOutTitle,
+      message: context.l10n.authSignOutMessage,
+      confirmLabel: context.l10n.authSignOut,
     );
     if (!confirmed || !context.mounted) return;
     // Every key is saved before any community is removed, so a failure
@@ -54,7 +56,7 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
     navigator.popUntil((route) => route.isFirst);
   } catch (e) {
     messenger.showFeedbackSnackBar(
-      SnackBar(content: Text('Failed to sign out: $e')),
+      SnackBar(content: Text(l10n.authSignOutFailed('$e'))),
       kind: ToastKind.error,
     );
   }

@@ -13,6 +13,7 @@ import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
 import '../../shared/widgets/colmenis_navigation_metrics.dart';
 import '../../shared/theme/colmenis_icons.dart';
+import '../../shared/l10n/l10n.dart';
 
 /// Confirmed deletion for the signed-in owner's remote agents only.
 class DeleteAgentAction extends HookConsumerWidget {
@@ -29,6 +30,7 @@ class DeleteAgentAction extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     useListenable(controller);
     final deleting = useState(false);
     final community = ref.watch(activeCommunityProvider).asData?.value;
@@ -46,21 +48,23 @@ class DeleteAgentAction extends HookConsumerWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text('Delete ${agent['agent_name'] ?? 'agent'}?'),
-          content: const Text(
-            'Permanently delete this remote agent and its registration in this community? Message history and memberships remain. Registrations in other communities are not removed.',
+          title: Text(
+            l10n.agentsDeleteTitle(
+              '${agent['agent_name'] ?? l10n.agentsDeleteFallbackName}',
+            ),
           ),
+          content: Text(l10n.agentsDeleteMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: TextButton.styleFrom(
                 foregroundColor: context.colors.error,
               ),
-              child: const Text('Delete'),
+              child: Text(l10n.commonDelete),
             ),
           ],
         ),
@@ -90,12 +94,12 @@ class DeleteAgentAction extends HookConsumerWidget {
         await showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Could not delete agent'),
+            title: Text(l10n.agentsDeleteFailedTitle),
             content: Text(controller.failure),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('OK'),
+                child: Text(l10n.commonOk),
               ),
             ],
           ),
@@ -110,7 +114,7 @@ class DeleteAgentAction extends HookConsumerWidget {
             onTap: controller.busy ? null : remove,
             titleColor: context.colors.error,
             icon: ColmenisIcons.trash2,
-            title: deleting.value ? 'Deleting…' : 'Delete agent',
+            title: deleting.value ? l10n.agentsDeleting : l10n.agentsDelete,
           ),
         ],
       );
@@ -118,7 +122,7 @@ class DeleteAgentAction extends HookConsumerWidget {
     if (Theme.of(context).platform == TargetPlatform.iOS) {
       return IosGlassNavigationButton(
         icon: IosGlassNavigationIcon.trash,
-        semanticLabel: 'Delete agent',
+        semanticLabel: l10n.agentsDelete,
         onPressed: controller.busy ? null : remove,
         isBusy: controller.busy,
         width: colmenisNavigationActionSize,
@@ -129,7 +133,7 @@ class DeleteAgentAction extends HookConsumerWidget {
     return SizedBox.square(
       dimension: colmenisNavigationActionSize,
       child: IconButton(
-        tooltip: 'Delete agent',
+        tooltip: l10n.agentsDelete,
         onPressed: controller.busy ? null : remove,
         color: context.colors.error,
         icon: const Icon(ColmenisIcons.trash2),

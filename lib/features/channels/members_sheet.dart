@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
@@ -17,6 +20,7 @@ import '../profile/user_status_cache_provider.dart';
 import 'agent_activity/agent_activity_sheet.dart';
 import 'agent_activity/working_bots_provider.dart';
 import 'channel.dart';
+import 'channel_member_role_label.dart';
 import 'channel_identity_names_provider.dart';
 import 'channel_management_provider.dart';
 
@@ -142,13 +146,24 @@ class MembersSheet extends HookConsumerWidget {
             slivers: [
               const SliverToBoxAdapter(child: SizedBox(height: Grid.xxs)),
               for (final (label, members, offset) in [
-                ('People', people, 0),
-                ('Agents', bots, people.length),
-                ('Archived', archivedMembers, people.length + bots.length),
+                (context.l10n.channelsMembersSectionPeople, people, 0),
+                (
+                  context.l10n.channelsMembersSectionAgents,
+                  bots,
+                  people.length,
+                ),
+                (
+                  context.l10n.channelsMembersSectionArchived,
+                  archivedMembers,
+                  people.length + bots.length,
+                ),
               ])
                 if (members.isNotEmpty)
                   _MemberSection(
-                    label: '$label · ${members.length}',
+                    label: context.l10n.channelsMembersSectionHeading(
+                      label,
+                      members.length,
+                    ),
                     semanticIndexOffset: offset,
                     itemCount: members.length,
                     itemBuilder: (context, index) => tile(members[index]),
@@ -157,7 +172,7 @@ class MembersSheet extends HookConsumerWidget {
                 SliverToBoxAdapter(
                   child: Center(
                     child: Text(
-                      'No members found.',
+                      context.l10n.channelsNoMembersFound,
                       style: context.textTheme.bodySmall?.copyWith(
                         color: context.colors.onSurfaceVariant,
                       ),
@@ -167,10 +182,10 @@ class MembersSheet extends HookConsumerWidget {
               SliverToBoxAdapter(child: SizedBox(height: bottomClearance)),
             ],
           ),
-          loading: () => const Center(
+          loading: () => Center(
             child: ColmenisLoadingIndicator(
               size: 44,
-              semanticLabel: 'Loading members',
+              semanticLabel: context.l10n.channelsMembersLoading,
             ),
           ),
           error: (error, _) => Center(
@@ -188,12 +203,6 @@ class MembersSheet extends HookConsumerWidget {
 }
 
 const _changeableRoles = ['admin', 'member', 'guest'];
-
-String _roleLabel(String role) {
-  if (role == 'bot') return 'Agent';
-  if (role.isEmpty) return 'Member';
-  return '${role[0].toUpperCase()}${role.substring(1)}';
-}
 
 class _MemberTile extends ConsumerWidget {
   final ChannelMember member;
@@ -226,12 +235,13 @@ class _MemberTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final name = isSelf
-        ? 'You'
+        ? l10n.channelsYou
         : (profile?.displayName?.trim().isNotEmpty == true
               ? profile!.displayName!.trim()
               : member.labelFor(currentPubkey));
-    final label = _watchContextualLabel(ref);
+    final label = _watchContextualLabel(ref, l10n);
     // Named members initial from their name; unnamed ones stay keyed to the
     // hex public key so the compact-npub label doesn't render `N` for all.
     final hasName = profile?.displayName?.trim().isNotEmpty == true;
@@ -255,11 +265,11 @@ class _MemberTile extends ConsumerWidget {
                 ColmenisLoadingIndicator(
                   size: 14,
                   color: context.appColors.success,
-                  semanticLabel: 'Agent working',
+                  semanticLabel: l10n.channelsAgentWorking,
                 ),
                 const SizedBox(width: Grid.half),
                 Text(
-                  'Working\u2026',
+                  l10n.channelsAgentWorkingText,
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context.appColors.success,
                     fontWeight: FontWeight.w600,
@@ -278,8 +288,10 @@ class _MemberTile extends ConsumerWidget {
             )
           : Text(
               isArchived
-                  ? 'Archived \u00b7 ${_roleLabel(member.role)}'
-                  : _roleLabel(member.role),
+                  ? l10n.channelsArchivedWithRole(
+                      channelMemberRoleLabel(l10n, member.role),
+                    )
+                  : channelMemberRoleLabel(l10n, member.role),
               style: context.textTheme.bodySmall?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -300,8 +312,9 @@ class _MemberTile extends ConsumerWidget {
   }
 
   /// 'You' for the viewer; otherwise the channel's contextual label.
-  String _watchContextualLabel(WidgetRef ref) =>
-      isSelf ? 'You' : watchChannelIdentityLabel(ref, channelId, member.pubkey);
+  String _watchContextualLabel(WidgetRef ref, AppLocalizations l10n) => isSelf
+      ? l10n.channelsYou
+      : watchChannelIdentityLabel(ref, channelId, member.pubkey);
 
   void _showMemberActions(
     BuildContext context,
@@ -309,7 +322,7 @@ class _MemberTile extends ConsumerWidget {
     required bool showManagementActions,
   }) {
     final label = isSelf
-        ? 'You'
+        ? context.l10n.channelsYou
         : ref
               .read(channelIdentityNamesProvider(channelId))
               .labelFor(member.pubkey);
@@ -332,7 +345,7 @@ class _MemberTile extends ConsumerWidget {
                       size: 18,
                       color: context.colors.primary,
                     ),
-                    title: const Text('View activity'),
+                    title: Text(context.l10n.channelsViewActivity),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -368,16 +381,18 @@ class _MemberTile extends ConsumerWidget {
                       color: context.colors.error,
                     ),
                     title: Text(
-                      'Remove from channel',
+                      context.l10n.channelsRemoveFromChannel,
                       style: TextStyle(color: context.colors.error),
                     ),
                     onTap: () async {
                       Navigator.of(context).pop();
                       final confirmed = await showDestructiveConfirmation(
                         context: context,
-                        title: 'Remove member',
-                        message: 'Remove $label from this channel?',
-                        confirmLabel: 'Remove',
+                        title: context.l10n.channelsRemoveMemberTitle,
+                        message: context.l10n.channelsRemoveMemberMessage(
+                          label,
+                        ),
+                        confirmLabel: context.l10n.channelsRemove,
                       );
                       if (confirmed == true) {
                         await ref
@@ -416,7 +431,7 @@ class _RoleSelector extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Role',
+            context.l10n.channelsRoleHeading,
             style: context.textTheme.labelMedium?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
@@ -429,7 +444,7 @@ class _RoleSelector extends StatelessWidget {
                 for (final role in _changeableRoles)
                   ButtonSegment<String>(
                     value: role,
-                    label: Text(_roleLabel(role)),
+                    label: Text(channelMemberRoleLabel(context.l10n, role)),
                   ),
               ],
               selected: hasKnownRole ? {selectedRole} : const <String>{},

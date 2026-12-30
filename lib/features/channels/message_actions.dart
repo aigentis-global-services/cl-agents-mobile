@@ -1,4 +1,7 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -156,7 +159,7 @@ Future<void> showMessageActions({
                         // Export: take the content out of the conversation.
                         ListTile(
                           leading: const Icon(ColmenisIcons.copy),
-                          title: const Text('Copy text'),
+                          title: Text(sheetContext.l10n.channelsCopyText),
                           onTap: () {
                             if (!_selectMessageAction(sheetContext)) return;
                             // Copy to clipboard
@@ -166,7 +169,7 @@ Future<void> showMessageActions({
                         ),
                         ListTile(
                           leading: const Icon(ColmenisIcons.messageCircle),
-                          title: const Text('Start Solo chat'),
+                          title: Text(sheetContext.l10n.channelsStartSoloChat),
                           onTap: () {
                             if (!_selectMessageAction(sheetContext)) return;
                             unawaited(
@@ -192,7 +195,7 @@ Future<void> showMessageActions({
                       children: [
                         ListTile(
                           leading: const Icon(ColmenisIcons.pencil),
-                          title: const Text('Edit message'),
+                          title: Text(sheetContext.l10n.channelsEditMessage),
                           onTap: () {
                             if (!_selectMessageAction(sheetContext)) return;
                             _showEditSheet(
@@ -209,7 +212,7 @@ Future<void> showMessageActions({
                             color: sheetContext.colors.error,
                           ),
                           title: Text(
-                            'Delete message',
+                            sheetContext.l10n.channelsDeleteMessage,
                             style: TextStyle(color: sheetContext.colors.error),
                           ),
                           onTap: () {
@@ -251,7 +254,7 @@ void showImageActions({
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    title: 'Image',
+    title: context.l10n.channelsImageTitle,
     builder: (sheetContext) => SafeArea(
       child: SingleChildScrollView(
         child: IconTheme.merge(
@@ -270,7 +273,7 @@ void showImageActions({
                   children: [
                     ListTile(
                       leading: const Icon(ColmenisIcons.download),
-                      title: const Text('Save image'),
+                      title: Text(sheetContext.l10n.channelsSaveImage),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         unawaited(_saveImage(context, ref, imageUrl));
@@ -278,7 +281,7 @@ void showImageActions({
                     ),
                     ListTile(
                       leading: const Icon(ColmenisIcons.share2),
-                      title: const Text('Share image'),
+                      title: Text(sheetContext.l10n.channelsShareImage),
                       onTap: () {
                         final renderBox =
                             context.findRenderObject() as RenderBox?;
@@ -299,13 +302,13 @@ void showImageActions({
                     ),
                     ListTile(
                       leading: const Icon(ColmenisIcons.link2),
-                      title: const Text('Copy image link'),
+                      title: Text(sheetContext.l10n.channelsCopyImageLink),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         copyToClipboard(
                           context,
                           imageUrl,
-                          message: 'Image link copied',
+                          message: sheetContext.l10n.channelsImageLinkCopied,
                         );
                       },
                     ),
@@ -320,7 +323,7 @@ void showImageActions({
                           color: sheetContext.colors.error,
                         ),
                         title: Text(
-                          'Delete message',
+                          sheetContext.l10n.channelsDeleteMessage,
                           style: TextStyle(color: sheetContext.colors.error),
                         ),
                         onTap: () {
@@ -432,16 +435,17 @@ Future<void> _saveImage(
   WidgetRef ref,
   String imageUrl,
 ) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     await _saveImageToPhotos(ref, imageUrl);
     messenger?.showFeedbackSnackBar(
-      const SnackBar(content: Text('Saved to Photos')),
+      SnackBar(content: Text(l10n.channelsSavedToPhotos)),
       kind: ToastKind.success,
     );
   } catch (_) {
     messenger?.showFeedbackSnackBar(
-      const SnackBar(content: Text('Could not save image')),
+      SnackBar(content: Text(l10n.channelsCouldNotSaveImage)),
       kind: ToastKind.error,
     );
   }
@@ -469,12 +473,13 @@ Future<void> _shareImage(
   String imageUrl, {
   Rect? shareOrigin,
 }) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     await _shareImageFile(ref, imageUrl, shareOrigin: shareOrigin);
   } catch (_) {
     messenger?.showFeedbackSnackBar(
-      const SnackBar(content: Text('Could not share image')),
+      SnackBar(content: Text(l10n.channelsCouldNotShareImage)),
       kind: ToastKind.error,
     );
   }
@@ -487,44 +492,47 @@ NativePhotoActions nativeImageActions({
   required TimelineMessage message,
   required String channelId,
   required bool canManageMessage,
-}) => NativePhotoActions(
-  canDelete: canManageMessage,
-  perform: (action, url) async {
-    if (!context.mounted) return 'This message is no longer available';
-    try {
-      switch (action) {
-        case 'save':
-          await _saveImageToPhotos(ref, url);
-          return 'Saved to Photos';
-        case 'share':
-          final size = MediaQuery.sizeOf(context);
-          await _shareImageFile(
-            ref,
-            url,
-            shareOrigin: Rect.fromLTWH(
-              size.width - 60,
-              size.height - 100,
-              44,
-              44,
-            ),
-          );
-          return null;
-        case 'copy':
-          await Clipboard.setData(ClipboardData(text: url));
-          return 'Image link copied';
-        case 'delete':
-          if (!canManageMessage) return 'You cannot delete this message';
-          await ref
-              .read(channelActionsProvider)
-              .deleteMessage(channelId: channelId, eventId: message.id);
-          return null;
+}) {
+  final l10n = context.l10n;
+  return NativePhotoActions(
+    canDelete: canManageMessage,
+    perform: (action, url) async {
+      if (!context.mounted) return l10n.channelsMessageNoLongerAvailable;
+      try {
+        switch (action) {
+          case 'save':
+            await _saveImageToPhotos(ref, url);
+            return l10n.channelsSavedToPhotos;
+          case 'share':
+            final size = MediaQuery.sizeOf(context);
+            await _shareImageFile(
+              ref,
+              url,
+              shareOrigin: Rect.fromLTWH(
+                size.width - 60,
+                size.height - 100,
+                44,
+                44,
+              ),
+            );
+            return null;
+          case 'copy':
+            await Clipboard.setData(ClipboardData(text: url));
+            return l10n.channelsImageLinkCopied;
+          case 'delete':
+            if (!canManageMessage) return l10n.channelsCannotDeleteMessage;
+            await ref
+                .read(channelActionsProvider)
+                .deleteMessage(channelId: channelId, eventId: message.id);
+            return null;
+        }
+      } catch (_) {
+        return l10n.channelsCouldNotImageAction(action);
       }
-    } catch (_) {
-      return 'Could not $action image';
-    }
-    return null;
-  },
-);
+      return null;
+    },
+  );
+}
 
 /// Whether the actions menu should offer **Mark read** for `message`.
 ///
@@ -598,7 +606,11 @@ class _MarkReadUnreadTile extends ConsumerWidget {
 
     return ListTile(
       leading: Icon(unread ? ColmenisIcons.mailCheck : ColmenisIcons.mailOpen),
-      title: Text(unread ? 'Mark read' : 'Mark unread'),
+      title: Text(
+        unread
+            ? context.l10n.channelsMarkReadLower
+            : context.l10n.channelsMarkUnreadLower,
+      ),
       onTap: () {
         if (!_selectMessageAction(context)) return;
         final notifier = ref.read(readStateProvider.notifier);
@@ -639,7 +651,11 @@ class _FollowThreadTile extends ConsumerWidget {
 
     return ListTile(
       leading: Icon(following ? ColmenisIcons.bellOff : ColmenisIcons.bellRing),
-      title: Text(following ? 'Unfollow thread' : 'Follow thread'),
+      title: Text(
+        following
+            ? context.l10n.channelsUnfollowThread
+            : context.l10n.channelsFollowThread,
+      ),
       onTap: () {
         if (!_selectMessageAction(context)) return;
         final notifier = ref.read(threadFollowsProvider.notifier);
@@ -685,7 +701,7 @@ class _MessageQuickActionsRow extends ConsumerWidget {
       if (messages != null && startsThreads)
         _MessageQuickActionTile(
           icon: ColmenisIcons.messageSquareReply,
-          label: 'Reply',
+          label: context.l10n.channelsReply,
           onTap: () {
             if (!_selectMessageAction(context)) return;
             Navigator.of(pageContext).push(
@@ -704,20 +720,20 @@ class _MessageQuickActionsRow extends ConsumerWidget {
         ),
       _MessageQuickActionTile(
         icon: ColmenisIcons.link2,
-        label: 'Copy link',
+        label: context.l10n.channelsCopyLink,
         onTap: () {
           if (!_selectMessageAction(context)) return;
           copyToClipboard(
             pageContext,
             messageLinkFor(message: message, channelId: channelId),
-            message: 'Message link copied',
+            message: context.l10n.channelsMessageLinkCopied,
           );
         },
       ),
       if (canRemind)
         _MessageQuickActionTile(
           icon: ColmenisIcons.clock,
-          label: 'Remind me',
+          label: context.l10n.channelsRemindMe,
           onTap: () {
             final rootContext = Navigator.of(
               context,
@@ -910,7 +926,9 @@ void _showEditSheet({
             autofocus: true,
             minLines: 1,
             maxLines: 5,
-            decoration: const InputDecoration(hintText: 'Edit message'),
+            decoration: InputDecoration(
+              hintText: sheetContext.l10n.channelsEditMessage,
+            ),
           ),
           const SizedBox(height: Grid.xxs),
           Row(
@@ -918,7 +936,7 @@ void _showEditSheet({
             children: [
               TextButton(
                 onPressed: () => Navigator.of(sheetContext).pop(),
-                child: const Text('Cancel'),
+                child: Text(sheetContext.l10n.channelsCancel),
               ),
               const SizedBox(width: Grid.half),
               FilledButton(
@@ -941,7 +959,7 @@ void _showEditSheet({
                       );
                   Navigator.of(sheetContext).pop();
                 },
-                child: const Text('Save'),
+                child: Text(sheetContext.l10n.channelsSave),
               ),
             ],
           ),
@@ -958,15 +976,16 @@ void _confirmDelete({
   required String messageId,
   VoidCallback? onDeleted,
 }) {
+  final l10n = context.l10n;
   showColmenisDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Delete message'),
-      content: const Text('This cannot be undone.'),
+      title: Text(dialogContext.l10n.channelsDeleteMessage),
+      content: Text(dialogContext.l10n.channelsThisCannotBeUndone),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Cancel'),
+          child: Text(dialogContext.l10n.channelsCancel),
         ),
         FilledButton(
           onPressed: () async {
@@ -979,7 +998,9 @@ void _confirmDelete({
               onDeleted?.call();
             } catch (error) {
               messenger.showFeedbackSnackBar(
-                SnackBar(content: Text('Failed to delete message: $error')),
+                SnackBar(
+                  content: Text(l10n.channelsFailedToDeleteMessage('$error')),
+                ),
                 kind: ToastKind.error,
               );
             }
@@ -987,7 +1008,7 @@ void _confirmDelete({
           style: FilledButton.styleFrom(
             backgroundColor: dialogContext.colors.error,
           ),
-          child: const Text('Delete'),
+          child: Text(dialogContext.l10n.channelsDelete),
         ),
       ],
     ),

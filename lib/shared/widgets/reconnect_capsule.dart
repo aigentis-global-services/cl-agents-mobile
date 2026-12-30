@@ -6,8 +6,8 @@ class ReconnectCapsule extends HookWidget {
     super.key,
     required this.onSignIn,
     this.visible = true,
-    this.message = 'Reconnect to Builderlab',
-    this.actionLabel = 'Sign in',
+    this.message,
+    this.actionLabel,
     this.destructiveAction = false,
     this.secondaryAction,
     this.islandOrigin,
@@ -18,11 +18,12 @@ class ReconnectCapsule extends HookWidget {
   final VoidCallback onSignIn;
   final bool visible;
 
-  /// Persistent status displayed beside or above the actions.
-  final String message;
+  /// Persistent status displayed beside or above the actions; defaults to
+  /// asking the person to reconnect to Builderlab.
+  final String? message;
 
-  /// Label for the primary recovery action.
-  final String actionLabel;
+  /// Label for the primary recovery action; defaults to Sign in.
+  final String? actionLabel;
 
   /// Uses the theme error colors for the primary action.
   final bool destructiveAction;
@@ -37,13 +38,14 @@ class ReconnectCapsule extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final transientVisible = useValueListenable(_toastCoordinator(context));
     // Remove immediately so neither text nor island surfaces overlap.
     // Remounting after dismissal restarts the persistent entrance if needed.
     if (transientVisible) return const SizedBox.shrink();
     return _ToastBubble(
-      message: message,
-      actionLabel: actionLabel,
+      message: message ?? l10n.commonReconnectToBuilderlab,
+      actionLabel: actionLabel ?? l10n.commonSignIn,
       destructiveAction: destructiveAction,
       secondaryAction: secondaryAction,
       onRetry: onSignIn,

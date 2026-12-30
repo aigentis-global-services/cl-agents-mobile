@@ -236,10 +236,11 @@ class _EmojiSearchResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (entries.isEmpty && customEmoji.isEmpty) {
       return _EmojiEmptyState(
         icon: ColmenisIcons.searchX,
-        message: 'No emoji found.',
+        message: l10n.emojiNoneFoundSentence,
       );
     }
 
@@ -248,7 +249,7 @@ class _EmojiSearchResults extends StatelessWidget {
       controller: controller,
       slivers: [
         if (customEmoji.isNotEmpty) ...[
-          const _SectionHeader(label: 'Custom'),
+          _SectionHeader(label: l10n.emojiCustom),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: Grid.gutter),
             sliver: SliverGrid.builder(
@@ -265,7 +266,8 @@ class _EmojiSearchResults extends StatelessWidget {
           ),
         ],
         if (entries.isNotEmpty) ...[
-          if (customEmoji.isNotEmpty) const _SectionHeader(label: 'Emoji'),
+          if (customEmoji.isNotEmpty)
+            _SectionHeader(label: l10n.emojiSectionEmoji),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: Grid.gutter),
             sliver: SliverGrid.builder(

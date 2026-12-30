@@ -68,15 +68,18 @@ class _ThemePreviewExperience extends HookConsumerWidget {
         centerTitle: true,
 
         nativeLeading: IosNavigationAction(
-          label: 'Close',
+          label: context.l10n.settingsPreviewClose,
           symbol: 'xmark',
           onPressed: close,
         ),
         nativeActions: [
-          IosNavigationAction(label: 'Set', onPressed: applySelection),
+          IosNavigationAction(
+            label: context.l10n.settingsPreviewSet,
+            onPressed: applySelection,
+          ),
         ],
         leading: _ThemePreviewCloseButton(onPressed: close),
-        title: const Text('Appearance'),
+        title: Text(context.l10n.settingsPreviewTitle),
         actions: [_ThemePreviewSetButton(onPressed: applySelection)],
       ),
       body: Column(
@@ -111,7 +114,7 @@ class _ThemePreviewExperience extends HookConsumerWidget {
                         key: const ValueKey(
                           'theme-preview-accent-action-button',
                         ),
-                        semanticLabel: 'Chat color',
+                        semanticLabel: context.l10n.settingsChatColor,
                         color: chatColorForScheme(
                           selectedBaseScheme,
                           draftAccent.value,
@@ -121,7 +124,7 @@ class _ThemePreviewExperience extends HookConsumerWidget {
                     ),
                     Expanded(
                       child: Text(
-                        appearanceModeLabel(draftMode.value),
+                        appearanceModeLabel(context.l10n, draftMode.value),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -158,7 +161,7 @@ class _ThemePreviewExperience extends HookConsumerWidget {
         final controls = [
           _PreviewSheetCircleAction(
             key: const ValueKey('theme-preview-accent-action-button'),
-            semanticLabel: 'Chat color',
+            semanticLabel: context.l10n.settingsChatColor,
             color: chatColorForScheme(selectedBaseScheme, draftAccent.value),
             onTap: chooseColor,
           ),
@@ -210,7 +213,7 @@ class _ThemePreviewExperience extends HookConsumerWidget {
                   height: 60,
                   child: _PreviewSheetCircleAction(
                     key: const ValueKey('theme-preview-accent-action-button'),
-                    semanticLabel: 'Chat color',
+                    semanticLabel: context.l10n.settingsChatColor,
                     color: chatColorForScheme(
                       selectedBaseScheme,
                       draftAccent.value,
@@ -313,14 +316,14 @@ class _ThemeDevicePairPreview extends StatelessWidget {
         _PreviewDeviceFrame(
           key: ValueKey('theme-full-home-${theme.name}'),
           theme: previewTheme,
-          semanticLabel: 'Home preview',
+          semanticLabel: context.l10n.settingsHomePreview,
           child: const _FigmaHomeScreen(),
         ),
         const SizedBox(width: 72),
         _PreviewDeviceFrame(
           key: ValueKey('theme-full-chat-${theme.name}'),
           theme: previewTheme,
-          semanticLabel: 'Chat preview',
+          semanticLabel: context.l10n.settingsChatPreview,
           child: const _FigmaChatScreen(),
         ),
       ],
@@ -339,7 +342,7 @@ class _ThemePreviewCloseButton extends StatelessWidget {
       return IosGlassNavigationButton(
         key: const ValueKey('theme-preview-close'),
         icon: IosGlassNavigationIcon.close,
-        semanticLabel: 'Close preview',
+        semanticLabel: context.l10n.settingsPreviewClosePreview,
         onPressed: onPressed,
         width: 44,
         height: 44,
@@ -350,7 +353,7 @@ class _ThemePreviewCloseButton extends StatelessWidget {
       dimension: 44,
       child: IconButton(
         key: const ValueKey('theme-preview-close'),
-        tooltip: 'Close preview',
+        tooltip: context.l10n.settingsPreviewClosePreview,
         onPressed: onPressed,
         style: IconButton.styleFrom(
           padding: EdgeInsets.zero,
@@ -377,7 +380,7 @@ class _ThemePreviewSetButton extends StatelessWidget {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return IosGlassNavigationAction(
         key: const ValueKey('theme-preview-set'),
-        label: 'Set',
+        label: context.l10n.settingsPreviewSet,
         width: 64,
         height: 44,
         foregroundColor: foreground,
@@ -397,7 +400,7 @@ class _ThemePreviewSetButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Grid.xs),
             child: Center(
               child: Text(
-                'Set',
+                context.l10n.settingsPreviewSet,
                 style: context.textTheme.labelLarge?.copyWith(
                   color: foreground,
                   fontWeight: FontWeight.w600,
@@ -494,8 +497,9 @@ class _AppearanceCycleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semanticLabel =
-        '${appearanceModeLabel(mode)} appearance. Double tap to change.';
+    final semanticLabel = context.l10n.settingsAppearanceModeHint(
+      appearanceModeLabel(context.l10n, mode),
+    );
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return IosGlassNavigationButton(
         key: const ValueKey('theme-preview-appearance-action-button'),

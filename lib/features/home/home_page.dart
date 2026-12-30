@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:duo_kit/duo_kit.dart';
 
 import '../../shared/widgets/adaptive_conversation_pane.dart';
@@ -89,7 +91,9 @@ class HomePage extends HookConsumerWidget {
     final communitySurfaceProgress = useState(0.0);
     final filter = useState('All');
     final hasUnreadInbox = ref.watch(inboxHasUnreadProvider);
-    final inboxLabel = hasUnreadInbox ? 'Activity, unread items' : 'Activity';
+    final inboxLabel = hasUnreadInbox
+        ? context.l10n.homeActivityUnread
+        : context.l10n.homeActivity;
     final reselect = useValueNotifier(0);
     final newChat = useValueNotifier<VoidCallback?>(null);
     final newWorkspace = useValueNotifier<VoidCallback?>(null);
@@ -149,34 +153,38 @@ class HomePage extends HookConsumerWidget {
         final moreActions = [
           if (organizationChoice)
             (
-              label: 'Switch organization',
+              label: context.l10n.homeSwitchOrganization,
               symbol: 'person.2',
               onPressed: () =>
                   unawaited(showOrganizationSwitcher(context, ref)),
             ),
           (
-            label: 'Switch community',
+            label: context.l10n.homeSwitchCommunity,
             symbol: 'arrow.left.arrow.right',
             onPressed: openSwitcher,
           ),
           if (canInvite && communityInvitePageBuilder != null)
             (
-              label: 'Invite',
+              label: context.l10n.homeInvite,
               symbol: 'person.badge.plus',
               onPressed: () => openPage(communityInvitePageBuilder!),
             ),
           (
-            label: 'Agents',
+            label: context.l10n.homeAgents,
             symbol: 'agent',
             onPressed: () => onAgents(context),
           ),
           if (communityAppearancePageBuilder != null)
             (
-              label: 'Appearance',
+              label: context.l10n.homeAppearance,
               symbol: 'circle.lefthalf.filled',
               onPressed: () => openPage(communityAppearancePageBuilder!),
             ),
-          (label: 'Settings', symbol: 'gearshape', onPressed: openSettings),
+          (
+            label: context.l10n.homeSettings,
+            symbol: 'gearshape',
+            onPressed: openSettings,
+          ),
         ];
         return [
           _NativeControlsGate(
@@ -270,13 +278,13 @@ class HomePage extends HookConsumerWidget {
                     avatarInitial: communityName.isEmpty
                         ? '?'
                         : communityName.characters.first.toUpperCase(),
-                    accessibilityLabel: 'Community menu',
+                    accessibilityLabel: context.l10n.homeCommunityMenu,
                     width: 44,
                     height: 44,
                     plain: false,
                   )
                 : AndroidExpandingMenuButton(
-                    label: 'Community menu',
+                    label: context.l10n.homeCommunityMenu,
                     backgroundColor: context.colors.surfaceContainerHighest,
                     actions: moreActions,
                     dividerBefore: organizationChoice ? const {2} : const {1},
@@ -327,17 +335,25 @@ class HomePage extends HookConsumerWidget {
       ),
       creationActions: [
         (
-          label: 'New chat',
+          label: context.l10n.homeNewChat,
           symbol: 'square.and.pencil',
           onPressed: newChat.value,
         ),
         (
-          label: 'New workspace',
+          label: context.l10n.homeNewWorkspace,
           symbol: 'workspace',
           onPressed: newWorkspace.value,
         ),
-        (label: 'New DM', symbol: 'bubble.left', onPressed: newDm.value),
-        (label: 'New channel', symbol: 'number', onPressed: newChannel.value),
+        (
+          label: context.l10n.homeNewDm,
+          symbol: 'bubble.left',
+          onPressed: newDm.value,
+        ),
+        (
+          label: context.l10n.homeNewChannel,
+          symbol: 'number',
+          onPressed: newChannel.value,
+        ),
       ],
     );
     return DuoWorkspaceScaffold(

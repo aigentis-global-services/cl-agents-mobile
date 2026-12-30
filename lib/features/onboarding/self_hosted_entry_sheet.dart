@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -139,6 +142,7 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final service = ref.watch(selfHostedEntryProvider);
     final choices = useFuture(useMemoized(service.choices));
     final busy = useState(false);
@@ -185,8 +189,7 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
         }
       } catch (_) {
         if (current()) {
-          error.value =
-              'Could not join. Check this community accepts your identity, then try again. Your saved keys have been kept.';
+          error.value = l10n.onboardingSelfHostedJoinFailed;
         }
         rethrow;
       } finally {
@@ -229,16 +232,17 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
 
     final saved = choices.data?.choices ?? const <DeviceIdentityChoice>[];
     final identityTitle = saved.isEmpty
-        ? 'Choose an identity'
+        ? l10n.onboardingSelfHostedChooseIdentity
         : saved.length == 1
-        ? 'You already have a saved identity'
-        : 'You already have saved identities';
+        ? l10n.onboardingSelfHostedSavedOne
+        : l10n.onboardingSelfHostedSavedMany;
     final destination = HostedEnvironment.communityDisplayName(
       name.isEmpty ? Uri.parse(relay).host : name,
       relay,
     );
-    final identitySubtitle =
-        'Join $destination. ${saved.length == 1 ? 'Use this identity or import a Nostr key.' : 'Choose an identity or import a Nostr key.'}';
+    final identitySubtitle = saved.length == 1
+        ? l10n.onboardingSelfHostedJoinOne(destination)
+        : l10n.onboardingSelfHostedJoinMany(destination);
     final identityCards = <Widget>[
       for (final identity in saved)
         SavedIdentityCard(
@@ -275,23 +279,21 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
                     importing.value = true;
                   }
                 },
-          child: const Text('Import a Nostr key'),
+          child: Text(l10n.onboardingSelfHostedImportKey),
         ),
         if (saved.isEmpty && choices.data?.complete == true)
           button(
             primary: true,
             onPressed: busy.value ? null : () => select(create: true),
-            child: const Text('Create an identity and join'),
+            child: Text(l10n.onboardingSelfHostedCreateAndJoin),
           ),
         if (saved.isEmpty && choices.data?.complete == true)
-          const Text(
-            'Export a backup in Settings after joining. This device will hold your only copy until you back it up.',
-          ),
+          Text(l10n.onboardingSelfHostedBackupNote),
       ],
       if (busy.value)
-        const Padding(
-          padding: EdgeInsets.all(Grid.sm),
-          child: Text('Joining…'),
+        Padding(
+          padding: const EdgeInsets.all(Grid.sm),
+          child: Text(l10n.onboardingSelfHostedJoining),
         ),
       if (error.value != null)
         Text(error.value!, style: TextStyle(color: context.colors.error)),
@@ -304,9 +306,7 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (choices.hasError || choices.data?.complete == false)
-              const Text(
-                'Some saved identities could not be read. You can use an available identity or import a key.',
-              ),
+              Text(l10n.onboardingSelfHostedUnreadable),
             if (!fullScreen) ...[
               Text(identitySubtitle, style: context.textTheme.bodyMedium),
               const SizedBox(height: Grid.sm),
@@ -331,7 +331,7 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
     );
     if (fullScreen && busy.value) {
       return OnboardingLoadingPage(
-        title: 'Getting ready',
+        title: l10n.onboardingSelfHostedGettingReady,
         onCancel: () {
           generation.value++;
           busy.value = false;
@@ -360,7 +360,9 @@ class SelfHostedEntrySheet extends HookConsumerWidget {
         if (context.mounted && importing.value) importFocusReady.value = true;
       },
       child: ColmenisTitledSheetLayout(
-        title: importing.value ? 'Import identity' : 'Choose an identity',
+        title: importing.value
+            ? l10n.onboardingSelfHostedImportIdentity
+            : l10n.onboardingSelfHostedChooseIdentity,
         onClose: importing.value
             ? () {
                 generation.value++;

@@ -28,7 +28,7 @@ class _MediaViewerBottomControls extends StatelessWidget {
             _MediaViewerCircleButton(
               key: const ValueKey('message-media-image-viewer-reply-thread'),
               icon: ColmenisIcons.messageSquareReply,
-              tooltip: 'Reply in thread',
+              tooltip: context.l10n.channelsReplyInThread,
               onPressed: onReply,
             ),
           if (showActions) const SizedBox(width: Grid.xxs),
@@ -40,7 +40,7 @@ class _MediaViewerBottomControls extends StatelessWidget {
                       key: const ValueKey(
                         'message-media-image-viewer-pagination',
                       ),
-                      semanticLabel: 'Image',
+                      semanticLabel: context.l10n.channelsImageTitle,
                       containerHeight: 48,
                       count: images.length,
                       selected: currentIndex,
@@ -55,7 +55,7 @@ class _MediaViewerBottomControls extends StatelessWidget {
             _MediaViewerCircleButton(
               key: const ValueKey('message-media-image-viewer-more-actions'),
               icon: ColmenisIcons.ellipsis,
-              tooltip: 'More image actions',
+              tooltip: context.l10n.channelsMoreImageActions,
               onPressed: onMore,
             ),
         ],

@@ -9,6 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import '../theme/theme.dart';
 import '../toast_haptic.dart';
 import 'toast_capsule_content.dart';
+import '../l10n/l10n.dart';
 
 export '../toast_haptic.dart' show ToastKind;
 
@@ -132,7 +133,7 @@ class _ToastBubble extends HookWidget {
     this.islandSpeed = 0.75,
     this.visible = true,
     this.persistent = false,
-    this.actionLabel = 'Retry',
+    this.actionLabel,
     this.destructiveAction = false,
     this.secondaryAction,
     this.inline = false,
@@ -145,7 +146,7 @@ class _ToastBubble extends HookWidget {
   final double islandSpeed;
   final bool visible;
   final bool persistent;
-  final String actionLabel;
+  final String? actionLabel;
   final bool destructiveAction;
   final ({String label, VoidCallback onPressed})? secondaryAction;
   final bool inline;

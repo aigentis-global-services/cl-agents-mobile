@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:io';
 import 'dart:math';
 
@@ -105,6 +108,7 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
     final personOutline = useState(true);
     final gestureStartScale = useRef(_mobileDefaultPersonScale);
     final error = useState<String?>(null);
+    final l10n = context.l10n;
     final encodedCache = useRef<_EncodedAvatarCache?>(null);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final lifecycle = ref.watch(appLifecycleProvider);
@@ -210,7 +214,7 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
             candidateRef.value = null;
             await reservation?.dispose(next.dispose);
           }
-          if (!disposed) error.value = 'Could not access the camera.';
+          if (!disposed) error.value = l10n.profileAnimatedCameraFailed;
         } finally {
           if (!disposed) isInitializing.value = false;
         }
@@ -243,7 +247,7 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
           poster: result.poster,
         );
       } catch (_) {
-        error.value = "We couldn't create that animation. Try again.";
+        error.value = l10n.profileAnimatedCreateFailed;
         return null;
       } finally {
         if (context.mounted) isProcessing.value = false;
@@ -380,7 +384,7 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
         await releaseCamera();
         if (context.mounted) {
           cameraGeneration.value++;
-          error.value = 'Recording failed. Try again.';
+          error.value = l10n.profileAnimatedRecordingFailed;
         }
       } finally {
         timer.cancel();
@@ -620,16 +624,17 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
                               child: ColmenisLoadingIndicator(
                                 size: 44,
                                 color: context.colors.onSurface,
-                                semanticLabel: 'Preparing animated avatar',
+                                semanticLabel: l10n.profileAnimatedPreparing,
                               ),
                             )
                           : active != null
                           ? _AspectCorrectCameraPreview(controller: active)
                           : Center(
                               child: isInitializing.value
-                                  ? const ColmenisLoadingIndicator(
+                                  ? ColmenisLoadingIndicator(
                                       color: Colors.white,
-                                      semanticLabel: 'Starting camera',
+                                      semanticLabel:
+                                          l10n.profileAnimatedStartingCamera,
                                     )
                                   : const Icon(
                                       ColmenisIcons.cameraOff,
@@ -669,10 +674,10 @@ class AnimatedAvatarCapture extends HookConsumerWidget {
                 const SizedBox(height: Grid.xs),
                 Text(
                   isRecording.value
-                      ? 'Recording…'
+                      ? l10n.profileAnimatedRecording
                       : isPreparingFrames.value
-                      ? 'Cutting you out of the background…'
-                      : 'Line up your shot.',
+                      ? l10n.profileAnimatedCutting
+                      : l10n.profileAnimatedLineUp,
                   textAlign: TextAlign.center,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: context.colors.onSurfaceVariant,

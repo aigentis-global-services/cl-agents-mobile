@@ -1,4 +1,7 @@
 import 'package:flutter/cupertino.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -19,7 +22,7 @@ Future<bool> showNsecImportSheet(
 }) async =>
     await showColmenisModalBottomSheet<bool>(
       context: context,
-      title: 'Import identity',
+      title: context.l10n.authImportTitle,
       isScrollControlled: true,
       builder: (_) =>
           NsecImportSheet(onImport: onImport, mismatchMessage: mismatchMessage),
@@ -50,6 +53,7 @@ class NsecImportSheet extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final input = useTextEditingController();
+    final l10n = context.l10n;
     final focus = useFocusNode();
     final autofocusRef = useRef(autofocus)..value = autofocus;
     useEffect(() {
@@ -76,7 +80,7 @@ class NsecImportSheet extends HookWidget {
         publicKey.value = preview;
       } catch (_) {
         if (context.mounted && !cancelled.value) {
-          error.value = 'Choose a text file containing one valid nsec.';
+          error.value = l10n.authImportPickFailed;
         }
       } finally {
         if (context.mounted && !cancelled.value) busy.value = false;
@@ -100,14 +104,10 @@ class NsecImportSheet extends HookWidget {
         if (!context.mounted || cancelled.value) return;
         error.value = switch (failure) {
           AccountIdentityFailure.mismatch =>
-            mismatchMessage ??
-                'This device already has a different identity. It has not been replaced.',
-          AccountIdentityFailure.occupied =>
-            'This device already has a different identity. It has not been replaced.',
-          AccountIdentityFailure.invalidKey =>
-            'Enter a valid nsec private key.',
-          _ =>
-            'Could not finish importing this identity. Try again with the same key.',
+            mismatchMessage ?? l10n.authImportOccupied,
+          AccountIdentityFailure.occupied => l10n.authImportOccupied,
+          AccountIdentityFailure.invalidKey => l10n.authImportInvalidKey,
+          _ => l10n.authImportFailed,
         };
       } finally {
         if (context.mounted && !cancelled.value) busy.value = false;
@@ -118,7 +118,7 @@ class NsecImportSheet extends HookWidget {
       if (defaultTargetPlatform == TargetPlatform.iOS)
         CupertinoTextField(
           controller: input,
-          placeholder: 'Private key (nsec)',
+          placeholder: l10n.authImportKeyLabel,
           padding: const EdgeInsets.all(Grid.gutter),
           decoration: BoxDecoration(
             color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
@@ -147,7 +147,7 @@ class NsecImportSheet extends HookWidget {
           autocorrect: false,
           enableSuggestions: false,
           enableIMEPersonalizedLearning: false,
-          decoration: const InputDecoration(labelText: 'Private key (nsec)'),
+          decoration: InputDecoration(labelText: l10n.authImportKeyLabel),
           onChanged: (_) {
             publicKey.value = null;
             error.value = null;
@@ -160,10 +160,10 @@ class NsecImportSheet extends HookWidget {
           shape: const StadiumBorder(),
         ),
         onPressed: busy.value ? null : chooseFile,
-        child: const Text('Choose nsec file'),
+        child: Text(l10n.authImportChooseFile),
       ),
       if (publicKey.value != null) ...[
-        const Text('Confirm this is the public identity you want to use:'),
+        Text(l10n.authImportConfirmPublic),
         const SizedBox(height: Grid.xs),
         SelectableText(fullNpub(publicKey.value!)!),
         const SizedBox(height: Grid.sm),
@@ -179,18 +179,17 @@ class NsecImportSheet extends HookWidget {
         onPressed: busy.value ? null : submit,
         child: Text(
           busy.value
-              ? 'Importing…'
+              ? l10n.authImportImporting
               : publicKey.value == null
-              ? 'Preview identity'
-              : 'Import this identity',
+              ? l10n.authImportPreview
+              : l10n.authImportThisIdentity,
         ),
       ),
     ];
     if (fullScreen) {
       return OnboardingStepPage(
-        title: 'Import identity',
-        subtitle:
-            'Bring your Colmenis identity from another device. Check the public identity before continuing.',
+        title: l10n.authImportTitle,
+        subtitle: l10n.authImportSubtitle,
         onBack: () {
           if (cancelled.value || (onBack == null && busy.value)) return;
           cancelled.value = true;

@@ -109,13 +109,14 @@ class _UnreadFilterButton extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       final scaler = MediaQuery.textScalerOf(context);
       final height = max(48.0, scaler.scale(16) * 1.4 + 16);
       final width =
           (TextPainter(
             text: TextSpan(
-              text: 'Unread',
+              text: l10n.activityUnread,
               style: filterChipTextStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             textScaler: scaler,
@@ -125,8 +126,8 @@ class _UnreadFilterButton extends StatelessWidget {
       return IosGlassNavigationButton(
         key: const ValueKey('activity-unread-filter'),
         icon: IosGlassNavigationIcon.more,
-        label: 'Unread',
-        semanticLabel: 'Unread',
+        label: l10n.activityUnread,
+        semanticLabel: l10n.activityUnread,
         isSelected: selected,
         onPressed: onPressed,
         width: width,
@@ -142,7 +143,7 @@ class _UnreadFilterButton extends StatelessWidget {
         key: const ValueKey('activity-unread-filter'),
         style: _activityFilterStyle(context, selected),
         onPressed: onPressed,
-        child: const Text('Unread'),
+        child: Text(l10n.activityUnread),
       ),
     );
   }

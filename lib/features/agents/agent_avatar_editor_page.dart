@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
@@ -21,6 +22,7 @@ class AgentAvatarEditorPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final selection = useState(initialSelection);
     final busy = useState(false);
     void done() => Navigator.of(context).pop(selection.value);
@@ -29,29 +31,29 @@ class AgentAvatarEditorPage extends HookWidget {
       canPop: !busy.value,
       child: FrostedScaffold(
         appBar: FrostedAppBar(
-          nativeTitle: 'Choose avatar',
-          title: const Text('Choose avatar'),
+          nativeTitle: l10n.agentsAvatarChooseTitle,
+          title: Text(l10n.agentsAvatarChooseTitle),
           automaticallyImplyLeading: false,
           nativeLeading: IosNavigationAction(
-            label: 'Cancel',
+            label: l10n.commonCancel,
             symbol: 'xmark',
             onPressed: busy.value ? null : cancel,
           ),
           nativeActions: [
             IosNavigationAction(
-              label: 'Done',
+              label: l10n.commonDone,
               symbol: 'checkmark',
               onPressed: busy.value ? null : done,
             ),
           ],
           leading: IconButton(
-            tooltip: 'Cancel',
+            tooltip: l10n.commonCancel,
             onPressed: busy.value ? null : cancel,
             icon: const Icon(Icons.close),
           ),
           actions: [
             IconButton(
-              tooltip: 'Done',
+              tooltip: l10n.commonDone,
               onPressed: busy.value ? null : done,
               icon: const Icon(Icons.check),
             ),

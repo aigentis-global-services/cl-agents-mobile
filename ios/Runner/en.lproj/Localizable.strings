@@ -1,0 +1,2 @@
+/* Shown for the APNs wake push (loc-key). The key is the English text, so a build without this file still shows English. */
+"New activity in Colmenis" = "New activity in Colmenis";

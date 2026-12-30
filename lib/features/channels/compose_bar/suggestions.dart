@@ -56,7 +56,7 @@ class _MentionSuggestions extends StatelessWidget {
         children: [
           _rows(context),
           if (searching)
-            const Positioned(
+            Positioned(
               top: 0,
               left: 0,
               right: 0,
@@ -64,7 +64,7 @@ class _MentionSuggestions extends StatelessWidget {
                 key: ValueKey('mention-search-progress'),
                 minHeight: 2,
                 backgroundColor: Colors.transparent,
-                semanticsLabel: 'Searching people',
+                semanticsLabel: context.l10n.channelsSearchingPeople,
               ),
             ),
         ],
@@ -90,7 +90,7 @@ class _MentionSuggestions extends StatelessWidget {
               dense: true,
               visualDensity: VisualDensity.compact,
               title: Text(
-                'Could not search community people.',
+                context.l10n.channelsCouldNotSearchPeople,
                 style: context.textTheme.bodySmall?.copyWith(
                   color: context.colors.error,
                 ),
@@ -99,7 +99,7 @@ class _MentionSuggestions extends StatelessWidget {
                 onPressed: onRetry == null
                     ? null
                     : () => _runComposerAction(onRetry!),
-                child: const Text('Retry'),
+                child: Text(context.l10n.channelsRetry),
               ),
             );
           }
@@ -172,14 +172,16 @@ abstract final class _MentionSuggestionInfo {
         ? formatOwnerLabel(candidate.ownerPubkey, currentPubkey, userCache)
         : null;
     final notInChannel = !candidate.isMember;
-    final outside = isDmChannel ? 'not in DM' : 'not in channel';
+    final outside = isDmChannel
+        ? context.l10n.channelsNotInDm
+        : context.l10n.channelsNotInChannel;
     final isAdmin = !candidate.isAgent && candidate.role == 'admin';
 
     final String? detail;
     if (ownerLabel != null && notInChannel) {
-      detail = 'managed by $ownerLabel \u00b7 $outside';
+      detail = context.l10n.channelsManagedByOwnerOutside(ownerLabel, outside);
     } else if (ownerLabel != null) {
-      detail = 'managed by $ownerLabel';
+      detail = context.l10n.channelsManagedByOwner(ownerLabel);
     } else if (notInChannel) {
       detail = outside;
     } else {
@@ -201,7 +203,7 @@ abstract final class _MentionSuggestionInfo {
             color: context.colors.onSurfaceVariant,
           ),
           const SizedBox(width: Grid.half),
-          Text('agent', style: style),
+          Text(context.l10n.channelsSuggestionAgentBadge, style: style),
         ] else if (isAdmin)
           Container(
             padding: const EdgeInsets.symmetric(
@@ -213,7 +215,7 @@ abstract final class _MentionSuggestionInfo {
               borderRadius: BorderRadius.circular(Radii.sm),
             ),
             child: Text(
-              'admin',
+              context.l10n.channelsSuggestionAdminBadge,
               style: style?.copyWith(
                 color: context.colors.onSecondaryContainer,
               ),

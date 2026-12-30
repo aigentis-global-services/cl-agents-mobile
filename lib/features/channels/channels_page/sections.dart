@@ -143,7 +143,9 @@ class _CustomSectionHeader extends StatelessWidget {
               IosMessageCreateButton(
                 key: ValueKey('section-menu-${section.id}'),
                 icon: 'more',
-                accessibilityLabel: '${section.name} options',
+                accessibilityLabel: context.l10n.channelsSectionOptions(
+                  section.name,
+                ),
                 width: 44,
                 height: 44,
                 plain: true,
@@ -154,32 +156,32 @@ class _CustomSectionHeader extends StatelessWidget {
                 destructiveIndices: const {5},
                 actions: [
                   (
-                    label: 'Rename section',
+                    label: context.l10n.channelsRenameSection,
                     symbol: 'pencil',
                     onPressed: onRename,
                   ),
                   (
-                    label: 'Move up',
+                    label: context.l10n.channelsMoveUp,
                     symbol: 'arrow.up',
                     onPressed: isFirst ? null : onMoveUp,
                   ),
                   (
-                    label: 'Move down',
+                    label: context.l10n.channelsMoveDown,
                     symbol: 'arrow.down',
                     onPressed: isLast ? null : onMoveDown,
                   ),
                   (
-                    label: 'Sort: Recent',
+                    label: context.l10n.channelsSortRecent,
                     symbol: '',
                     onPressed: () => onSortModeChange(ChannelSortMode.recent),
                   ),
                   (
-                    label: 'Sort: A–Z',
+                    label: context.l10n.channelsSortAlpha,
                     symbol: '',
                     onPressed: () => onSortModeChange(ChannelSortMode.alpha),
                   ),
                   (
-                    label: 'Delete section',
+                    label: context.l10n.channelsDeleteSection,
                     symbol: 'trash',
                     onPressed: onDelete,
                   ),
@@ -189,7 +191,7 @@ class _CustomSectionHeader extends StatelessWidget {
               Builder(
                 builder: (buttonContext) => _SectionOptionsButton(
                   key: ValueKey('section-menu-${section.id}'),
-                  tooltip: '${section.name} options',
+                  tooltip: context.l10n.channelsSectionOptions(section.name),
                   icon: Icon(
                     ColmenisIcons.ellipsis,
                     size: 14,
@@ -202,39 +204,39 @@ class _CustomSectionHeader extends StatelessWidget {
                       alignment: AnchoredPopoverAlignment.end,
                       surfaceKey: ValueKey('section-popover-${section.id}'),
                       items: [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'rename',
                           padding: _sectionMenuItemPadding,
                           child: _SectionMenuItemContent(
                             icon: ColmenisIcons.pencil,
-                            label: 'Rename section',
+                            label: context.l10n.channelsRenameSection,
                           ),
                         ),
                         PopupMenuItem(
                           value: 'move_up',
                           enabled: !isFirst,
                           padding: _sectionMenuItemPadding,
-                          child: const _SectionMenuItemContent(
+                          child: _SectionMenuItemContent(
                             icon: ColmenisIcons.arrowUp,
-                            label: 'Move up',
+                            label: context.l10n.channelsMoveUp,
                           ),
                         ),
                         PopupMenuItem(
                           value: 'move_down',
                           enabled: !isLast,
                           padding: _sectionMenuItemPadding,
-                          child: const _SectionMenuItemContent(
+                          child: _SectionMenuItemContent(
                             icon: ColmenisIcons.arrowDown,
-                            label: 'Move down',
+                            label: context.l10n.channelsMoveDown,
                           ),
                         ),
-                        ..._sortMenuItems(sortMode),
+                        ..._sortMenuItems(context.l10n, sortMode),
                         PopupMenuItem(
                           value: 'delete',
                           padding: _sectionMenuItemPadding,
                           child: _SectionMenuItemContent(
                             icon: ColmenisIcons.trash2,
-                            label: 'Delete section',
+                            label: context.l10n.channelsDeleteSection,
                             color: context.colors.error,
                           ),
                         ),
@@ -319,13 +321,13 @@ class _SectionNameDialog extends HookWidget {
       content: TextField(
         controller: controller,
         autofocus: true,
-        decoration: const InputDecoration(labelText: 'Name'),
+        decoration: InputDecoration(labelText: context.l10n.channelsNameLabel),
         onSubmitted: (_) => confirm(),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.channelsCancel),
         ),
         TextButton(onPressed: confirm, child: Text(confirmLabel)),
       ],
@@ -343,18 +345,19 @@ PopupMenuItem<String> _sortMenuItem({
 }) => CheckedPopupMenuItem(value: value, checked: selected, child: Text(label));
 
 List<PopupMenuEntry<String>> _sortMenuItems(
+  AppLocalizations l10n,
   ChannelSortMode current, {
   bool showDivider = true,
 }) => [
   if (showDivider) const PopupMenuDivider(),
   _sortMenuItem(
     value: _kSortRecentMenuValue,
-    label: 'Sort: Recent',
+    label: l10n.channelsSortRecent,
     selected: current == ChannelSortMode.recent,
   ),
   _sortMenuItem(
     value: _kSortAlphaMenuValue,
-    label: 'Sort: A–Z',
+    label: l10n.channelsSortAlpha,
     selected: current == ChannelSortMode.alpha,
   ),
 ];
@@ -471,7 +474,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: Grid.xs),
             Text(
-              'No conversations yet',
+              context.l10n.channelsNoConversationsYet,
               style: context.textTheme.bodyLarge?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -526,7 +529,9 @@ class _SectionHeader extends StatelessWidget {
                 IosMessageCreateButton(
                   key: ValueKey('sort-menu-$label'),
                   icon: 'more',
-                  accessibilityLabel: '$label options',
+                  accessibilityLabel: context.l10n.channelsSectionOptions(
+                    label,
+                  ),
                   width: 44,
                   height: 44,
                   plain: true,
@@ -535,13 +540,13 @@ class _SectionHeader extends StatelessWidget {
                   selectedIndex: mode == ChannelSortMode.recent ? 0 : 1,
                   actions: [
                     (
-                      label: 'Sort: Recent',
+                      label: context.l10n.channelsSortRecent,
                       symbol: '',
                       onPressed: () =>
                           onSortModeChange?.call(ChannelSortMode.recent),
                     ),
                     (
-                      label: 'Sort: A–Z',
+                      label: context.l10n.channelsSortAlpha,
                       symbol: '',
                       onPressed: () =>
                           onSortModeChange?.call(ChannelSortMode.alpha),
@@ -552,7 +557,7 @@ class _SectionHeader extends StatelessWidget {
                 Builder(
                   builder: (buttonContext) => _SectionOptionsButton(
                     key: ValueKey('sort-menu-$label'),
-                    tooltip: '$label options',
+                    tooltip: context.l10n.channelsSectionOptions(label),
                     icon: Icon(
                       ColmenisIcons.ellipsis,
                       size: 14,
@@ -564,7 +569,11 @@ class _SectionHeader extends StatelessWidget {
                         width: 216,
                         alignment: AnchoredPopoverAlignment.end,
                         surfaceKey: ValueKey('sort-popover-$label'),
-                        items: _sortMenuItems(mode, showDivider: false),
+                        items: _sortMenuItems(
+                          context.l10n,
+                          mode,
+                          showDivider: false,
+                        ),
                       );
                       if (value == _kSortRecentMenuValue) {
                         onSortModeChange?.call(ChannelSortMode.recent);

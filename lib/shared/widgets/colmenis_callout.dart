@@ -8,6 +8,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import '../theme/colmenis_icons.dart';
 import '../theme/theme.dart';
 import 'anchored_popover_menu.dart';
+import '../l10n/l10n.dart';
 
 const _arrowHeight = Grid.xxs;
 const _arrowWidth = Grid.xs;
@@ -211,7 +212,7 @@ class _Card extends StatelessWidget {
                 top: Grid.half,
                 right: Grid.half,
                 child: IconButton(
-                  tooltip: 'Dismiss',
+                  tooltip: context.l10n.commonDismiss,
                   onPressed: onDismiss,
                   color: context.colors.onInverseSurface,
                   icon: const Icon(ColmenisIcons.x),

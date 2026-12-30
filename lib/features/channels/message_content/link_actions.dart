@@ -227,7 +227,7 @@ void _showLinkActions(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      title: 'Link',
+      title: context.l10n.channelsLinkTitle,
       builder: (sheetContext) => SafeArea(
         // A long URL and large text can outgrow a short landscape sheet.
         child: SingleChildScrollView(
@@ -260,7 +260,7 @@ void _showLinkActions(
                       if (onOpen != null)
                         ListTile(
                           leading: const Icon(ColmenisIcons.externalLink),
-                          title: const Text('Open link'),
+                          title: Text(sheetContext.l10n.channelsOpenLink),
                           onTap: () {
                             Navigator.of(sheetContext).pop();
                             onOpen();
@@ -268,21 +268,21 @@ void _showLinkActions(
                         ),
                       ListTile(
                         leading: const Icon(ColmenisIcons.copy),
-                        title: const Text('Copy link'),
+                        title: Text(sheetContext.l10n.channelsCopyLink),
                         onTap: () {
                           Navigator.of(sheetContext).pop();
                           unawaited(
                             copyToClipboard(
                               context,
                               url,
-                              message: 'Link copied',
+                              message: sheetContext.l10n.channelsLinkCopied,
                             ),
                           );
                         },
                       ),
                       ListTile(
                         leading: const Icon(ColmenisIcons.share2),
-                        title: const Text('Share link'),
+                        title: Text(sheetContext.l10n.channelsShareLink),
                         onTap: () {
                           final renderBox =
                               context.findRenderObject() as RenderBox?;

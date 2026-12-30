@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
 import '../theme/theme.dart';
 import '../theme/colmenis_icons.dart';
 import 'community_grid.dart';
@@ -37,7 +39,7 @@ class CommunityGridAdd extends StatelessWidget {
             ),
             const SizedBox(height: Grid.xs),
             Text(
-              'Add Community',
+              context.l10n.communityGridAdd,
               textAlign: TextAlign.center,
               style: context.textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w500,

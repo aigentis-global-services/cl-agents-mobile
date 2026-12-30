@@ -11,7 +11,7 @@ void _showHuddleParticipantSpotlight({
 }) {
   _showHuddleParticipantOverlay(
     context: context,
-    barrierLabel: 'Dismiss participant',
+    barrierLabel: context.l10n.channelsHuddleDismissParticipant,
     childBuilder: (dialogContext) => _HuddleParticipantSpotlight(
       ephemeralChannelId: ephemeralChannelId,
       pubkey: pubkey,
@@ -27,7 +27,7 @@ void _showHuddleParticipantRoster({
 }) {
   _showHuddleParticipantOverlay(
     context: context,
-    barrierLabel: 'Dismiss participant list',
+    barrierLabel: context.l10n.channelsHuddleDismissParticipantList,
     childBuilder: (_) =>
         _HuddleParticipantRoster(ephemeralChannelId: ephemeralChannelId),
   );
@@ -165,6 +165,7 @@ class _HuddleParticipantSpotlight extends ConsumerWidget {
       ),
     );
     final label = _huddleParticipantLabel(
+      context.l10n,
       pubkey: pubkey,
       profile: profile,
       fallbackLabel: fallbackLabel,
@@ -178,8 +179,10 @@ class _HuddleParticipantSpotlight extends ConsumerWidget {
     final isAgent = profile?.isAgent == true || fallbackLabel != null;
 
     return Semantics(
-      label: active ? '$label, speaking' : label,
-      hint: 'Tap to close participant',
+      label: active
+          ? context.l10n.channelsHuddleParticipantSpeaking(label)
+          : label,
+      hint: context.l10n.channelsHuddleTapToCloseParticipant,
       button: true,
       excludeSemantics: true,
       child: GestureDetector(
@@ -277,7 +280,7 @@ class _HuddleParticipantRoster extends ConsumerWidget {
     final listHeight = min(pubkeys.length * 64.0, maxListHeight);
 
     return Semantics(
-      label: '${pubkeys.length} more participants',
+      label: context.l10n.channelsHuddleMoreParticipants(pubkeys.length),
       container: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -306,7 +309,7 @@ class _HuddleParticipantRoster extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '${pubkeys.length} more ${pubkeys.length == 1 ? 'person' : 'people'}',
+                      context.l10n.channelsHuddleMorePeople(pubkeys.length),
                       textAlign: TextAlign.center,
                       style: context.textTheme.titleMedium?.copyWith(
                         color: context.colors.onSurface,
@@ -331,6 +334,7 @@ class _HuddleParticipantRoster extends ConsumerWidget {
                           final profile = profiles[pubkey];
                           final active = activeSpeakerPubkeys.contains(pubkey);
                           final label = _huddleParticipantLabel(
+                            context.l10n,
                             pubkey: pubkey,
                             profile: profile,
                             fallbackLabel: fallbackLabels[pubkey],
@@ -338,7 +342,10 @@ class _HuddleParticipantRoster extends ConsumerWidget {
                             isSelf: false,
                           );
                           return Semantics(
-                            label: active ? '$label, speaking' : label,
+                            label: active
+                                ? context.l10n
+                                      .channelsHuddleParticipantSpeaking(label)
+                                : label,
                             excludeSemantics: true,
                             child: SizedBox(
                               key: ValueKey(

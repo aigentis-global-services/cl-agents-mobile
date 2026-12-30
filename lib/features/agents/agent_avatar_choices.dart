@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../shared/agents/agent_avatar_catalog.dart';
 import '../../shared/animated_avatar.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/ios_glass_navigation_button.dart';
 import 'agent_avatar_category.dart';
@@ -49,6 +50,7 @@ class AgentAvatarChoices extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = useScrollController();
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,6 +76,7 @@ class AgentAvatarChoices extends HookWidget {
           children: [
             for (final item in AgentAvatarPack.values)
               _Choice(
+                id: item.label,
                 label: item.label,
                 selected: category.pack == item,
                 onTap: disabled ? null : () => onPack(item),
@@ -89,7 +92,8 @@ class AgentAvatarChoices extends HookWidget {
                 ),
               ),
             _Choice(
-              label: 'Emoji',
+              id: 'Emoji',
+              label: l10n.agentsAvatarEmoji,
               selected: category == AgentAvatarCategory.emoji,
               onTap: disabled ? null : onEmoji,
               child: Center(
@@ -97,7 +101,8 @@ class AgentAvatarChoices extends HookWidget {
               ),
             ),
             _Choice(
-              label: 'Image',
+              id: 'Image',
+              label: l10n.agentsAvatarImage,
               selected: category == AgentAvatarCategory.image,
               onTap: disabled ? null : onImage,
               child: const Icon(Icons.image_outlined, size: 28),
@@ -111,12 +116,15 @@ class AgentAvatarChoices extends HookWidget {
 
 class _Choice extends StatelessWidget {
   const _Choice({
+    required this.id,
     required this.label,
     required this.selected,
     required this.onTap,
     required this.child,
   });
 
+  /// Stable, untranslated name for keys.
+  final String id;
   final String label;
   final bool selected;
   final VoidCallback? onTap;
@@ -137,7 +145,7 @@ class _Choice extends StatelessWidget {
           child: Column(
             children: [
               IosGlassNavigationButton(
-                key: ValueKey('agent-avatar-choice-$label'),
+                key: ValueKey('agent-avatar-choice-$id'),
                 icon: IosGlassNavigationIcon.emoji,
                 label: '',
                 semanticLabel: label,
@@ -179,7 +187,7 @@ class _Choice extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.zero,
         child: InkWell(
-          key: ValueKey('agent-avatar-choice-$label'),
+          key: ValueKey('agent-avatar-choice-$id'),
           onTap: onTap == null ? null : activate,
           borderRadius: BorderRadius.circular(Radii.container),
           child: Padding(

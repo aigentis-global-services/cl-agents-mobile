@@ -116,30 +116,34 @@ class _EmptyFilterState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (unreadOnly) {
-      return const _EmptySurface(
+      return _EmptySurface(
         icon: ColmenisIcons.mailOpen,
-        message: 'No unread messages',
-        detail: 'Turn off the unread filter to see read messages.',
+        message: l10n.activityEmptyUnread,
+        detail: l10n.activityEmptyUnreadDetail,
       );
     }
     final (icon, message) = switch (filter) {
-      InboxFilter.dm => (ColmenisIcons.messageSquare, 'No direct messages yet'),
-      InboxFilter.mention => (ColmenisIcons.atSign, 'No mentions yet'),
+      InboxFilter.dm => (ColmenisIcons.messageSquare, l10n.activityEmptyDms),
+      InboxFilter.mention => (ColmenisIcons.atSign, l10n.activityEmptyMentions),
       InboxFilter.thread => (
         ColmenisIcons.messageSquare,
-        'No thread replies yet',
+        l10n.activityEmptyThreads,
       ),
       InboxFilter.needsAction => (
         ColmenisIcons.circleAlert,
-        'Nothing needs your action',
+        l10n.activityEmptyNeedsAction,
       ),
       InboxFilter.activity => (
         ColmenisIcons.activity,
-        'No recent channel activity',
+        l10n.activityEmptyActivity,
       ),
-      InboxFilter.agentActivity => (ColmenisIcons.bot, 'No agent updates'),
-      _ => (ColmenisIcons.bell, 'No activity yet'),
+      InboxFilter.agentActivity => (
+        ColmenisIcons.bot,
+        l10n.activityEmptyAgentUpdates,
+      ),
+      _ => (ColmenisIcons.bell, l10n.activityEmptyDefault),
     };
     return _EmptySurface(icon: icon, message: message);
   }
@@ -152,6 +156,7 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -163,7 +168,7 @@ class _ErrorView extends StatelessWidget {
           ),
           const SizedBox(height: Grid.xxs),
           Text(
-            'Failed to load activity',
+            l10n.activityLoadFailed,
             style: context.textTheme.bodyMedium?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
@@ -172,7 +177,7 @@ class _ErrorView extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => unawaited(onRetry()),
             icon: const Icon(ColmenisIcons.refreshCcw, size: 16),
-            label: const Text('Retry'),
+            label: Text(l10n.commonRetry),
           ),
         ],
       ),

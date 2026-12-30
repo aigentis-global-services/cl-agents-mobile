@@ -29,7 +29,9 @@ class _ReadOnlyNotice extends HookConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showFeedbackSnackBar(
-            SnackBar(content: Text('Couldn’t join $place. Try again.')),
+            SnackBar(
+              content: Text(context.l10n.channelsCouldNotJoinPlace(place)),
+            ),
             kind: ToastKind.error,
           );
         }
@@ -39,17 +41,21 @@ class _ReadOnlyNotice extends HookConsumerWidget {
     }
 
     final message = channel.isArchived
-        ? 'This $place is archived and read-only on mobile.'
+        ? context.l10n.channelsPlaceArchivedReadOnly(place)
         : isOpen && channel.joinsAsGuest
-        ? 'This $place is read-only'
+        ? context.l10n.channelsPlaceReadOnly(place)
         : canJoin && isUnconfirmed.value
-        ? 'Join sent, but not confirmed yet'
+        ? context.l10n.channelsJoinSentUnconfirmed
         : canJoin
-        ? 'Join $place to send messages'
-        : 'You’re previewing this $place';
+        ? context.l10n.channelsJoinPlaceToSend(place)
+        : context.l10n.channelsPreviewingPlace(place);
     final buttonLabel = isJoining.value
-        ? (isUnconfirmed.value ? 'Checking…' : 'Joining…')
-        : (isUnconfirmed.value ? 'Check again' : 'Join');
+        ? (isUnconfirmed.value
+              ? context.l10n.channelsChecking
+              : context.l10n.channelsJoining)
+        : (isUnconfirmed.value
+              ? context.l10n.channelsCheckAgain
+              : context.l10n.channelsJoin);
 
     return Container(
       width: double.infinity,
@@ -225,9 +231,10 @@ class _ForumConnectionSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final semanticsLabel = switch (status) {
-      SessionStatus.connecting => 'Connecting',
-      SessionStatus.reconnecting => 'Reconnecting',
-      SessionStatus.connected || SessionStatus.disconnected => 'Loading',
+      SessionStatus.connecting => context.l10n.channelsConnecting,
+      SessionStatus.reconnecting => context.l10n.channelsReconnecting,
+      SessionStatus.connected ||
+      SessionStatus.disconnected => context.l10n.channelsLoadingLabel,
     };
     return Semantics(
       key: const Key('forum-connection-skeleton'),

@@ -22,6 +22,7 @@ class _EmojiSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = context.colors;
     return Padding(
       padding: padding,
@@ -36,7 +37,7 @@ class _EmojiSearchField extends StatelessWidget {
           textInputAction: TextInputAction.search,
           style: searchInputTextStyle.copyWith(color: colors.onSurface),
           decoration: InputDecoration(
-            hintText: 'Search emoji',
+            hintText: l10n.emojiSearchHint,
             hintStyle: searchInputTextStyle.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -62,7 +63,7 @@ class _EmojiSearchField extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'Clear search',
+                  tooltip: l10n.emojiSearchClear,
                 );
               },
             ),

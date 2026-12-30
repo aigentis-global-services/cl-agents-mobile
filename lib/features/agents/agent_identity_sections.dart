@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/agents/remote_agents.dart';
 import '../../shared/community/community_provider.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/app_list_card.dart';
 import 'agent_instructions.dart';
@@ -21,6 +22,7 @@ class AgentIdentitySections extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     useListenable(controller);
     useListenable(controller.account.subjectChanges);
     final community = ref.watch(activeCommunityProvider).asData?.value;
@@ -40,7 +42,7 @@ class AgentIdentitySections extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppListCard(
-          label: 'Instructions',
+          label: l10n.agentsInstructions,
           horizontalPadding: 0,
           children: [
             Padding(
@@ -53,7 +55,7 @@ class AgentIdentitySections extends HookConsumerWidget {
           ],
         ),
         AppListCard(
-          label: 'Management',
+          label: l10n.agentsManagement,
           horizontalPadding: 0,
           children: [
             Padding(
@@ -62,12 +64,12 @@ class AgentIdentitySections extends HookConsumerWidget {
                 width: double.infinity,
                 child: Text(
                   unknown && !remote && controller.busy
-                      ? 'Checking whether this agent runs on Builderbot…'
+                      ? l10n.agentsManagementChecking
                       : unknown && !remote
-                      ? 'Sign in to Builderlab to see whether this agent runs on Builderbot or your desktop.'
+                      ? l10n.agentsManagementSignIn
                       : remote
-                      ? 'This agent runs on Builderbot. Your desktop doesn’t need to be online for it to work.'
-                      : 'This agent is managed on your desktop. Keep Colmenis open and your desktop online for it to work.',
+                      ? l10n.agentsManagementBuilderbot
+                      : l10n.agentsManagementDesktop,
                   style: context.textTheme.bodyMedium,
                 ),
               ),

@@ -43,10 +43,10 @@ Widget? _useHiddenHistoryPaging({
 
   if (!active) return null;
   if (isLoadingOlder.value || (!capped && !olderFetchPaused.value)) {
-    return const Center(
+    return Center(
       child: ColmenisLoadingIndicator(
         size: 24,
-        semanticLabel: 'Loading older messages',
+        semanticLabel: context.l10n.channelsLoadingOlderMessages,
       ),
     );
   }
@@ -76,7 +76,7 @@ class _LoadEarlierButton extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: TextButton(
       onPressed: onPressed,
-      child: const Text('Load earlier messages'),
+      child: Text(context.l10n.channelsLoadEarlierMessages),
     ),
   );
 }

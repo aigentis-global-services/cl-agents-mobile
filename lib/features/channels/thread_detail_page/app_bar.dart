@@ -26,13 +26,13 @@ FrostedAppBar _threadAppBar(
   return FrostedAppBar(
     alwaysFrosted: true,
     nativeViewSuppressed: messageActionBackdropActive,
-    nativeTitle: 'Thread',
+    nativeTitle: context.l10n.forumThreadTitle,
     nativeSubtitle: channelDisplayName,
     leading: usesNativeIosGlassBackButton
         ? IosGlassNavigationButton(
             key: const ValueKey('thread-ios-glass-back'),
             icon: IosGlassNavigationIcon.back,
-            semanticLabel: 'Back',
+            semanticLabel: context.l10n.channelsBack,
             onPressed: () => Navigator.of(context).maybePop(),
             width: iosGlassChannelHeaderLeadingWidth,
             buttonCenterX: iosGlassChannelHeaderButtonCenterX,

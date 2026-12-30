@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,20 +26,17 @@ Future<void> openOrganizationInvitation(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
-      title: const Text('Open your invitation?'),
-      content: Text(
-        'Your browser opens ${link.page.host} to accept the invitation. '
-        'When you finish, return to Colmenis and check again.',
-      ),
+      title: Text(context.l10n.onboardingInvitationOpenTitle),
+      content: Text(context.l10n.onboardingInvitationOpenBody(link.page.host)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialog, false),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.onboardingInvitationCancel),
         ),
         FilledButton(
           key: const Key('organization-invitation-open'),
           onPressed: () => Navigator.pop(dialog, true),
-          child: const Text('Open'),
+          child: Text(context.l10n.onboardingInvitationOpen),
         ),
       ],
     ),
@@ -51,8 +51,6 @@ Future<void> openOrganizationInvitation(
   }
   if (opened || !context.mounted) return;
   ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-    const SnackBar(
-      content: Text('Couldn’t open the invitation. Check the link and retry.'),
-    ),
+    SnackBar(content: Text(context.l10n.onboardingInvitationOpenFailed)),
   );
 }

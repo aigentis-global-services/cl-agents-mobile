@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -83,13 +85,13 @@ class ForumThreadPage extends HookConsumerWidget {
 
     return FrostedScaffold(
       appBar: FrostedAppBar(
-        title: const Text('Thread'),
+        title: Text(context.l10n.forumThreadTitle),
         actions: [
           if (isOwnPost)
             IconButton(
               onPressed: () =>
                   _showPostActions(context, ref, threadAsync.value!),
-              tooltip: 'Post actions',
+              tooltip: context.l10n.forumPostActions,
               icon: const Icon(ColmenisIcons.ellipsis),
             ),
         ],
@@ -99,17 +101,17 @@ class ForumThreadPage extends HookConsumerWidget {
         skipLoadingOnRefresh: !threadAsync.hasError,
         loading: () => Padding(
           padding: EdgeInsets.only(top: frostedAppBarHeight(context)),
-          child: const Center(
+          child: Center(
             child: ColmenisLoadingIndicator(
               size: 44,
-              semanticLabel: 'Loading thread',
+              semanticLabel: context.l10n.forumLoadingThread,
             ),
           ),
         ),
         error: (e, _) => Padding(
           padding: EdgeInsets.only(top: frostedAppBarHeight(context)),
           child: LoadErrorView(
-            message: 'Failed to load thread',
+            message: context.l10n.forumFailedToLoadThread,
             onRetry: () => ref.invalidate(
               forumThreadProvider((channelId: channelId, eventId: postEventId)),
             ),
@@ -148,7 +150,7 @@ class ForumThreadPage extends HookConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(ColmenisIcons.copy),
-                  title: const Text('Copy text'),
+                  title: Text(sheetContext.l10n.forumCopyText),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     Clipboard.setData(ClipboardData(text: thread.post.content));
@@ -160,7 +162,7 @@ class ForumThreadPage extends HookConsumerWidget {
                     color: sheetContext.colors.error,
                   ),
                   title: Text(
-                    'Delete post',
+                    sheetContext.l10n.forumDeletePost,
                     style: TextStyle(color: sheetContext.colors.error),
                   ),
                   onTap: () {
@@ -180,12 +182,12 @@ class ForumThreadPage extends HookConsumerWidget {
     showColmenisDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete post'),
-        content: const Text('This cannot be undone.'),
+        title: Text(dialogContext.l10n.forumDeletePost),
+        content: Text(dialogContext.l10n.forumCannotBeUndone),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.forumCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -202,7 +204,7 @@ class ForumThreadPage extends HookConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: dialogContext.colors.error,
             ),
-            child: const Text('Delete'),
+            child: Text(dialogContext.l10n.forumDelete),
           ),
         ],
       ),
@@ -280,7 +282,7 @@ class _ThreadContent extends HookConsumerWidget {
                     ),
                     const SizedBox(width: Grid.half),
                     Text(
-                      '${replies.length} ${replies.length == 1 ? 'reply' : 'replies'}',
+                      context.l10n.forumRepliesCount(replies.length),
                       style: context.textTheme.labelMedium?.copyWith(
                         color: context.colors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -295,7 +297,7 @@ class _ThreadContent extends HookConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.all(Grid.sm),
                   child: Text(
-                    'No replies yet. Be the first to respond.',
+                    context.l10n.forumNoRepliesYet,
                     style: context.textTheme.bodyMedium?.copyWith(
                       color: context.colors.onSurfaceVariant,
                     ),
@@ -318,7 +320,7 @@ class _ThreadContent extends HookConsumerWidget {
         if (isMember && !isArchived)
           ComposeBar(
             channelId: channelId,
-            hintText: 'Reply to this post\u2026',
+            hintText: context.l10n.forumReplyHint,
             onSend:
                 (
                   content,
@@ -609,7 +611,7 @@ class _ReplyRow extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(ColmenisIcons.copy),
-                  title: const Text('Copy text'),
+                  title: Text(sheetContext.l10n.forumCopyText),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     Clipboard.setData(ClipboardData(text: reply.content));
@@ -622,7 +624,7 @@ class _ReplyRow extends ConsumerWidget {
                       color: sheetContext.colors.error,
                     ),
                     title: Text(
-                      'Delete reply',
+                      sheetContext.l10n.forumDeleteReply,
                       style: TextStyle(color: sheetContext.colors.error),
                     ),
                     onTap: () {
@@ -642,12 +644,12 @@ class _ReplyRow extends ConsumerWidget {
     showColmenisDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete reply'),
-        content: const Text('This cannot be undone.'),
+        title: Text(dialogContext.l10n.forumDeleteReply),
+        content: Text(dialogContext.l10n.forumCannotBeUndone),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.forumCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -662,7 +664,7 @@ class _ReplyRow extends ConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: dialogContext.colors.error,
             ),
-            child: const Text('Delete'),
+            child: Text(dialogContext.l10n.forumDelete),
           ),
         ],
       ),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../organization_app_entry.dart';
@@ -10,6 +13,7 @@ import '../../shared/widgets/app_list.dart';
 import '../../shared/widgets/app_list_card.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import 'channels_provider.dart' show channelsProvider;
+import '../../shared/l10n/active_l10n.dart';
 
 /// Whether the member belongs to more than one organization, so choosing
 /// between them is meaningful.
@@ -61,7 +65,7 @@ Future<void> showOrganizationSwitcher(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final chosen = await showColmenisModalBottomSheet<OrganizationSummary>(
     context: context,
-    title: 'Switch organization',
+    title: context.l10n.channelsSwitchOrganizationTitle,
     builder: (sheet) => SafeArea(
       child: SingleChildScrollView(
         child: OrganizationChoices(
@@ -76,7 +80,11 @@ Future<void> showOrganizationSwitcher(
   final switched = await switchOrganization(context, ref, chosen);
   if (!switched) {
     messenger?.showSnackBar(
-      SnackBar(content: Text('You have no community in ${chosen.name} yet.')),
+      SnackBar(
+        content: Text(
+          activeL10n.channelsNoCommunityInOrganization(chosen.name),
+        ),
+      ),
     );
   }
 }

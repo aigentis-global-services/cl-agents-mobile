@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
+import '../l10n/l10n.dart';
 
 /// Shared text and inset action pill for temporary and persistent feedback.
 class ToastCapsuleContent extends StatelessWidget {
@@ -8,7 +9,7 @@ class ToastCapsuleContent extends StatelessWidget {
     super.key,
     required this.message,
     required this.foreground,
-    this.actionLabel = 'Retry',
+    this.actionLabel,
     this.destructiveAction = false,
     this.secondaryAction,
     this.onAction,
@@ -20,7 +21,7 @@ class ToastCapsuleContent extends StatelessWidget {
 
   final String message;
   final Color foreground;
-  final String actionLabel;
+  final String? actionLabel;
 
   /// Uses the theme error colors for the primary action.
   final bool destructiveAction;
@@ -31,6 +32,7 @@ class ToastCapsuleContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final actionLabel = this.actionLabel ?? context.l10n.commonRetry;
     final text = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Grid.gutter,

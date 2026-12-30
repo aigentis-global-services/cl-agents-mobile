@@ -33,6 +33,7 @@ class _InboxRow extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     const restingRevealWidth = 132.0;
     const commitThreshold = 0.58;
     final revealAmount = useState(0.0);
@@ -102,6 +103,7 @@ class _InboxRow extends HookConsumerWidget {
       channelName: channelName,
       isDm: isDm,
       senderLabel: senderLabel,
+      l10n: l10n,
     );
 
     final mutedColor = context.colors.onSurfaceVariant;
@@ -147,7 +149,9 @@ class _InboxRow extends HookConsumerWidget {
                       icon: isDone
                           ? ColmenisIcons.mail
                           : ColmenisIcons.mailOpen,
-                      label: isDone ? 'Mark unread' : 'Mark as read',
+                      label: isDone
+                          ? l10n.activityMarkUnread
+                          : l10n.activityMarkRead,
                       onTap: toggleReadState,
                     ),
                   ),
@@ -233,6 +237,7 @@ class _InboxRow extends HookConsumerWidget {
                                           ),
                                           timestamp: _inboxTimestamp(
                                             item.latestActivityAt,
+                                            l10n: l10n,
                                           ),
                                           nameColor: context.colors.onSurface,
                                           metadataColor: mutedColor,
@@ -310,7 +315,7 @@ class _InboxRow extends HookConsumerWidget {
                                   const SizedBox(height: Grid.half),
                                   // Message preview.
                                   MessagePreview(
-                                    content: item.item.displayContent,
+                                    content: item.item.displayContentFor(l10n),
                                     mentionNames: mentionNames,
                                     mentionLabels: contextualLabels,
                                     agentMentionPubkeys: agentMentionPubkeys,
@@ -360,6 +365,7 @@ class _InboxRow extends HookConsumerWidget {
   }
 
   void _showRowActions(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final followRootId = _followRootId;
     final following =
         followRootId != null &&
@@ -387,7 +393,9 @@ class _InboxRow extends HookConsumerWidget {
                     leading: Icon(
                       isDone ? ColmenisIcons.mail : ColmenisIcons.mailOpen,
                     ),
-                    title: Text(isDone ? 'Mark unread' : 'Mark as read'),
+                    title: Text(
+                      isDone ? l10n.activityMarkUnread : l10n.activityMarkRead,
+                    ),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       isDone ? onMarkUnread() : onMarkRead();
@@ -401,7 +409,9 @@ class _InboxRow extends HookConsumerWidget {
                             : ColmenisIcons.bellRing,
                       ),
                       title: Text(
-                        following ? 'Unfollow thread' : 'Follow thread',
+                        following
+                            ? l10n.activityUnfollowThread
+                            : l10n.activityFollowThread,
                       ),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -416,7 +426,7 @@ class _InboxRow extends HookConsumerWidget {
                   if (canRemind)
                     ListTile(
                       leading: const Icon(ColmenisIcons.clock),
-                      title: const Text('Remind me'),
+                      title: Text(l10n.activityRemindMe),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         unawaited(
@@ -426,7 +436,7 @@ class _InboxRow extends HookConsumerWidget {
                     ),
                   ListTile(
                     leading: const Icon(ColmenisIcons.externalLink),
-                    title: const Text('Open conversation'),
+                    title: Text(l10n.activityOpenConversation),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       onTap();
@@ -435,7 +445,7 @@ class _InboxRow extends HookConsumerWidget {
                   if (_canStartSoloChat)
                     ListTile(
                       leading: const Icon(ColmenisIcons.messageCircle),
-                      title: const Text('Start Solo chat'),
+                      title: Text(l10n.activityStartSoloChat),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         final message = item.item;
@@ -479,7 +489,7 @@ class _InboxRow extends HookConsumerWidget {
       debugPrint('[Inbox] loading reminders failed: $error');
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showFeedbackSnackBar(
-        const SnackBar(content: Text('Couldn’t load reminders. Try again.')),
+        SnackBar(content: Text(context.l10n.activityRemindersLoadFailed)),
         kind: ToastKind.error,
       );
       return;
@@ -498,7 +508,9 @@ class _InboxRow extends HookConsumerWidget {
       target: ReminderTarget(
         eventId: item.item.id,
         channelId: channelId,
-        preview: item.item.displayContent.characters
+        preview: item.item
+            .displayContentFor(context.l10n)
+            .characters
             .take(_inboxReminderPreviewLength)
             .toString(),
         authorPubkey: item.item.pubkey,

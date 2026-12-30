@@ -47,7 +47,7 @@ class _CommunityGridAction extends HookWidget {
         key: Key(
           'community-switcher-${isEditing ? 'remove' : 'selection'}-$id',
         ),
-        tooltip: isEditing ? 'Remove $name' : null,
+        tooltip: isEditing ? context.l10n.channelsRemoveNamed(name) : null,
         padding: EdgeInsets.zero,
         onPressed: isEditing ? onRemove : null,
         icon: Opacity(

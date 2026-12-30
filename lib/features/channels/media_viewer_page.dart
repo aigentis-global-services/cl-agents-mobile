@@ -1,4 +1,7 @@
 import 'package:colmenis/shared/widgets/colmenis_toast.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
@@ -507,19 +510,19 @@ class MediaImageViewerPage extends HookConsumerWidget {
                     (ModalRoute.isCurrentOf(context) ?? true),
                 actions: [
                   IosNavigationAction(
-                    label: 'Close image viewer',
+                    label: context.l10n.channelsCloseImageViewer,
                     symbol: 'xmark',
                     onPressed: () => unawaited(dismiss()),
                   ),
                   if (onReply != null)
                     IosNavigationAction(
-                      label: 'Reply in thread',
+                      label: context.l10n.channelsReplyInThread,
                       symbol: 'arrowshape.turn.up.left',
                       onPressed: () => unawaited(replyInThread()),
                     ),
                   if (onMore != null)
                     IosNavigationAction(
-                      label: 'More image actions',
+                      label: context.l10n.channelsMoreImageActions,
                       symbol: 'ellipsis',
                       onPressed: showMoreActions,
                     ),
@@ -604,8 +607,10 @@ class MediaImageViewerPage extends HookConsumerWidget {
                                           fit: BoxFit.contain,
                                           semanticLabel: image.semanticLabel,
                                           errorBuilder: (_, _, _) =>
-                                              const _MediaLoadFailure(
-                                                message: 'Failed to load image',
+                                              _MediaLoadFailure(
+                                                message: context
+                                                    .l10n
+                                                    .channelsFailedToLoadImage,
                                                 icon: ColmenisIcons.imageOff,
                                               ),
                                         ),
@@ -669,10 +674,10 @@ class MediaImageViewerPage extends HookConsumerWidget {
                   child: Theme(
                     data: ThemeData.dark(),
                     child: IosNavigationBar(
-                      title: 'Photo',
+                      title: context.l10n.channelsPhotoTitle,
                       actions: [
                         IosNavigationAction(
-                          label: 'Close image viewer',
+                          label: context.l10n.channelsCloseImageViewer,
                           symbol: 'xmark',
                           onPressed: () => unawaited(dismiss()),
                         ),
@@ -703,7 +708,7 @@ class MediaImageViewerPage extends HookConsumerWidget {
                               key: const ValueKey(
                                 'message-media-image-viewer-close',
                               ),
-                              tooltip: 'Close image viewer',
+                              tooltip: context.l10n.channelsCloseImageViewer,
                               onPressed: () => unawaited(dismiss()),
                             ),
                           ),

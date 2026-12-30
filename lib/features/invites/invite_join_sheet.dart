@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
+
 import '../../shared/identity_transfer/native_community_entry.dart';
+
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
 
@@ -11,13 +16,14 @@ import '../pairing/pairing_page.dart';
 import 'invite_join_provider.dart';
 
 Future<bool?> showInviteJoinSheet(BuildContext context) async {
+  final l10n = context.l10n;
   final container = ProviderScope.containerOf(context);
   final state = container.read(inviteJoinProvider);
   if (defaultTargetPlatform == TargetPlatform.iOS &&
       state.status == InviteJoinStatus.confirming &&
       !state.isStarterSetupRecovery) {
     final joined = await NativeCommunityEntry.show(
-      name: state.host ?? 'Unknown community',
+      name: state.host ?? l10n.invitesUnknownCommunity,
       dark: Theme.of(context).brightness == Brightness.dark,
       primaryArgb: Theme.of(context).colorScheme.primary.toARGB32(),
       onPrimaryArgb: Theme.of(context).colorScheme.onPrimary.toARGB32(),
@@ -32,9 +38,7 @@ Future<bool?> showInviteJoinSheet(BuildContext context) async {
               : {'error': container.read(inviteJoinProvider).errorMessage};
         }
         if (before.requiresFreshInvite) {
-          return {
-            'error': before.errorMessage ?? 'Open a fresh invite to continue.',
-          };
+          return {'error': before.errorMessage ?? l10n.invitesOpenFresh};
         }
         await container.read(inviteJoinProvider.notifier).confirmJoin();
         final result = container.read(inviteJoinProvider);
@@ -47,9 +51,9 @@ Future<bool?> showInviteJoinSheet(BuildContext context) async {
             : {
                 'error':
                     container.read(inviteJoinProvider).errorMessage ??
-                    'Could not join. Try again.',
+                    l10n.invitesJoinFailed,
                 if (result.requiresPolicyAcceptance)
-                  'actionTitle': 'Review requirements',
+                  'actionTitle': l10n.invitesReviewRequirements,
               };
       },
     );
@@ -86,19 +90,20 @@ class InviteJoinSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final state = ref.watch(inviteJoinProvider);
     final isClaiming = state.status == InviteJoinStatus.claiming;
     final isStarterSetupRecovery = state.isStarterSetupRecovery;
-    final host = state.host ?? 'unknown host';
+    final host = state.host ?? l10n.invitesUnknownHost;
     final derivedName = state.communityName;
     final primaryLabel = state.requiresPolicyAcceptance
-        ? 'Review requirements'
+        ? l10n.invitesReviewRequirements
         : switch ((isClaiming, isStarterSetupRecovery, state.status)) {
-            (true, true, _) => 'Finishing setup…',
-            (true, false, _) => 'Joining…',
-            (false, true, InviteJoinStatus.error) => 'Retry setup',
-            (false, true, _) => 'Finish setting up',
-            _ => 'Join',
+            (true, true, _) => l10n.invitesFinishingSetupEllipsis,
+            (true, false, _) => l10n.invitesJoining,
+            (false, true, InviteJoinStatus.error) => l10n.invitesRetrySetup,
+            (false, true, _) => l10n.invitesFinishSettingUp,
+            _ => l10n.invitesJoin,
           };
 
     if (state.status == InviteJoinStatus.success) {
@@ -124,13 +129,13 @@ class InviteJoinSheet extends ConsumerWidget {
             const SizedBox(height: Grid.sm),
             Text(
               isStarterSetupRecovery
-                  ? 'Finish setting up'
-                  : 'Join this Colmenis community?',
+                  ? l10n.invitesFinishSettingUp
+                  : l10n.invitesJoinTitle,
               style: context.textTheme.titleLarge,
             ),
             const SizedBox(height: Grid.xxs),
             Text(
-              'Check the relay host before you join:',
+              l10n.invitesCheckRelayHost,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -156,7 +161,7 @@ class InviteJoinSheet extends ConsumerWidget {
             if (derivedName != null && derivedName != host) ...[
               const SizedBox(height: Grid.xxs),
               Text(
-                'Display name: $derivedName',
+                l10n.invitesDisplayName(derivedName),
                 style: context.textTheme.bodySmall?.copyWith(
                   color: context.colors.onSurfaceVariant,
                 ),
@@ -165,7 +170,7 @@ class InviteJoinSheet extends ConsumerWidget {
             const SizedBox(height: Grid.sm),
             if (isStarterSetupRecovery) ...[
               Text(
-                'Your membership is ready, but starter channels still need to be set up. You can safely retry without claiming the invite again.',
+                l10n.invitesStarterNeeded,
                 style: context.textTheme.bodyMedium?.copyWith(
                   color: context.colors.onSurfaceVariant,
                 ),
@@ -173,7 +178,7 @@ class InviteJoinSheet extends ConsumerWidget {
               const SizedBox(height: Grid.sm),
             ],
             Text(
-              'This phone is the only copy of this identity. If you lose it before pairing or backing up, you’ll lose access as this member.',
+              l10n.invitesOnlyCopy,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -196,7 +201,7 @@ class InviteJoinSheet extends ConsumerWidget {
                     onPressed: isClaiming
                         ? null
                         : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.invitesCancel),
                   ),
                 ),
                 const SizedBox(width: Grid.sm),
@@ -229,8 +234,8 @@ class InviteJoinSheet extends ConsumerWidget {
                             child: ColmenisLoadingIndicator(
                               size: 16,
                               semanticLabel: isStarterSetupRecovery
-                                  ? 'Finishing setup'
-                                  : 'Joining community',
+                                  ? l10n.invitesFinishingSetup
+                                  : l10n.invitesJoiningCommunity,
                             ),
                           )
                         : const Icon(ColmenisIcons.check),
@@ -273,12 +278,12 @@ class _InviteJoinSuccess extends StatelessWidget {
             ),
             const SizedBox(height: Grid.sm),
             Text(
-              'You joined ${communityName ?? host}',
+              context.l10n.invitesJoined(communityName ?? host),
               style: context.textTheme.titleLarge,
             ),
             const SizedBox(height: Grid.xs),
             Text(
-              'This phone is the only copy of this identity. If you lose it before pairing or backing up, you’ll lose access as this member.',
+              context.l10n.invitesOnlyCopy,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
@@ -294,13 +299,15 @@ class _InviteJoinSuccess extends StatelessWidget {
                 );
               },
               icon: const Icon(ColmenisIcons.scanLine),
-              label: const Text('Back it up now'),
+              label: Text(context.l10n.invitesBackItUpNow),
             ),
             const SizedBox(height: Grid.xs),
             TextButton(
               onPressed: () => Navigator.of(context).pop(hasFocusChannel),
               child: Text(
-                hasFocusChannel ? 'Continue to #welcome-everyone' : 'Not now',
+                hasFocusChannel
+                    ? context.l10n.invitesContinueToWelcome
+                    : context.l10n.invitesNotNow,
               ),
             ),
           ],

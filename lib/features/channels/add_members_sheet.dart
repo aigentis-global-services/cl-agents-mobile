@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -51,7 +54,7 @@ Future<bool?> showAddChannelMembersSheet({
   final mediaQuery = MediaQuery.of(context);
   return showColmenisModalBottomSheet<bool>(
     context: context,
-    title: 'Add members',
+    title: context.l10n.channelsAddMembers,
     isScrollControlled: true,
     showDragHandle: true,
     constraints: BoxConstraints(
@@ -267,7 +270,7 @@ class AddChannelMembersSheet extends HookConsumerWidget {
         },
         state: {
           'query': query.value,
-          'emptyQueryHint': 'Type a name to find people or agents.',
+          'emptyQueryHint': context.l10n.channelsTypeNameToFindPeople,
           'loading': searching,
           'loadError': searchFailed,
           'error': submitError.value,
@@ -313,8 +316,8 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                 enableSuggestions: false,
                 enabled: !isSubmitting.value,
                 onChanged: (value) => query.value = value,
-                decoration: const InputDecoration(
-                  hintText: 'Search for people or agents',
+                decoration: InputDecoration(
+                  hintText: context.l10n.channelsSearchPeopleHint,
                   prefixIcon: Icon(ColmenisIcons.search),
                 ),
               ),
@@ -345,14 +348,16 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                 child: availableUsers.isEmpty && !searchFailed
                     ? Center(
                         child: searching
-                            ? const ColmenisLoadingIndicator(
+                            ? ColmenisLoadingIndicator(
                                 size: 44,
-                                semanticLabel: 'Searching people and agents',
+                                semanticLabel: context
+                                    .l10n
+                                    .channelsSearchingPeopleAndAgents,
                               )
                             : Text(
                                 search.isEmpty
-                                    ? 'Type a name to find people or agents.'
-                                    : 'No matching people or agents.',
+                                    ? context.l10n.channelsTypeNameToFindPeople
+                                    : context.l10n.channelsNoMatchingPeople,
                                 textAlign: TextAlign.center,
                               ),
                       )
@@ -367,14 +372,16 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                                 'add-channel-members-search-error',
                               ),
                               title: Text(
-                                'Couldn’t search people or agents.',
+                                context
+                                    .l10n
+                                    .channelsCouldNotSearchPeopleOrAgents,
                                 style: context.textTheme.bodyMedium?.copyWith(
                                   color: context.colors.error,
                                 ),
                               ),
                               trailing: TextButton(
                                 onPressed: retry,
-                                child: const Text('Retry'),
+                                child: Text(context.l10n.channelsRetry),
                               ),
                             );
                           }
@@ -447,10 +454,12 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                       : addSelectedMembers,
                   child: Text(
                     isSubmitting.value
-                        ? 'Adding…'
+                        ? context.l10n.channelsAdding
                         : selectedUsers.value.length == 1
-                        ? 'Add member'
-                        : 'Add ${selectedUsers.value.length} members',
+                        ? context.l10n.channelsAddMember
+                        : context.l10n.channelsAddMembersCount(
+                            selectedUsers.value.length,
+                          ),
                   ),
                 ),
               ),

@@ -70,8 +70,7 @@ class _AddCommunityConnection extends HookWidget {
       if (creatingCommunity) {
         final name = controller.text.trim().toLowerCase();
         if (!HostedCreateCommunity.validName(name)) {
-          error.value =
-              'Use letters, numbers and single hyphens (up to 63 characters).';
+          error.value = context.l10n.pairingCommunityNameRule;
           return;
         }
         error.value = null;
@@ -81,7 +80,7 @@ class _AddCommunityConnection extends HookWidget {
       }
       final link = parseCommunityLinkInput(controller.text.trim());
       if (link == null) {
-        error.value = 'Enter a valid community address or invite link.';
+        error.value = context.l10n.pairingInvalidCommunityLink;
         return;
       }
       focus.unfocus();
@@ -100,18 +99,17 @@ class _AddCommunityConnection extends HookWidget {
         curve: ios ? Curves.easeOutCubic : Curves.easeOutQuad,
         builder: (context, progress, _) => OnboardingStepPage(
           title: creatingCommunity
-              ? 'Create a community'
+              ? context.l10n.pairingCreateCommunityTitle
               : enteringLink
-              ? 'Enter a community link'
-              : 'Add a community',
+              ? context.l10n.pairingEnterCommunityLink
+              : context.l10n.pairingAddCommunity,
           subtitle: creatingCommunity
-              ? 'Choose an address for your community.'
+              ? context.l10n.pairingChooseAddress
               : enteringForm
-              ? 'Paste an invite link or community address.'
+              ? context.l10n.pairingPasteInviteOrAddress
               : onboarding
-              ? accountStatus ??
-                    'Join your people or create a space of your own.'
-              : accountStatus ?? 'Scan a QR code or enter a community link.',
+              ? accountStatus ?? context.l10n.pairingJoinOrCreate
+              : accountStatus ?? context.l10n.pairingScanOrEnterLink,
           onBack: onBack,
           foregroundProgress: scannerProgress,
           keyboardBottomSpacing: Grid.twelve,
@@ -142,8 +140,10 @@ class _AddCommunityConnection extends HookWidget {
                                       : 'community-link-input',
                                 ),
                                 placeholder: creatingCommunity
-                                    ? 'Community address'
-                                    : 'Community link or address',
+                                    ? context.l10n.pairingCommunityAddress
+                                    : context
+                                          .l10n
+                                          .pairingCommunityLinkOrAddress,
                                 focusNode: focus,
                                 enabled: !busy,
                                 onChanged: (_) {
@@ -190,11 +190,11 @@ class _AddCommunityConnection extends HookWidget {
                             enableSuggestions: false,
                             decoration: InputDecoration(
                               labelText: creatingCommunity
-                                  ? 'Community address'
-                                  : 'Community link or address',
+                                  ? context.l10n.pairingCommunityAddress
+                                  : context.l10n.pairingCommunityLinkOrAddress,
                               hintText: creatingCommunity
-                                  ? 'my-community'
-                                  : 'community.example.com',
+                                  ? context.l10n.pairingCommunityNameHint
+                                  : context.l10n.pairingCommunityLinkHint,
                               helperText: creatingCommunity
                                   ? '.${HostedEnvironment.communitySuffix}'
                                   : null,
@@ -233,7 +233,7 @@ class _AddCommunityConnection extends HookWidget {
                       onLongPress: busy || scannerProgress > 0
                           ? null
                           : revealPairing,
-                      child: const Text('Scan a QR code'),
+                      child: Text(context.l10n.pairingScanQr),
                     ),
                   ),
                 ),
@@ -266,11 +266,11 @@ class _AddCommunityConnection extends HookWidget {
                 child: Text(
                   enteringForm
                       ? busy
-                            ? 'Connecting…'
-                            : 'Continue'
+                            ? context.l10n.pairingConnectingEllipsis
+                            : context.l10n.pairingContinue
                       : onboarding
-                      ? 'Enter community link'
-                      : 'Enter a community link',
+                      ? context.l10n.pairingEnterCommunityLinkShort
+                      : context.l10n.pairingEnterCommunityLink,
                   key: ValueKey(enteringForm),
                 ),
               ),
@@ -283,12 +283,12 @@ class _AddCommunityConnection extends HookWidget {
                     foregroundColor: context.colors.onSurface,
                   ),
                   onPressed: busy ? null : onFindCommunities,
-                  child: const Text('Find my communities'),
+                  child: Text(context.l10n.pairingFindMyCommunities),
                 ),
               if (onImportIdentity != null)
                 TextButton(
                   onPressed: busy ? null : onImportIdentity,
-                  child: const Text('Use an existing identity'),
+                  child: Text(context.l10n.pairingUseExistingIdentity),
                 ),
               if (onboarding && onCreateCommunity != null)
                 FilledButton(
@@ -297,13 +297,13 @@ class _AddCommunityConnection extends HookWidget {
                     foregroundColor: context.colors.onSurface,
                   ),
                   onPressed: busy ? null : onCreateCommunity,
-                  child: const Text('Create a community'),
+                  child: Text(context.l10n.pairingCreateCommunity),
                 ),
             ],
             if (pairingVisible.value && !enteringForm)
               TextButton(
                 onPressed: busy ? null : onPairing,
-                child: const Text('Use a pairing code'),
+                child: Text(context.l10n.pairingUsePairingCodeTitle),
               ),
           ],
         ),

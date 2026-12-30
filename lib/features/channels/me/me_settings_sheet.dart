@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/colmenis_titled_sheet_layout.dart';
@@ -69,7 +71,7 @@ class _MeSettingsSheetState extends State<MeSettingsSheet> {
         if (!didPop && _picker != null) _finish();
       },
       child: ColmenisTitledSheetLayout(
-        title: _title ?? 'Chat settings',
+        title: _title ?? context.l10n.channelsChatSettings,
         showDragHandle: true,
         onClose: () {
           if (_picker != null) {

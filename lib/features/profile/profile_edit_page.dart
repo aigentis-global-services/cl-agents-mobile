@@ -1,5 +1,9 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:async';
+
 import 'package:duo_kit/duo_kit.dart';
 
 import 'package:flutter/foundation.dart';
@@ -30,6 +34,7 @@ import 'profile_avatar_editor.dart';
 import 'profile_avatar_draft.dart';
 import 'profile_provider.dart';
 import 'profile_text_editor.dart';
+import '../../shared/l10n/active_l10n.dart';
 
 /// Edits the current user's public profile metadata.
 class ProfileEditPage extends HookConsumerWidget {
@@ -148,7 +153,7 @@ class ProfileEditPage extends HookConsumerWidget {
                 return;
               }
               ScaffoldMessenger.of(context).showFeedbackSnackBar(
-                const SnackBar(content: Text('Couldn’t save changes')),
+                SnackBar(content: Text(context.l10n.profileSaveChangesFailed)),
                 kind: ToastKind.error,
               );
             },
@@ -270,8 +275,7 @@ class ProfileEditPage extends HookConsumerWidget {
           await discardStaleEditor();
           return;
         }
-        avatarSaveError.value =
-            "We couldn't save your profile photo. Try again.";
+        avatarSaveError.value = activeL10n.profilePhotoSaveFailed;
       } finally {
         if (context.mounted) isSavingAvatar.value = false;
       }
@@ -288,7 +292,9 @@ class ProfileEditPage extends HookConsumerWidget {
         ? avatarDraft.value
         : null;
     final avatarHandoff = ref.watch(profileAvatarHandoffProvider);
-    final pageTitle = isEditingAvatar.value ? 'Edit Photo' : 'Profile';
+    final pageTitle = isEditingAvatar.value
+        ? context.l10n.profileEditPhotoTitle
+        : context.l10n.profileTitle;
 
     return PopScope(
       canPop: !isEditingAvatar.value,
@@ -314,14 +320,14 @@ class ProfileEditPage extends HookConsumerWidget {
                     ? IosGlassNavigationButton(
                         key: const ValueKey('avatar-editor-back'),
                         icon: IosGlassNavigationIcon.back,
-                        semanticLabel: 'Back to profile',
+                        semanticLabel: context.l10n.profileBackToProfile,
                         onPressed: isClosingAvatar.value
                             ? null
                             : () => unawaited(closeAvatarEditor()),
                       )
                     : IconButton(
                         key: const ValueKey('avatar-editor-back'),
-                        tooltip: 'Back to profile',
+                        tooltip: context.l10n.profileBackToProfile,
                         onPressed: isClosingAvatar.value
                             ? null
                             : () => unawaited(closeAvatarEditor()),
@@ -333,7 +339,7 @@ class ProfileEditPage extends HookConsumerWidget {
                   if (defaultTargetPlatform == TargetPlatform.iOS)
                     IosGlassNavigationAction(
                       key: const ValueKey('avatar-save'),
-                      label: 'Save',
+                      label: context.l10n.profileSave,
                       width: 72,
                       isBusy: isSavingAvatar.value,
                       onPressed:
@@ -351,7 +357,7 @@ class ProfileEditPage extends HookConsumerWidget {
                       padding: const EdgeInsets.only(right: Grid.xs),
                       child: _ProfileActionPill(
                         key: const ValueKey('avatar-save'),
-                        label: 'Save',
+                        label: context.l10n.profileSave,
                         isBusy: isSavingAvatar.value,
                         onTap:
                             canSaveAvatar &&
@@ -434,8 +440,8 @@ class ProfileEditPage extends HookConsumerWidget {
                         child: Text(
                           avatarSaveError.value ??
                               (profileAsync.hasError
-                                  ? "We couldn't load your profile. Go back and try again."
-                                  : 'Loading your profile…'),
+                                  ? context.l10n.profileLoadFailed
+                                  : context.l10n.profileLoading),
                           textAlign: TextAlign.center,
                           style: context.textTheme.bodyMedium?.copyWith(
                             color:
@@ -468,8 +474,8 @@ class ProfileEditPage extends HookConsumerWidget {
                     children: [
                       AppListRow(
                         key: const ValueKey('profile-display-name-row'),
-                        title: 'Display name',
-                        subtitle: _fieldValue(profile?.displayName),
+                        title: context.l10n.profileDisplayName,
+                        subtitle: _fieldValue(context, profile?.displayName),
                         subtitleMaxLines: 1,
                         trailing: const _EditChevron(),
                         onTap: !profileHydrated
@@ -481,9 +487,9 @@ class ProfileEditPage extends HookConsumerWidget {
                                 );
                                 unawaited(
                                   editField(
-                                    title: 'Display name',
+                                    title: context.l10n.profileDisplayName,
                                     initialValue: profile?.displayName ?? '',
-                                    hintText: 'Display name',
+                                    hintText: context.l10n.profileDisplayName,
                                     onSave: bindProfileSaveToOpeningContext(
                                       container,
                                       container
@@ -496,8 +502,8 @@ class ProfileEditPage extends HookConsumerWidget {
                       ),
                       AppListRow(
                         key: const ValueKey('profile-description-row'),
-                        title: 'Profile description',
-                        subtitle: _fieldValue(profile?.about),
+                        title: context.l10n.profileDescription,
+                        subtitle: _fieldValue(context, profile?.about),
                         subtitleMaxLines: 3,
                         trailing: const _EditChevron(),
                         onTap: !profileHydrated
@@ -509,9 +515,9 @@ class ProfileEditPage extends HookConsumerWidget {
                                 );
                                 unawaited(
                                   editField(
-                                    title: 'Profile description',
+                                    title: context.l10n.profileDescription,
                                     initialValue: profile?.about ?? '',
-                                    hintText: 'Profile description',
+                                    hintText: context.l10n.profileDescription,
                                     multiline: true,
                                     onSave: bindProfileSaveToOpeningContext(
                                       container,
@@ -532,9 +538,9 @@ class ProfileEditPage extends HookConsumerWidget {
   }
 }
 
-String _fieldValue(String? value) {
+String _fieldValue(BuildContext context, String? value) {
   final trimmed = value?.trim() ?? '';
-  return trimmed.isEmpty ? 'Not set' : trimmed;
+  return trimmed.isEmpty ? context.l10n.profileNotSet : trimmed;
 }
 
 class _ProfilePhotoEditor extends ConsumerWidget {
@@ -581,8 +587,8 @@ class _ProfilePhotoEditor extends ConsumerWidget {
         const SizedBox(height: Grid.twelve),
         _ProfileActionPill(
           key: const ValueKey('profile-edit-photo-pill'),
-          semanticLabel: 'Edit profile photo',
-          label: 'Edit Photo',
+          semanticLabel: context.l10n.profileEditPhotoSemantics,
+          label: context.l10n.profileEditPhotoTitle,
           onTap: onEditPhoto,
         ),
       ],
@@ -623,9 +629,9 @@ class _ProfileActionPill extends StatelessWidget {
             vertical: Grid.xxs,
           ),
           child: isBusy
-              ? const ColmenisLoadingIndicator(
+              ? ColmenisLoadingIndicator(
                   size: 18,
-                  semanticLabel: 'Saving profile photo',
+                  semanticLabel: context.l10n.profileSavingPhoto,
                 )
               : Text(
                   label,
@@ -684,7 +690,7 @@ class _ProfileTextEditSheet extends HookWidget {
       } on ProfileCommunityChangedException {
         if (context.mounted) Navigator.of(context).pop();
       } catch (_) {
-        error.value = 'Couldn’t save changes';
+        error.value = activeL10n.profileSaveChangesFailed;
       } finally {
         if (context.mounted) isSaving.value = false;
       }
@@ -730,7 +736,11 @@ class _ProfileTextEditSheet extends HookWidget {
             FilledButton(
               key: const ValueKey('profile-field-save'),
               onPressed: hasChanges && !isSaving.value ? save : null,
-              child: Text(isSaving.value ? 'Saving…' : 'Save'),
+              child: Text(
+                isSaving.value
+                    ? context.l10n.profileSaving
+                    : context.l10n.profileSave,
+              ),
             ),
           ],
         ),

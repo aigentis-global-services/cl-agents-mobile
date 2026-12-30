@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/l10n/l10n.dart';
+
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/skeleton.dart';
 
@@ -24,7 +26,7 @@ class MessageGalleryFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Text(
-      '$count images',
+      context.l10n.channelsImagesCount(count),
       key: ValueKey(
         loading
             ? 'message-skeleton-carousel-count'

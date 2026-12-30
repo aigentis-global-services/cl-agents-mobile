@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'duo_toolbar.dart';
 import 'colmenis_loading_indicator.dart';
 import 'frosted_app_bar.dart';
 import 'frosted_scaffold.dart';
+import '../l10n/l10n.dart';
 
 const _cropOutputSize = 512;
 
@@ -26,6 +28,7 @@ class ProfileAvatarCropPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = useTransformationController();
     final cropScale = useState(1.0);
     final preparedBytes = useState<Uint8List?>(null);
@@ -142,13 +145,13 @@ class ProfileAvatarCropPage extends HookWidget {
         backgroundColor: Colors.black,
         appBar: FrostedAppBar(
           nativeLeading: IosNavigationAction(
-            label: strip == null ? 'Back' : 'Cancel photo positioning',
+            label: strip == null ? l10n.commonBack : l10n.commonCropCancel,
             symbol: strip == null ? 'chevron.backward' : 'xmark',
             onPressed: isCropping.value ? null : () => Navigator.pop(context),
           ),
           nativeActions: [
             IosNavigationAction(
-              label: isCropping.value ? 'Saving…' : 'Done',
+              label: isCropping.value ? l10n.commonSaving : l10n.commonDone,
               onPressed: canCrop ? finishCrop : null,
             ),
           ],
@@ -157,7 +160,7 @@ class ProfileAvatarCropPage extends HookWidget {
           iconColor: Colors.white,
           centerTitle: true,
           title: Text(
-            'Position Photo',
+            l10n.commonCropTitle,
             maxLines: 1,
             style: context.textTheme.titleSmall?.copyWith(
               color: Colors.white,
@@ -173,7 +176,7 @@ class ProfileAvatarCropPage extends HookWidget {
                     widthFactor: 1,
                     alignment: Alignment.centerLeft,
                     child: _CropHeaderButton(
-                      label: 'Back',
+                      label: l10n.commonBack,
                       onPressed: isCropping.value
                           ? null
                           : () => Navigator.pop(context),
@@ -185,7 +188,7 @@ class ProfileAvatarCropPage extends HookWidget {
               padding: const EdgeInsets.only(right: Grid.gutter),
               child: _CropHeaderButton(
                 key: const ValueKey('avatar-crop-use-photo'),
-                label: 'Done',
+                label: l10n.commonDone,
                 loading: isCropping.value,
                 onPressed: canCrop ? finishCrop : null,
               ),
@@ -195,17 +198,17 @@ class ProfileAvatarCropPage extends HookWidget {
         body: Padding(
           padding: EdgeInsets.only(top: frostedAppBarHeight(context)),
           child: loadError.value || dimensionsSnapshot.hasError
-              ? const Center(
+              ? Center(
                   child: Text(
-                    "We couldn't prepare that photo.",
-                    style: TextStyle(color: Colors.white),
+                    l10n.commonCropPrepareFailed,
+                    style: const TextStyle(color: Colors.white),
                   ),
                 )
               : preparedBytes.value == null || dimensions == null
-              ? const Center(
+              ? Center(
                   child: ColmenisLoadingIndicator(
                     color: Colors.white,
-                    semanticLabel: 'Preparing photo',
+                    semanticLabel: l10n.commonCropPreparing,
                   ),
                 )
               : LayoutBuilder(
@@ -300,34 +303,35 @@ class ProfileAvatarCropPage extends HookWidget {
                             children: [
                               ClipRect(
                                 child: Semantics(
-                                  label: 'Photo crop',
-                                  value:
-                                      '${(currentScale * 100).round()}% zoom',
+                                  label: l10n.commonCropSemantics,
+                                  value: l10n.commonCropZoom(
+                                    (currentScale * 100).round(),
+                                  ),
                                   customSemanticsActions: {
-                                    const CustomSemanticsAction(
-                                      label: 'Move left',
+                                    CustomSemanticsAction(
+                                      label: l10n.commonCropMoveLeft,
                                     ): () =>
                                         movePhoto(const Offset(-24, 0)),
-                                    const CustomSemanticsAction(
-                                      label: 'Move right',
+                                    CustomSemanticsAction(
+                                      label: l10n.commonCropMoveRight,
                                     ): () =>
                                         movePhoto(const Offset(24, 0)),
-                                    const CustomSemanticsAction(
-                                      label: 'Move up',
+                                    CustomSemanticsAction(
+                                      label: l10n.commonCropMoveUp,
                                     ): () =>
                                         movePhoto(const Offset(0, -24)),
-                                    const CustomSemanticsAction(
-                                      label: 'Move down',
+                                    CustomSemanticsAction(
+                                      label: l10n.commonCropMoveDown,
                                     ): () =>
                                         movePhoto(const Offset(0, 24)),
                                     if (currentScale < 5)
-                                      const CustomSemanticsAction(
-                                        label: 'Zoom in',
+                                      CustomSemanticsAction(
+                                        label: l10n.commonCropZoomIn,
                                       ): () =>
                                           zoomPhoto(1.1),
                                     if (currentScale > 1)
-                                      const CustomSemanticsAction(
-                                        label: 'Zoom out',
+                                      CustomSemanticsAction(
+                                        label: l10n.commonCropZoomOut,
                                       ): () =>
                                           zoomPhoto(1 / 1.1),
                                   },
@@ -378,10 +382,10 @@ class ProfileAvatarCropPage extends HookWidget {
                             maskBottom + Grid.twelve,
                             canvasHeight - 24,
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Text(
-                              'Move and scale',
-                              style: TextStyle(color: Colors.white70),
+                              l10n.commonCropMoveAndScale,
+                              style: const TextStyle(color: Colors.white70),
                             ),
                           ),
                         ),
@@ -424,10 +428,10 @@ class _CropHeaderButton extends StatelessWidget {
         ),
         onPressed: onPressed,
         child: loading
-            ? const ColmenisLoadingIndicator(
+            ? ColmenisLoadingIndicator(
                 size: 18,
                 color: Colors.white,
-                semanticLabel: 'Saving photo',
+                semanticLabel: context.l10n.commonCropSaving,
               )
             : Text(label, maxLines: 1, softWrap: false),
       ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../hosted/builderlab_account.dart';
 import 'agent_drafts.dart';
+import 'agent_failure.dart';
 import 'remote_agents.dart';
 
 /// What approving a draft produced.
@@ -55,7 +56,9 @@ extension AgentDraftRoutes on RemoteAgentController {
         'changes': form.toChanges(),
       }, expectedSubject: subject);
       final stored = AgentDraft.tryParse(result['draft']);
-      if (stored == null) throw StateError('Invalid draft response.');
+      if (stored == null) {
+        throw AgentFailure((l10n) => l10n.agentDraftsErrorInvalidDraft);
+      }
       _replaceDraft(stored);
       saved = stored;
     });
@@ -87,14 +90,14 @@ extension AgentDraftRoutes on RemoteAgentController {
       if (subject == null) throw AccountFailure.signedOut;
       void check() {
         if (account.account?.subject != subject) {
-          throw StateError('Account changed. Reopen Agents.');
+          throw AgentFailure((l10n) => l10n.agentsErrorAccountChanged);
         }
       }
 
       final community = draft.communityUrl;
       if (draft.isCreate) {
         if (community == null) {
-          throw StateError('This proposal names no community.');
+          throw AgentFailure((l10n) => l10n.agentDraftsErrorNoCommunity);
         }
         // The saved key must be the account's bound identity before anything
         // is created, so an approval never leaves an agent nobody can attest.
@@ -115,7 +118,7 @@ extension AgentDraftRoutes on RemoteAgentController {
       }
       final pubkey = agent is Map ? agent['agent_pubkey'] : null;
       if (pubkey is! String || !RegExp(r'^[0-9a-f]{64}$').hasMatch(pubkey)) {
-        throw StateError('Invalid approval response. Accept again.');
+        throw AgentFailure((l10n) => l10n.agentDraftsErrorInvalidApproval);
       }
       final status = agent is Map ? agent['status'] : null;
       if (status is! String || status.toLowerCase() != 'active') {

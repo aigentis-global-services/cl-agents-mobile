@@ -77,7 +77,7 @@ Future<void> _deliverShare(
   if (text.isEmpty && files.isEmpty) {
     // Nothing survived, so the draft stays as it was.
     if (context.mounted && filesFailed) {
-      uploadError.value = 'Couldn’t add some of what you shared.';
+      uploadError.value = context.l10n.channelsCouldNotAddShared;
     }
     return;
   }
@@ -124,7 +124,7 @@ Future<void> _deliverShare(
     return;
   }
   // After queueing, which clears any earlier upload error.
-  if (filesFailed) uploadError.value = 'Couldn’t add some of what you shared.';
+  if (filesFailed) uploadError.value = context.l10n.channelsCouldNotAddShared;
 }
 
 /// Asks whether a share replaces the draft already in this conversation.
@@ -133,19 +133,16 @@ Future<bool> _confirmReplaceDraft(BuildContext context) async =>
     await showColmenisDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog.adaptive(
-        title: const Text('Add to your draft?'),
-        content: const Text(
-          'This conversation already has a draft. Add what you shared to it, '
-          'or replace it.',
-        ),
+        title: Text(dialogContext.l10n.channelsAddToDraftTitle),
+        content: Text(dialogContext.l10n.channelsAddToDraftBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Replace'),
+            child: Text(dialogContext.l10n.channelsReplace),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Add'),
+            child: Text(dialogContext.l10n.channelsAdd),
           ),
         ],
       ),

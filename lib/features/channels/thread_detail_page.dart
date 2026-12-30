@@ -1,5 +1,8 @@
 import 'message_author_visibility.dart';
+import '../../shared/l10n/l10n.dart';
+
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+
 import 'message_swipe_reply.dart';
 import '../../shared/widgets/ios_scroll_to_top.dart';
 import 'message_footer_layout.dart';
@@ -1106,7 +1109,7 @@ class ThreadDetailPage extends HookConsumerWidget {
                         focusNode: composerFocusNode,
                         onFocusRestorerChanged: (restoreFocus) =>
                             restoreComposerFocus.value = restoreFocus,
-                        hintText: 'Reply in thread\u2026',
+                        hintText: context.l10n.channelsReplyInThreadHint,
                         threadHeadId: threadHead.id,
                         rootId: effectiveRootId,
                         prefillScopeMessages: channel?.isDm ?? true

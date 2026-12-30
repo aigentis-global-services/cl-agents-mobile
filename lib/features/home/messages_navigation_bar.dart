@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -46,8 +48,11 @@ class MessagesNavigationBar extends HookWidget {
               onMenuVisibilityChanged: (visible) => menuOpen.value = visible,
               actions: creationActions,
               dividerBefore: const {2},
-              sectionTitles: const {0: 'Solo', 2: 'Team'},
-              accessibilityLabel: 'New',
+              sectionTitles: {
+                0: context.l10n.homeFilterSolo,
+                2: context.l10n.homeFilterTeam,
+              },
+              accessibilityLabel: context.l10n.homeCreateNew,
               width: 56,
               height: 168 + Grid.xs * 2,
               plain: false,
@@ -103,10 +108,13 @@ class MessagesNavigationBar extends HookWidget {
               onMenuVisibilityChanged: (visible) => menuOpen.value = visible,
               actions: creationActions,
               dividerBefore: const {2},
-              sectionTitles: const {0: 'Solo', 2: 'Team'},
-              label: 'New',
+              sectionTitles: {
+                0: context.l10n.homeFilterSolo,
+                2: context.l10n.homeFilterTeam,
+              },
+              label: context.l10n.homeCreateNew,
               showIconWithLabel: true,
-              accessibilityLabel: 'New',
+              accessibilityLabel: context.l10n.homeCreateNew,
               width: 256,
               height: 56,
               plain: false,
@@ -159,7 +167,10 @@ class MessagesNavigationBar extends HookWidget {
             expansionBoundsContext: controlsContext,
             actions: creationActions,
             dividerBefore: const {2},
-            sectionTitles: const {0: 'Solo', 2: 'Team'},
+            sectionTitles: {
+              0: context.l10n.homeFilterSolo,
+              2: context.l10n.homeFilterTeam,
+            },
           ),
           const SizedBox(width: Grid.xs),
           agent,
@@ -171,7 +182,7 @@ class MessagesNavigationBar extends HookWidget {
   Widget _search(BuildContext context) => SizedBox.square(
     dimension: 56,
     child: IconButton(
-      tooltip: 'Search',
+      tooltip: context.l10n.homeSearch,
       onPressed: () {
         unawaited(HapticFeedback.lightImpact());
         onSearch();

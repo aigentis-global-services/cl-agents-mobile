@@ -260,7 +260,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
 
     Future<void> openMembers() => showColmenisModalBottomSheet<void>(
       context: context,
-      title: 'Members',
+      title: context.l10n.channelsMembersTitle,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => MembersSheet(
@@ -315,10 +315,8 @@ class ChannelDetailsPage extends HookConsumerWidget {
       } on ChannelJoinUnconfirmed {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showFeedbackSnackBar(
-            const SnackBar(
-              content: Text(
-                'Join sent, but not confirmed yet. Try again to check.',
-              ),
+            SnackBar(
+              content: Text(context.l10n.channelsJoinUnconfirmedTryAgain),
             ),
             kind: ToastKind.generic,
           );
@@ -326,7 +324,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showFeedbackSnackBar(
-            const SnackBar(content: Text('Couldn’t join channel. Try again.')),
+            SnackBar(content: Text(context.l10n.channelsCouldNotJoinChannel)),
             kind: ToastKind.error,
           );
         }
@@ -357,18 +355,22 @@ class ChannelDetailsPage extends HookConsumerWidget {
           SheetActionSection(
             children: [
               action(
-                isStarred ? 'Unstar' : 'Star',
+                isStarred
+                    ? context.l10n.channelsUnstar
+                    : context.l10n.channelsStar,
                 ColmenisIcons.star,
                 toggleStar,
               ),
               action(
-                isMuted ? 'Unmute' : 'Mute',
+                isMuted
+                    ? context.l10n.channelsUnmute
+                    : context.l10n.channelsMute,
                 isMuted ? ColmenisIcons.bell : ColmenisIcons.bellOff,
                 toggleMute,
               ),
               if (!resolvedChannel.isDm)
                 action(
-                  'Edit',
+                  context.l10n.channelsEdit,
                   ColmenisIcons.pencil,
                   canEdit ? openManageChannel : null,
                 ),
@@ -378,12 +380,20 @@ class ChannelDetailsPage extends HookConsumerWidget {
             SheetActionSection(
               children: [
                 if (canAddMembers)
-                  action('Add members', ColmenisIcons.plus, openAddMembers),
+                  action(
+                    context.l10n.channelsAddMembers,
+                    ColmenisIcons.plus,
+                    openAddMembers,
+                  ),
                 if (membersAsync.isLoading && members.isEmpty)
-                  action('Loading members…', ColmenisIcons.loaderCircle, null)
+                  action(
+                    context.l10n.channelsMembersLoadingRow,
+                    ColmenisIcons.loaderCircle,
+                    null,
+                  )
                 else if (membersAsync.hasError && members.isEmpty)
                   action(
-                    'Members unavailable',
+                    context.l10n.channelsMembersUnavailable,
                     ColmenisIcons.triangleAlert,
                     null,
                   )
@@ -402,16 +412,25 @@ class ChannelDetailsPage extends HookConsumerWidget {
                       isArchived: isArchived(member),
                     ),
                   if (memberCount > _channelMemberPreviewLimit)
-                    action('See all', ColmenisIcons.users, openMembers),
+                    action(
+                      context.l10n.channelsSeeAll,
+                      ColmenisIcons.users,
+                      openMembers,
+                    ),
                 ],
               ],
             ),
           SheetActionSection(
             children: [
-              if (showFiles) action('Files', ColmenisIcons.folder, openFiles),
+              if (showFiles)
+                action(
+                  context.l10n.channelsFiles,
+                  ColmenisIcons.folder,
+                  openFiles,
+                ),
               if (!personalChat)
                 action(
-                  'Move to section…',
+                  context.l10n.channelsMoveToSection,
                   ColmenisIcons.folderInput,
                   () => _showMoveSectionSheet(
                     context,
@@ -421,21 +440,21 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   ),
                 ),
               action(
-                'Copy channel name',
+                context.l10n.channelsCopyChannelName,
                 ColmenisIcons.copy,
                 () => copyToClipboard(
                   context,
                   resolvedChannel.name,
-                  message: 'Channel name copied',
+                  message: context.l10n.channelsChannelNameCopied,
                 ),
               ),
               action(
-                'Copy channel ID',
+                context.l10n.channelsCopyChannelId,
                 ColmenisIcons.hash,
                 () => copyToClipboard(
                   context,
                   resolvedChannel.id,
-                  message: 'Channel ID copied',
+                  message: context.l10n.channelsChannelIdCopied,
                 ),
               ),
             ],
@@ -444,20 +463,24 @@ class ChannelDetailsPage extends HookConsumerWidget {
             children: [
               if (canJoin)
                 action(
-                  isJoining.value ? 'Joining channel…' : 'Join channel',
+                  isJoining.value
+                      ? context.l10n.channelsJoiningChannel
+                      : context.l10n.channelsJoinChannel,
                   ColmenisIcons.logIn,
                   isJoining.value ? null : joinChannel,
                 ),
               if (resolvedChannel.isMember && !resolvedChannel.isArchived)
                 action(
-                  'Leave channel',
+                  context.l10n.channelsLeaveChannel,
                   ColmenisIcons.logOut,
                   () => _confirmAndRun(
                     context,
                     ref,
-                    title: 'Leave #${resolvedChannel.name}?',
-                    body: 'You’ll stop receiving messages from this channel.',
-                    confirmLabel: 'Leave',
+                    title: context.l10n.channelsLeaveChannelTitle(
+                      resolvedChannel.name,
+                    ),
+                    body: context.l10n.channelsLeaveChannelBody,
+                    confirmLabel: context.l10n.channelsLeave,
                     action: () => ref
                         .read(channelActionsProvider)
                         .leaveChannel(resolvedChannel.id),
@@ -466,27 +489,29 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 ),
               if (lifecycleCapabilitiesLoading)
                 action(
-                  'Loading channel actions…',
+                  context.l10n.channelsLoadingChannelActions,
                   ColmenisIcons.loaderCircle,
                   null,
                 )
               else if (lifecycleCapabilitiesUnavailable)
                 action(
-                  'Channel actions unavailable',
+                  context.l10n.channelsChannelActionsUnavailable,
                   ColmenisIcons.triangleAlert,
                   null,
                 )
               else ...[
                 if (canArchive)
                   action(
-                    'Archive channel',
+                    context.l10n.channelsArchiveChannel,
                     ColmenisIcons.archive,
                     () => _confirmAndRun(
                       context,
                       ref,
-                      title: 'Archive #${resolvedChannel.name}?',
-                      body: 'The channel will become read-only.',
-                      confirmLabel: 'Archive',
+                      title: context.l10n.channelsArchiveChannelTitle(
+                        resolvedChannel.name,
+                      ),
+                      body: context.l10n.channelsArchiveChannelBody,
+                      confirmLabel: context.l10n.channelsArchive,
                       action: () => ref
                           .read(channelActionsProvider)
                           .archiveChannel(resolvedChannel.id),
@@ -494,14 +519,16 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   ),
                 if (canUnarchive)
                   action(
-                    'Unarchive channel',
+                    context.l10n.channelsUnarchiveChannel,
                     ColmenisIcons.archiveRestore,
                     () => _confirmAndRun(
                       context,
                       ref,
-                      title: 'Unarchive #${resolvedChannel.name}?',
-                      body: 'The channel will become active again.',
-                      confirmLabel: 'Unarchive',
+                      title: context.l10n.channelsUnarchiveChannelTitle(
+                        resolvedChannel.name,
+                      ),
+                      body: context.l10n.channelsUnarchiveChannelBody,
+                      confirmLabel: context.l10n.channelsUnarchive,
                       action: () => ref
                           .read(channelActionsProvider)
                           .unarchiveChannel(resolvedChannel.id),
@@ -509,15 +536,16 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   ),
                 if (canDelete)
                   action(
-                    'Delete channel',
+                    context.l10n.channelsDeleteChannel,
                     ColmenisIcons.trash2,
                     () => _confirmAndRun(
                       context,
                       ref,
-                      title: 'Delete #${resolvedChannel.name}?',
-                      body:
-                          'This permanently deletes the channel and cannot be undone.',
-                      confirmLabel: 'Delete',
+                      title: context.l10n.channelsDeleteChannelTitle(
+                        resolvedChannel.name,
+                      ),
+                      body: context.l10n.channelsDeleteChannelBody,
+                      confirmLabel: context.l10n.channelsDelete,
                       action: () => ref
                           .read(channelActionsProvider)
                           .deleteChannel(resolvedChannel.id),
@@ -590,7 +618,9 @@ class ChannelDetailsPage extends HookConsumerWidget {
                           ? context.colors.primary
                           : context.colors.onSurface,
                     ),
-                    label: isStarred ? 'Unstar' : 'Star',
+                    label: isStarred
+                        ? context.l10n.channelsUnstar
+                        : context.l10n.channelsStar,
                     onTap: toggleStar,
                   ),
                 ),
@@ -600,7 +630,9 @@ class ChannelDetailsPage extends HookConsumerWidget {
                     key: const ValueKey('channel-details-mute-action'),
                     icon: isMuted ? ColmenisIcons.bell : ColmenisIcons.bellOff,
                     iconColor: isMuted ? context.colors.primary : null,
-                    label: isMuted ? 'Unmute' : 'Mute',
+                    label: isMuted
+                        ? context.l10n.channelsUnmute
+                        : context.l10n.channelsMute,
                     onTap: toggleMute,
                   ),
                 ),
@@ -610,7 +642,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                     child: ColmenisActionTile(
                       key: const ValueKey('channel-details-edit-action'),
                       icon: ColmenisIcons.pencil,
-                      label: 'Edit',
+                      label: context.l10n.channelsEdit,
                       isEnabled: canEdit,
                       onTap: openManageChannel,
                     ),
@@ -643,7 +675,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
                     ),
                   ),
                   title: Text(
-                    'Add members',
+                    context.l10n.channelsAddMembers,
                     style: context.textTheme.bodyLarge,
                   ),
                   trailing: const _ChannelDetailsChevron(),
@@ -651,18 +683,18 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   verticalPadding: Grid.xxs,
                 ),
               if (membersAsync.isLoading && members.isEmpty)
-                const AppListRow(
+                AppListRow(
                   icon: ColmenisIcons.loaderCircle,
-                  title: 'Loading members…',
+                  title: context.l10n.channelsMembersLoadingRow,
                   trailing: ColmenisLoadingIndicator(
                     size: 20,
-                    semanticLabel: 'Loading members',
+                    semanticLabel: context.l10n.channelsMembersLoading,
                   ),
                 )
               else if (membersAsync.hasError && members.isEmpty)
-                const AppListRow(
+                AppListRow(
                   icon: ColmenisIcons.triangleAlert,
-                  title: 'Members unavailable',
+                  title: context.l10n.channelsMembersUnavailable,
                 )
               else ...[
                 for (final member in previewMembers)
@@ -682,7 +714,10 @@ class ChannelDetailsPage extends HookConsumerWidget {
                   AppListRowRaw(
                     key: const ValueKey('channel-details-members-row'),
                     leading: const SizedBox.square(dimension: 40),
-                    title: Text('See all', style: context.textTheme.bodyLarge),
+                    title: Text(
+                      context.l10n.channelsSeeAll,
+                      style: context.textTheme.bodyLarge,
+                    ),
                     trailing: const _ChannelDetailsChevron(),
                     onTap: openMembers,
                     verticalPadding: Grid.xxs,
@@ -698,14 +733,14 @@ class ChannelDetailsPage extends HookConsumerWidget {
               AppListRow(
                 key: const ValueKey('channel-details-files-row'),
                 icon: ColmenisIcons.folder,
-                title: 'Files',
+                title: context.l10n.channelsFiles,
                 trailing: const _ChannelDetailsChevron(),
                 onTap: openFiles,
               ),
             if (!personalChat)
               AppListRow(
                 icon: ColmenisIcons.folderInput,
-                title: 'Move to section…',
+                title: context.l10n.channelsMoveToSection,
                 trailing: const _ChannelDetailsChevron(),
                 onTap: () async {
                   await _showMoveSectionSheet(
@@ -718,23 +753,23 @@ class ChannelDetailsPage extends HookConsumerWidget {
               ),
             AppListRow(
               icon: ColmenisIcons.copy,
-              title: 'Copy channel name',
+              title: context.l10n.channelsCopyChannelName,
               onTap: () {
                 copyToClipboard(
                   context,
                   resolvedChannel.name,
-                  message: 'Channel name copied',
+                  message: context.l10n.channelsChannelNameCopied,
                 );
               },
             ),
             AppListRow(
               icon: ColmenisIcons.hash,
-              title: 'Copy channel ID',
+              title: context.l10n.channelsCopyChannelId,
               onTap: () {
                 copyToClipboard(
                   context,
                   resolvedChannel.id,
-                  message: 'Channel ID copied',
+                  message: context.l10n.channelsChannelIdCopied,
                 );
               },
             ),
@@ -754,50 +789,57 @@ class ChannelDetailsPage extends HookConsumerWidget {
               if (canJoin)
                 AppListRow(
                   icon: ColmenisIcons.logIn,
-                  title: isJoining.value ? 'Joining channel…' : 'Join channel',
+                  title: isJoining.value
+                      ? context.l10n.channelsJoiningChannel
+                      : context.l10n.channelsJoinChannel,
                   onTap: isJoining.value ? null : joinChannel,
                 ),
               if (resolvedChannel.isMember && !resolvedChannel.isArchived)
                 AppListRow(
                   icon: ColmenisIcons.logOut,
-                  title: 'Leave channel',
+                  title: context.l10n.channelsLeaveChannel,
                   titleColor: context.colors.error,
                   onTap: () => _confirmAndRun(
                     context,
                     ref,
-                    title: 'Leave #${resolvedChannel.name}?',
-                    body: 'You’ll stop receiving messages from this channel.',
-                    confirmLabel: 'Leave',
+                    title: context.l10n.channelsLeaveChannelTitle(
+                      resolvedChannel.name,
+                    ),
+                    body: context.l10n.channelsLeaveChannelBody,
+                    confirmLabel: context.l10n.channelsLeave,
                     action: () => ref
                         .read(channelActionsProvider)
                         .leaveChannel(resolvedChannel.id),
                   ),
                 ),
               if (lifecycleCapabilitiesLoading)
-                const AppListRow(
+                AppListRow(
                   icon: ColmenisIcons.loaderCircle,
-                  title: 'Loading channel actions…',
+                  title: context.l10n.channelsLoadingChannelActions,
                   trailing: ColmenisLoadingIndicator(
                     size: 20,
-                    semanticLabel: 'Loading channel actions',
+                    semanticLabel:
+                        context.l10n.channelsLoadingChannelActionsSemantic,
                   ),
                 )
               else if (lifecycleCapabilitiesUnavailable)
-                const AppListRow(
+                AppListRow(
                   icon: ColmenisIcons.triangleAlert,
-                  title: 'Channel actions unavailable',
+                  title: context.l10n.channelsChannelActionsUnavailable,
                 )
               else ...[
                 if (canArchive)
                   AppListRow(
                     icon: ColmenisIcons.archive,
-                    title: 'Archive channel',
+                    title: context.l10n.channelsArchiveChannel,
                     onTap: () => _confirmAndRun(
                       context,
                       ref,
-                      title: 'Archive #${resolvedChannel.name}?',
-                      body: 'The channel will become read-only.',
-                      confirmLabel: 'Archive',
+                      title: context.l10n.channelsArchiveChannelTitle(
+                        resolvedChannel.name,
+                      ),
+                      body: context.l10n.channelsArchiveChannelBody,
+                      confirmLabel: context.l10n.channelsArchive,
                       action: () => ref
                           .read(channelActionsProvider)
                           .archiveChannel(resolvedChannel.id),
@@ -806,13 +848,15 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 if (canUnarchive)
                   AppListRow(
                     icon: ColmenisIcons.archiveRestore,
-                    title: 'Unarchive channel',
+                    title: context.l10n.channelsUnarchiveChannel,
                     onTap: () => _confirmAndRun(
                       context,
                       ref,
-                      title: 'Unarchive #${resolvedChannel.name}?',
-                      body: 'The channel will become active again.',
-                      confirmLabel: 'Unarchive',
+                      title: context.l10n.channelsUnarchiveChannelTitle(
+                        resolvedChannel.name,
+                      ),
+                      body: context.l10n.channelsUnarchiveChannelBody,
+                      confirmLabel: context.l10n.channelsUnarchive,
                       action: () => ref
                           .read(channelActionsProvider)
                           .unarchiveChannel(resolvedChannel.id),
@@ -821,15 +865,16 @@ class ChannelDetailsPage extends HookConsumerWidget {
                 if (canDelete)
                   AppListRow(
                     icon: ColmenisIcons.trash2,
-                    title: 'Delete channel',
+                    title: context.l10n.channelsDeleteChannel,
                     titleColor: context.colors.error,
                     onTap: () => _confirmAndRun(
                       context,
                       ref,
-                      title: 'Delete #${resolvedChannel.name}?',
-                      body:
-                          'This permanently deletes the channel and cannot be undone.',
-                      confirmLabel: 'Delete',
+                      title: context.l10n.channelsDeleteChannelTitle(
+                        resolvedChannel.name,
+                      ),
+                      body: context.l10n.channelsDeleteChannelBody,
+                      confirmLabel: context.l10n.channelsDelete,
                       action: () => ref
                           .read(channelActionsProvider)
                           .deleteChannel(resolvedChannel.id),
@@ -851,7 +896,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
             ? IosGlassNavigationButton(
                 key: const ValueKey('channel-details-ios-glass-back'),
                 icon: IosGlassNavigationIcon.back,
-                semanticLabel: 'Back',
+                semanticLabel: context.l10n.channelsBack,
                 onPressed: () => Navigator.of(context).maybePop(),
                 width: iosGlassChannelHeaderLeadingWidth,
                 buttonCenterX: iosGlassChannelHeaderButtonCenterX,
@@ -993,8 +1038,9 @@ class _ChannelMemberPreviewRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isSelf = member.pubkey.toLowerCase() == currentPubkey?.toLowerCase();
     final hasName = displayName?.trim().isNotEmpty == true;
+    final l10n = context.l10n;
     final name = isSelf
-        ? 'You'
+        ? l10n.channelsYou
         : hasName
         ? displayName!.trim()
         : member.labelFor(currentPubkey);
@@ -1006,8 +1052,10 @@ class _ChannelMemberPreviewRow extends StatelessWidget {
         ? name[0].toUpperCase()
         : (member.pubkey.isNotEmpty ? member.pubkey[0].toUpperCase() : '?');
     final roleLabel = isArchived
-        ? 'Archived \u00b7 ${_channelMemberRoleLabel(member.role)}'
-        : _channelMemberRoleLabel(member.role);
+        ? l10n.channelsArchivedWithRole(
+            channelMemberRoleLabel(l10n, member.role),
+          )
+        : channelMemberRoleLabel(l10n, member.role);
     final titleStyle = context.textTheme.bodyLarge;
     final roleStyle = context.textTheme.bodySmall?.copyWith(
       color: context.colors.onSurfaceVariant,
@@ -1037,12 +1085,6 @@ class _ChannelMemberPreviewRow extends StatelessWidget {
       verticalPadding: Grid.xxs,
     );
   }
-}
-
-String _channelMemberRoleLabel(String role) {
-  if (role == 'bot') return 'Agent';
-  if (role.isEmpty) return 'Member';
-  return '${role[0].toUpperCase()}${role.substring(1)}';
 }
 
 IconData _channelDetailsIcon(Channel channel) {

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
+
 import '../../shared/hosted/hosted_join_policy.dart';
 import '../../shared/theme/grid.dart';
 import '../../shared/widgets/onboarding_step_page.dart';
@@ -21,10 +25,7 @@ class HostedJoinPolicyView extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final ageConfirmed = useState(false);
-    final documents = [
-      if (policy.terms != null) 'terms',
-      if (policy.privacy != null) 'privacy policy',
-    ];
+    final l10n = context.l10n;
     final children = <Widget>[
       if (policy.terms != null)
         ExpansionTile(
@@ -32,7 +33,7 @@ class HostedJoinPolicyView extends HookWidget {
           expandedCrossAxisAlignment: fullScreen
               ? CrossAxisAlignment.stretch
               : null,
-          title: const Text('Terms of service'),
+          title: Text(l10n.onboardingPolicyTermsTitle),
           children: [
             Padding(
               padding: fullScreen
@@ -48,7 +49,7 @@ class HostedJoinPolicyView extends HookWidget {
           expandedCrossAxisAlignment: fullScreen
               ? CrossAxisAlignment.stretch
               : null,
-          title: const Text('Privacy policy'),
+          title: Text(l10n.onboardingPolicyPrivacyTitle),
           children: [
             Padding(
               padding: fullScreen
@@ -63,20 +64,24 @@ class HostedJoinPolicyView extends HookWidget {
           contentPadding: fullScreen ? EdgeInsets.zero : null,
           value: ageConfirmed.value,
           onChanged: (value) => ageConfirmed.value = value ?? false,
-          title: const Text('I am 18 or older'),
+          title: Text(l10n.onboardingPolicyAgeConfirm),
         ),
       const SizedBox(height: Grid.sm),
       FilledButton(
         onPressed: !policy.ageRequired || ageConfirmed.value ? onAccept : null,
-        child: const Text('Accept and join'),
+        child: Text(l10n.onboardingPolicyAccept),
       ),
     ];
     if (fullScreen) {
       return OnboardingStepPage(
-        title: 'Join your community',
-        subtitle: documents.isEmpty
-            ? null
-            : 'Review this community’s ${documents.join(' and ')} before joining.',
+        title: l10n.onboardingPolicyJoinTitle,
+        subtitle: policy.terms != null && policy.privacy != null
+            ? l10n.onboardingPolicyReviewBoth
+            : policy.terms != null
+            ? l10n.onboardingPolicyReviewTerms
+            : policy.privacy != null
+            ? l10n.onboardingPolicyReviewPrivacy
+            : null,
         onBack: onBack ?? () {},
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -13,8 +13,8 @@ bool _rejectsNonVoiceAttachment(
     return false;
   }
   uploadError.value = voiceNote.recorder != null || voiceNote.isPreparing
-      ? 'Finish or discard the voice note before attaching a file.'
-      : 'A voice note must be the only attachment.';
+      ? activeL10n.channelsVoiceFinishFirst
+      : activeL10n.channelsVoiceOnlyAttachment;
   return true;
 }
 
@@ -114,7 +114,10 @@ class _AttachmentMenuLayout {
 
   factory _AttachmentMenuLayout.from(BuildContext context) {
     final textPainter = TextPainter(
-      text: TextSpan(text: 'Camera', style: context.textTheme.titleMedium),
+      text: TextSpan(
+        text: context.l10n.channelsAttachCamera,
+        style: context.textTheme.titleMedium,
+      ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -500,10 +503,12 @@ class _AttachmentTrigger extends StatelessWidget {
         child: IconButton(
           tooltip: switch (surface) {
             _AttachmentSurface.closed =>
-              formattingOpen ? 'Close formatting' : 'Add attachment',
-            _AttachmentSurface.menu => 'Close attachments',
-            _AttachmentSurface.camera ||
-            _AttachmentSurface.photos => 'Back to attachment options',
+              formattingOpen
+                  ? context.l10n.channelsCloseFormatting
+                  : context.l10n.channelsAddAttachment,
+            _AttachmentSurface.menu => context.l10n.channelsCloseAttachments,
+            _AttachmentSurface.camera || _AttachmentSurface.photos =>
+              context.l10n.channelsBackToAttachmentOptions,
           },
           onPressed: () => _runComposerAction(() => onTap(context)),
           padding: EdgeInsets.zero,
@@ -564,11 +569,12 @@ class _AttachmentMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, VoidCallback)>[
-      (ColmenisIcons.camera, 'Camera', onCamera),
-      (ColmenisIcons.images, 'Photos', onPhotos),
-      if (!_hasCombinedMediaPicker) (ColmenisIcons.video, 'Video', onVideo),
-      (ColmenisIcons.mic, 'Voice note', onVoiceNote),
-      (ColmenisIcons.file, 'Files', onFiles),
+      (ColmenisIcons.camera, context.l10n.channelsAttachCamera, onCamera),
+      (ColmenisIcons.images, context.l10n.channelsAttachPhotos, onPhotos),
+      if (!_hasCombinedMediaPicker)
+        (ColmenisIcons.video, context.l10n.channelsAttachVideo, onVideo),
+      (ColmenisIcons.mic, context.l10n.channelsAttachVoiceNote, onVoiceNote),
+      (ColmenisIcons.file, context.l10n.channelsAttachFiles, onFiles),
     ];
     return SizedBox(
       key: const ValueKey('attachment-menu'),
@@ -743,7 +749,7 @@ class _AttachmentStrip extends StatelessWidget {
                                   const SizedBox(height: Grid.quarter),
                                   Text(
                                     attachment.file.name.isEmpty
-                                        ? 'File'
+                                        ? context.l10n.channelsFileFallbackName
                                         : attachment.file.name,
                                     maxLines: 2,
                                     textAlign: TextAlign.center,
@@ -768,7 +774,7 @@ class _AttachmentStrip extends StatelessWidget {
                       child: IconButton(
                         onPressed: () =>
                             _runComposerAction(() => onRemove(attachment.id)),
-                        tooltip: 'Remove attachment',
+                        tooltip: context.l10n.channelsRemoveAttachment,
                         visualDensity: VisualDensity.compact,
                         style: IconButton.styleFrom(
                           backgroundColor: context.colors.surface.withValues(

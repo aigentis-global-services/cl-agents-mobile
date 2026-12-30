@@ -16,11 +16,11 @@ class _HuddleHistoryPage extends HookConsumerWidget {
       StickyDateHeaderState.hidden,
     );
     return FrostedScaffold(
-      appBar: const FrostedAppBar(title: Text('Huddle')),
+      appBar: FrostedAppBar(title: Text(context.l10n.channelsHuddleTitle)),
       body: messages.when(
         loading: () => const Center(child: ColmenisLoadingIndicator()),
         error: (_, _) => LoadErrorView(
-          message: 'Couldn’t load this Huddle conversation.',
+          message: context.l10n.channelsHuddleCouldNotLoad,
           onRetry: () => ref.invalidate(provider),
         ),
         data: (events) {
@@ -29,7 +29,7 @@ class _HuddleHistoryPage extends HookConsumerWidget {
             currentPubkey: currentPubkey,
           ).where((message) => !message.isSystem).toList();
           if (timeline.isEmpty) {
-            return const Center(child: Text('No messages in this Huddle.'));
+            return Center(child: Text(context.l10n.channelsHuddleNoMessages));
           }
           return _MessageList(
             dateScrollActivity: dateScrollActivity,

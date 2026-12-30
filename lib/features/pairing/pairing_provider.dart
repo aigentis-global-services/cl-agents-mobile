@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/active_l10n.dart';
+
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -19,7 +22,9 @@ import '../../shared/relay/relay.dart';
 import '../../shared/security/sensitive_action_authorizer.dart';
 import 'pairing_crypto.dart';
 import 'pairing_socket.dart';
+
 import 'package:colmenis/shared/crypto/event_signing.dart';
+
 import '../../shared/deeplink/deep_link_scheme.dart';
 
 part 'pairing_provider_helpers.dart';
@@ -198,8 +203,7 @@ class PairingNotifier extends Notifier<PairingState> {
       _userConfirmedSas = false;
       state = state.copyWith(
         userConfirmedSas: false,
-        errorMessage:
-            'The active community changed. Start identity export again.',
+        errorMessage: activeL10n.pairingErrorCommunityChanged,
       );
       return;
     }
@@ -274,33 +278,24 @@ class PairingNotifier extends Notifier<PairingState> {
     }
   }
 
-  static String _biometricProtectionError(
-    DeviceAuthResult result,
-  ) => switch (result) {
-    DeviceAuthResult.cancelled =>
-      'Biometric setup was cancelled. Nothing was transferred.',
-    DeviceAuthResult.unavailable =>
-      'Biometrics are unavailable. Enroll Face ID or biometrics and try again, or turn this option off.',
-    DeviceAuthResult.lockedOut =>
-      'Biometrics are locked. Unlock them in system settings and try again.',
-    DeviceAuthResult.failed =>
-      'Biometric confirmation failed. Nothing was transferred.',
-    DeviceAuthResult.success => '',
-  };
+  static String _biometricProtectionError(DeviceAuthResult result) =>
+      switch (result) {
+        DeviceAuthResult.cancelled => activeL10n.pairingErrorBiometricCancelled,
+        DeviceAuthResult.unavailable =>
+          activeL10n.pairingErrorBiometricUnavailable,
+        DeviceAuthResult.lockedOut => activeL10n.pairingErrorBiometricLocked,
+        DeviceAuthResult.failed => activeL10n.pairingErrorBiometricFailed,
+        DeviceAuthResult.success => '',
+      };
 
-  static String _authorizationError(
-    DeviceAuthResult result,
-  ) => switch (result) {
-    DeviceAuthResult.cancelled =>
-      'Identity confirmation was cancelled. Nothing was transferred.',
-    DeviceAuthResult.unavailable =>
-      'Device authentication is unavailable. Configure a device passcode or biometrics and try again.',
-    DeviceAuthResult.lockedOut =>
-      'Device authentication is locked. Unlock it in system settings and try again.',
-    DeviceAuthResult.failed =>
-      'Identity confirmation failed. Nothing was transferred.',
-    DeviceAuthResult.success => '',
-  };
+  static String _authorizationError(DeviceAuthResult result) =>
+      switch (result) {
+        DeviceAuthResult.cancelled => activeL10n.pairingErrorAuthCancelled,
+        DeviceAuthResult.unavailable => activeL10n.pairingErrorAuthUnavailable,
+        DeviceAuthResult.lockedOut => activeL10n.pairingErrorAuthLocked,
+        DeviceAuthResult.failed => activeL10n.pairingErrorAuthFailed,
+        DeviceAuthResult.success => '',
+      };
 
   /// Deny the SAS code. Send abort and terminate.
   void denySas() {
@@ -308,7 +303,7 @@ class PairingNotifier extends Notifier<PairingState> {
     _cleanup();
     state = PairingState(
       status: PairingStatus.error,
-      errorMessage: 'SAS code mismatch — pairing cancelled for security.',
+      errorMessage: activeL10n.pairingErrorSasMismatch,
     );
   }
 
@@ -445,9 +440,9 @@ class PairingNotifier extends Notifier<PairingState> {
         if (state.status != PairingStatus.success &&
             state.status != PairingStatus.error) {
           _cleanup();
-          state = const PairingState(
+          state = PairingState(
             status: PairingStatus.error,
-            errorMessage: 'Pairing session timed out.',
+            errorMessage: activeL10n.pairingErrorTimedOut,
           );
         }
       });
@@ -456,7 +451,7 @@ class PairingNotifier extends Notifier<PairingState> {
       _cleanup();
       state = PairingState(
         status: PairingStatus.error,
-        errorMessage: 'Invalid pairing code: ${e.message}',
+        errorMessage: activeL10n.pairingErrorInvalidCode(e.message),
       );
     } catch (e) {
       if (generation != _pairingGeneration) return;
@@ -483,10 +478,9 @@ class PairingNotifier extends Notifier<PairingState> {
         state.status != PairingStatus.success &&
         state.status != PairingStatus.error) {
       _cleanup();
-      state = const PairingState(
+      state = PairingState(
         status: PairingStatus.error,
-        errorMessage:
-            'Pairing couldn’t continue. Scan a new desktop QR code and try again.',
+        errorMessage: activeL10n.pairingErrorCouldntContinue,
       );
       return;
     }
@@ -556,10 +550,9 @@ class PairingNotifier extends Notifier<PairingState> {
             _codeResult!.complete(false);
             if (msg['remaining_attempts'] == 0) {
               _cleanup();
-              state = const PairingState(
+              state = PairingState(
                 status: PairingStatus.error,
-                errorMessage:
-                    'Too many incorrect codes. Scan a new desktop QR code and try again.',
+                errorMessage: activeL10n.pairingErrorTooManyCodes,
               );
             }
           }
@@ -602,10 +595,9 @@ class PairingNotifier extends Notifier<PairingState> {
       // NIP-AB §Step 3: target MUST send abort with reason "sas_mismatch".
       _sendAbort('sas_mismatch');
       _cleanup();
-      state = const PairingState(
+      state = PairingState(
         status: PairingStatus.error,
-        errorMessage:
-            'Security verification failed — possible attack. Pairing aborted.',
+        errorMessage: activeL10n.pairingErrorSecurityFailed,
       );
       return;
     }
@@ -637,10 +629,9 @@ class PairingNotifier extends Notifier<PairingState> {
     if (!_exportIdentityIsCurrent()) {
       _sendAbort('identity_changed');
       _cleanup();
-      state = const PairingState(
+      state = PairingState(
         status: PairingStatus.error,
-        errorMessage:
-            'The active community changed. Start identity export again.',
+        errorMessage: activeL10n.pairingErrorCommunityChanged,
       );
       return;
     }
@@ -677,9 +668,9 @@ class PairingNotifier extends Notifier<PairingState> {
     final payload = msg['payload'] as String?;
     if (payload == null) {
       _cleanup();
-      state = const PairingState(
+      state = PairingState(
         status: PairingStatus.error,
-        errorMessage: 'Received empty payload from source.',
+        errorMessage: activeL10n.pairingErrorEmptyPayload,
       );
       return;
     }
@@ -702,9 +693,9 @@ class PairingNotifier extends Notifier<PairingState> {
     }
     if (msg['success'] != true) {
       _cleanup();
-      state = const PairingState(
+      state = PairingState(
         status: PairingStatus.error,
-        errorMessage: 'Desktop could not store the identity.',
+        errorMessage: activeL10n.pairingErrorDesktopStore,
       );
       return;
     }
@@ -717,7 +708,7 @@ class PairingNotifier extends Notifier<PairingState> {
     _cleanup();
     state = PairingState(
       status: PairingStatus.error,
-      errorMessage: 'Source device aborted pairing: $reason',
+      errorMessage: activeL10n.pairingErrorSourceAborted(reason),
     );
   }
 
@@ -790,8 +781,8 @@ class PairingNotifier extends Notifier<PairingState> {
       state = PairingState(
         status: PairingStatus.error,
         errorMessage: e == AccountIdentityFailure.mismatch
-            ? 'This device uses a different identity. Your saved identity has been kept.'
-            : 'Could not import the identity. Try pairing again.',
+            ? activeL10n.pairingErrorDifferentIdentity
+            : activeL10n.pairingErrorImportFailed,
       );
     }
   }
@@ -862,7 +853,7 @@ class PairingNotifier extends Notifier<PairingState> {
     _cleanup();
     state = PairingState(
       status: PairingStatus.error,
-      errorMessage: 'Lost connection to pairing relay.',
+      errorMessage: activeL10n.pairingErrorLostConnection,
     );
   }
 
@@ -906,23 +897,19 @@ class PairingNotifier extends Notifier<PairingState> {
       if (generation != _pairingGeneration) return;
       state = PairingState(
         status: PairingStatus.error,
-        errorMessage: 'Invalid pairing code: ${e.message}',
+        errorMessage: activeL10n.pairingErrorInvalidCode(e.message),
       );
     } on RelayException catch (e) {
       if (generation != _pairingGeneration) return;
       state = PairingState(
         status: PairingStatus.error,
-        errorMessage:
-            'Could not connect to relay (${e.statusCode}). '
-            'Check that the pairing code is valid.',
+        errorMessage: activeL10n.pairingErrorRelayStatus(e.statusCode),
       );
     } catch (e) {
       if (generation != _pairingGeneration) return;
       state = PairingState(
         status: PairingStatus.error,
-        errorMessage:
-            'Connection failed. Make sure your device can reach the '
-            'relay server.',
+        errorMessage: activeL10n.pairingErrorConnectRelayFailed,
       );
     }
   }

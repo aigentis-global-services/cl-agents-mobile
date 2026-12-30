@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../shared/l10n/l10n.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -42,8 +45,10 @@ useMeWorkspace(
               .firstOrNull?['name']
           as String?;
   final label = current == null
-      ? 'Choose workspace'
-      : 'Workspace: ${name ?? "Unavailable workspace"}';
+      ? context.l10n.channelsMeChooseWorkspace
+      : context.l10n.channelsMeWorkspaceNamed(
+          name ?? context.l10n.channelsMeUnavailableWorkspace,
+        );
   Future<void> choose(String picked) async {
     if (sync == null || busy.value) return;
     if (picked == '+reload') {
@@ -88,7 +93,9 @@ useMeWorkspace(
       (groups != null || groupState?.hasError == true);
   return (
     busy: busy.value,
-    name: current == null ? 'No Workspace' : name ?? 'Unavailable workspace',
+    name: current == null
+        ? context.l10n.channelsMeNoWorkspace
+        : name ?? context.l10n.channelsMeUnavailableWorkspace,
     openPicker: !available
         ? null
         : ({MeSettingsPresenter? present}) async {
@@ -100,7 +107,7 @@ useMeWorkspace(
                     verticalPadding: Grid.twelve,
                     children: [
                       AppListRow(
-                        title: 'No Workspace',
+                        title: context.l10n.channelsMeNoWorkspace,
                         trailing: current == null
                             ? const Icon(ColmenisIcons.check)
                             : null,
@@ -117,7 +124,7 @@ useMeWorkspace(
                         ),
                       if (groupState?.hasError == true)
                         AppListRow(
-                          title: 'Reload workspaces',
+                          title: context.l10n.channelsMeReloadWorkspaces,
                           onTap: () => onSelected('+reload'),
                         ),
                     ],
@@ -126,10 +133,10 @@ useMeWorkspace(
               ),
             );
             final picked = present != null
-                ? await present('Workspace', content)
+                ? await present(context.l10n.channelsMeWorkspace, content)
                 : await showColmenisModalBottomSheet<String>(
                     context: context,
-                    title: 'Workspace',
+                    title: context.l10n.channelsMeWorkspace,
                     showDragHandle: true,
                     builder: (sheetContext) =>
                         content((value) => Navigator.pop(sheetContext, value)),
@@ -146,7 +153,7 @@ useMeWorkspace(
         CheckedPopupMenuItem(
           value: '',
           checked: current == null,
-          child: const Text('No Workspace'),
+          child: Text(context.l10n.channelsMeNoWorkspace),
         ),
         for (final group in groups?.groups ?? <Map<String, dynamic>>[])
           CheckedPopupMenuItem(
@@ -155,9 +162,9 @@ useMeWorkspace(
             child: Text(group['name'] as String),
           ),
         if (groupState?.hasError == true)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: '+reload',
-            child: Text('Reload workspaces'),
+            child: Text(context.l10n.channelsMeReloadWorkspaces),
           ),
       ],
     ),
@@ -169,7 +176,7 @@ useMeWorkspace(
           ? const []
           : [
               IosNavigationAction(
-                label: 'No Workspace',
+                label: context.l10n.channelsMeNoWorkspace,
                 selected: current == null,
                 onPressed: () => choose(''),
               ),
@@ -181,7 +188,7 @@ useMeWorkspace(
                 ),
               if (groupState?.hasError == true)
                 IosNavigationAction(
-                  label: 'Reload workspaces',
+                  label: context.l10n.channelsMeReloadWorkspaces,
                   onPressed: () => choose('+reload'),
                 ),
             ],

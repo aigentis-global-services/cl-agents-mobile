@@ -50,12 +50,12 @@ class _CommunityMenuSheet extends StatelessWidget {
             if (appearancePageBuilder != null ||
                 (canInvite && invitePageBuilder != null))
               AppListCard(
-                label: 'Community settings',
+                label: context.l10n.channelsCommunitySettings,
                 children: [
                   if (canInvite && invitePageBuilder != null)
                     AppListRow(
                       icon: ColmenisIcons.userPlus,
-                      title: 'Invite',
+                      title: context.l10n.channelsInvite,
                       trailing: const Icon(
                         ColmenisIcons.chevronRight,
                         size: 18,
@@ -65,7 +65,7 @@ class _CommunityMenuSheet extends StatelessWidget {
                   if (appearancePageBuilder != null)
                     AppListRow(
                       icon: ColmenisIcons.sunMoon,
-                      title: 'Appearance',
+                      title: context.l10n.channelsAppearance,
                       trailing: const Icon(
                         ColmenisIcons.chevronRight,
                         size: 18,
@@ -80,14 +80,14 @@ class _CommunityMenuSheet extends StatelessWidget {
                   AppListRow(
                     key: const Key('community-menu-switch-organization'),
                     icon: ColmenisIcons.users,
-                    title: 'Switch Organization',
+                    title: context.l10n.channelsSwitchOrganization,
                     trailing: const Icon(ColmenisIcons.chevronRight, size: 18),
                     onTap: openOrganizationSwitcher,
                   ),
                 AppListRow(
                   key: const Key('community-menu-switch'),
                   icon: ColmenisIcons.arrowLeftRight,
-                  title: 'Switch Community',
+                  title: context.l10n.channelsSwitchCommunity,
                   trailing: const Icon(ColmenisIcons.chevronRight, size: 18),
                   onTap: openSwitcher,
                 ),
@@ -123,13 +123,17 @@ Future<void> _confirmRemoveCommunity(
         );
     final confirmed = await showDestructiveConfirmation(
       context: context,
-      title: 'Remove community?',
+      title: context.l10n.channelsRemoveCommunityTitle,
       message: subject == null
-          ? 'Are you sure you want to remove “${community.pickerName}”? You can pair with it again later.'
+          ? context.l10n.channelsRemoveCommunityBody(community.pickerName)
           : retainsDestination
-          ? 'Remove this identity for “${community.pickerName}” from this device? Another saved identity still uses this community, so it stays in your account list.'
-          : 'Remove “${community.pickerName}” from this device and request removal from your Builder Lab community list? Account removal syncs when connected.',
-      confirmLabel: 'Remove',
+          ? context.l10n.channelsRemoveCommunityIdentityBody(
+              community.pickerName,
+            )
+          : context.l10n.channelsRemoveCommunityAccountBody(
+              community.pickerName,
+            ),
+      confirmLabel: context.l10n.channelsRemove,
     );
     if (!confirmed ||
         !context.mounted ||
@@ -148,7 +152,7 @@ Future<void> _confirmRemoveCommunity(
     }
   } catch (e) {
     messenger.showFeedbackSnackBar(
-      SnackBar(content: Text('Failed to remove community: $e')),
+      SnackBar(content: Text(activeL10n.channelsFailedToRemoveCommunity('$e'))),
       kind: ToastKind.error,
     );
   }
@@ -167,10 +171,9 @@ Future<void> _confirmRemoveAccountCommunity(
     if (!context.mounted || subject == null) return;
     final confirmed = await showDestructiveConfirmation(
       context: context,
-      title: 'Remove community?',
-      message:
-          'Remove “${community.name}” from your Builder Lab community list? Removal syncs when connected.',
-      confirmLabel: 'Remove',
+      title: context.l10n.channelsRemoveCommunityTitle,
+      message: context.l10n.channelsRemoveAccountCommunityBody(community.name),
+      confirmLabel: context.l10n.channelsRemove,
     );
     if (!confirmed ||
         !context.mounted ||
@@ -182,9 +185,7 @@ Future<void> _confirmRemoveAccountCommunity(
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showFeedbackSnackBar(
-        const SnackBar(
-          content: Text('Could not save this removal. Please try again.'),
-        ),
+        SnackBar(content: Text(context.l10n.channelsCouldNotSaveRemoval)),
         kind: ToastKind.error,
       );
     }
@@ -214,7 +215,7 @@ class _CommunityIndicator extends ConsumerWidget {
       behavior: HitTestBehavior.opaque,
       child: Semantics(
         button: true,
-        label: 'Community settings',
+        label: context.l10n.channelsCommunitySettings,
         child: Opacity(
           opacity: hidden ? 0 : 1,
           child: ClipRRect(

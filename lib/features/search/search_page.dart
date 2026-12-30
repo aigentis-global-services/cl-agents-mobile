@@ -14,8 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/shared/theme/colmenis_icons.dart';
+
 import '../../shared/identity_archives/identity_archives.dart';
 import '../../shared/identity_names/identity_names_provider.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/mentions/agent_identity_provider.dart';
 import '../../shared/mentions/mention_tags.dart';
 import '../../shared/theme/theme.dart';
@@ -87,6 +89,7 @@ class SearchPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final searchState = ref.watch(searchProvider);
     final currentPubkey = ref
         .watch(profileProvider)
@@ -161,7 +164,7 @@ class SearchPage extends HookConsumerWidget {
           (ModalRoute.isCurrentOf(context) ?? true),
       actions: [
         IosNavigationAction(
-          label: 'Close search',
+          label: l10n.searchClose,
           symbol: 'xmark',
           onPressed: closeSearch,
         ),
@@ -203,7 +206,7 @@ class SearchPage extends HookConsumerWidget {
                                 IosGlassNavigationButton(
                                   key: const Key('search-close'),
                                   icon: IosGlassNavigationIcon.close,
-                                  semanticLabel: 'Close search',
+                                  semanticLabel: l10n.searchClose,
                                   onPressed: closeSearch,
                                   controlSize: 48,
                                   foregroundColor: searchPrimaryColor,
@@ -213,7 +216,7 @@ class SearchPage extends HookConsumerWidget {
                                   key: const Key('search-close'),
                                   dimension: 48,
                                   child: IconButton(
-                                    tooltip: 'Close search',
+                                    tooltip: l10n.searchClose,
                                     onPressed: closeSearch,
                                     style: IconButton.styleFrom(
                                       backgroundColor: searchSurfaceColor,
@@ -242,7 +245,7 @@ class SearchPage extends HookConsumerWidget {
                                   child: ColmenisSearchField(
                                     controller: textController,
                                     focusNode: focusNode,
-                                    hintText: 'Search',
+                                    hintText: l10n.searchHint,
                                     iconColor: searchPrimaryColor,
                                     inputColor: searchPrimaryColor,
                                     placeholderColor: searchPlaceholderColor,
@@ -286,7 +289,10 @@ class SearchPage extends HookConsumerWidget {
                           onSelected: (filter) => activeFilter.value = filter,
                           items: [
                             for (final filter in _SearchFilter.values)
-                              FilterChipItem(id: filter, label: filter.label),
+                              FilterChipItem(
+                                id: filter,
+                                label: filter.labelFor(l10n),
+                              ),
                           ],
                         ),
                       ),
@@ -331,6 +337,7 @@ class _SearchBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     if (state.query.isEmpty) {
       final recentSearches = ref.watch(recentSearchesProvider);
       if (recentSearches.isNotEmpty) {
@@ -359,7 +366,7 @@ class _SearchBody extends ConsumerWidget {
               ),
               const SizedBox(height: Grid.gutter),
               Text(
-                'Search messages, channels, and people',
+                l10n.searchEmptyPrompt,
                 textAlign: TextAlign.center,
                 style: context.textTheme.bodyMedium?.copyWith(
                   color: context.colors.onSurfaceVariant,
@@ -415,7 +422,7 @@ class _SearchBody extends ConsumerWidget {
         ),
         child: Center(
           child: Text(
-            "No results for '${state.query}'",
+            l10n.searchNoResults(state.query),
             style: context.textTheme.bodyMedium?.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
@@ -457,13 +464,13 @@ class _SearchBody extends ConsumerWidget {
                   onResultSelected: recordResultSelection,
                 ),
               if (state.isLoading)
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.all(Grid.sm),
+                    padding: const EdgeInsets.all(Grid.sm),
                     child: Center(
                       child: ColmenisLoadingIndicator(
                         size: 36,
-                        semanticLabel: 'Loading more search results',
+                        semanticLabel: l10n.searchLoadingMore,
                       ),
                     ),
                   ),
@@ -484,6 +491,7 @@ class _ChannelSearchFailed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       key: const Key('search-channels-failed'),
       padding: const EdgeInsets.symmetric(
@@ -496,14 +504,14 @@ class _ChannelSearchFailed extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              "Open channel search couldn't finish.",
+              l10n.searchChannelsFailed,
               textAlign: TextAlign.center,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry channels')),
+          TextButton(onPressed: onRetry, child: Text(l10n.searchChannelsRetry)),
         ],
       ),
     );
@@ -523,6 +531,7 @@ class _RecentSearches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListView(
       key: const Key('recent-searches-list'),
       padding: EdgeInsets.only(
@@ -543,7 +552,7 @@ class _RecentSearches extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Recent searches',
+                  l10n.searchRecent,
                   key: const Key('recent-searches-heading'),
                   style: activityContextTextStyle.copyWith(
                     color: context.colors.onSurfaceVariant,
@@ -554,7 +563,7 @@ class _RecentSearches extends StatelessWidget {
                 key: const Key('clear-recent-searches'),
                 onPressed: onClear,
                 child: Text(
-                  'Clear',
+                  l10n.searchRecentClear,
                   style: activityContextTextStyle.copyWith(
                     color: context.colors.primary,
                   ),
@@ -614,10 +623,16 @@ class _ChannelsSection extends ConsumerWidget {
   });
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return SliverList.builder(
       itemCount: channels.length + 1,
       itemBuilder: (context, index) {
-        if (index == 0) return const _SectionLabel(label: 'Channels');
+        if (index == 0) {
+          return _SectionLabel(
+            id: 'channels',
+            label: l10n.searchSectionChannels,
+          );
+        }
         final channel = channels[index - 1];
         return ListTile(
           key: ValueKey('search-channel-row-${channel.id}'),
@@ -634,7 +649,7 @@ class _ChannelsSection extends ConsumerWidget {
           ),
           subtitle: channel.isMember
               ? Text(
-                  '${channel.memberCount} member${channel.memberCount == 1 ? '' : 's'}',
+                  l10n.searchMemberCount(channel.memberCount),
                   style: contentListBodyTextStyle.copyWith(
                     color: context.colors.onSurfaceVariant,
                   ),
@@ -651,7 +666,7 @@ class _ChannelsSection extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(Radii.sm),
                   ),
                   child: Text(
-                    'Open',
+                    l10n.searchChannelOpen,
                     style: context.textTheme.labelSmall?.copyWith(
                       color: context.colors.primary,
                       fontWeight: FontWeight.w600,
@@ -677,6 +692,7 @@ class _PeopleSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     // The shown results are the comparison context.
     final names = watchIdentityNames(
       ref,
@@ -690,7 +706,9 @@ class _PeopleSection extends ConsumerWidget {
     return SliverList.builder(
       itemCount: users.length + 1,
       itemBuilder: (context, index) {
-        if (index == 0) return const _SectionLabel(label: 'People');
+        if (index == 0) {
+          return _SectionLabel(id: 'people', label: l10n.searchSectionPeople);
+        }
         final user = users[index - 1];
         return ListTile(
           key: ValueKey('search-person-row-${user.pubkey}'),
@@ -747,6 +765,7 @@ class _MessagesSection extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final profiles = ref.watch(userCacheProvider);
     final channels = ref.watch(channelsProvider).value ?? [];
 
@@ -764,7 +783,12 @@ class _MessagesSection extends HookConsumerWidget {
     return SliverList.builder(
       itemCount: hits.length + 1,
       itemBuilder: (context, index) {
-        if (index == 0) return const _SectionLabel(label: 'Messages');
+        if (index == 0) {
+          return _SectionLabel(
+            id: 'messages',
+            label: l10n.searchSectionMessages,
+          );
+        }
         final hit = hits[index - 1];
         return _MessageTile(
           hit: hit,
@@ -780,11 +804,11 @@ class _MessagesSection extends HookConsumerWidget {
 }
 
 extension on _SearchFilter {
-  String get label => switch (this) {
-    _SearchFilter.all => 'All',
-    _SearchFilter.messages => 'Messages',
-    _SearchFilter.channels => 'Channels',
-    _SearchFilter.people => 'People',
+  String labelFor(AppLocalizations l10n) => switch (this) {
+    _SearchFilter.all => l10n.searchFilterAll,
+    _SearchFilter.messages => l10n.searchSectionMessages,
+    _SearchFilter.channels => l10n.searchSectionChannels,
+    _SearchFilter.people => l10n.searchSectionPeople,
   };
 }
 
@@ -800,7 +824,7 @@ Future<void> _openSearchChannel(BuildContext context, Channel channel) async {
   } catch (_) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showFeedbackSnackBar(
-      const SnackBar(content: Text('Couldn’t open conversation')),
+      SnackBar(content: Text(context.l10n.searchOpenFailed)),
       kind: ToastKind.error,
     );
   }

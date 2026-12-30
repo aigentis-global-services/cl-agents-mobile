@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../shared/emoji/emoji_avatar.dart';
+import '../../shared/l10n/l10n.dart';
 import '../../shared/theme/theme.dart';
 import '../../shared/widgets/navigation_button_surface.dart';
 import 'agent_avatar_geometry.dart';
@@ -31,6 +32,7 @@ class AgentEmojiStage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final showHint = useState(true);
     final scroll = useScrollController();
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -59,8 +61,8 @@ class AgentEmojiStage extends HookWidget {
             child: AgentCategoryMotion(
               child: Center(
                 child: Semantics(
-                  label: 'Choose emoji',
-                  hint: 'Tap to change emoji',
+                  label: l10n.agentsEmojiChoose,
+                  hint: l10n.agentsEmojiTapToChange,
                   button: true,
                   child: GestureDetector(
                     key: const ValueKey('agent-choose-emoji'),
@@ -117,7 +119,7 @@ class AgentEmojiStage extends HookWidget {
                                             vertical: Grid.xxs,
                                           ),
                                           child: Text(
-                                            'Tap to change emoji',
+                                            l10n.agentsEmojiTapToChange,
                                             style: context.textTheme.labelMedium
                                                 ?.copyWith(
                                                   color: context
@@ -169,7 +171,7 @@ class AgentEmojiStage extends HookWidget {
                       final selected = color.toARGB32() == selectedColor;
                       return Center(
                         child: Semantics(
-                          label: 'Avatar color ${index + 1}',
+                          label: l10n.commonAvatarColor(index + 1),
                           button: true,
                           selected: selected,
                           child: InkResponse(

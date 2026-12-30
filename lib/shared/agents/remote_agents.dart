@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import '../animated_avatar.dart';
 import '../community/community.dart';
 import 'agent_drafts.dart';
+import 'agent_failure.dart';
 import 'first_agent_bestie.dart';
 import '../me/default_agent.dart';
 import '../me/me_sync.dart';
@@ -109,7 +110,7 @@ final remoteAgentControllerProvider = Provider<RemoteAgentController>((ref) {
       final sync = ref.read(meSyncProvider);
       if (sync.pubkey != community.pubkey ||
           ref.read(activeCommunityProvider).asData?.value?.id != community.id) {
-        throw StateError('The community changed. Resume agent setup there.');
+        throw AgentFailure((l10n) => l10n.agentsErrorCommunityChangedResume);
       }
       await makeFirstAgentBestie(sync, pubkey);
       ref.invalidate(defaultAgentProvider);
@@ -323,30 +324,33 @@ class RemoteAgentController extends ChangeNotifier {
       return true;
     } catch (error) {
       // Account failures never carry credentials or response bodies.
+      final l10n = activeAppLocalizations();
       failure =
-          agentDraftFailure(error, account) ??
+          agentDraftFailure(error, account, l10n: l10n) ??
           switch (error) {
-            AccountFailure.signedOut => 'Sign in to Builderlab again.',
+            AccountFailure.signedOut => l10n.agentsFailureSignedOut,
             AccountFailure.rejected
                 when account.lastRejectedRequest?.path == _registerPath &&
                     account.lastRejectedRequest?.status == 404 =>
-              'This community is not available to your account.',
+              l10n.agentsFailureCommunityUnavailable,
             AccountFailure.denied
                 when account.lastRefusal?.path == _registerPath &&
                     account.lastRefusal?.code == 'organization_suspended' =>
-              "This community's organization is suspended.",
+              l10n.agentsFailureOrganizationSuspended,
             AccountFailure.denied
                 when account.lastRefusal?.path == _registerPath &&
                     account.lastRefusal?.code == 'authorization_denied' =>
-              'Guests cannot create agents in this community, and your account '
-                  'may lack remote agent access.',
+              l10n.agentsFailureGuestsCannotCreate,
             AccountFailure.rejected when account.lastRejectedRequest != null =>
-              'Builderlab rejected ${account.lastRejectedRequest!.path.split('/').last} '
-                  '(HTTP ${account.lastRejectedRequest!.status}). Retry this setup.',
-            AccountFailure() => 'Builderlab: ${error.name}. Try again.',
-            AccountIdentityFailure() => 'Colmenis identity: ${error.name}.',
+              l10n.agentsFailureRejected(
+                account.lastRejectedRequest!.path.split('/').last,
+                account.lastRejectedRequest!.status,
+              ),
+            AccountFailure() => l10n.agentsFailureBuilderlab(error.name),
+            AccountIdentityFailure() => l10n.agentsFailureIdentity(error.name),
+            AgentFailure() => error.localized(l10n),
             StateError() => error.message,
-            _ => 'Operation failed (${error.runtimeType}). Try again.',
+            _ => l10n.agentsFailureOperation('${error.runtimeType}'),
           };
       return false;
     } finally {
@@ -398,7 +402,7 @@ class RemoteAgentController extends ChangeNotifier {
     final scope = _storageScope;
     void check() {
       if (_currentScope != scope || owner != boundOwner) {
-        throw StateError('Account changed. Reopen Agents.');
+        throw AgentFailure((l10n) => l10n.agentsErrorAccountChanged);
       }
     }
 
@@ -435,7 +439,7 @@ class RemoteAgentController extends ChangeNotifier {
       _availabilityKey(boundOwner),
       activeAgents.toList(),
     )) {
-      throw StateError('Could not save agent availability. Retry refresh.');
+      throw AgentFailure((l10n) => l10n.agentsErrorSaveAvailability);
     }
   }
 
@@ -537,7 +541,7 @@ class RemoteAgentController extends ChangeNotifier {
       throw AccountFailure.differentAccount;
     }
     final rows = result['models'];
-    if (rows is! List) throw StateError('Could not load available models.');
+    if (rows is! List) throw AgentFailure((l10n) => l10n.agentsErrorLoadModels);
     final recommended = result['recommended_selection'];
     final recommendation = AgentModelRecommendation.tryParse(
       result['recommendation'],
@@ -597,28 +601,26 @@ class RemoteAgentController extends ChangeNotifier {
       if (subject == null ||
           account.account?.subject != subject ||
           !isCurrent()) {
-        throw StateError('Community or account changed. Reopen Agents.');
+        throw AgentFailure((l10n) => l10n.agentsErrorCommunityOrAccountChanged);
       }
     }
 
     check();
     if (!HostedEnvironment.supportsRelay(Uri.parse(community.relayUrl))) {
-      throw StateError('This community does not support remote agents.');
+      throw AgentFailure((l10n) => l10n.agentsErrorRemoteUnsupported);
     }
     await ensureBinding();
     check();
     if (owner != community.pubkey) throw AccountIdentityFailure.mismatch;
     if (!activeAgents.contains(pubkey)) {
-      throw StateError('Refresh Agents before changing this model.');
+      throw AgentFailure((l10n) => l10n.agentsErrorRefreshBeforeModel);
     }
     final catalog = await modelCatalog();
     check();
     if (!catalog.any(
       (choice) => choice.id == model.id && choice.efforts.contains(effort),
     )) {
-      throw StateError(
-        'This model or reasoning effort is no longer available.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorModelGone);
     }
     final result = await account.post('/v3/beekeeper/update-agent', {
       'agent_pubkey': pubkey,
@@ -645,9 +647,7 @@ class RemoteAgentController extends ChangeNotifier {
         !(saved?['model_selection_status'] == 1 ||
             saved?['model_selection_status'] ==
                 'MODEL_SELECTION_STATUS_VALID')) {
-      throw StateError(
-        'The server has not confirmed this model selection. Refresh and try again.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorModelNotConfirmed);
     }
   });
 
@@ -666,7 +666,7 @@ class RemoteAgentController extends ChangeNotifier {
       persisted['hasInstructions'] = true;
     }
     if (!await prefs.setString('$scope:pending', jsonEncode(persisted))) {
-      throw StateError('Could not save unfinished setup.');
+      throw AgentFailure((l10n) => l10n.agentsErrorSavePending);
     }
     pending = value;
   }
@@ -677,9 +677,7 @@ class RemoteAgentController extends ChangeNotifier {
     if (!catalog.any(
       (model) => model.id == modelId && model.efforts.contains(effort),
     )) {
-      throw StateError(
-        'Choose a model and reasoning effort offered in the model catalog.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorModelNotInCatalog);
     }
   }
 
@@ -694,13 +692,11 @@ class RemoteAgentController extends ChangeNotifier {
     String? reasoningEffort,
   }) => run(() async {
     if (!HostedEnvironment.supportsRelay(Uri.parse(community.relayUrl))) {
-      throw StateError('This community does not support remote agents.');
+      throw AgentFailure((l10n) => l10n.agentsErrorRemoteUnsupported);
     }
     await ensureBinding();
     if (community.pubkey != owner) {
-      throw StateError(
-        'Sign in with the Builderlab account you use in this community.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorWrongAccount);
     }
     final scope = _storageScope;
     created = null;
@@ -712,17 +708,15 @@ class RemoteAgentController extends ChangeNotifier {
         selectedModel.isEmpty ||
         selectedEffort == null ||
         selectedEffort.isEmpty) {
-      throw StateError('Choose a model and reasoning effort.');
+      throw AgentFailure((l10n) => l10n.agentsErrorChooseModelEffort);
     }
     if (pending == null) {
       final trimmed = name.trim();
       if (!RegExp(r'^[\w .-]{1,64}$').hasMatch(trimmed)) {
-        throw StateError(
-          'Use 1 to 64 letters, numbers, spaces, dots, hyphens or underscores.',
-        );
+        throw AgentFailure((l10n) => l10n.agentsErrorNameFormat);
       }
       if (instructions.trim().length > 20000) {
-        throw StateError('Use at most 20,000 characters for instructions.');
+        throw AgentFailure((l10n) => l10n.agentsErrorInstructionsTooLong);
       }
       await validateModel(selectedModel, selectedEffort);
       await _savePending({
@@ -746,13 +740,13 @@ class RemoteAgentController extends ChangeNotifier {
     final unknownIdentity =
         setup['pubkey'] == null && setup['registering'] == true;
     if (setup['owner'] != owner || (elsewhere && !unknownIdentity)) {
-      throw StateError('Finish the pending setup in its original community.');
+      throw AgentFailure((l10n) => l10n.agentsErrorFinishInOriginal);
     }
     if (resuming) await validateModel(selectedModel, selectedEffort);
     await _savePending(setup);
     if (setup['instructionsMissing'] == true) {
       if (instructions.trim().length > 20000) {
-        throw StateError('Use at most 20,000 characters for instructions.');
+        throw AgentFailure((l10n) => l10n.agentsErrorInstructionsTooLong);
       }
       setup = {...setup, 'instructions': instructions.trim()}
         ..remove('instructionsMissing');
@@ -804,15 +798,13 @@ class RemoteAgentController extends ChangeNotifier {
       if (pubkey is! String ||
           !RegExp(r'^[0-9a-f]{64}$').hasMatch(pubkey) ||
           result['agent_id'] is! String) {
-        throw StateError('Invalid registration response. Retry this setup.');
+        throw AgentFailure((l10n) => l10n.agentsErrorInvalidRegistration);
       }
       setup = {...setup, 'pubkey': pubkey, 'id': result['agent_id']};
       await _savePending(setup);
     }
     if (elsewhere) {
-      throw StateError(
-        'Agent identity recovered. Finish the setup in its original community.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorIdentityRecovered);
     }
     final pubkey = setup['pubkey'] as String;
     final auth = await keys.withKeys(
@@ -840,7 +832,7 @@ class RemoteAgentController extends ChangeNotifier {
     // leaves a pending setup whose instructions are gone.
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.remove('$scope:pending')) {
-      throw StateError('Could not clear the finished setup. Retry.');
+      throw AgentFailure((l10n) => l10n.agentsErrorClearSetup);
     }
     pending = null;
     await accountSecureStorage.delete(
@@ -863,12 +855,12 @@ class RemoteAgentController extends ChangeNotifier {
     final setup = pending;
     if (setup == null) return;
     if (!canDiscardPending) {
-      throw StateError('This setup may already have an agent. Resume it.');
+      throw AgentFailure((l10n) => l10n.agentsErrorMayHaveAgent);
     }
     final scope = _storageScope;
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.remove('$scope:pending')) {
-      throw StateError('Could not discard unfinished setup.');
+      throw AgentFailure((l10n) => l10n.agentsErrorDiscardSetup);
     }
     pending = null;
     await accountSecureStorage.delete(
@@ -884,7 +876,7 @@ class RemoteAgentController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getStringList('$_storageScope:deleting')?.contains(pubkey) ==
         true) {
-      throw StateError('Agent deletion is pending. Retry Delete.');
+      throw AgentFailure((l10n) => l10n.agentsErrorDeletionPending);
     }
     await keys.withKeys((key) async {
       // Saved communities may store an https relay URL; sockets need wss.
@@ -935,12 +927,12 @@ class RemoteAgentController extends ChangeNotifier {
     final subject = account.account?.subject;
     void check() {
       if (!isCurrent() || account.account?.subject != subject) {
-        throw StateError('Community or account changed. Reopen Agents.');
+        throw AgentFailure((l10n) => l10n.agentsErrorCommunityOrAccountChanged);
       }
     }
 
     if (!HostedEnvironment.supportsRelay(Uri.parse(community.relayUrl))) {
-      throw StateError('This community does not support remote agents.');
+      throw AgentFailure((l10n) => l10n.agentsErrorRemoteUnsupported);
     }
     check();
     await ensureBinding();
@@ -956,23 +948,21 @@ class RemoteAgentController extends ChangeNotifier {
         .firstOrNull;
     final id = agent?['agent_id'];
     if (agent == null || id is! String || id.isEmpty) {
-      throw StateError('Owned remote agent ID is unavailable. Refresh Agents.');
+      throw AgentFailure((l10n) => l10n.agentsErrorAgentIdMissing);
     }
     // Block only the setup's own agent, or any agent while the setup's
     // identity is unknown, since it could be the one being deleted.
     final setupAgent = pending?['pubkey'];
     if (setupAgent == pubkey ||
         (setupAgent == null && pending?['registering'] == true)) {
-      throw StateError(
-        'Resume the unfinished setup before deleting this agent.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorResumeBeforeDelete);
     }
     final prefs = await SharedPreferences.getInstance();
     check();
     final tombstones = prefs.getStringList('$scope:deleting')?.toSet() ?? {};
     tombstones.add(pubkey);
     if (!await prefs.setStringList('$scope:deleting', tombstones.toList())) {
-      throw StateError('Could not save deletion intent. Retry Delete.');
+      throw AgentFailure((l10n) => l10n.agentsErrorSaveDeletionIntent);
     }
     final retries = Map<String, dynamic>.from(
       jsonDecode(prefs.getString('$scope:delete-retries') ?? '{}') as Map,
@@ -982,7 +972,7 @@ class RemoteAgentController extends ChangeNotifier {
     retries[pubkey] = Map<String, dynamic>.from(agent)
       ..remove('agent_instructions');
     if (!await prefs.setString('$scope:delete-retries', jsonEncode(retries))) {
-      throw StateError('Could not save deletion retry. Retry Delete.');
+      throw AgentFailure((l10n) => l10n.agentsErrorSaveDeletionRetry);
     }
     check();
     await removePolicy(community.relayUrl, pubkey);
@@ -999,7 +989,7 @@ class RemoteAgentController extends ChangeNotifier {
     );
     check();
     if (remaining.isNotEmpty) {
-      throw StateError('Community registration still exists. Retry Delete.');
+      throw AgentFailure((l10n) => l10n.agentsErrorRegistrationRemains);
     }
     final result = await account.post('/v3/beekeeper/delete-agent', {
       'agent_id': id,
@@ -1010,17 +1000,15 @@ class RemoteAgentController extends ChangeNotifier {
         status != 3 &&
         status != 'DELETE_AGENT_STATUS_DELETED' &&
         status != 'DELETE_AGENT_STATUS_NOT_FOUND') {
-      throw StateError(
-        status == 2 || status == 'DELETE_AGENT_STATUS_DISABLED'
-            ? 'Agent deletion is disabled on this server.'
-            : 'Agent deletion was not confirmed. Retry Delete.',
+      throw AgentFailure(
+        (l10n) => status == 2 || status == 'DELETE_AGENT_STATUS_DISABLED'
+            ? l10n.agentsErrorDeletionDisabled
+            : l10n.agentsErrorDeletionNotConfirmed,
       );
     }
     final completed = {...deletedAgents, pubkey};
     if (!await prefs.setStringList('$scope:deleted', completed.toList())) {
-      throw StateError(
-        'Runtime deleted, but local cleanup failed. Retry Delete.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorCleanupFailed);
     }
     deletedAgents = completed;
     final available =
@@ -1030,15 +1018,11 @@ class RemoteAgentController extends ChangeNotifier {
       _availabilityKey(member),
       available.toList(),
     )) {
-      throw StateError(
-        'Runtime deleted, but local cleanup failed. Retry Delete.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorCleanupFailed);
     }
     retries.remove(pubkey);
     if (!await prefs.setString('$scope:delete-retries', jsonEncode(retries))) {
-      throw StateError(
-        'Runtime deleted, but local cleanup failed. Retry Delete.',
-      );
+      throw AgentFailure((l10n) => l10n.agentsErrorCleanupFailed);
     }
     agents = agents.where((row) => row['agent_pubkey'] != pubkey).toList();
   });

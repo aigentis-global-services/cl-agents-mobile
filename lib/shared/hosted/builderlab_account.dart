@@ -455,6 +455,24 @@ class BuilderlabAccountClient {
     );
   }
 
+  /// Saves the person's explicit language choice (`es` or `en`) to the
+  /// account, `POST v1/auth/locale` (localization ADR D107.2). Does nothing
+  /// without a session and never fails: the choice already applies on this
+  /// device, and the next explicit choice retries.
+  Future<void> saveLocale(String locale) => _serial(() async {
+    final credential = _credential;
+    if (credential == null) return;
+    try {
+      await _request(
+        '/v1/auth/locale',
+        credential: credential,
+        body: {'locale': locale},
+      );
+    } catch (_) {
+      // Silent by design.
+    }
+  });
+
   /// Public identity metadata only. Private-key recovery belongs to the identity
   /// storage owner, which must derive and verify the key before any persistence.
   Future<Map<String, dynamic>> currentIdentity() =>

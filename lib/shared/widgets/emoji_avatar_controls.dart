@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../emoji/emoji_data.dart';
 import '../emoji/emoji_search.dart';
 import '../theme/theme.dart';
@@ -14,6 +16,8 @@ import 'avatar_editor_option_button.dart';
 import 'emoji_avatar_tile.dart';
 import 'ios_glass_navigation_button.dart';
 import 'ios_native_skin_tone_control.dart';
+import '../emoji/skin_tone_labels.dart';
+import '../l10n/l10n.dart';
 
 const _skinTones = [
   (label: 'Default', color: Color(0xFFFFC93A)),
@@ -58,6 +62,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final trayOffset = reduceMotion ? 0.0 : 16 * (1 - transitionProgress);
     final actionOffset = reduceMotion
@@ -121,7 +126,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                                     controller: searchController,
                                     textInputAction: TextInputAction.search,
                                     decoration: InputDecoration(
-                                      hintText: 'Search emoji',
+                                      hintText: l10n.emojiSearchHint,
                                       filled: true,
                                       fillColor: context
                                           .colors
@@ -155,7 +160,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                                       suffixIcon: searchController.text.isEmpty
                                           ? null
                                           : IconButton(
-                                              tooltip: 'Clear search',
+                                              tooltip: l10n.emojiSearchClear,
                                               onPressed: searchController.clear,
                                               icon: const Icon(
                                                 ColmenisIcons.x,
@@ -181,7 +186,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                                   : visibleEmoji.isEmpty
                                   ? Center(
                                       child: Text(
-                                        'No emoji found',
+                                        l10n.emojiNoneFound,
                                         style: context.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: context
@@ -240,7 +245,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                       key: const ValueKey('emoji-editor-background'),
                       icon: ColmenisIcons.palette,
                       iosIcon: IosGlassNavigationIcon.palette,
-                      label: 'Background',
+                      label: l10n.emojiEditorBackground,
                       selected: activeSection == EmojiEditorSection.background,
                       onTap: () =>
                           onSectionChanged(EmojiEditorSection.background),
@@ -250,7 +255,7 @@ class EmojiAvatarControls extends HookConsumerWidget {
                       key: const ValueKey('emoji-editor-emoji'),
                       icon: ColmenisIcons.smile,
                       iosIcon: IosGlassNavigationIcon.emoji,
-                      label: 'Emoji',
+                      label: l10n.emojiSectionEmoji,
                       selected: activeSection == EmojiEditorSection.emoji,
                       onTap: () => onSectionChanged(EmojiEditorSection.emoji),
                       labelMaxWidth: 80,
@@ -274,20 +279,24 @@ class _AvatarSkinToneSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final selected = _skinTones[_validSkinTone(value)];
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return IosNativeSkinToneControl(
         key: const ValueKey('emoji-avatar-skin-tone'),
         value: value,
         colors: [for (final tone in _skinTones) tone.color],
-        labels: [for (final tone in _skinTones) tone.label],
+        labels: [
+          for (final (index, _) in _skinTones.indexed)
+            skinToneLabel(l10n, index),
+        ],
         onChanged: onChanged,
       );
     }
     return PopupMenuButton<int>(
       key: const ValueKey('emoji-avatar-skin-tone'),
       initialValue: value,
-      tooltip: 'Skin tone',
+      tooltip: l10n.emojiSkinTone,
       position: PopupMenuPosition.under,
       onSelected: onChanged,
       itemBuilder: (context) => [
@@ -298,7 +307,7 @@ class _AvatarSkinToneSelector extends StatelessWidget {
               children: [
                 _SkinToneDot(color: tone.color),
                 const SizedBox(width: Grid.xs),
-                Expanded(child: Text(tone.label)),
+                Expanded(child: Text(skinToneLabel(l10n, index))),
                 if (index == value)
                   Icon(
                     ColmenisIcons.check,

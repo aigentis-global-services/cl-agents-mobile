@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -16,8 +18,25 @@ const appearanceModeOptions = <({ThemeMode mode, String label, IconData icon})>[
   (mode: ThemeMode.system, label: 'System', icon: ColmenisIcons.sunMoon),
 ];
 
-String appearanceModeLabel(ThemeMode mode) =>
-    appearanceModeOptions.firstWhere((option) => option.mode == mode).label;
+String appearanceModeLabel(AppLocalizations l10n, ThemeMode mode) =>
+    switch (mode) {
+      ThemeMode.light => l10n.settingsAppearanceLight,
+      ThemeMode.dark => l10n.settingsAppearanceDark,
+      ThemeMode.system => l10n.settingsAppearanceSystem,
+    };
+
+/// The localized name of the chat color at [index].
+String chatColorName(AppLocalizations l10n, int index) =>
+    switch (chatColorChoices[index].name) {
+      'Gray' => l10n.settingsChatColorGray,
+      'Chartreuse' => l10n.settingsChatColorChartreuse,
+      'Flame' => l10n.settingsChatColorFlame,
+      'Magenta' => l10n.settingsChatColorMagenta,
+      'Iris' => l10n.settingsChatColorIris,
+      'Cobalt' => l10n.settingsChatColorCobalt,
+      'Jade' => l10n.settingsChatColorJade,
+      final name => name,
+    };
 
 Future<void> showAccentColorPickerSheet({
   required BuildContext context,
@@ -26,7 +45,7 @@ Future<void> showAccentColorPickerSheet({
   required ValueChanged<int> onSelected,
 }) => showColmenisModalBottomSheet<void>(
   context: context,
-  title: 'Chat color',
+  title: context.l10n.settingsChatColor,
   showDragHandle: true,
   builder: (_) => _AccentColorPicker(
     compact:
@@ -113,7 +132,9 @@ class _AccentSheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${chatColorChoices[index].name} chat color',
+    label: context.l10n.settingsChatColorNamed(
+      chatColorName(context.l10n, index),
+    ),
     button: true,
     selected: selected,
     child: InkResponse(

@@ -1,4 +1,6 @@
 import '../../shared/widgets/message_attachment_corners.dart';
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -127,15 +129,15 @@ class VoiceNoteAttachment extends HookConsumerWidget {
           };
     final playbackControlLabel = state.isLoading
         ? state.isPlaying
-              ? 'Pause voice note'
+              ? context.l10n.channelsVoicePauseNote
               : canCancelLoading
-              ? 'Cancel voice note loading'
-              : 'Loading voice note'
+              ? context.l10n.channelsVoiceCancelLoading
+              : context.l10n.channelsVoiceLoading
         : state.hasError && isRemote
-        ? 'Retry voice note'
+        ? context.l10n.channelsVoiceRetry
         : state.isPlaying
-        ? 'Pause voice note'
-        : 'Play voice note';
+        ? context.l10n.channelsVoicePauseNote
+        : context.l10n.channelsVoicePlay;
 
     return Container(
       key: ValueKey('voice-note-attachment:$source'),
@@ -234,7 +236,7 @@ class VoiceNoteAttachment extends HookConsumerWidget {
                 Text(
                   key: const ValueKey('voice-note-duration'),
                   state.hasError
-                      ? 'Voice note unavailable'
+                      ? context.l10n.channelsVoiceUnavailable
                       : formatVoiceNoteDuration(
                           state.position > Duration.zero
                               ? state.position
@@ -265,7 +267,7 @@ class VoiceNoteAttachment extends HookConsumerWidget {
               dimension: 40,
               child: IconButton(
                 key: const ValueKey('composer-voice-note-remove'),
-                tooltip: 'Remove voice note',
+                tooltip: context.l10n.channelsVoiceRemove,
                 onPressed: onRemove,
                 style: IconButton.styleFrom(
                   minimumSize: const Size.square(40),
@@ -296,11 +298,14 @@ class _VoiceNotePlaybackRateButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Playback speed ${formatVoiceNotePlaybackRate(rate)}',
-    hint:
-        'Double tap to change to ${formatVoiceNotePlaybackRate(nextVoiceNotePlaybackRate(rate))}.',
+    label: context.l10n.channelsVoicePlaybackSpeedValue(
+      formatVoiceNotePlaybackRate(rate),
+    ),
+    hint: context.l10n.channelsVoiceChangeSpeedHint(
+      formatVoiceNotePlaybackRate(nextVoiceNotePlaybackRate(rate)),
+    ),
     child: Tooltip(
-      message: 'Playback speed',
+      message: context.l10n.channelsVoicePlaybackSpeed,
       child: Material(
         color: context.colors.primary,
         borderRadius: BorderRadius.circular(Radii.full),

@@ -37,7 +37,7 @@ class _SystemMessageRow extends HookConsumerWidget {
 
     final identityNames = ref.watch(channelIdentityNamesProvider(channelId));
     String resolveLabel(String? pubkey) {
-      if (pubkey == null) return 'Someone';
+      if (pubkey == null) return context.l10n.channelsSomeone;
       if (userCache[pubkey.toLowerCase()] == null) {
         ref.read(userCacheProvider.notifier).get(pubkey.toLowerCase());
       }
@@ -47,37 +47,49 @@ class _SystemMessageRow extends HookConsumerWidget {
     final target = systemEvent.targetPubkey?.trim().toLowerCase();
     final messageStyleAction = switch (systemEvent.type) {
       SystemEventType.memberRemoved => <InlineSpan>[
-        const TextSpan(text: 'removed '),
+        TextSpan(text: context.l10n.channelsSysFragRemoved),
         if (target == null || target.isEmpty)
           TextSpan(text: resolveLabel(target))
         else
           _systemNameSpan(context, target, channelId, resolveLabel),
-        const TextSpan(text: ' from the channel'),
+        TextSpan(text: context.l10n.channelsSysFragFromChannel),
       ],
       SystemEventType.topicChanged => [
         TextSpan(
-          text: describeChannelTextFieldChange('topic', systemEvent.topic),
+          text: describeChannelTextFieldChange(
+            'topic',
+            systemEvent.topic,
+            context.l10n,
+          ),
         ),
       ],
       SystemEventType.purposeChanged => [
         TextSpan(
-          text: describeChannelTextFieldChange('purpose', systemEvent.purpose),
+          text: describeChannelTextFieldChange(
+            'purpose',
+            systemEvent.purpose,
+            context.l10n,
+          ),
         ),
       ],
-      SystemEventType.memberLeft => [const TextSpan(text: 'left the channel')],
+      SystemEventType.memberLeft => [
+        TextSpan(text: context.l10n.channelsSysFragLeft),
+      ],
       SystemEventType.channelArchived => [
-        const TextSpan(text: 'archived this channel'),
+        TextSpan(text: context.l10n.channelsSysFragArchived),
       ],
       SystemEventType.channelUnarchived => [
-        const TextSpan(text: 'unarchived this channel'),
+        TextSpan(text: context.l10n.channelsSysFragUnarchived),
       ],
       SystemEventType.channelCreated => [
-        const TextSpan(text: 'created this channel'),
+        TextSpan(text: context.l10n.channelsSysFragCreated),
       ],
       SystemEventType.huddleStarted => [
-        const TextSpan(text: 'started a huddle'),
+        TextSpan(text: context.l10n.channelsSysFragHuddleStarted),
       ],
-      SystemEventType.huddleEnded => [const TextSpan(text: 'ended the huddle')],
+      SystemEventType.huddleEnded => [
+        TextSpan(text: context.l10n.channelsSysFragHuddleEnded),
+      ],
       _ => null,
     };
     final messageStyleActor = messageStyleAction == null
@@ -154,7 +166,7 @@ class _SystemMessageRow extends HookConsumerWidget {
           if (!ownHuddle)
             Semantics(
               container: true,
-              label: 'Open ${resolveLabel(actor)} profile',
+              label: context.l10n.channelsOpenProfile(resolveLabel(actor)),
               button: true,
               excludeSemantics: true,
               onTap: () => showUserProfileSheet(
@@ -241,7 +253,10 @@ class _SystemMessageRow extends HookConsumerWidget {
                                 TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: systemEvent.describe(resolveLabel),
+                                      text: systemEvent.describe(
+                                        resolveLabel,
+                                        context.l10n,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -477,20 +492,34 @@ class _MembershipSystemMessageContent extends StatelessWidget {
         final targets = removed ? event.removedPubkeys : event.addedPubkeys;
         return <InlineSpan>[
           name(event.actorPubkey!),
-          TextSpan(text: removed ? ' removed ' : ' added '),
+          TextSpan(
+            text: removed
+                ? context.l10n.channelsSysFragRemovedSpaced
+                : context.l10n.channelsSysFragAddedSpaced,
+          ),
           ..._leadingNames(context, targets, name),
-          TextSpan(text: removed ? ' from the channel' : ' to the channel'),
+          TextSpan(
+            text: removed
+                ? context.l10n.channelsSysFragFromChannel
+                : context.l10n.channelsSysFragToChannel,
+          ),
           ..._seeAll(
             context,
             targets,
-            removed ? 'Removed members' : 'Added members',
+            removed
+                ? context.l10n.channelsMembersRemovedTitle
+                : context.l10n.channelsMembersAddedTitle,
           ),
         ];
       }(),
       _MembershipDisplayKind.addedByMany => <InlineSpan>[
         ..._leadingNames(context, event.addedPubkeys, name),
-        const TextSpan(text: ' were added to the channel'),
-        ..._seeAll(context, event.addedPubkeys, 'Added members'),
+        TextSpan(text: context.l10n.channelsSysFragWereAddedToChannel),
+        ..._seeAll(
+          context,
+          event.addedPubkeys,
+          context.l10n.channelsMembersAddedTitle,
+        ),
       ],
       _MembershipDisplayKind.mixed => <InlineSpan>[
         if (event.addedPubkeys.isNotEmpty)
@@ -519,13 +548,11 @@ class _MembershipSystemMessageContent extends StatelessWidget {
     return [
       name(targets.first),
       if (targets.length > 1) ...[
-        TextSpan(text: hiddenCount > 0 ? ', ' : ' and '),
+        TextSpan(text: hiddenCount > 0 ? ', ' : context.l10n.channelsListAnd),
         name(targets[1]),
       ],
       if (hiddenCount > 0)
-        TextSpan(
-          text: ' and $hiddenCount ${hiddenCount == 1 ? 'other' : 'others'}',
-        ),
+        TextSpan(text: context.l10n.channelsAndOthers(hiddenCount)),
     ];
   }
 
@@ -537,7 +564,7 @@ class _MembershipSystemMessageContent extends StatelessWidget {
     if (targets.length <= 2) return const [];
     return [
       const TextSpan(text: '. '),
-      _membersSheetLink(context, 'See all', title, targets),
+      _membersSheetLink(context, context.l10n.channelsSeeAll, title, targets),
     ];
   }
 
@@ -553,15 +580,25 @@ class _MembershipSystemMessageContent extends StatelessWidget {
     return [
       name(targets.first),
       if (othersCount > 0) ...[
-        const TextSpan(text: ' and '),
+        TextSpan(text: context.l10n.channelsListAnd),
         _membersSheetLink(
           context,
-          '$othersCount ${othersCount == 1 ? 'other' : 'others'}',
-          action == 'added' ? 'Added members' : 'Removed members',
+          context.l10n.channelsOthersLink(othersCount),
+          action == 'added'
+              ? context.l10n.channelsMembersAddedTitle
+              : context.l10n.channelsMembersRemovedTitle,
           targets,
         ),
       ],
-      TextSpan(text: othersCount > 0 ? ' were $action' : ' was $action'),
+      TextSpan(
+        text: action == 'added'
+            ? (othersCount > 0
+                  ? context.l10n.channelsSysFragWereAdded
+                  : context.l10n.channelsSysFragWasAdded)
+            : (othersCount > 0
+                  ? context.l10n.channelsSysFragWereRemoved
+                  : context.l10n.channelsSysFragWasRemoved),
+      ),
     ];
   }
 
@@ -707,7 +744,7 @@ class _ThreadSummaryRow extends ConsumerWidget {
       working: working,
       workingNames: [
         for (final pubkey in working)
-          labels[pubkey.toLowerCase()] ?? 'An agent',
+          labels[pubkey.toLowerCase()] ?? context.l10n.channelsAnAgent,
       ],
       hasReactions: message.reactions.isNotEmpty,
       onTap: () {

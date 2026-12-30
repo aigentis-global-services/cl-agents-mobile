@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../shared/relay/thread_reference.dart';
+import '../../shared/widgets/active_app_localizations.dart';
 import 'feed_item.dart';
 
 /// Inbox filters, mirroring desktop's `InboxFilter` in
@@ -126,10 +128,14 @@ class InboxItem {
   required String? channelName,
   required bool isDm,
   required String senderLabel,
+  AppLocalizations? l10n,
 }) {
+  final text = l10n ?? activeAppLocalizations();
   if (isDm) {
     return (
-      text: senderLabel.isNotEmpty ? 'DM from $senderLabel' : 'DM',
+      text: senderLabel.isNotEmpty
+          ? text.activityTypeDmFrom(senderLabel)
+          : text.activityTypeDm,
       channelLabel: null,
     );
   }
@@ -140,26 +146,34 @@ class InboxItem {
   final category = item.item.category;
   if (category == 'mention') {
     return (
-      text: channelName != null ? 'Mentioned in' : 'Mentioned',
+      text: channelName != null
+          ? text.activityTypeMentionedIn
+          : text.activityTypeMentioned,
       channelLabel: channelName,
     );
   }
   if (category == 'needs_action') {
     return (
-      text: channelName != null ? 'Needs action in' : 'Needs action',
+      text: channelName != null
+          ? text.activityTypeNeedsActionIn
+          : text.activityTypeNeedsAction,
       channelLabel: channelName,
     );
   }
   if (item.threadRootId != null) {
     return (
-      text: channelName != null ? 'Thread in' : 'Thread',
+      text: channelName != null
+          ? text.activityTypeThreadIn
+          : text.activityTypeThread,
       channelLabel: channelName,
     );
   }
 
-  final headline = item.item.headline;
+  final headline = item.item.headlineFor(text);
   return (
-    text: channelName != null ? '$headline in' : headline,
+    text: channelName != null
+        ? text.activityTypeHeadlineIn(headline)
+        : headline,
     channelLabel: channelName,
   );
 }

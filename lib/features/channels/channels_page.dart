@@ -1,6 +1,9 @@
 import 'package:colmenis/shared/widgets/feedback_snackbar.dart';
 
+import '../../shared/l10n/l10n.dart';
+
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
+
 import 'channel_unread.dart';
 import '../../shared/widgets/collapsible_section_body.dart';
 import '../../shared/widgets/collapsible_sliver_body.dart';
@@ -31,7 +34,9 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:duo_kit/duo_kit.dart';
+
 import '../../shared/widgets/duo_toolbar.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
@@ -96,6 +101,7 @@ import 'channels_provider.dart';
 import '../../shared/read_state/deferred_read_state_update.dart';
 import '../../shared/read_state/read_state_provider.dart';
 import '../../shared/read_state/read_state_time.dart';
+import '../../shared/l10n/active_l10n.dart';
 
 part 'channels_page/body.dart';
 part 'channels_page/sections.dart';
@@ -605,7 +611,9 @@ class ChannelsPage extends HookConsumerWidget {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showFeedbackSnackBar(
               SnackBar(
-                content: Text(error.message ?? 'Couldn’t open the form'),
+                content: Text(
+                  error.message ?? context.l10n.channelsCouldNotOpenForm,
+                ),
               ),
               kind: ToastKind.error,
             );
@@ -632,20 +640,20 @@ class ChannelsPage extends HookConsumerWidget {
     Future<void> openCreateMenu() async {
       final action = await showColmenisModalBottomSheet<_QuickAction>(
         context: context,
-        title: 'Create',
+        title: context.l10n.channelsCreateMenuTitle,
         builder: (sheetContext) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: Grid.gutter),
           child: SheetActionSection(
             children: [
               ListTile(
                 leading: const Icon(ColmenisIcons.hash),
-                title: const Text('New channel'),
+                title: Text(context.l10n.channelsNewChannelTitle),
                 onTap: () =>
                     Navigator.pop(sheetContext, _QuickAction.createChannel),
               ),
               ListTile(
                 leading: const Icon(ColmenisIcons.messageSquare),
-                title: const Text('New DM'),
+                title: Text(context.l10n.channelsNewDmTitle),
                 onTap: () => Navigator.pop(sheetContext, _QuickAction.newDm),
               ),
             ],
@@ -700,13 +708,13 @@ class ChannelsPage extends HookConsumerWidget {
         appBar: FrostedAppBar(
           key: headerKey,
           onNativeReadyChanged: (ready) => nativeHeaderReady.value = ready,
-          nativeTitle: nativeDuoTitle ? 'Messages' : '',
+          nativeTitle: nativeDuoTitle ? context.l10n.channelsMessagesTitle : '',
           useNativeNavigation: messagesFilters == null,
           nativeViewSuppressed: headerNativeSuppressed,
           nativeLeading: messagesFilters != null
               ? null
               : IosNavigationAction(
-                  label: 'Community settings',
+                  label: context.l10n.channelsCommunitySettings,
                   onAvatarBoundsChanged: (bounds) {
                     final header = headerKey.currentContext?.findRenderObject();
                     if (header is RenderBox) {
@@ -730,26 +738,26 @@ class ChannelsPage extends HookConsumerWidget {
               : [
                   if (onSearch != null)
                     IosNavigationAction(
-                      label: 'Search',
+                      label: context.l10n.channelsSearch,
                       symbol: 'magnifyingglass',
                       sharesBackground: false,
                       icon: ColmenisIcons.search300,
                       onPressed: onSearch,
                     ),
                   IosNavigationAction(
-                    label: 'Create',
+                    label: context.l10n.channelsCreateMenuTitle,
                     symbol: 'plus',
                     sharesBackground: false,
                     icon: ColmenisIcons.plus,
                     children: [
                       IosNavigationAction(
-                        label: 'New channel',
+                        label: context.l10n.channelsNewChannelTitle,
                         symbol: 'number',
                         onPressed: () =>
                             openCreateAction(_QuickAction.createChannel),
                       ),
                       IosNavigationAction(
-                        label: 'New DM',
+                        label: context.l10n.channelsNewDmTitle,
                         symbol: 'bubble.left',
                         onPressed: () => openCreateAction(_QuickAction.newDm),
                       ),
@@ -809,7 +817,10 @@ class ChannelsPage extends HookConsumerWidget {
                             alignment: Alignment.centerLeft,
                             child: Transform.translate(
                               offset: Offset(0, -treatment.collapse),
-                              child: Text('Messages', style: headerTitleStyle),
+                              child: Text(
+                                context.l10n.channelsMessagesTitle,
+                                style: headerTitleStyle,
+                              ),
                             ),
                           ),
                         ),

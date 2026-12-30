@@ -92,8 +92,8 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           actionError.value = selection.value.isEmpty
-              ? 'Couldn’t open photo library'
-              : 'Couldn’t prepare photos';
+              ? context.l10n.channelsCouldNotOpenPhotoLibrary
+              : context.l10n.channelsCouldNotPreparePhotos;
         }
       } finally {
         if (context.mounted) isResolving.value = false;
@@ -102,36 +102,35 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
 
     final selectedCount = selection.value.length;
     final hasVideos = selection.value.any((photo) => photo.isVideo);
-    final selectionNoun = hasVideos ? 'item' : 'photo';
     final actionLabel = selectedCount == 0
-        ? 'All photos'
-        : selectedCount == 1
-        ? 'Add 1 $selectionNoun'
-        : 'Add $selectedCount ${selectionNoun}s';
+        ? context.l10n.channelsAllPhotos
+        : hasVideos
+        ? context.l10n.channelsAddItemsCount(selectedCount)
+        : context.l10n.channelsAddPhotosCount(selectedCount);
 
     Widget buildGalleryBody() {
       if (recentSnapshot.connectionState != ConnectionState.done) {
-        return const Center(
+        return Center(
           child: ColmenisLoadingIndicator(
             size: 44,
-            semanticLabel: 'Loading recent photos',
+            semanticLabel: context.l10n.channelsLoadingRecentPhotos,
           ),
         );
       }
       if (recentSnapshot.hasError) {
-        return const _PhotoGalleryMessage(
+        return _PhotoGalleryMessage(
           icon: ColmenisIcons.images,
-          title: 'Recent photos aren’t available',
-          message: 'Use All photos to choose with the system photo picker.',
+          title: context.l10n.channelsRecentPhotosUnavailable,
+          message: context.l10n.channelsRecentPhotosUnavailableHint,
         );
       }
 
       final photos = recentSnapshot.data ?? const <RecentPhoto>[];
       if (photos.isEmpty) {
-        return const _PhotoGalleryMessage(
+        return _PhotoGalleryMessage(
           icon: ColmenisIcons.images,
-          title: 'No recent photos',
-          message: 'Use All photos to browse your photo library.',
+          title: context.l10n.channelsNoRecentPhotos,
+          message: context.l10n.channelsNoRecentPhotosHint,
         );
       }
       return GridView.builder(
@@ -172,7 +171,7 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                   IosGlassNavigationButton(
                     key: const ValueKey('photo-gallery-back'),
                     icon: IosGlassNavigationIcon.back,
-                    semanticLabel: 'Back to attachment options',
+                    semanticLabel: context.l10n.channelsBackToAttachmentOptions,
                     onPressed: isResolving.value
                         ? null
                         : () => _runComposerAction(onBack),
@@ -185,14 +184,14 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                     onPressed: isResolving.value
                         ? null
                         : () => _runComposerAction(onBack),
-                    tooltip: 'Back to attachment options',
+                    tooltip: context.l10n.channelsBackToAttachmentOptions,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(ColmenisIcons.arrowLeft, size: 24),
                   ),
                 const SizedBox(width: Grid.quarter),
                 Expanded(
                   child: Text(
-                    'Recent photos',
+                    context.l10n.channelsRecentPhotos,
                     style: context.textTheme.titleSmall?.copyWith(
                       color: context.colors.onSurface,
                       fontWeight: FontWeight.w600,
@@ -251,7 +250,8 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                         ? ColmenisLoadingIndicator(
                             size: 22,
                             color: context.colors.primary,
-                            semanticLabel: 'Opening all photos',
+                            semanticLabel:
+                                context.l10n.channelsOpeningAllPhotos,
                           )
                         : const Icon(ColmenisIcons.images, size: 18),
                     label: Text(actionLabel),
@@ -264,10 +264,11 @@ class _RecentPhotoGalleryPicker extends HookConsumerWidget {
                             () => unawaited(choosePhotos()),
                           ),
                     icon: isResolving.value
-                        ? const ColmenisLoadingIndicator(
+                        ? ColmenisLoadingIndicator(
                             size: 22,
                             color: Colors.white,
-                            semanticLabel: 'Preparing selected photos',
+                            semanticLabel:
+                                context.l10n.channelsPreparingSelectedPhotos,
                           )
                         : const Icon(ColmenisIcons.plus, size: 18),
                     label: Text(actionLabel),
@@ -295,13 +296,13 @@ class _RecentPhotoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelected = selectionIndex >= 0;
-    final mediaName = photo.isVideo ? 'Video' : 'Photo';
+    final mediaKind = photo.isVideo ? 'video' : 'photo';
     return Semantics(
       button: true,
       selected: isSelected,
       label: isSelected
-          ? '$mediaName ${selectionIndex + 1} selected'
-          : 'Select ${mediaName.toLowerCase()}',
+          ? context.l10n.channelsPhotoSelected(mediaKind, selectionIndex + 1)
+          : context.l10n.channelsSelectMedia(mediaKind),
       child: GestureDetector(
         key: ValueKey('recent-photo-${photo.id}'),
         behavior: HitTestBehavior.opaque,

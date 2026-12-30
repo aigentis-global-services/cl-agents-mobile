@@ -7,6 +7,7 @@ class _PersonInviteSection extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final searchController = useTextEditingController();
     final searchFocusNode = useFocusNode();
     final isSearchEditing = useState(false);
@@ -34,12 +35,12 @@ class _PersonInviteSection extends HookConsumerWidget {
       final normalized = pubkey.toLowerCase();
       if (normalized == currentPubkey) {
         candidatePubkey.value = null;
-        submitError.value = 'You cannot invite yourself.';
+        submitError.value = l10n.invitesCannotInviteSelf;
         return;
       }
       if (existingMemberPubkeys.contains(normalized)) {
         candidatePubkey.value = null;
-        submitError.value = 'This person is already in the community.';
+        submitError.value = l10n.invitesAlreadyMember;
         return;
       }
       candidatePubkey.value = normalized;
@@ -74,7 +75,7 @@ class _PersonInviteSection extends HookConsumerWidget {
         searchController.clear();
         ref.invalidate(communityMembershipProvider);
         ScaffoldMessenger.of(context).showFeedbackSnackBar(
-          const SnackBar(content: Text('Invite sent')),
+          SnackBar(content: Text(l10n.invitesSent)),
           kind: ToastKind.success,
         );
       } catch (error) {
@@ -106,7 +107,7 @@ class _PersonInviteSection extends HookConsumerWidget {
               fieldKey: const Key('community-invite-search'),
               controller: searchController,
               focusNode: searchFocusNode,
-              hintText: 'Search npub',
+              hintText: l10n.invitesSearchNpub,
               iconColor: navigationPrimaryForeground(context),
               inputColor: navigationPrimaryForeground(context),
               placeholderColor: navigationSecondaryForeground(context),
@@ -123,7 +124,7 @@ class _PersonInviteSection extends HookConsumerWidget {
               onSubmitted: (value) {
                 final pubkey = parseCommunityInvitePubkey(value);
                 if (pubkey == null && value.trim().isNotEmpty) {
-                  submitError.value = 'Paste a valid npub.';
+                  submitError.value = l10n.invitesPasteValidNpub;
                 } else if (pubkey != null) {
                   selectCandidate(pubkey);
                 }
@@ -185,21 +186,27 @@ class _InviteeResolutionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String roleText(CommunityMemberRole value) => switch (value) {
+      CommunityMemberRole.member => l10n.invitesRoleMember,
+      CommunityMemberRole.admin => l10n.invitesRoleAdmin,
+      CommunityMemberRole.owner => l10n.invitesRoleOwner,
+    };
     return profileAsync.when(
       loading: () => AppListCard(
         children: [
           AppListRowRaw(
             key: Key('community-invite-resolving-$pubkey'),
-            leading: const SizedBox.square(
+            leading: SizedBox.square(
               dimension: 40,
               child: Center(
                 child: ColmenisLoadingIndicator(
                   size: 20,
-                  semanticLabel: 'Resolving profile',
+                  semanticLabel: context.l10n.invitesResolvingProfile,
                 ),
               ),
             ),
-            title: const Text('Resolving profile'),
+            title: Text(context.l10n.invitesResolvingProfile),
             subtitle: Text(shortPubkey(pubkey)),
           ),
         ],
@@ -208,11 +215,11 @@ class _InviteeResolutionCard extends StatelessWidget {
         children: [
           AppListRow(
             key: Key('community-invite-resolution-error-$pubkey'),
-            title: 'Could not resolve profile',
+            title: context.l10n.invitesResolveFailed,
             subtitle: shortPubkey(pubkey),
             trailing: TextButton(
               onPressed: onRetry,
-              child: const Text('Retry'),
+              child: Text(context.l10n.invitesRetry),
             ),
           ),
         ],
@@ -223,7 +230,7 @@ class _InviteeResolutionCard extends StatelessWidget {
             children: [
               AppListRow(
                 key: Key('community-invite-unresolved-$pubkey'),
-                title: 'Invalid npub',
+                title: context.l10n.invitesInvalidNpub,
                 subtitle: shortPubkey(pubkey),
               ),
             ],
@@ -240,29 +247,26 @@ class _InviteeResolutionCard extends StatelessWidget {
                 key: const Key('community-invite-submit'),
                 onPressed: isSubmitting ? null : () => onInvite(invitee),
                 child: isSubmitting
-                    ? const ColmenisLoadingIndicator(
+                    ? ColmenisLoadingIndicator(
                         size: 16,
-                        semanticLabel: 'Inviting person',
+                        semanticLabel: context.l10n.invitesInvitingPerson,
                       )
-                    : const Text('Invite'),
+                    : Text(context.l10n.invitesInvite),
               ),
             ),
             if (role == CommunityMemberRole.owner)
               AppListRow(
                 key: const Key('community-invite-role'),
-                title: 'Role',
-                value: switch (selectedRole) {
-                  CommunityMemberRole.member => 'Member',
-                  CommunityMemberRole.admin => 'Admin',
-                  CommunityMemberRole.owner => 'Owner',
-                },
+                title: context.l10n.invitesRole,
+                value: roleText(selectedRole),
                 trailing: const _InviteRowChevron(),
                 onTap: isSubmitting
                     ? null
                     : () => _showInviteOptionSheet<CommunityMemberRole>(
                         context: context,
-                        title: 'Role',
+                        title: context.l10n.invitesRole,
                         value: selectedRole,
+                        labelOf: roleText,
                         options: const [
                           CommunityInviteOption(
                             label: 'Member',

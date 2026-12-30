@@ -78,7 +78,7 @@ class _SasVerificationView extends HookConsumerWidget {
             }
           } catch (_) {
             if (context.mounted) {
-              verificationError.value = 'Couldn’t check the code. Try again.';
+              verificationError.value = context.l10n.pairingCheckCodeFailed;
             }
           } finally {
             if (context.mounted) checkingCode.value = false;
@@ -119,7 +119,7 @@ class _SasVerificationView extends HookConsumerWidget {
       children: [
         if (showProtection) ...[
           Icon(
-            biometricLabel == 'Use Face ID'
+            biometricLabel == context.l10n.securityUseFaceId
                 ? ColmenisIcons.scanFace
                 : ColmenisIcons.fingerprint,
             size: 64,
@@ -128,7 +128,7 @@ class _SasVerificationView extends HookConsumerWidget {
           const SizedBox(height: Grid.sm),
           if (!fullScreen)
             Text(
-              'Protect your identity',
+              context.l10n.pairingProtectTitle,
               textAlign: TextAlign.center,
               style: OnboardingTypography.title.copyWith(
                 color: context._onboardingInk,
@@ -137,7 +137,7 @@ class _SasVerificationView extends HookConsumerWidget {
           const SizedBox(height: Grid.xs),
           if (!fullScreen)
             Text(
-              '$biometricLabel to confirm it’s you before sending your Colmenis identity to another device.',
+              context.l10n.pairingProtectBody(biometricLabel),
               textAlign: TextAlign.center,
               style: OnboardingTypography.subtitle.copyWith(
                 color: context._onboardingMutedInk,
@@ -151,11 +151,14 @@ class _SasVerificationView extends HookConsumerWidget {
           ),
           const SizedBox(height: Grid.sm),
           if (!fullScreen)
-            Text('Code confirmed', style: OnboardingTypography.title),
+            Text(
+              context.l10n.pairingCodeConfirmed,
+              style: OnboardingTypography.title,
+            ),
         ] else ...[
           if (!fullScreen)
             Text(
-              'Enter pairing code',
+              context.l10n.pairingEnterCodeTitle,
               textAlign: TextAlign.center,
               style: OnboardingTypography.title.copyWith(
                 color: context._onboardingInk,
@@ -184,7 +187,7 @@ class _SasVerificationView extends HookConsumerWidget {
               child: Semantics(
                 liveRegion: true,
                 child: Text(
-                  'Check the desktop code and try again.',
+                  context.l10n.pairingCheckDesktopCode,
                   textAlign: TextAlign.center,
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context._onboardingInk,
@@ -214,11 +217,11 @@ class _SasVerificationView extends HookConsumerWidget {
               ColmenisLoadingIndicator(
                 size: 24,
                 color: context._onboardingInk,
-                semanticLabel: 'Connecting',
+                semanticLabel: context.l10n.pairingConnecting,
               ),
               const SizedBox(width: Grid.twelve),
               Text(
-                'Confirmed — waiting for desktop',
+                context.l10n.pairingConfirmedWaiting,
                 style: context.textTheme.bodySmall?.copyWith(
                   color: context._onboardingMutedInk,
                 ),
@@ -236,7 +239,11 @@ class _SasVerificationView extends HookConsumerWidget {
                     style: context._onboardingButtonStyle,
                     onPressed: () =>
                         confirm(protection: showProtection ? true : null),
-                    child: Text(showProtection ? biometricLabel : 'Try again'),
+                    child: Text(
+                      showProtection
+                          ? biometricLabel
+                          : context.l10n.pairingTryAgain,
+                    ),
                   ),
                   const SizedBox(height: Grid.xxs),
                 ],
@@ -249,7 +256,11 @@ class _SasVerificationView extends HookConsumerWidget {
                   onPressed: showProtection
                       ? () => confirm(protection: false)
                       : onDeny,
-                  child: Text(showProtection ? 'Skip' : 'Cancel'),
+                  child: Text(
+                    showProtection
+                        ? context.l10n.pairingSkip
+                        : context.l10n.pairingCancel,
+                  ),
                 ),
               ],
             ),
@@ -258,15 +269,15 @@ class _SasVerificationView extends HookConsumerWidget {
     if (fullScreen) {
       return OnboardingStepPage(
         title: showProtection
-            ? 'Protect your identity'
+            ? context.l10n.pairingProtectTitle
             : codeAccepted.value
-            ? 'Code confirmed'
-            : 'Enter pairing code',
+            ? context.l10n.pairingCodeConfirmed
+            : context.l10n.pairingEnterCodeTitle,
         subtitle: showProtection
-            ? '$biometricLabel to confirm it’s you before sending your Colmenis identity to another device.'
+            ? context.l10n.pairingProtectBody(biometricLabel)
             : codeAccepted.value
             ? null
-            : 'Enter the six-digit code shown on your desktop.',
+            : context.l10n.pairingEnterSixDigit,
         onBack: onDeny,
         content: verificationContent,
         actions: [verificationActions],

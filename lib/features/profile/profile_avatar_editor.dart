@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import '../../shared/l10n/l10n.dart';
+
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -174,6 +177,7 @@ class ProfileAvatarEditor extends HookConsumerWidget {
     final imageSelectionGeneration = useRef(0);
     final currentMode = useRef(mode)..value = mode;
     final error = useState<String?>(null);
+    final l10n = context.l10n;
     final dataset = ref.watch(emojiDatasetOrEmptyProvider);
     final modeTransitionDirection = useRef(1.0);
     final modeTransitionFrom = useRef(mode);
@@ -258,7 +262,7 @@ class ProfileAvatarEditor extends HookConsumerWidget {
         onDraftChanged(ProfileImageAvatarDraft(cropped));
       } catch (_) {
         if (isCurrentOperation()) {
-          error.value = "We couldn't prepare that photo. Try again.";
+          error.value = l10n.profileAvatarPrepareFailed;
         }
       } finally {
         if (isCurrentOperation()) isPickingImage.value = false;
@@ -329,9 +333,9 @@ class ProfileAvatarEditor extends HookConsumerWidget {
                     color: context.colors.surface.withValues(alpha: 0.72),
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: ColmenisLoadingIndicator(
-                      semanticLabel: 'Preparing photo',
+                      semanticLabel: l10n.profileAvatarPreparingPhoto,
                     ),
                   ),
                 ),
@@ -562,7 +566,11 @@ class ProfileAvatarEditor extends HookConsumerWidget {
                       if (defaultTargetPlatform == TargetPlatform.iOS) {
                         return IosNativeSegmentedControl(
                           key: const ValueKey('avatar-mode-control'),
-                          items: const ['Image', 'Emoji', 'Animated'],
+                          items: [
+                            l10n.profileAvatarModeImage,
+                            l10n.profileAvatarModeEmoji,
+                            l10n.profileAvatarModeAnimated,
+                          ],
                           selectedIndex: mode.index,
                           onChanged: (index) {
                             if (index < 0 ||
@@ -796,9 +804,12 @@ class _AvatarModeControl extends StatelessWidget {
                     Expanded(
                       child: Semantics(
                         label: switch (mode) {
-                          ProfileAvatarMode.image => 'Image',
-                          ProfileAvatarMode.emoji => 'Emoji',
-                          ProfileAvatarMode.animated => 'Animated',
+                          ProfileAvatarMode.image =>
+                            context.l10n.profileAvatarModeImage,
+                          ProfileAvatarMode.emoji =>
+                            context.l10n.profileAvatarModeEmoji,
+                          ProfileAvatarMode.animated =>
+                            context.l10n.profileAvatarModeAnimated,
                         },
                         button: true,
                         selected: mode == selected,
@@ -813,9 +824,12 @@ class _AvatarModeControl extends StatelessWidget {
                               child: Center(
                                 child: Text(
                                   switch (mode) {
-                                    ProfileAvatarMode.image => 'Image',
-                                    ProfileAvatarMode.emoji => 'Emoji',
-                                    ProfileAvatarMode.animated => 'Animated',
+                                    ProfileAvatarMode.image =>
+                                      context.l10n.profileAvatarModeImage,
+                                    ProfileAvatarMode.emoji =>
+                                      context.l10n.profileAvatarModeEmoji,
+                                    ProfileAvatarMode.animated =>
+                                      context.l10n.profileAvatarModeAnimated,
                                   },
                                   style: context.textTheme.labelLarge?.copyWith(
                                     fontWeight: mode == selected

@@ -20,7 +20,7 @@ class _BuilderlabAccountSection extends ConsumerWidget {
       children: [
         AppListRow(
           key: const Key('settings-builderlab-account'),
-          title: 'Builderlab account',
+          title: context.l10n.settingsBuilderlabAccount,
           trailing: Icon(
             ColmenisIcons.externalLink,
             size: 18,
@@ -38,7 +38,9 @@ class _BuilderlabAccountSection extends ConsumerWidget {
             }
             if (opened || !context.mounted) return;
             ScaffoldMessenger.of(context).showFeedbackSnackBar(
-              const SnackBar(content: Text('Couldn’t open Builderlab.')),
+              SnackBar(
+                content: Text(context.l10n.settingsBuilderlabOpenFailed),
+              ),
               kind: ToastKind.error,
             );
           },

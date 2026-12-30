@@ -91,11 +91,12 @@ class _SkinToneSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final selected = _skinTones[_validSkinTone(value)];
     return PopupMenuButton<int>(
       key: const ValueKey('emoji-skin-tone-selector'),
       initialValue: value,
-      tooltip: 'Skin tone',
+      tooltip: l10n.emojiSkinTone,
       position: PopupMenuPosition.under,
       onSelected: onChanged,
       itemBuilder: (context) => [
@@ -110,7 +111,7 @@ class _SkinToneSelector extends StatelessWidget {
                   color: tone.color,
                 ),
                 const SizedBox(width: Grid.xs),
-                Expanded(child: Text(tone.label)),
+                Expanded(child: Text(skinToneLabel(l10n, index))),
                 if (index == value)
                   Icon(
                     ColmenisIcons.check,
@@ -123,7 +124,7 @@ class _SkinToneSelector extends StatelessWidget {
       ],
       child: Semantics(
         button: true,
-        label: 'Skin tone',
+        label: l10n.emojiSkinTone,
         child: Center(
           child: _SkinToneDot(
             key: const ValueKey('emoji-skin-tone-dot-selected'),

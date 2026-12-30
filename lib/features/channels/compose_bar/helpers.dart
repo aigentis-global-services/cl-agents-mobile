@@ -496,31 +496,38 @@ Future<_NonMemberMentionChoice?> _promptNonMemberMention(
   required List<String> names,
   required bool canInvite,
 }) {
-  final verb = names.length == 1 ? 'is' : 'are';
   return showColmenisDialog<_NonMemberMentionChoice>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Mention people outside this channel?'),
+      title: Text(dialogContext.l10n.channelsMentionOutsideTitle),
       content: Text(
         canInvite
-            ? '${names.join(', ')} $verb not in this channel. Invite them to '
-                  'the channel, or send without inviting them.'
-            : '${names.join(', ')} $verb not in this channel. '
-                  '$privateChannelAddDeniedMessage You can still send without '
-                  'inviting them.',
+            ? dialogContext.l10n.channelsMentionOutsideInviteBody(
+                names.length,
+                names.join(', '),
+              )
+            : dialogContext.l10n.channelsMentionOutsideNoInviteBody(
+                names.length,
+                names.join(', '),
+                dialogContext.l10n.channelsPrivateChannelAddDenied,
+              ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(
             dialogContext,
           ).pop(_NonMemberMentionChoice.sendWithoutInviting),
-          child: Text(canInvite ? 'Do nothing' : 'Send anyway'),
+          child: Text(
+            canInvite
+                ? dialogContext.l10n.channelsDoNothing
+                : dialogContext.l10n.channelsSendAnyway,
+          ),
         ),
         if (canInvite)
           TextButton(
             onPressed: () =>
                 Navigator.of(dialogContext).pop(_NonMemberMentionChoice.invite),
-            child: const Text('Invite'),
+            child: Text(dialogContext.l10n.channelsInviteButton),
           ),
       ],
     ),
@@ -577,9 +584,12 @@ void _sendTypingIndicator(
 /// silent. The composer's own error line cannot carry this message either: the
 /// identity change that causes the failure also resets that state on the next
 /// frame, so [messenger] must be resolved before the send's first `await`.
-void _reportSendCancelledByCommunitySwitch(ScaffoldMessengerState? messenger) {
+void _reportSendCancelledByCommunitySwitch(
+  ScaffoldMessengerState? messenger,
+  AppLocalizations l10n,
+) {
   messenger?.showFeedbackSnackBar(
-    const SnackBar(content: Text('Not sent. Community changed.')),
+    SnackBar(content: Text(l10n.channelsNotSentCommunityChanged)),
     kind: ToastKind.error,
   );
 }
@@ -621,7 +631,7 @@ Future<_NonMemberAddOutcome> _addMentionedNonMembers(
   if (!canAddMembers) {
     return _NonMemberAddOutcome(
       notAdded: [for (final (pubkeys, _) in pending) ...pubkeys],
-      errors: const [privateChannelAddDeniedMessage],
+      errors: [activeL10n.channelsPrivateAddDenied],
     );
   }
 

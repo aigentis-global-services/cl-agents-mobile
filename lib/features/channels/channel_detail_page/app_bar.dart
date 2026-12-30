@@ -60,8 +60,8 @@ class _ConversationAppBarTitle extends StatelessWidget {
               capsule: true,
               child: Tooltip(
                 message: channel.isDm
-                    ? 'Open conversation details'
-                    : 'Open channel settings',
+                    ? context.l10n.channelsOpenConversationDetails
+                    : context.l10n.channelsOpenChannelSettings,
                 child: InkWell(
                   key: ValueKey('$prefix-header-settings-trigger'),
                   onTap: onTap,
@@ -101,7 +101,8 @@ class _ConversationAppBarTitle extends StatelessWidget {
                               ColmenisIcons.lock,
                               size: 14,
                               color: context.colors.onSurfaceVariant,
-                              semanticLabel: 'Private channel',
+                              semanticLabel:
+                                  context.l10n.channelsPrivateChannel,
                             ),
                             const SizedBox(width: Grid.quarter),
                           ],
@@ -135,8 +136,8 @@ class _ConversationAppBarTitle extends StatelessWidget {
       button: true,
       child: Tooltip(
         message: channel.isDm
-            ? 'Open conversation details'
-            : 'Open channel settings',
+            ? context.l10n.channelsOpenConversationDetails
+            : context.l10n.channelsOpenChannelSettings,
         child: InkWell(
           key: ValueKey('$prefix-header-settings-trigger'),
           borderRadius: BorderRadius.circular(Radii.md),
@@ -158,7 +159,7 @@ class _ConversationAppBarTitle extends StatelessWidget {
                         ColmenisIcons.lock,
                         size: 14,
                         color: context.colors.onSurfaceVariant,
-                        semanticLabel: 'Private channel',
+                        semanticLabel: context.l10n.channelsPrivateChannel,
                       ),
                       const SizedBox(width: Grid.quarter),
                     ],

@@ -13,6 +13,7 @@ import 'package:colmenis/shared/theme/colmenis_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../shared/theme/theme.dart';
+import '../../shared/l10n/l10n.dart';
 
 part 'pairing_qr_scanner/dynamic_island_portal.dart';
 part 'pairing_qr_scanner/fallback_scanner.dart';

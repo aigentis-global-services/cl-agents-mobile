@@ -849,12 +849,15 @@ class _MarkdownEditingController extends TextEditingController {
       ChannelDeepLink(:final channelId) => (
         ColmenisIcons.hash,
         _resolvedChannelName(channelId),
-        'Channel ${_resolvedChannelName(channelId)}',
+        activeL10n.channelsLinkChannel(_resolvedChannelName(channelId)),
       ),
       MessageDeepLink(:final channelId, :final messageId) => (
         ColmenisIcons.messageSquare,
         '${_resolvedChannelName(channelId)} · ${messageId.substring(0, 8)}',
-        'Message ${messageId.substring(0, 8)} in channel ${_resolvedChannelName(channelId)}',
+        activeL10n.channelsLinkMessage(
+          messageId.substring(0, 8),
+          _resolvedChannelName(channelId),
+        ),
       ),
       EntityDeepLink(:final type, :final repository, :final eventId) => (
         switch (type) {
@@ -866,10 +869,15 @@ class _MarkdownEditingController extends TextEditingController {
             ? repository
             : '$repository · ${eventId!.substring(0, 8)}',
         switch (type) {
-          'repo' => 'Repository $repository',
-          'pr' =>
-            'Pull request ${eventId!.substring(0, 8)} in repository $repository',
-          _ => 'Issue ${eventId!.substring(0, 8)} in repository $repository',
+          'repo' => activeL10n.channelsLinkRepository(repository),
+          'pr' => activeL10n.channelsLinkPullRequest(
+            eventId!.substring(0, 8),
+            repository,
+          ),
+          _ => activeL10n.channelsLinkIssue(
+            eventId!.substring(0, 8),
+            repository,
+          ),
         },
       ),
       _ => null,
@@ -1018,7 +1026,7 @@ class _ComposerAgentMentionChip extends StatelessWidget {
     final fontSize = style.fontSize ?? 16;
 
     return Semantics(
-      label: 'Agent mention: $label',
+      label: context.l10n.channelsAgentMention(label),
       excludeSemantics: true,
       child: Container(
         key: const ValueKey('composer-agent-mention-chip'),
