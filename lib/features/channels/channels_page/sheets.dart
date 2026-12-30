@@ -7,28 +7,40 @@ typedef _CreateChannelMenuOption<T> = ColmenisSettingMenuOption<T>;
 List<_CreateChannelMenuOption<int>> _createChannelTtlOptions(
   AppLocalizations l10n,
 ) => [
-  _CreateChannelMenuOption(label: l10n.channelsTtlMinutes(30), value: 30 * 60),
-  _CreateChannelMenuOption(label: l10n.channelsTtlHours(1), value: 60 * 60),
-  _CreateChannelMenuOption(label: l10n.channelsTtlHours(6), value: 6 * 60 * 60),
   _CreateChannelMenuOption(
-    label: l10n.channelsTtlHours(12),
+    label: l10n.channelsDurationMinutes(30),
+    value: 30 * 60,
+  ),
+  _CreateChannelMenuOption(
+    label: l10n.channelsDurationHours(1),
+    value: 60 * 60,
+  ),
+  _CreateChannelMenuOption(
+    label: l10n.channelsDurationHours(6),
+    value: 6 * 60 * 60,
+  ),
+  _CreateChannelMenuOption(
+    label: l10n.channelsDurationHours(12),
     value: 12 * 60 * 60,
   ),
-  _CreateChannelMenuOption(label: l10n.channelsTtlDays(1), value: 24 * 60 * 60),
   _CreateChannelMenuOption(
-    label: l10n.channelsTtlDays(3),
+    label: l10n.channelsDurationDays(1),
+    value: 24 * 60 * 60,
+  ),
+  _CreateChannelMenuOption(
+    label: l10n.channelsDurationDays(3),
     value: 3 * 24 * 60 * 60,
   ),
   _CreateChannelMenuOption(
-    label: l10n.channelsTtlDays(7),
+    label: l10n.channelsDurationDays(7),
     value: _defaultCreateChannelTtlSeconds,
   ),
   _CreateChannelMenuOption(
-    label: l10n.channelsTtlDays(14),
+    label: l10n.channelsDurationDays(14),
     value: 14 * 24 * 60 * 60,
   ),
   _CreateChannelMenuOption(
-    label: l10n.channelsTtlDays(30),
+    label: l10n.channelsDurationDays(30),
     value: 30 * 24 * 60 * 60,
   ),
 ];

@@ -102,8 +102,8 @@ Future<T?> showColmenisModalBottomSheet<T>({
               if (showCloseButton || showRailCloseButton)
                 IosNavigationAction(
                   label: title == null
-                      ? context.l10n.commonCloseSheet
-                      : context.l10n.commonCloseTitle(title),
+                      ? sheetContext.l10n.commonCloseSheet
+                      : sheetContext.l10n.commonCloseTitle(title),
                   symbol: 'xmark',
                   onPressed: () => Navigator.of(sheetContext).pop(),
                 ),

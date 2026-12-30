@@ -1298,7 +1298,7 @@
   "@authCancelSignInLabel": {
     "description": "App shell and sign-in landing. Button."
   },
-  "authClockHint": "{minutes, plural, one{Your device''s clock looks about {minutes} minute off, which can cause this. Check your date and time settings.} other{Your device''s clock looks about {minutes} minutes off, which can cause this. Check your date and time settings.}}",
+  "authClockHint": "{minutes, plural, one{Your device's clock looks about {minutes} minute off, which can cause this. Check your date and time settings.} other{Your device's clock looks about {minutes} minutes off, which can cause this. Check your date and time settings.}}",
   "@authClockHint": {
     "description": "Line under a refusal when the device clock looks off.",
     "placeholders": {
