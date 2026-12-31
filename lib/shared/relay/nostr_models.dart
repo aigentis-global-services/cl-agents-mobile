@@ -310,6 +310,10 @@ class ChannelData {
   /// means member; anything but a single `member` value fails closed to guest.
   final bool joinsAsGuest;
 
+  /// The relay's `["linked"]` mark: another community also uses this channel
+  /// (linked channels ADR D136).
+  final bool isLinked;
+
   const ChannelData({
     required this.id,
     required this.name,
@@ -325,6 +329,7 @@ class ChannelData {
     this.isArchived = false,
     this.isUnlisted = false,
     this.joinsAsGuest = false,
+    this.isLinked = false,
   });
 
   factory ChannelData.fromEvent(NostrEvent event) {
@@ -390,6 +395,7 @@ class ChannelData {
       isArchived: isArchived,
       isUnlisted: event.tags.any((t) => t.isNotEmpty && t[0] == 'unlisted'),
       joinsAsGuest: joinsAsGuest,
+      isLinked: event.tags.any((t) => t.isNotEmpty && t[0] == 'linked'),
     );
   }
 }

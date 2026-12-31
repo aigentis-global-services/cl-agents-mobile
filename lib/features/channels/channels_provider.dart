@@ -825,6 +825,7 @@ class ChannelsNotifier extends AsyncNotifier<List<Channel>> {
       ttlDeadline: data.ttlDeadline,
       isUnlisted: data.isUnlisted,
       joinsAsGuest: data.joinsAsGuest,
+      isLinked: data.isLinked,
     );
   }
 
@@ -1034,7 +1035,19 @@ class ChannelsNotifier extends AsyncNotifier<List<Channel>> {
   /// filters the read by the caller's access, so call this only on a
   /// connected session. Like directory discovery, a private channel or DM
   /// opens only from the member list. Returns null when no channel qualifies.
-  Future<Channel?> fetchOpenChannel(String channelId) async {
+  Future<Channel?> fetchOpenChannel(String channelId) =>
+      _fetchChannel(channelId, granted: false);
+
+  /// As [fetchOpenChannel] for a channel BuilderLab says this person holds a
+  /// grant of (a shared channel), so a private one opens too. The relay still
+  /// filters the read by the caller's access.
+  Future<Channel?> fetchGrantedChannel(String channelId) =>
+      _fetchChannel(channelId, granted: true);
+
+  Future<Channel?> _fetchChannel(
+    String channelId, {
+    required bool granted,
+  }) async {
     final metas = await ref
         .read(relaySessionProvider.notifier)
         .fetchHistory(NostrFilters.channelMetadata([channelId]));
@@ -1044,8 +1057,9 @@ class ChannelsNotifier extends AsyncNotifier<List<Channel>> {
     ).where((event) => event.getTagValue('d') == channelId).firstOrNull;
     if (latest == null) return null;
     final data = ChannelData.fromEvent(latest);
-    if (data.visibility == 'private' || data.channelType == 'dm') return null;
-    return _channelFromMeta(latest, data, isMember: false);
+    if (data.channelType == 'dm') return null;
+    if (data.visibility == 'private' && !granted) return null;
+    return _channelFromMeta(latest, data, isMember: granted);
   }
 
   /// Makes the directory available to a reader that just opened: restores

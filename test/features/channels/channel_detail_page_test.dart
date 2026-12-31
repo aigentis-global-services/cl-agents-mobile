@@ -3,6 +3,7 @@ import 'package:colmenis/features/activity/compose_drafts_provider.dart';
 import 'package:colmenis/shared/widgets/ios_navigation_bar.dart';
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'package:colmenis/features/forum/forum_posts_view.dart';
+import 'package:colmenis/features/channels/linked_channel_badge.dart';
 import 'package:colmenis/features/channels/me/me_chat_settings.dart';
 import 'package:colmenis/shared/widgets/dm_header_portrait.dart';
 import 'package:colmenis/features/channels/dm_voice_agent_provider.dart';
@@ -287,6 +288,7 @@ Widget _buildTestable({
   UserCacheNotifier? userCacheNotifier,
   List<ChannelMember> members = const [],
   Set<String>? archived,
+  Map<String, String>? externalOrganizations,
   List<ChannelMember> huddleMembers = const [],
   _MutableHuddleMembersNotifier? huddleMembersNotifier,
   Channel? channel,
@@ -345,6 +347,10 @@ Widget _buildTestable({
       ownedCodexVoiceAgentsProvider.overrideWith((ref) async => voiceAgents),
       if (archived != null)
         identityArchivesProvider.overrideWith((ref) async => archived),
+      if (externalOrganizations != null)
+        externalOrganizationsProvider(
+          _channelId,
+        ).overrideWith((ref) async => externalOrganizations),
       if (bestie != null)
         defaultAgentProvider.overrideWith((ref) => Stream.value(bestie)),
       if (sender != null) sendMessageProvider.overrideWithValue(sender),

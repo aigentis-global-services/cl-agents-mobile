@@ -60,6 +60,9 @@ class PendingDeepLinkNotifier extends Notifier<ColmenisDeepLink?> {
     _enqueue(link);
   }
 
+  /// Park a link built inside the app.
+  void openLink(ColmenisDeepLink link) => _enqueue(link);
+
   /// Acknowledge the current link and expose the next queued link, if any.
   void consume() {
     if (pendingPushNotificationLink.value == state) {

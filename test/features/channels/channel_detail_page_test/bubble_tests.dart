@@ -2,6 +2,22 @@ part of '../channel_detail_page_test.dart';
 
 void bubbleLayoutTests() {
   messageAuthorVisibilityTests();
+  testWidgets('messages of external participants name their organization', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestable(
+        externalOrganizations: const {'bob': 'Globex'},
+        messages: [
+          _textMsg(id: 'host', pubkey: 'alice', content: 'From the host'),
+          _textMsg(id: 'partner', pubkey: 'bob', content: 'From a partner'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('External · Globex'), findsOneWidget);
+  });
+
   testWidgets('reply footer does not add reaction padding inside the bubble', (
     tester,
   ) async {

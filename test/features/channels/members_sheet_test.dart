@@ -2,6 +2,7 @@ import 'package:colmenis/features/channels/agent_activity/working_bots_provider.
 import 'package:colmenis/features/channels/channel.dart';
 import 'package:colmenis/features/channels/channel_identity_names_provider.dart';
 import 'package:colmenis/features/channels/channel_management_provider.dart';
+import 'package:colmenis/features/channels/linked_channel_badge.dart';
 import 'package:colmenis/features/channels/members_sheet.dart';
 import 'package:colmenis/features/profile/user_status.dart';
 import 'package:colmenis/features/profile/user_status_cache_provider.dart';
@@ -37,6 +38,7 @@ Future<void> _pump(
   ValueChanged<String>? onTap,
   Set<String> archived = const {},
   Set<String> working = const {},
+  Map<String, String> external = const {},
 }) async {
   final names = IdentityNameSources.empty.scope(
     members.map((m) => m.pubkey),
@@ -51,6 +53,9 @@ Future<void> _pump(
         userStatusCacheProvider.overrideWith(_Statuses.new),
         workingBotPubkeysProvider('channel').overrideWith((ref) => working),
         identityArchivesProvider.overrideWith((ref) async => archived),
+        externalOrganizationsProvider(
+          'channel',
+        ).overrideWith((ref) async => external),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
@@ -100,6 +105,13 @@ List<ChannelMember> _roster(int people, int bots) => [
 ];
 
 void main() {
+  testWidgets('labels external participants with their organization', (
+    tester,
+  ) async {
+    await _pump(tester, _roster(3, 0), external: {_key(1): 'Globex'});
+    expect(find.text('External · Globex'), findsOneWidget);
+  });
+
   testWidgets('large groups mount nearby rows and can reach the final agent', (
     tester,
   ) async {

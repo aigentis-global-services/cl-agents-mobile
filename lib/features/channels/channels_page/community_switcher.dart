@@ -378,6 +378,17 @@ class CommunitySwitcherPage extends HookConsumerWidget {
       }
     }
 
+    Future<void> openShared(SharedChannel shared) async {
+      if (openingAccountCommunity.value) return;
+      openingAccountCommunity.value = true;
+      final container = ProviderScope.containerOf(context, listen: false);
+      final navigator = Navigator.of(context, rootNavigator: true);
+      final route = ModalRoute.of(context);
+      Navigator.of(context).pop();
+      if (route != null) await route.completed;
+      await openSharedChannel(container, navigator, shared);
+    }
+
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final toolbarScope = DuoToolbarScope.maybeOf(context);
     final strip = ios
@@ -544,6 +555,7 @@ class CommunitySwitcherPage extends HookConsumerWidget {
                   ],
                 ),
               ),
+              SharedChannelsSection(onSelect: openShared),
             ],
           ),
         ),

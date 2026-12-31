@@ -10,6 +10,10 @@ class MessageAuthorMeta extends StatelessWidget {
   /// Optional secondary username, hidden when blank or equal to [displayName].
   final String? username;
 
+  /// Optional label after the author, for example the organization of an
+  /// external participant. Shown only with the identity.
+  final String? badge;
+
   /// Timestamp label shown after the author metadata.
   final String timestamp;
 
@@ -63,6 +67,7 @@ class MessageAuthorMeta extends StatelessWidget {
     required this.nameColor,
     required this.metadataColor,
     this.username,
+    this.badge,
     this.alignment = MainAxisAlignment.start,
     this.reversed = false,
     this.showTimestamp = true,
@@ -104,7 +109,8 @@ class MessageAuthorMeta extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final metadataMaxWidth = constraints.hasBoundedWidth
-            ? constraints.maxWidth / (showUsername ? 3 : 2)
+            ? constraints.maxWidth /
+                  (2 + (showUsername ? 1 : 0) + (badge != null ? 1 : 0))
             : double.infinity;
 
         final children = <Widget>[
@@ -116,6 +122,18 @@ class MessageAuthorMeta extends StatelessWidget {
               child: Text(
                 normalizedUsername,
                 key: usernameKey,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: resolvedMetadataStyle,
+              ),
+            ),
+          ],
+          if (showIdentity && badge != null) ...[
+            const SizedBox(width: Grid.half),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: metadataMaxWidth),
+              child: Text(
+                badge!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: resolvedMetadataStyle,

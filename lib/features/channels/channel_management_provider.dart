@@ -369,6 +369,7 @@ ChannelDetails channelDetailsFromEvent(NostrEvent event) {
     archivedAt: data.isArchived ? eventTime : null,
     ttlSeconds: data.ttlSeconds,
     ttlDeadline: data.ttlDeadline,
+    isLinked: data.isLinked,
   );
 }
 

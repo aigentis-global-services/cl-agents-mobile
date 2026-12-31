@@ -112,6 +112,12 @@ _Avoid_: Siri message, dictation, background send
 
 ## Channels
 
+### Shared channel
+
+A channel of another community (possibly of another organization) that a person reaches as a guest of its host community, through a link both sides approved. It stays in the host community; opening it means entering that community. Its partner participants carry the badge "External · <organization>".
+
+_Avoid_: Linked channel (in the UI), bridged channel
+
 ### Open-channel directory
 
 The open, listed channels of a community that a person can find and preview without being a member. Private channels, DMs and unlisted channels are never in it. A client's saved copy is the set it last saw, so a channel that has since turned private, unlisted or deleted can linger in it until the next full read.

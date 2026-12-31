@@ -2802,6 +2802,15 @@
   "@channelsExpiresAfterLabel": {
     "description": "Label of the temporary channel TTL menu."
   },
+  "channelsExternalBadge": "External · {organization}",
+  "@channelsExternalBadge": {
+    "description": "Badge of a participant from another community in a shared channel.",
+    "placeholders": {
+      "organization": {
+        "type": "String"
+      }
+    }
+  },
   "channelsFailedToDeleteMessage": "Failed to delete message: {error}",
   "@channelsFailedToDeleteMessage": {
     "description": "Snackbar when deleting a message fails.",
@@ -4518,6 +4527,14 @@
   "@channelsShareLink": {
     "description": "Link action that shares the link."
   },
+  "channelsSharedSection": "Shared channels",
+  "@channelsSharedSection": {
+    "description": "Heading of the list of channels other communities shared with the person."
+  },
+  "channelsSharedUnnamed": "Unnamed channel",
+  "@channelsSharedUnnamed": {
+    "description": "Row of a shared channel whose name is not known."
+  },
   "channelsShowVideoControls": "Show video controls",
   "@channelsShowVideoControls": {
     "description": "Screen reader label of the video surface when controls are hidden."
@@ -5469,6 +5486,10 @@
   "@errorChannelMismatch": {
     "description": "error.code channel_mismatch."
   },
+  "errorChannelNotLinkable": "This channel cannot be shared.",
+  "@errorChannelNotLinkable": {
+    "description": "error.code channel_not_linkable."
+  },
   "errorCommunityArchived": "This community is archived.",
   "@errorCommunityArchived": {
     "description": "error.code community_archived."
@@ -5557,6 +5578,10 @@
   "@errorIdentityAlreadyBound": {
     "description": "error.code identity_already_bound."
   },
+  "errorIntegrationNotShared": "This integration is not shared with this community.",
+  "@errorIntegrationNotShared": {
+    "description": "error.code integration_not_shared."
+  },
   "errorIntegrationsUnavailable": "Integrations are not available right now. Try again later.",
   "@errorIntegrationsUnavailable": {
     "description": "error.code integrations_unavailable."
@@ -5613,6 +5638,24 @@
   "@errorLimitReached": {
     "description": "error.code limit_reached. Without a reason."
   },
+  "errorLimitReachedLinksPerChannel": "{limit, plural, one{The channel already has the maximum of {limit} link.} other{The channel already has the maximum of {limit} links.}}",
+  "@errorLimitReachedLinksPerChannel": {
+    "description": "409 limit_reached with reason links_per_channel; limit is error.limit.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLimitReachedLinksPerCommunity": "{limit, plural, one{The community already has the maximum of {limit} channel link.} other{The community already has the maximum of {limit} channel links.}}",
+  "@errorLimitReachedLinksPerCommunity": {
+    "description": "409 limit_reached with reason links_per_community; limit is error.limit.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "errorLimitReachedMaxAgentsPerMember": "{limit, plural, one{You reached the limit of {limit} agent.} other{You reached the limit of {limit} agents.}}",
   "@errorLimitReachedMaxAgentsPerMember": {
     "description": "409 limit_reached with reason max_agents_per_member; limit is error.limit.",
@@ -5621,6 +5664,10 @@
         "type": "int"
       }
     }
+  },
+  "errorLinkExists": "This channel already has a link with that community.",
+  "@errorLinkExists": {
+    "description": "error.code link_exists."
   },
   "errorMemberOwnsAgents": "This member still owns agents. Transfer or remove them first.",
   "@errorMemberOwnsAgents": {
