@@ -3260,6 +3260,10 @@
   "@channelsLinkTitle": {
     "description": "Title of the link actions sheet."
   },
+  "channelsLinkedAgentWarning": "This channel is shared with another community. An agent keeps one workspace and memory for all its channels, so what people from that community say here can reach its other channels, and the other way round. Use a dedicated agent for each shared channel.",
+  "@channelsLinkedAgentWarning": {
+    "description": "Warning when an agent is added to a shared channel."
+  },
   "channelsListAnd": " and ",
   "@channelsListAnd": {
     "description": "Conjunction between two names; keep the spaces."
@@ -4526,10 +4530,6 @@
   "channelsShareLink": "Share link",
   "@channelsShareLink": {
     "description": "Link action that shares the link."
-  },
-  "channelsLinkedAgentWarning": "This channel is shared with another community. An agent keeps one workspace and memory for all its channels, so what people from that community say here can reach its other channels, and the other way round. Use a dedicated agent for each shared channel.",
-  "@channelsLinkedAgentWarning": {
-    "description": "Warning when an agent is added to a shared channel."
   },
   "channelsSharedChannel": "Shared channel",
   "@channelsSharedChannel": {
