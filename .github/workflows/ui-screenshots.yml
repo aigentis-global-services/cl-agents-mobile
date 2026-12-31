@@ -1,0 +1,50 @@
+name: UI screenshots
+# Renders every screen with sample data (test/screenshots/) and uploads the
+# PNGs as the `ui-screenshots` artifact, for design work. Manual only; it is
+# not part of CI. About 15 Linux minutes per run.
+#
+# Screens render with the Android Flutter widgets at both phone sizes: the
+# iOS controls are native UIKit views and cannot render on Linux.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ui-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: UI screenshots
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter-setup
+      - name: Install the emoji font
+        run: sudo apt-get update && sudo apt-get install --yes fonts-noto-color-emoji
+      - name: Render the screens
+        id: render
+        continue-on-error: true
+        run: >-
+          flutter test
+          --dart-define-from-file=config/colmenis/prod.json
+          test/screenshots/*.dart
+      - name: Write the manifest
+        if: always() && steps.render.outcome != 'skipped'
+        run: node test/screenshots/manifest.mjs build/ui-screenshots "$GITHUB_SHA"
+      - name: Upload the screenshots
+        if: always() && steps.render.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-screenshots
+          path: build/ui-screenshots
+          if-no-files-found: error
+          retention-days: 30
+      - name: Fail when a screen was not captured
+        if: always() && steps.render.outcome != 'skipped'
+        run: node -e 'const m = require("./build/ui-screenshots/manifest.json"); console.log(m.screenshots.length, "captured,", m.failures.length, "failed"); for (const f of m.failures) console.log(f.screen, f.device, f.theme, f.language, f.failure); if (m.failures.length || !m.screenshots.length) process.exit(1)'
