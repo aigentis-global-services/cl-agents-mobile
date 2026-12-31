@@ -1,6 +1,9 @@
 import 'package:flutter/scheduler.dart';
+
 import 'dart:async';
+
 import 'package:colmenis/features/channels/composer_send_origin.dart';
+
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -25,7 +28,9 @@ import 'package:colmenis/shared/auth/auth.dart';
 import 'package:colmenis/shared/deeplink/deep_link.dart';
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+
 import '../../shared/community/community_storage_test.dart';
+
 import 'package:colmenis/features/channels/channel_management_provider.dart';
 import 'package:colmenis/features/channels/timeline_message.dart';
 import 'package:colmenis/features/channels/compose_bar.dart';

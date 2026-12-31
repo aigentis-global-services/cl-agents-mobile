@@ -19,6 +19,7 @@ import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/relay/relay.dart';
 import 'channel_management_provider.dart';
 import 'ios_add_members_sheet.dart';
+import 'linked_channel_badge.dart';
 import 'mentions/mention_candidates.dart';
 import 'mentions/mention_candidates_provider.dart';
 import 'mentions/mention_ranking.dart';
@@ -32,6 +33,7 @@ Future<bool?> showAddChannelMembersSheet({
   required BuildContext context,
   required String channelId,
   required Set<String> existingPubkeys,
+  bool isLinked = false,
 }) async {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
     if (_nativePickerOpen) return null;
@@ -45,6 +47,7 @@ Future<bool?> showAddChannelMembersSheet({
           channelId: channelId,
           existingPubkeys: existingPubkeys,
           nativePresentation: true,
+          isLinked: isLinked,
         ),
       );
     } finally {
@@ -64,6 +67,7 @@ Future<bool?> showAddChannelMembersSheet({
     builder: (_) => AddChannelMembersSheet(
       channelId: channelId,
       existingPubkeys: existingPubkeys,
+      isLinked: isLinked,
     ),
   );
 }
@@ -75,11 +79,15 @@ class AddChannelMembersSheet extends HookConsumerWidget {
     required this.channelId,
     required this.existingPubkeys,
     this.nativePresentation = false,
+    this.isLinked = false,
   });
 
   final String channelId;
   final Set<String> existingPubkeys;
   final bool nativePresentation;
+
+  /// Another community also uses the channel, so adding an agent warns (D134).
+  final bool isLinked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -164,6 +172,8 @@ class AddChannelMembersSheet extends HookConsumerWidget {
     );
     String labelFor(MentionCandidate user) => names.labelFor(user.pubkey);
     void retry() => ref.invalidate(mentionUserSearchProvider(search));
+    final warnAgent =
+        isLinked && selectedUsers.value.any((user) => user.isAgent);
 
     void toggleUser(MentionCandidate user) {
       if (isSubmitting.value) return;
@@ -274,6 +284,7 @@ class AddChannelMembersSheet extends HookConsumerWidget {
           'loading': searching,
           'loadError': searchFailed,
           'error': submitError.value,
+          'warning': warnAgent ? context.l10n.channelsLinkedAgentWarning : null,
           'submitting': isSubmitting.value,
           'selected': [for (final user in selectedUsers.value) row(user)],
           'users': [for (final user in availableUsers) row(user)],
@@ -435,6 +446,10 @@ class AddChannelMembersSheet extends HookConsumerWidget {
                         },
                       ),
               ),
+              if (warnAgent) ...[
+                const SizedBox(height: Grid.xxs),
+                const LinkedAgentWarning(),
+              ],
               if (submitError.value case final error?) ...[
                 const SizedBox(height: Grid.xxs),
                 Text(

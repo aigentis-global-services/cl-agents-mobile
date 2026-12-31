@@ -58,6 +58,7 @@ import 'camera_capture_cleanup.dart';
 import 'channel.dart';
 import 'channel_management_provider.dart';
 import 'channels_provider.dart';
+import 'linked_channel_badge.dart';
 import 'timeline_message.dart';
 import '../../shared/emoji/emoji_picker.dart';
 import 'mentions/mention_candidates.dart';

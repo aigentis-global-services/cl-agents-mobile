@@ -666,6 +666,10 @@ class ComposeBar extends HookConsumerWidget {
           context,
           names: [for (final candidate in scan.outside) candidate.label],
           canInvite: scan.canAddMembers,
+          warnLinkedAgent:
+              scan.isLinked &&
+              scan.canAddMembers &&
+              scan.outside.any((candidate) => candidate.isAgent),
         );
         if (choice == null) return; // Dismissed — keep the draft, send nothing.
         outgoing.resolveOutsideChoice(choice, scan.outside);

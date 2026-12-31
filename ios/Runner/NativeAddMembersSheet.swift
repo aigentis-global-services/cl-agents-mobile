@@ -240,6 +240,7 @@ final class NativeAddMembersViewController: UITableViewController, UISearchResul
     }
     search.searchBar.isUserInteractionEnabled = !busy
     applySnapshot()
+    applyWarning()
     let error = state["error"] as? String ?? ""
     if error.isEmpty {
       tableView.tableFooterView = nil
@@ -256,6 +257,30 @@ final class NativeAddMembersViewController: UITableViewController, UISearchResul
       tableView.tableFooterView = label
       UIAccessibility.post(notification: .announcement, argument: error)
     }
+  }
+
+  /// Shown above the rows, where a long result list cannot push it away.
+  private func applyWarning() {
+    let warning = state["warning"] as? String ?? ""
+    let shown = tableView.tableHeaderView?.subviews.compactMap { ($0 as? UILabel)?.text }.first ?? ""
+    guard warning != shown else { return }
+    if warning.isEmpty {
+      tableView.tableHeaderView = nil
+      return
+    }
+    let label = UILabel()
+    label.text = warning
+    label.textColor = .label
+    label.font = .preferredFont(forTextStyle: .footnote)
+    label.adjustsFontForContentSizeCategory = true
+    label.numberOfLines = 0
+    let width = max(1, tableView.bounds.width - 40)
+    let height = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+    label.frame = CGRect(x: 20, y: 8, width: width, height: height)
+    let header = UIView(frame: CGRect(x: 0, y: 0, width: tableView.bounds.width, height: height + 16))
+    header.addSubview(label)
+    tableView.tableHeaderView = header
+    UIAccessibility.post(notification: .announcement, argument: warning)
   }
 
   func updateSearchResults(for searchController: UISearchController) {

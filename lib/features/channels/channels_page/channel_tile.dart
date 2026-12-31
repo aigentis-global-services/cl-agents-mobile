@@ -135,6 +135,16 @@ class _ChannelTile extends ConsumerWidget {
                     ),
                   ),
                 ],
+                if (channel.isLinked) ...[
+                  const SizedBox(width: Grid.xxs),
+                  Icon(
+                    ColmenisIcons.link,
+                    key: ValueKey('channel-linked-${channel.id}'),
+                    size: 12,
+                    color: navigationMetadataForeground(context),
+                    semanticLabel: context.l10n.channelsSharedChannel,
+                  ),
+                ],
                 if (channel.isEphemeral) ...[
                   const SizedBox(width: Grid.xxs),
                   _EphemeralBadge(channel: channel),

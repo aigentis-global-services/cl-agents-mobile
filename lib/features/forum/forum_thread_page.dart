@@ -20,6 +20,7 @@ import '../../shared/widgets/load_error_view.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../channels/compose_bar.dart';
 import '../channels/channel_identity_names_provider.dart';
+import '../channels/linked_channel_badge.dart';
 import '../channels/message_content.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../../shared/profile/user_profile.dart';
@@ -266,7 +267,7 @@ class _ThreadContent extends HookConsumerWidget {
               bottom: Grid.xs,
             ),
             children: [
-              _OriginalPost(post: post),
+              _OriginalPost(post: post, currentPubkey: currentPubkey),
 
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -341,8 +342,9 @@ class _ThreadContent extends HookConsumerWidget {
 
 class _OriginalPost extends ConsumerWidget {
   final ForumPost post;
+  final String? currentPubkey;
 
-  const _OriginalPost({required this.post});
+  const _OriginalPost({required this.post, required this.currentPubkey});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -351,6 +353,9 @@ class _OriginalPost extends ConsumerWidget {
         ref.watch(userCacheProvider.select((cache) => cache[pk])) ??
         ref.read(userCacheProvider.notifier).get(pk);
     final displayName = watchChannelIdentityLabel(ref, post.channelId, pk);
+    final externalBadge = pk == currentPubkey?.toLowerCase()
+        ? null
+        : watchExternalBadge(context, ref, post.channelId, pk);
 
     final userCache = ref.watch(userCacheProvider);
     final agentMentionPubkeys = agentPubkeysWithProfileOwners(
@@ -404,11 +409,9 @@ class _OriginalPost extends ConsumerWidget {
                           post.pubkey,
                           names: channelIdentityNamesProvider(post.channelId),
                         ),
-                        child: Text(
-                          displayName,
-                          maxLines: 1,
-                          style: messageUsernameTextStyle,
-                          overflow: TextOverflow.ellipsis,
+                        child: AuthorName(
+                          name: displayName,
+                          badge: externalBadge,
                         ),
                       ),
                     ),
@@ -471,6 +474,9 @@ class _ReplyRow extends ConsumerWidget {
         ref.watch(userCacheProvider.select((cache) => cache[pk])) ??
         ref.read(userCacheProvider.notifier).get(pk);
     final displayName = watchChannelIdentityLabel(ref, channelId, pk);
+    final externalBadge = pk == currentPubkey?.toLowerCase()
+        ? null
+        : watchExternalBadge(context, ref, channelId, pk);
 
     final userCache = ref.watch(userCacheProvider);
     final agentMentionPubkeys = agentPubkeysWithProfileOwners(
@@ -527,11 +533,9 @@ class _ReplyRow extends ConsumerWidget {
                           reply.pubkey,
                           names: channelIdentityNamesProvider(channelId),
                         ),
-                        child: Text(
-                          displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: messageUsernameTextStyle,
+                        child: AuthorName(
+                          name: displayName,
+                          badge: externalBadge,
                         ),
                       ),
                     ),

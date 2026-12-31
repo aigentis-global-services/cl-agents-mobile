@@ -495,22 +495,33 @@ Future<_NonMemberMentionChoice?> _promptNonMemberMention(
   BuildContext context, {
   required List<String> names,
   required bool canInvite,
+  required bool warnLinkedAgent,
 }) {
   return showColmenisDialog<_NonMemberMentionChoice>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(dialogContext.l10n.channelsMentionOutsideTitle),
-      content: Text(
-        canInvite
-            ? dialogContext.l10n.channelsMentionOutsideInviteBody(
-                names.length,
-                names.join(', '),
-              )
-            : dialogContext.l10n.channelsMentionOutsideNoInviteBody(
-                names.length,
-                names.join(', '),
-                dialogContext.l10n.channelsPrivateChannelAddDenied,
-              ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            canInvite
+                ? dialogContext.l10n.channelsMentionOutsideInviteBody(
+                    names.length,
+                    names.join(', '),
+                  )
+                : dialogContext.l10n.channelsMentionOutsideNoInviteBody(
+                    names.length,
+                    names.join(', '),
+                    dialogContext.l10n.channelsPrivateChannelAddDenied,
+                  ),
+          ),
+          if (warnLinkedAgent) ...[
+            const SizedBox(height: Grid.xs),
+            const LinkedAgentWarning(),
+          ],
+        ],
       ),
       actions: [
         TextButton(
@@ -670,11 +681,15 @@ class _NonMemberMentionScan {
   /// outside people are sent as references without a prompt.
   final bool isDm;
 
+  /// Another community also uses the channel (D134).
+  final bool isLinked;
+
   const _NonMemberMentionScan({
     required this.channelId,
     required this.outside,
     required this.canAddMembers,
     required this.isDm,
+    this.isLinked = false,
   });
 }
 
@@ -747,6 +762,7 @@ Future<_NonMemberMentionScan> _scanNonMemberMentions(
     outside: outside,
     canAddMembers: channel.canAddMembers(selfRole),
     isDm: channel.isDm,
+    isLinked: channel.isLinked,
   );
 }
 

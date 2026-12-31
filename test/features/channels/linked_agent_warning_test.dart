@@ -92,16 +92,17 @@ void main() {
 
   testWidgets('the warning is translated to Spanish', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('es'),
-        localizationsDelegates: [
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('es'),
+        localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: [Locale('es')],
-        home: Scaffold(body: LinkedAgentWarning()),
+        supportedLocales: const [Locale('es')],
+        home: const Scaffold(body: LinkedAgentWarning()),
       ),
     );
     await tester.pumpAndSettle();

@@ -920,6 +920,8 @@
   "channelsSendingMessage": "Enviando mensaje",
   "channelsShareImage": "Compartir imagen",
   "channelsShareLink": "Compartir enlace",
+  "channelsLinkedAgentWarning": "Este canal está compartido con otra comunidad. Un agente tiene un solo espacio de trabajo y una sola memoria para todos sus canales, así que lo que digan aquí las personas de esa comunidad puede llegar a sus otros canales, y viceversa. Usa un agente dedicado para cada canal compartido.",
+  "channelsSharedChannel": "Canal compartido",
   "channelsSharedSection": "Canales compartidos",
   "channelsSharedUnnamed": "Canal sin nombre",
   "channelsShowVideoControls": "Mostrar controles del video",
