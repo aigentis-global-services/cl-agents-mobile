@@ -36,6 +36,7 @@ import '../../shared/profile/user_profile.dart';
 import 'android_ime_lift.dart';
 import 'channel.dart';
 import 'channel_management_provider.dart' show currentPubkeyProvider;
+import 'linked_channel_badge.dart';
 import 'channel_identity_names_provider.dart';
 import 'channel_link_navigation.dart';
 import 'channel_messages_provider.dart';

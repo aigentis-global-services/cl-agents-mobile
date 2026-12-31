@@ -70,14 +70,20 @@ class ChannelDeepLink extends ColmenisDeepLink {
   /// Channel UUID from the sole path segment.
   final String channelId;
 
-  const ChannelDeepLink({required this.channelId});
+  /// Device-local community holding a channel this person was granted (a
+  /// shared channel). Canonical links omit it.
+  final String? communityId;
+
+  const ChannelDeepLink({required this.channelId, this.communityId});
 
   @override
   bool operator ==(Object other) =>
-      other is ChannelDeepLink && other.channelId == channelId;
+      other is ChannelDeepLink &&
+      other.channelId == channelId &&
+      other.communityId == communityId;
 
   @override
-  int get hashCode => channelId.hashCode;
+  int get hashCode => Object.hash(channelId, communityId);
 
   @override
   String toString() => 'ChannelDeepLink(channel: $channelId)';

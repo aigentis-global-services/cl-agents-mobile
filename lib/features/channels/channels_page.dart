@@ -25,6 +25,8 @@ import '../../shared/hosted/organization_directory.dart';
 import '../../shared/hosted/organization_selection.dart';
 import '../../shared/hosted/organization_sign_in.dart';
 import 'organization_switcher.dart';
+import 'shared_channels_section.dart';
+import '../../shared/hosted/shared_channels.dart';
 
 import 'dart:async';
 import 'dart:convert';

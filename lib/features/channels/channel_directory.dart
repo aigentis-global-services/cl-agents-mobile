@@ -1106,7 +1106,8 @@ extension _ChannelsNotifierDirectory on ChannelsNotifier {
           prev.channelType != channel.channelType ||
           prev.visibility != channel.visibility ||
           prev.createdBy != channel.createdBy ||
-          !listEquals(prev.labels, channel.labels)) {
+          !listEquals(prev.labels, channel.labels) ||
+          prev.isLinked != channel.isLinked) {
         _lifecycleRef.invalidate(channelDetailsProvider(channel.id));
       }
     }

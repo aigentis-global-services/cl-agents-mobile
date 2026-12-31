@@ -129,7 +129,11 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
       return;
     }
     if (link is MessageDeepLink) {
-      unawaited(_dispatchNotificationLink(link));
+      unawaited(_dispatchCommunityLink(link, link.communityId));
+      return;
+    }
+    if (link is ChannelDeepLink && link.communityId != null) {
+      unawaited(_dispatchCommunityLink(link, link.communityId));
       return;
     }
 
@@ -208,10 +212,13 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     }
   }
 
-  Future<void> _dispatchNotificationLink(MessageDeepLink link) async {
+  Future<void> _dispatchCommunityLink(
+    ColmenisDeepLink link,
+    String? communityId,
+  ) async {
     final preparation = await ref
         .read(pendingDeepLinkProvider.notifier)
-        .prepareCommunity(link.communityId);
+        .prepareCommunity(communityId);
     if (!mounted || ref.read(pendingDeepLinkProvider) != link) return;
     switch (preparation) {
       case DeepLinkCommunityPreparation.ready:
@@ -353,10 +360,13 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
     _lookupInterrupted = false;
     Channel? channel;
     Object? failure;
+    // A shared channel may be private and newer than the saved list.
+    final granted = link is ChannelDeepLink && link.communityId != null;
     try {
-      channel = await ref
-          .read(channelsProvider.notifier)
-          .fetchOpenChannel(channelId);
+      final channels = ref.read(channelsProvider.notifier);
+      channel = granted
+          ? await channels.fetchGrantedChannel(channelId)
+          : await channels.fetchOpenChannel(channelId);
     } catch (error) {
       failure = error;
     } finally {
@@ -380,6 +390,9 @@ class _DeepLinkDispatcherState extends ConsumerState<DeepLinkDispatcher> {
       }
     }
     if (channel != null) {
+      if (granted) {
+        ref.read(channelsProvider.notifier).rememberOpened(channel);
+      }
       _pushChannel(channel, link);
       ref.read(pendingDeepLinkProvider.notifier).consume();
       return;

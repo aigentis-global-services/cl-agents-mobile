@@ -303,6 +303,14 @@ class _MessageBubble extends HookConsumerWidget {
                                                         fontSize: 11,
                                                         height: 17 / 11,
                                                       ),
+                                              badge: ownMessage
+                                                  ? null
+                                                  : watchExternalBadge(
+                                                      context,
+                                                      ref,
+                                                      currentChannelId,
+                                                      message.pubkey,
+                                                    ),
                                               displayName: ownMessage
                                                   ? context.l10n.channelsYou
                                                   : displayName,

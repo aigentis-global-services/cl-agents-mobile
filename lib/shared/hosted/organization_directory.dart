@@ -52,6 +52,7 @@ class OrganizationCommunityEntry {
     required this.relayUrl,
     required this.name,
     this.organizationId,
+    this.id,
   });
 
   /// Canonical `wss://<host>` address.
@@ -62,6 +63,9 @@ class OrganizationCommunityEntry {
   /// (`organization_id` on `communities/joined`); otherwise inferred from the
   /// host by [organizationOf].
   final String? organizationId;
+
+  /// The Builderlab's community id, when it sends one.
+  final String? id;
 
   String get host => Uri.parse(relayUrl).host;
 
@@ -90,6 +94,12 @@ class OrganizationDirectory {
       host,
       organizationId: entry?.organizationId,
     );
+  }
+
+  /// The Builderlab id of the community at [relayUrl], or null when unlisted.
+  String? communityIdOfRelay(String relayUrl) {
+    final host = Uri.parse(relayUrl).host;
+    return communities.where((c) => c.host == host).firstOrNull?.id;
   }
 
   /// The listed communities of [organization].
@@ -195,6 +205,7 @@ Future<List<OrganizationCommunityEntry>> loadOrganizationCommunities(
     final host = row['normalized_host'];
     final name = row['name'];
     final organizationId = row['organization_id'];
+    final id = row['id'];
     if (host is! String ||
         name is! String ||
         name.trim().isEmpty ||
@@ -220,6 +231,7 @@ Future<List<OrganizationCommunityEntry>> loadOrganizationCommunities(
         relayUrl: canonical.toString(),
         name: name,
         organizationId: organizationId as String?,
+        id: id is String ? id : null,
       ),
     );
   }

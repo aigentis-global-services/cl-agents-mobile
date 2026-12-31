@@ -17,6 +17,13 @@ String? localizedErrorMessage(
   String? reason,
   int? limit,
 }) => switch ((code, reason)) {
+  ('limit_reached', 'links_per_channel') when limit != null =>
+    l10n.errorLimitReachedLinksPerChannel(limit),
+  ('limit_reached', 'links_per_community') when limit != null =>
+    l10n.errorLimitReachedLinksPerCommunity(limit),
+  ('channel_not_linkable', _) => l10n.errorChannelNotLinkable,
+  ('link_exists', _) => l10n.errorLinkExists,
+  ('integration_not_shared', _) => l10n.errorIntegrationNotShared,
   ('authorization_denied', 'agent_creation') =>
     l10n.errorAuthorizationDeniedAgentCreation,
   ('limit_reached', 'max_agents_per_member') when limit != null =>

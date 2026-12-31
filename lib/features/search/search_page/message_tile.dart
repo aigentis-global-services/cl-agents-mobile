@@ -68,6 +68,9 @@ class _MessageTile extends ConsumerWidget {
       ),
       title: MessageAuthorMeta(
         displayName: authorName,
+        badge: hit.channelId == null
+            ? null
+            : watchExternalBadge(context, ref, hit.channelId!, hit.pubkey),
         username: messageUsernameLabel(authorProfile),
         timestamp: timeAgo,
         nameColor: context.colors.onSurface,

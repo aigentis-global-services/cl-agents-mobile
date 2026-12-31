@@ -23,6 +23,7 @@ import 'channel.dart';
 import 'channel_member_role_label.dart';
 import 'channel_identity_names_provider.dart';
 import 'channel_management_provider.dart';
+import 'linked_channel_badge.dart';
 
 part 'members_sheet/member_section.dart';
 
@@ -242,6 +243,9 @@ class _MemberTile extends ConsumerWidget {
               ? profile!.displayName!.trim()
               : member.labelFor(currentPubkey));
     final label = _watchContextualLabel(ref, l10n);
+    final external = isSelf
+        ? null
+        : watchExternalBadge(context, ref, channelId, member.pubkey);
     // Named members initial from their name; unnamed ones stay keyed to the
     // hex public key so the compact-npub label doesn't render `N` for all.
     final hasName = profile?.displayName?.trim().isNotEmpty == true;
@@ -257,7 +261,23 @@ class _MemberTile extends ConsumerWidget {
         initial: initial,
         isAgent: member.isBot || profile?.isAgent == true,
       ),
-      title: Text(label),
+      title: externalBadge == null
+          ? Text(label)
+          : Row(
+              children: [
+                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: Grid.xxs),
+                Flexible(
+                  child: Text(
+                    externalBadge,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
       subtitle: isWorking && !isArchived
           ? Row(
               mainAxisSize: MainAxisSize.min,

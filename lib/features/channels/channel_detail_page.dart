@@ -78,6 +78,7 @@ import 'channel_identity_names_provider.dart';
 import 'channel_member_profile_actions.dart';
 import 'channel_link_navigation.dart';
 import 'channel_management_provider.dart';
+import 'linked_channel_badge.dart';
 import 'channel_sections/channel_sections_provider.dart';
 import 'channel_messages_provider.dart';
 import 'channel_typing_provider.dart';

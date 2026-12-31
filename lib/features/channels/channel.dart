@@ -42,6 +42,9 @@ class Channel {
   /// [ChannelData.joinsAsGuest]).
   final bool joinsAsGuest;
 
+  /// Another community also uses this channel (see [ChannelData.isLinked]).
+  final bool isLinked;
+
   const Channel({
     required this.id,
     required this.name,
@@ -63,6 +66,7 @@ class Channel {
     this.ttlDeadline,
     this.isUnlisted = false,
     this.joinsAsGuest = false,
+    this.isLinked = false,
   });
 
   factory Channel.fromJson(Map<String, dynamic> json) => Channel(
@@ -95,6 +99,7 @@ class Channel {
         : null,
     isUnlisted: json['unlisted'] as bool? ?? false,
     joinsAsGuest: json['joins_as_guest'] as bool? ?? false,
+    isLinked: json['linked'] as bool? ?? false,
   );
 
   /// Inverse of [Channel.fromJson].
@@ -119,6 +124,7 @@ class Channel {
     'ttl_deadline': ttlDeadline?.toIso8601String(),
     'unlisted': isUnlisted,
     'joins_as_guest': joinsAsGuest,
+    'linked': isLinked,
   };
 
   bool get isEphemeral => ttlSeconds != null || ttlDeadline != null;
@@ -206,6 +212,7 @@ class Channel {
     ttlDeadline: details.ttlDeadline,
     isUnlisted: isUnlisted,
     joinsAsGuest: joinsAsGuest,
+    isLinked: details.isLinked,
   );
 
   Channel copyWith({
@@ -241,6 +248,7 @@ class Channel {
     ttlDeadline: ttlDeadline,
     isUnlisted: isUnlisted,
     joinsAsGuest: joinsAsGuest ?? this.joinsAsGuest,
+    isLinked: isLinked,
   );
 }
 
@@ -262,6 +270,7 @@ class ChannelDetails {
   final DateTime? archivedAt;
   final int? ttlSeconds;
   final DateTime? ttlDeadline;
+  final bool isLinked;
 
   const ChannelDetails({
     required this.id,
@@ -278,6 +287,7 @@ class ChannelDetails {
     this.archivedAt,
     this.ttlSeconds,
     this.ttlDeadline,
+    this.isLinked = false,
   });
 
   factory ChannelDetails.fromJson(Map<String, dynamic> json) => ChannelDetails(
@@ -299,6 +309,7 @@ class ChannelDetails {
     ttlDeadline: json['ttl_deadline'] != null
         ? DateTime.parse(json['ttl_deadline'] as String)
         : null,
+    isLinked: json['linked'] as bool? ?? false,
   );
 
   factory ChannelDetails.fromChannel(Channel channel) => ChannelDetails(
@@ -316,5 +327,6 @@ class ChannelDetails {
     archivedAt: channel.archivedAt,
     ttlSeconds: channel.ttlSeconds,
     ttlDeadline: channel.ttlDeadline,
+    isLinked: channel.isLinked,
   );
 }

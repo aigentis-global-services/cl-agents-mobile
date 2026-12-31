@@ -232,6 +232,14 @@ class _InboxRow extends HookConsumerWidget {
                                       Expanded(
                                         child: MessageAuthorMeta(
                                           displayName: senderLabel,
+                                          badge: channelId == null
+                                              ? null
+                                              : watchExternalBadge(
+                                                  context,
+                                                  ref,
+                                                  channelId,
+                                                  item.item.pubkey,
+                                                ),
                                           username: messageUsernameLabel(
                                             profile,
                                           ),
