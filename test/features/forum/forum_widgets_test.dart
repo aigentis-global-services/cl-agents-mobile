@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:colmenis/features/channels/channel.dart';
+import 'package:colmenis/features/channels/linked_channel_badge.dart';
 import 'package:colmenis/features/forum/forum_models.dart';
 import 'package:colmenis/features/forum/forum_post_card.dart';
 import 'package:colmenis/features/forum/forum_posts_view.dart';
@@ -68,11 +69,15 @@ Widget _buildPostCard({
   void Function(String)? onDelete,
   TextScaler textScaler = TextScaler.noScaling,
   Set<String> knownAgentPubkeys = const {},
+  Map<String, String> external = const {},
 }) {
   return ProviderScope(
     overrides: [
       userCacheProvider.overrideWith(() => _FakeUserCacheNotifier(users)),
       knownAgentPubkeysProvider.overrideWithValue(knownAgentPubkeys),
+      externalOrganizationsProvider(
+        _channelId,
+      ).overrideWith((ref) async => external),
     ],
     child: MaterialApp(
       theme: AppTheme.light(),
@@ -136,9 +141,13 @@ Widget _buildThreadPage({
   Set<String> knownAgentPubkeys = const {},
   Set<String> channelBotPubkeys = const {},
   TextScaler textScaler = TextScaler.noScaling,
+  Map<String, String> external = const {},
 }) {
   return ProviderScope(
     overrides: [
+      externalOrganizationsProvider(
+        _channelId,
+      ).overrideWith((ref) async => external),
       userCacheProvider.overrideWith(() => _FakeUserCacheNotifier(users)),
       knownAgentPubkeysProvider.overrideWithValue(knownAgentPubkeys),
       channelBotPubkeysProvider(
@@ -250,6 +259,62 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('external participant badge', () {
+    testWidgets('labels a partner author on a forum post', (tester) async {
+      await tester.pumpWidget(
+        _buildPostCard(
+          post: _makePost(),
+          users: const {'alice': _aliceProfile},
+          external: const {'alice': 'Globex'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('External · Globex'), findsOneWidget);
+    });
+
+    testWidgets('does not label the viewer', (tester) async {
+      await tester.pumpWidget(
+        _buildPostCard(
+          post: _makePost(),
+          currentPubkey: 'alice',
+          users: const {'alice': _aliceProfile},
+          external: const {'alice': 'Globex'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('External'), findsNothing);
+    });
+
+    testWidgets('labels partner authors in a forum thread', (tester) async {
+      await tester.pumpWidget(
+        _buildThreadPage(
+          threadResponse: ForumThreadResponse(
+            post: _makePost(),
+            replies: const [
+              ThreadReply(
+                eventId: 'reply1',
+                pubkey: 'bob',
+                content: 'Hi',
+                kind: 45003,
+                createdAt: 1001,
+                channelId: _channelId,
+                tags: [],
+                parentEventId: 'post1',
+                rootEventId: 'post1',
+                depth: 1,
+              ),
+            ],
+            totalReplies: 1,
+          ),
+          external: const {'alice': 'Globex', 'bob': 'Initech'},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('External · Globex'), findsOneWidget);
+      expect(find.text('External · Initech'), findsOneWidget);
+    });
   });
 
   group('forum polling after a relay deadline', () {

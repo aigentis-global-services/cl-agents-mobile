@@ -166,6 +166,18 @@ class RunnerTests: XCTestCase {
   }
 
   @MainActor
+  func testNativeAddMembersSheetShowsTheSharedChannelWarning() throws {
+    let sheet = NativeAddMembersViewController(
+      state: ["users": [], "selected": [], "query": "", "loading": false, "warning": "Shared"],
+      loadAvatar: { _, _, reply in reply(nil) },
+      send: { _, _ in }
+    )
+    sheet.loadViewIfNeeded()
+    let header = try XCTUnwrap(sheet.tableView.tableHeaderView)
+    XCTAssertEqual(header.subviews.compactMap { ($0 as? UILabel)?.text }, ["Shared"])
+  }
+
+  @MainActor
   func testNativeSheetTopEdgeIsSoftWithoutAnOpaqueNavigationFill() throws {
     guard #available(iOS 26.0, *) else { return }
     let sheets: [UITableViewController] = [

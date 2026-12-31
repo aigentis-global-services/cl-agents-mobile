@@ -7288,6 +7288,50 @@ void main() {
     });
   });
 
+  testWidgets('inviting an agent to a shared channel warns', (tester) async {
+    final keys = nostr.Keys.generate();
+    for (final linked in [true, false]) {
+      final channel = Channel(
+        id: 'channel-1',
+        name: 'current',
+        channelType: 'stream',
+        visibility: 'open',
+        description: '',
+        createdBy: 'pubkey123',
+        createdAt: DateTime(2024),
+        memberCount: 2,
+        isMember: true,
+        isLinked: linked,
+      );
+      await tester.pumpWidget(
+        _buildComposeBar(
+          uploadService: _testUploadService(keys.nsec),
+          onSend:
+              (
+                content,
+                mentionPubkeys, {
+                mediaTags = const <List<String>>[],
+              }) async {},
+          relayAgents: [_testAgent('b' * 64)],
+          channels: [channel, _makeSharedMemberChannel()],
+          currentPubkey: keys.public,
+        ),
+      );
+      await _selectAndSendAgentMention(tester);
+
+      expect(find.widgetWithText(TextButton, 'Invite'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('linked-agent-warning')),
+        linked ? findsOneWidget : findsNothing,
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await _testPrefs.clear();
+    }
+  });
+
   group('findTrigger', () {
     test('finds @ at start of text', () {
       expect(findTrigger('@alice', 6, '@', stopAtSpace: false), 0);

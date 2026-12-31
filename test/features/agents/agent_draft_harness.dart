@@ -19,6 +19,10 @@ const draftChannelId = '11111111-1111-1111-1111-111111111111';
 final draftCommunityUrl = 'wss://acme.${HostedEnvironment.communitySuffix}';
 
 class DraftChannels extends ChannelsNotifier {
+  DraftChannels({this.linked = false});
+
+  final bool linked;
+
   @override
   Future<List<Channel>> build() async => [
     Channel(
@@ -31,6 +35,7 @@ class DraftChannels extends ChannelsNotifier {
       visibility: 'open',
       channelType: 'stream',
       isMember: true,
+      isLinked: linked,
     ),
   ];
 }
@@ -48,12 +53,15 @@ Future<void> openDraftPage(
   RelayFakeController controller,
   AgentDraft draft, {
   List<Override> overrides = const [],
+  bool linkedChannel = false,
   void Function(bool?)? onResult,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        channelsProvider.overrideWith(DraftChannels.new),
+        channelsProvider.overrideWith(
+          () => DraftChannels(linked: linkedChannel),
+        ),
         activeCommunityProvider.overrideWith((ref) async => draftCommunity()),
         ...overrides,
       ],

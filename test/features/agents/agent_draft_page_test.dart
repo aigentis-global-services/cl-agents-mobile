@@ -72,6 +72,19 @@ void main() {
     expect(enabled(tester, 'draft-save'), isTrue);
   });
 
+  testWidgets('warns when the agent will join a shared channel', (
+    tester,
+  ) async {
+    final (controller, _) = await makeController();
+    await openDraftPage(
+      tester,
+      controller,
+      parsedDraft(proposal()),
+      linkedChannel: true,
+    );
+    expect(find.byKey(const Key('linked-agent-warning')), findsOneWidget);
+  });
+
   testWidgets('a draft that names a model keeps it over the recommendation', (
     tester,
   ) async {

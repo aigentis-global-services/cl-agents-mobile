@@ -219,6 +219,37 @@ void main() {
     testChannels,
   );
 
+  testWidgets('marks only shared channels in the list', (tester) async {
+    final shared = Channel(
+      id: 'shared-1',
+      name: 'key-accounts',
+      channelType: 'stream',
+      visibility: 'open',
+      description: '',
+      createdBy: 'abc',
+      createdAt: DateTime(2025),
+      memberCount: 3,
+      isMember: true,
+      isLinked: true,
+    );
+    await tester.pumpWidget(
+      buildTestable(
+        overrides: [
+          channelsProvider.overrideWith(
+            () => _FakeNotifier([testChannels.first, shared]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('channel-linked-shared-1')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('channel-linked-1')), findsNothing);
+  });
+
   testWidgets('DM tile presence observation failure hides the dot', (
     tester,
   ) async {
