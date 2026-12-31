@@ -2,6 +2,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:colmenis/shared/relay/nostr_models.dart';
 
 void main() {
+  test('reads the linked mark from channel metadata', () {
+    NostrEvent meta(List<List<String>> extra) => NostrEvent(
+      id: 'meta',
+      pubkey: 'relay',
+      createdAt: 1,
+      kind: 39000,
+      tags: [
+        ['d', 'channel-1'],
+        ['name', 'key-accounts'],
+        ...extra,
+      ],
+      content: '',
+      sig: 'sig',
+    );
+
+    expect(ChannelData.fromEvent(meta([])).isLinked, isFalse);
+    expect(
+      ChannelData.fromEvent(
+        meta([
+          ['linked'],
+        ]),
+      ).isLinked,
+      isTrue,
+    );
+    expect(
+      ChannelData.fromEvent(
+        meta([
+          ['linked', 'community_knowledge'],
+        ]),
+      ).isLinked,
+      isTrue,
+    );
+  });
+
   group('thread marker validation and normalization', () {
     final parent = 'a' * 64;
     final root = 'b' * 64;

@@ -145,6 +145,54 @@ void main() {
     expect(destination.link, same(next));
   });
 
+  testWidgets('a shared channel link opens a private channel not listed yet', (
+    tester,
+  ) async {
+    const link = ChannelDeepLink(
+      channelId: 'shared-channel',
+      communityId: 'host',
+    );
+    final community = Community(
+      id: 'host',
+      name: 'Host',
+      relayUrl: 'wss://host.relay.colmenis.ai',
+      addedAt: DateTime(2026),
+    );
+    final pending = _RecordingPendingDeepLinkNotifier(link);
+    final session = _MetadataRelaySession([
+      _channelMeta('shared-channel', 'key-accounts', 'private'),
+    ]);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pendingDeepLinkProvider.overrideWith(() => pending),
+          relaySessionProvider.overrideWith(() => session),
+          communityListProvider.overrideWith(() => _HostCommunities(community)),
+          activeCommunityProvider.overrideWith((ref) async => community),
+          channelsProvider.overrideWith(
+            () => _FakeChannelsNotifier(Future.value([_channel])),
+          ),
+        ],
+        child: MaterialApp(
+          home: DeepLinkDispatcher(
+            destinationBuilder: (channel, link) =>
+                _CapturedDestination(channel: channel, link: link),
+            child: const Scaffold(body: SizedBox()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final destination = tester.widget<_CapturedDestination>(
+      find.byType(_CapturedDestination),
+    );
+    expect(destination.channel.id, 'shared-channel');
+    expect(destination.channel.isMember, isTrue);
+    expect(pending.consumeCalls, 1);
+  });
+
   for (final visibility in ['open', 'private']) {
     testWidgets('resolves an unlisted $visibility channel from the relay', (
       tester,
@@ -1210,6 +1258,15 @@ class _ThrowingCommunityStorage extends CommunityStorage {
   Future<List<Community>> loadAll() async {
     throw StateError('secure storage unavailable');
   }
+}
+
+class _HostCommunities extends CommunityListNotifier {
+  _HostCommunities(this.community);
+
+  final Community community;
+
+  @override
+  Future<List<Community>> build() async => [community];
 }
 
 class _QueuedPendingDeepLinkNotifier extends PendingDeepLinkNotifier {
