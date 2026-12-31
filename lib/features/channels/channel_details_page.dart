@@ -277,6 +277,7 @@ class ChannelDetailsPage extends HookConsumerWidget {
         existingPubkeys: {
           for (final member in members) member.pubkey.toLowerCase(),
         },
+        isLinked: resolvedChannel.isLinked,
       );
     }
 

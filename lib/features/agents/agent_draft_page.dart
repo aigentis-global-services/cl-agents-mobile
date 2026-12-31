@@ -15,7 +15,9 @@ import '../../shared/widgets/frosted_app_bar.dart';
 import '../../shared/widgets/frosted_scaffold.dart';
 import '../../shared/widgets/sheet_action_section.dart';
 import '../channels/channel_management_provider.dart';
+import '../channels/channel.dart';
 import '../channels/channels_provider.dart';
+import '../channels/linked_channel_badge.dart';
 import 'agent_model_picker.dart';
 
 /// Reviews one agent draft. A create draft is an editable form the person
@@ -87,9 +89,14 @@ class AgentDraftPage extends HookConsumerWidget {
       return null;
     }, [catalog]);
 
+    final channels =
+        ref.watch(channelsProvider).asData?.value ?? const <Channel>[];
     final channelNames = {
-      for (final channel in ref.watch(channelsProvider).asData?.value ?? [])
-        channel.id: channel.name,
+      for (final channel in channels) channel.id: channel.name,
+    };
+    final linkedChannelIds = {
+      for (final channel in channels)
+        if (channel.isLinked) channel.id,
     };
     String channelLabel(String id) =>
         channelNames[id] ??
@@ -367,6 +374,10 @@ class AgentDraftPage extends HookConsumerWidget {
                     l10n.agentDraftsChannels,
                     style: context.textTheme.labelLarge,
                   ),
+                  if (channelIds.value.any(linkedChannelIds.contains)) ...[
+                    const SizedBox(height: Grid.xxs),
+                    const LinkedAgentWarning(),
+                  ],
                   const SizedBox(height: Grid.xxs),
                   if (channelIds.value.isEmpty)
                     Text(l10n.agentDraftsNoChannels)

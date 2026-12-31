@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../shared/community/community_provider.dart';
@@ -7,6 +7,8 @@ import '../../shared/hosted/hosted_relay_auth.dart';
 import '../../shared/hosted/organization_selection.dart';
 import '../../shared/hosted/shared_channels.dart';
 import '../../shared/l10n/l10n.dart';
+import '../../shared/theme/colmenis_icons.dart';
+import '../../shared/theme/theme.dart';
 import 'channels_provider.dart';
 
 /// Organization of each external participant of a linked channel, by
@@ -68,4 +70,65 @@ String? watchExternalBadge(
   return organization == null
       ? null
       : context.l10n.channelsExternalBadge(organization);
+}
+
+/// Warning shown when an agent is added to a linked channel (D134): the
+/// agent's workspace and memory are shared across all its channels.
+class LinkedAgentWarning extends StatelessWidget {
+  const LinkedAgentWarning({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    key: const ValueKey('linked-agent-warning'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(
+        ColmenisIcons.triangleAlert,
+        size: 16,
+        color: context.appColors.warning,
+      ),
+      const SizedBox(width: Grid.xxs),
+      Expanded(
+        child: Text(
+          context.l10n.channelsLinkedAgentWarning,
+          style: context.textTheme.bodySmall,
+        ),
+      ),
+    ],
+  );
+}
+
+/// An author's name followed by the external organization badge, if any.
+class AuthorName extends StatelessWidget {
+  const AuthorName({super.key, required this.name, this.badge});
+
+  final String name;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Flexible(
+        child: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: messageUsernameTextStyle,
+        ),
+      ),
+      if (badge case final badge?) ...[
+        const SizedBox(width: Grid.half),
+        Flexible(
+          child: Text(
+            badge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: messageMetadataTextStyle.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
 }

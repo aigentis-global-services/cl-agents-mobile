@@ -726,7 +726,9 @@ class _ResolvedChannelDetailPage extends HookConsumerWidget {
         alwaysFrosted: true,
         nativeViewSuppressed: messageActionBackdropActive,
         nativeTitle: dmHeader.label,
-        nativeSubtitle: '',
+        nativeSubtitle: resolvedChannel.isLinked
+            ? context.l10n.channelsSharedChannel
+            : '',
         nativeEphemeralLabel: retention?.tooltipLabel,
         nativeTitleAvatars: dmHeader.avatars,
         nativeTitleMaxWidth: conversationTitleMaxWidth(

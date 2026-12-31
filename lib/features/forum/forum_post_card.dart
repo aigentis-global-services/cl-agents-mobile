@@ -13,6 +13,7 @@ import '../../shared/widgets/sheet_action_section.dart';
 import '../../shared/widgets/avatar_image.dart';
 import '../../shared/widgets/modal_presentation.dart';
 import '../channels/channel_identity_names_provider.dart';
+import '../channels/linked_channel_badge.dart';
 import '../channels/message_content.dart';
 import '../../shared/profile/user_cache_provider.dart';
 import '../profile/user_profile_sheet.dart';
@@ -59,6 +60,9 @@ class ForumPostCard extends HookConsumerWidget {
         ref.watch(userCacheProvider.select((cache) => cache[pk])) ??
         ref.read(userCacheProvider.notifier).get(pk);
     final displayName = watchChannelIdentityLabel(ref, post.channelId, pk);
+    final externalBadge = pk == currentPubkey?.toLowerCase()
+        ? null
+        : watchExternalBadge(context, ref, post.channelId, pk);
     final isAgent =
         ref.watch(agentMentionPubkeysProvider(post.channelId)).contains(pk) ||
         profile?.ownerPubkey != null;
@@ -144,12 +148,7 @@ class ForumPostCard extends HookConsumerWidget {
                       post.pubkey,
                       names: channelIdentityNamesProvider(post.channelId),
                     ),
-                    child: Text(
-                      displayName,
-                      maxLines: 1,
-                      style: messageUsernameTextStyle,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: AuthorName(name: displayName, badge: externalBadge),
                   ),
                 ),
                 const SizedBox(width: Grid.xxs),

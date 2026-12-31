@@ -779,6 +779,61 @@ void main() {
       lessThanOrEqualTo(390),
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  testWidgets('the header marks a shared channel', (tester) async {
+    for (final linked in [true, false]) {
+      await tester.pumpWidget(
+        _buildTestable(
+          messages: const [],
+          channel: Channel(
+            id: _channelId,
+            name: 'key-accounts',
+            channelType: 'stream',
+            visibility: 'open',
+            description: '',
+            createdBy: 'abc123',
+            createdAt: DateTime(2025),
+            memberCount: 3,
+            isMember: true,
+            isLinked: linked,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('channel-header-linked')),
+        linked ? findsOneWidget : findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the native header names a shared channel', (tester) async {
+    await tester.pumpWidget(
+      _buildTestable(
+        messages: const [],
+        channel: Channel(
+          id: _channelId,
+          name: 'key-accounts',
+          channelType: 'stream',
+          visibility: 'open',
+          description: '',
+          createdBy: 'abc123',
+          createdAt: DateTime(2025),
+          memberCount: 3,
+          isMember: true,
+          isLinked: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FrostedAppBar>(find.byType(FrostedAppBar).first)
+          .nativeSubtitle,
+      'Shared channel',
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('Solo and channel headers show bounded roster portraits', (
     tester,
   ) async {

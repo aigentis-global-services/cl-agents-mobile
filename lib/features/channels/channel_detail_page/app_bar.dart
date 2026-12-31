@@ -16,6 +16,19 @@ double _twoLineAppBarTitleContentHeight(BuildContext context) {
   );
 }
 
+class _HeaderLinkedIcon extends StatelessWidget {
+  const _HeaderLinkedIcon();
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    ColmenisIcons.link,
+    key: const ValueKey('channel-header-linked'),
+    size: 14,
+    color: context.colors.onSurfaceVariant,
+    semanticLabel: context.l10n.channelsSharedChannel,
+  );
+}
+
 class _ConversationAppBarTitle extends StatelessWidget {
   const _ConversationAppBarTitle({
     required this.channel,
@@ -106,6 +119,10 @@ class _ConversationAppBarTitle extends StatelessWidget {
                             ),
                             const SizedBox(width: Grid.quarter),
                           ],
+                          if (channel.isLinked) ...[
+                            const _HeaderLinkedIcon(),
+                            const SizedBox(width: Grid.quarter),
+                          ],
                           Flexible(
                             child: Text(
                               label,
@@ -161,6 +178,10 @@ class _ConversationAppBarTitle extends StatelessWidget {
                         color: context.colors.onSurfaceVariant,
                         semanticLabel: context.l10n.channelsPrivateChannel,
                       ),
+                      const SizedBox(width: Grid.quarter),
+                    ],
+                    if (channel.isLinked) ...[
+                      const _HeaderLinkedIcon(),
                       const SizedBox(width: Grid.quarter),
                     ],
                     Flexible(

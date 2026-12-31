@@ -1,6 +1,9 @@
 import 'package:flutter/scheduler.dart';
+
 import 'dart:async';
+
 import 'package:colmenis/features/channels/composer_send_origin.dart';
+
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -25,7 +28,9 @@ import 'package:colmenis/shared/auth/auth.dart';
 import 'package:colmenis/shared/deeplink/deep_link.dart';
 import 'package:colmenis/shared/widgets/adaptive_conversation_pane.dart';
 import 'package:colmenis/shared/deeplink/pending_deep_link_provider.dart';
+
 import '../../shared/community/community_storage_test.dart';
+
 import 'package:colmenis/features/channels/channel_management_provider.dart';
 import 'package:colmenis/features/channels/timeline_message.dart';
 import 'package:colmenis/features/channels/compose_bar.dart';
@@ -7286,6 +7291,50 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
       expect(focusNode.hasFocus, isTrue);
     });
+  });
+
+  testWidgets('inviting an agent to a shared channel warns', (tester) async {
+    final keys = nostr.Keys.generate();
+    for (final linked in [true, false]) {
+      final channel = Channel(
+        id: 'channel-1',
+        name: 'current',
+        channelType: 'stream',
+        visibility: 'open',
+        description: '',
+        createdBy: 'pubkey123',
+        createdAt: DateTime(2024),
+        memberCount: 2,
+        isMember: true,
+        isLinked: linked,
+      );
+      await tester.pumpWidget(
+        _buildComposeBar(
+          uploadService: _testUploadService(keys.nsec),
+          onSend:
+              (
+                content,
+                mentionPubkeys, {
+                mediaTags = const <List<String>>[],
+              }) async {},
+          relayAgents: [_testAgent('b' * 64)],
+          channels: [channel, _makeSharedMemberChannel()],
+          currentPubkey: keys.public,
+        ),
+      );
+      await _selectAndSendAgentMention(tester);
+
+      expect(find.widgetWithText(TextButton, 'Invite'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('linked-agent-warning')),
+        linked ? findsOneWidget : findsNothing,
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await _testPrefs.clear();
+    }
   });
 
   group('findTrigger', () {
