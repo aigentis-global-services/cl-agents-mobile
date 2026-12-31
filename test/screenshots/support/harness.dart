@@ -290,6 +290,17 @@ void _record(
     );
 }
 
+/// [page] pushed onto a route, so it has the back control it has in the app.
+Widget pushed(Widget page) => Opener(
+  open: (context, _) => unawaited(
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)),
+  ),
+);
+
+/// Removes focus, which hides the text selection handle.
+Future<void> unfocus(WidgetTester tester) async =>
+    FocusManager.instance.primaryFocus?.unfocus();
+
 /// Shows [child] and then runs [open] once, for sheets and dialogs.
 class Opener extends ConsumerStatefulWidget {
   const Opener({required this.open, this.child, super.key});

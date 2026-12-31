@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:colmenis/features/channel_files/channel_file_models.dart';
 import 'package:colmenis/features/channel_files/channel_files_api.dart';
 import 'package:colmenis/features/channel_files/channel_files_page.dart';
@@ -12,9 +14,11 @@ import 'package:colmenis/features/channels/thread_detail_page.dart';
 import 'package:colmenis/features/channels/thread_replies_provider.dart';
 import 'package:colmenis/features/channels/timeline_message.dart';
 import 'package:colmenis/shared/emoji/emoji_picker.dart';
+import 'package:colmenis/shared/l10n/l10n.dart';
 import 'package:colmenis/shared/relay/relay.dart';
 import 'package:colmenis/shared/reminders/remind_me_later_sheet.dart';
 import 'package:colmenis/shared/reminders/reminder_service.dart';
+import 'package:colmenis/shared/widgets/modal_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -42,7 +46,7 @@ Future<Shot> _chat(
       typing: typing,
     ),
   ],
-  home: home ?? ChannelDetailPage(channel: channel),
+  home: home ?? pushed(ChannelDetailPage(channel: channel)),
   act: act,
 );
 
@@ -183,13 +187,15 @@ void main() {
             ThreadRepliesArgs(channelId: generalId, rootId: root.id),
           ).overrideWith((ref) async => replies),
         ],
-        home: ThreadDetailPage(
-          threadHead: timeline.first,
-          allMessages: timeline,
-          channelId: generalId,
-          currentPubkey: me,
-          isMember: true,
-          isArchived: false,
+        home: pushed(
+          ThreadDetailPage(
+            threadHead: timeline.first,
+            allMessages: timeline,
+            channelId: generalId,
+            currentPubkey: me,
+            isMember: true,
+            isArchived: false,
+          ),
         ),
       );
     },
@@ -210,6 +216,14 @@ void main() {
     build: (variant) => _sheet(
       variant,
       (context, _) => showEmojiPicker(context: context, onSelect: (_) {}),
+      act: (tester) async {
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      },
     ),
   );
   screen(
@@ -282,18 +296,21 @@ void main() {
         channel: general,
         canEditDetails: true,
       ),
+      act: unfocus,
     ),
   );
   screen(
     'members-sheet',
     area: 'channel',
-    build: (variant) => _chat(
+    build: (variant) => _sheet(
       variant,
-      general,
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.bottomCenter,
-          child: MembersSheet(channel: general, currentPubkey: me),
+      (context, _) => unawaited(
+        showColmenisModalBottomSheet<void>(
+          context: context,
+          title: context.l10n.channelsMembersTitle,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (_) => MembersSheet(channel: general, currentPubkey: me),
         ),
       ),
     ),
@@ -328,7 +345,7 @@ void main() {
             generalId,
           ).overrideWith((ref) async => members()),
         ],
-        home: ChannelFilesPage(channel: general),
+        home: pushed(ChannelFilesPage(channel: general)),
       ),
     );
   }

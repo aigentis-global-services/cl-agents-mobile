@@ -19,7 +19,7 @@ void main() {
       return Shot(
         overrides: overrides,
         home: Opener(
-          open: (_, _) => unawaited(controller.run(controller.refresh)),
+          open: (_, _) => unawaited(controller.refreshDrafts()),
           child: AgentDraftsPage(controller: controller),
         ),
       );

@@ -28,7 +28,15 @@ class _Invites implements CommunityInviteActions {
   Future<MintedCommunityInvite> mintInvite({
     required int ttlSeconds,
     required int? maxUses,
-  }) async => throw UnimplementedError();
+  }) async => MintedCommunityInvite(
+    code: 'ejemplo',
+    expiresAt:
+        DateTime.now().add(const Duration(days: 3)).millisecondsSinceEpoch ~/
+        1000,
+    url: 'https://acme-comercial.relay.colmenis.ai/invite/ejemplo',
+    maxUses: maxUses,
+    usesRemaining: maxUses,
+  );
 }
 
 class _Join extends InviteJoinNotifier {
@@ -98,7 +106,7 @@ void main() {
     'profile-edit',
     area: 'profile',
     english: true,
-    build: (variant) => _page(variant, const ProfileEditPage()),
+    build: (variant) => _page(variant, pushed(const ProfileEditPage())),
   );
   screen(
     'profile-photo-editor',
@@ -138,7 +146,7 @@ void main() {
         ...await world(variant),
         communityInviteActionsProvider.overrideWithValue(_Invites()),
       ],
-      home: const CommunityInvitePage(),
+      home: pushed(const CommunityInvitePage()),
     ),
   );
   screen(

@@ -59,6 +59,10 @@ Map<String, dynamic> proposal() => draftJson(
   name: 'Analista de cuentas',
   agentName: 'Nizz',
   communityUrl: community().relayUrl,
+  expiresAt: DateTime.now()
+      .toUtc()
+      .add(const Duration(days: 7))
+      .toIso8601String(),
   payload: {
     'agent_name': 'Analista de cuentas',
     'purpose': 'Resumir el estado de cada cuenta antes de las juntas',
