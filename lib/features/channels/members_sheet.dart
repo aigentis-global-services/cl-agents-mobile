@@ -243,7 +243,7 @@ class _MemberTile extends ConsumerWidget {
               ? profile!.displayName!.trim()
               : member.labelFor(currentPubkey));
     final label = _watchContextualLabel(ref, l10n);
-    final external = isSelf
+    final externalBadge = isSelf
         ? null
         : watchExternalBadge(context, ref, channelId, member.pubkey);
     // Named members initial from their name; unnamed ones stay keyed to the

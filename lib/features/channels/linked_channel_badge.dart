@@ -53,7 +53,7 @@ final externalOrganizationsProvider = FutureProvider.autoDispose
       }
     });
 
-/// "External · <organization>" for [pubkey] in [channelId], or null.
+/// The "External · organization" label for [pubkey] in [channelId], or null.
 String? watchExternalBadge(
   BuildContext context,
   WidgetRef ref,
