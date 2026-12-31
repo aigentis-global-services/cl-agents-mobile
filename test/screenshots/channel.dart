@@ -5,7 +5,6 @@ import 'package:colmenis/features/channels/add_members_sheet.dart';
 import 'package:colmenis/features/channels/channel.dart';
 import 'package:colmenis/features/channels/channel_actions_sheet.dart';
 import 'package:colmenis/features/channels/channel_detail_page.dart';
-import 'package:colmenis/features/channels/channel_details_page.dart';
 import 'package:colmenis/features/channels/channel_management_provider.dart';
 import 'package:colmenis/features/channels/manage_channel_sheet.dart';
 import 'package:colmenis/features/channels/members_sheet.dart';
