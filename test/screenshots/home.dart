@@ -137,6 +137,7 @@ class _Recent extends RecentSearchesNotifier {
 }
 
 Future<Shot> _search(Variant variant, SearchState state) async => Shot(
+  act: unfocus,
   overrides: [
     ...await world(variant),
     searchProvider.overrideWith(() => _Search(state)),

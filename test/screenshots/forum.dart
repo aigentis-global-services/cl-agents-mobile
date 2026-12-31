@@ -50,7 +50,7 @@ Future<Shot> _list(Variant variant, List<ForumPost> posts) async => Shot(
       forumId,
     ).overrideWith((ref) async => ForumPostsResponse(posts: posts)),
   ],
-  home: ChannelDetailPage(channel: forum),
+  home: pushed(ChannelDetailPage(channel: forum)),
 );
 
 void main() {
@@ -99,12 +99,14 @@ void main() {
           ),
         ),
       ],
-      home: ForumThreadPage(
-        channelId: forumId,
-        postEventId: eventId(600),
-        currentPubkey: me,
-        isMember: true,
-        isArchived: false,
+      home: pushed(
+        ForumThreadPage(
+          channelId: forumId,
+          postEventId: eventId(600),
+          currentPubkey: me,
+          isMember: true,
+          isArchived: false,
+        ),
       ),
     ),
   );
