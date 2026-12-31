@@ -892,8 +892,16 @@
   "@agentsErrorAccountChanged": {
     "description": "Failure message for agent registry and setup operations."
   },
+  "agentsErrorActiveNow": "This agent is active now. Resume this setup.",
+  "@agentsErrorActiveNow": {
+    "description": "Failure message for agent registry and setup operations."
+  },
   "agentsErrorAgentIdMissing": "Owned remote agent ID is unavailable. Refresh Agents.",
   "@agentsErrorAgentIdMissing": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsErrorAgentLimit": "The agent limit is reached. Delete an agent or ask an admin to raise it.",
+  "@agentsErrorAgentLimit": {
     "description": "Failure message for agent registry and setup operations."
   },
   "agentsErrorChooseModelEffort": "Choose a model and reasoning effort.",
@@ -916,7 +924,11 @@
   "@agentsErrorCommunityOrAccountChanged": {
     "description": "Failure message for agent registry and setup operations."
   },
-  "agentsErrorDeletionDisabled": "Agent deletion is disabled on this server.",
+  "agentsErrorCreationUnavailable": "Agent creation is not available in this community.",
+  "@agentsErrorCreationUnavailable": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsErrorDeletionDisabled": "This agent is suspended, so only an organization admin can delete it.",
   "@agentsErrorDeletionDisabled": {
     "description": "Failure message for agent registry and setup operations."
   },
@@ -926,6 +938,10 @@
   },
   "agentsErrorDeletionPending": "Agent deletion is pending. Retry Delete.",
   "@agentsErrorDeletionPending": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsErrorDiscardNotConfirmed": "Agent deletion was not confirmed. Retry Discard.",
+  "@agentsErrorDiscardNotConfirmed": {
     "description": "Failure message for agent registry and setup operations."
   },
   "agentsErrorDiscardSetup": "Could not discard unfinished setup.",
@@ -971,6 +987,18 @@
   "agentsErrorNameFormat": "Use 1 to 64 letters, numbers, spaces, dots, hyphens or underscores.",
   "@agentsErrorNameFormat": {
     "description": "Validation message for an agent name; also used by the agent proposal form."
+  },
+  "agentsErrorNameInUse": "You already have an agent with this name. Discard this setup and choose another name.",
+  "@agentsErrorNameInUse": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsErrorNotCreated": "Builderlab did not create this agent. Retry this setup.",
+  "@agentsErrorNotCreated": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsErrorOtherSetupUnfinished": "Another agent setup on your account is unfinished. Finish or delete it first.",
+  "@agentsErrorOtherSetupUnfinished": {
+    "description": "Failure message for agent registry and setup operations."
   },
   "agentsErrorRefreshBeforeModel": "Refresh Agents before changing this model.",
   "@agentsErrorRefreshBeforeModel": {
@@ -1053,6 +1081,18 @@
   },
   "agentsFailureRejected": "Builderlab rejected {path} (HTTP {status}). Retry this setup.",
   "@agentsFailureRejected": {
+    "description": "Failure message for agent registry and setup operations.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "agentsFailureRejectedRequest": "Builderlab rejected {path} (HTTP {status}). Try again.",
+  "@agentsFailureRejectedRequest": {
     "description": "Failure message for agent registry and setup operations.",
     "placeholders": {
       "path": {
@@ -1216,6 +1256,34 @@
   "agentsPendingProposalsSubtitle": "Agents proposed for you to review",
   "@agentsPendingProposalsSubtitle": {
     "description": "Subtitle of the pending proposals entry in the Agents list."
+  },
+  "agentsRefusedCommunityMismatch": "This agent is set up in another community.",
+  "@agentsRefusedCommunityMismatch": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsRefusedInvalidState": "This agent is suspended, revoked or not active, so it cannot be changed. Refresh Agents.",
+  "@agentsRefusedInvalidState": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsRefusedLimitReached": "You reached your agent limit. Delete an agent or ask an admin to raise it.",
+  "@agentsRefusedLimitReached": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsRefusedModelNotOffered": "This community no longer offers the chosen model. Choose another.",
+  "@agentsRefusedModelNotOffered": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsRefusedNameConflict": "You already have an agent with this name. Choose another name.",
+  "@agentsRefusedNameConflict": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsRefusedNotFound": "This agent no longer exists. Refresh Agents.",
+  "@agentsRefusedNotFound": {
+    "description": "Failure message for agent registry and setup operations."
+  },
+  "agentsRefusedOwner": "Builderlab refused to activate this agent for your account. Try again once your access changes.",
+  "@agentsRefusedOwner": {
+    "description": "Failure message for agent registry and setup operations."
   },
   "agentsSelectPrompt": "Select an agent",
   "@agentsSelectPrompt": {

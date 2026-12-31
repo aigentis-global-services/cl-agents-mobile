@@ -368,7 +368,8 @@ class AgentsPage extends HookConsumerWidget {
     final ownedDirectory = ref.watch(ownedAgentDirectoryProvider);
     // The account's remote agents with a verified owner profile here are
     // listed too, so one stays listed while a deletion that already removed
-    // its registration is retried. Every other agent comes from its listed
+    // its registration is retried, as are new ones registered here whose
+    // profile is not published yet. Every other agent comes from its listed
     // registration.
     final candidates = {
       if (controller.owner == community?.pubkey)
@@ -378,7 +379,7 @@ class AgentsPage extends HookConsumerWidget {
     final attempt = useState(0);
     final registryFuture = useMemoized(() async {
       final fetch = ref.read(relaySessionProvider.notifier).fetchHistory;
-      return ownedCommunityAgents(candidates, community?.pubkey, fetch);
+      return registryCommunityAgents(candidates, community?.pubkey, fetch);
     }, [community?.relayUrl, community?.pubkey, candidateKey, attempt.value]);
     final registered = useFuture(registryFuture, preserveState: false);
     final scope = '${community?.relayUrl}|${community?.pubkey}|$candidateKey';

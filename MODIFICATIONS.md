@@ -39,6 +39,10 @@ Mobile is developed independently; upstream changes are no longer merged.
   `COLMENIS_LOCALIZATION_ES`, locale-aware date and number formats in
   `lib/shared/l10n/`, `CFBundleLocalizations` (iOS) and `locales_config.xml`
   (Android).
+- Remote agent errors (COL-262): refusals are worded by `error.code` and
+  registration status, a setup whose activation the server refuses can be
+  discarded, new agents are listed before their profile is published, and a
+  missing model status is not reported as a failed save.
 - Agent avatar packs (data residency, 2026-12-27): the pack images and
   animations load from `assets.colmenis.ai` instead of Block's CDN, with the
   same paths and unmodified files. Pictures saved with the earlier address are
